@@ -1,0 +1,55 @@
+/* DEC-057: promo cards. A paper certificate in the plant poster's ink frame; the extra auction is a panel over the table
+   with a scrim, so the board stays visible beneath it. Colours only from the palette tokens (r9.css). */
+.px16 { background: var(--paper); color: var(--ink); border: 3px solid var(--ink); display: grid; grid-template-rows: auto auto 1fr; gap: 8px; padding: 14px 16px 16px; box-shadow: 0 2px 0 var(--ink), 0 10px 22px -14px rgba(22,22,22,.55); }
+.px16.md { width: 250px; min-height: 250px; }
+.px16 .px-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.px16 .px-y { font-size: 11px; }
+.px16 .px-n { font-family: var(--f-d); font-weight: 700; font-size: 24px; line-height: 1.05; }
+.px16 .px-t { margin: 0; font-size: 15px; line-height: 1.35; color: var(--ink2); }
+.xa16 { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(22,22,22,.42); }
+.xa16 .xa-card { display: grid; grid-template-columns: auto 300px; gap: 28px; background: var(--paper2); border: 3px solid var(--ink); padding: 26px; box-shadow: 0 24px 60px -24px rgba(0,0,0,.6); }
+.xa16 .xa-r { display: flex; flex-direction: column; gap: 16px; }
+.xa16 .xa-bid { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2px 12px; border-bottom: 3px solid var(--ink); padding-bottom: 12px; }
+.xa16 .xa-bid b { font-size: 56px; line-height: 1; }
+.xa16 .xa-hi { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.xa16 .xa-who { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
+.xa16 .xa-who li { padding: 3px; border: 2px solid transparent; transition: opacity .18s; }
+.xa16 .xa-who li.out { opacity: .28; }
+.xa16 .xa-who li.now { border-color: var(--ink); }
+.xa16 .xa-step { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; text-align: center; }
+.xa16 .xa-step b { font-size: 34px; }
+.xa16 .xa-step button { height: 56px; font-size: 28px; font-weight: 700; background: var(--paper); border: 3px solid var(--ink); color: var(--ink); }
+.xa16 .xa-step button:disabled { opacity: .3; }
+.xa16 .xa-go { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+.xa16 .xa-go .btn { min-height: 56px; font-size: 18px; }
+.xa16 .xa-wait { margin: 0; font-size: 16px; color: var(--ink2); }
+.xa16 .xa-pl { display: flex; gap: 10px; flex-wrap: wrap; }
+.xa16 .xa-pk { padding: 0; border: 0; background: none; cursor: pointer; transition: transform .16s cubic-bezier(.16,1,.3,1); }
+.xa16 .xa-pk:active { transform: translateY(2px); }
+.xa16 .xa-pk .po { width: 120px; pointer-events: none; }
+/* what a company owns: chips under the plant row (your mat) and on the company card */
+.pxc16 { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.pxc16 li { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 4px; background: var(--paper); border: 2px solid var(--ink); font-size: 12px; font-weight: 600; line-height: 1.2; }
+/* setup: the promo switch under the difficulty cards */
+.bh3 .su10-c .su16-pr { margin-top: 18px; width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; padding: 14px 18px; background: var(--paper); border: 3px solid var(--ink); color: var(--ink); text-align: left; cursor: pointer; }
+.bh3 .su10-c .su16-pr .su16-tx { display: flex; flex-direction: column; gap: 2px; } .su16-pr b { font-family: var(--f-d); font-size: 20px; } .su16-pr small { font-size: 14px; color: var(--ink2); }
+.bh3 .su10-c .su16-pr .su16-sg { display: grid; grid-template-columns: repeat(3, 14px); gap: 4px; } .su16-pr .su16-sg i { height: 14px; background: var(--stone); transition: background .18s; }
+.bh3 .su10-c .su16-pr[aria-pressed="true"] .su16-sg i:nth-child(1) { background: var(--red); } .su16-pr[aria-pressed="true"] .su16-sg i:nth-child(2) { background: var(--yellow); } .su16-pr[aria-pressed="true"] .su16-sg i:nth-child(3) { background: var(--blue); }
+.bh3 .su10-c .su16-pr .su16-st { font-family: var(--f-n); font-weight: 700; font-size: 16px; min-width: 64px; text-align: center; padding: 8px 0; border: 3px solid var(--ink); }
+.bh3 .su10-c .su16-pr[aria-pressed="true"] .su16-st { background: var(--ink); color: var(--paper); }
+.xa16 .xa-drop { background: var(--paper); border: 3px solid var(--ink); color: var(--ink); }
+
+/* GM-46: the card's effect, under the phase rail until you close it */
+.pn19 { position: absolute; z-index: 55; left: 22px; top: 96px; width: 400px; max-height: calc(100% - 120px); overflow: auto; background: var(--white); box-shadow: 0 0 0 3px var(--ink); }
+.pn19 ul, .pn19-h ul { list-style: none; margin: 0; padding: 0; }
+.pn19-f { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: start; padding: 14px 16px; }
+.pn19-f + .pn19-f { border-top: 3px solid var(--ink); }
+.pn19-f > div { display: grid; gap: 4px; } .pn19-f > div > b { font: 700 19px/1.15 var(--f-d); } .pn19-f > div > span { font-size: 15px; line-height: 1.35; }
+.pn19-f ul li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 26px; font-size: 15px; } .pn19-f ul li b { font-size: 18px; color: var(--red); }
+.pn19 button.pn19-x { display: block; width: 100%; min-height: 48px; border: 0; background: var(--ink); color: var(--white); font: 700 16px var(--f-d); cursor: pointer; }
+.pn19-h .pn19-f { padding: 8px 0 12px; } .pn19-r { padding-top: 8px; border-top: 1px solid var(--paper3); }
+/* GM-41 (DEC-143): your cash and limit during the whole extra auction, as on the plant auction's counter */
+.xa16 .xa-cash { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; padding: 10px 14px; background: var(--yellow); color: var(--ink); }
+.xa16 .xa-cash > b { font-size: 34px; line-height: 1; }
+.xa16 .xa-bar { grid-column: 1 / -1; display: block; height: 6px; background: rgba(22,22,22,.18); } .xa16 .xa-bar i { display: block; height: 100%; background: var(--ink); transition: width .24s cubic-bezier(.7,0,.2,1); }
+.xa16 .xa-cash small { grid-column: 1 / -1; font-size: 13px; font-weight: 600; }

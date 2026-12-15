@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>GM2 Bauhaus Round 15</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Grid Master">
+<link rel="apple-touch-icon" href="icons/bh15-180.png">
+<link rel="manifest" href="manifest15.webmanifest">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<script type="importmap">{"imports":{"./studio/data-de.js":"./bauhaus/r15/mapdata.js"}}</script>
+<link rel="stylesheet" href="bauhaus/r15/r9.css">
+<link rel="stylesheet" href="bauhaus/r15/page.css">
+<link rel="stylesheet" href="bauhaus/r15/r11.css">
+<link rel="stylesheet" href="bauhaus/r15/r12.css">
+<link rel="stylesheet" href="bauhaus/r15/r13.css">
+<link rel="stylesheet" href="bauhaus/r15/r14.css">
+<link rel="stylesheet" href="bauhaus/r15/r15.css">
+<link rel="stylesheet" href="bauhaus/r15/feel15.css">
+<link rel="stylesheet" href="bauhaus/r15/r16.css">
+<link rel="stylesheet" href="bauhaus/r15/res19.css">
+</head>
+<body class="bh3 page">
+<header class="pg-h">
+  <div class="pg-logo" aria-hidden="true"><i class="c"></i><i class="s"></i><i class="t"></i></div>
+  <div><h1>Round 15: calmer screens, fuel in one view, a city that shows who came later.</h1>
+  <p class="pg-lead">The fuel phase fits on one screen: your plants are filled with the cheapest mix as you arrive, your cash sits under the rival ladder, and the order total is gone. When two companies share a city, the later house is drawn wider and taller. In stage 3 the bid banner stays above all six plants. The end-of-phase button names the next step, the winning poster closes with a click anywhere, and the map picker lays out in three rows. Every map is framed by its land, and on the natural-gas maps the fourth resource is called Natural gas. Rivals keep their styles from round 14.</p></div>
+</header>
+
+<section class="pg-s" id="screen">
+  <div class="pg-sh"><span class="pg-k">01</span><div><h2>Play a game</h2><p>Press PLAY, then New game. Back to start returns to the menu; the game is saved at every phase, so Continue picks it up even after a reload. Rivals play their turns on screen; switch them to Fast here or in the game menu. Tap any company mark for its card.</p></div></div>
+  <div class="ctl" id="ctl">
+    <div class="seg" id="rvseg"><span class="lbl">Rival turns</span><button data-v="watch" class="on" aria-pressed="true">Watch</button><button data-v="fast" aria-pressed="false">Fast</button></div>
+    <div class="seg" id="auseg"><span class="lbl">Round poster</span><button data-v="" class="on" aria-pressed="true">On tap</button><button data-v="1" aria-pressed="false">Automatic</button></div>
+    <div class="seg"><span class="lbl">Game</span><button id="restart">Back to start</button><button id="opening">Play opening</button></div>
+    <div class="seg" id="opseg"><span class="lbl">Opening</span><button data-v="1">1 Sun</button><button data-v="2">2 Network</button><button data-v="3">3 Fuels</button><button data-v="4">4 Monument</button><button data-v="5">5 Market</button><button data-v="6">6 Line</button></div>
+  </div>
+  <div class="frame-wrap" id="frame"></div>
+</section>
+
+<section class="pg-s" id="postermode">
+  <div class="pg-sh"><span class="pg-k">02</span><div><h2>Big moments</h2><p>The round poster and the win, on their own. The win starts dark: the winner’s mark grows out of one point, moves aside, then their network lights on a dark map.</p></div></div>
+  <div class="ctl"><div class="seg" id="mseg"><span class="lbl">Moment</span><button data-v="round" class="on">Round start</button><button data-v="win">A win</button></div></div>
+  <div class="poster-wrap" id="poster"></div>
+</section>
+
+<section class="pg-s" id="posters">
+  <div class="pg-sh"><span class="pg-k">03</span><div><h2>Plant cards, fuel and marks</h2><p>Each card shows the plant itself. Fuel icons show one unit, so "2 + one briquette" reads as two coal. Figures are bigger. Company marks are initials only.</p></div></div>
+  <div class="pos" id="pos"></div>
+  <div class="sys" style="margin-top:24px"><div class="tk" id="res"></div><div class="tk" id="cos"></div></div>
+</section>
+<footer class="pg-f"><p>No audio. Futura ships with iPadOS; Barlow and IBM Plex Mono are open-licence and vendored in <code>fonts/</code>. Earlier rounds: <a href="bauhaus9.html">round 10</a>, <a href="bauhaus8.html">round 8</a>, <a href="bauhaus7.html">round 7</a>, <a href="bauhaus6.html">round 6</a>, <a href="bauhaus5.html">round 5</a>, <a href="bauhaus4.html">round 4</a>, <a href="bauhaus3.html">round 3</a>, <a href="bauhaus2.html">round 2</a>, <a href="bauhaus.html">round 1</a>.</p></footer>
+<script src="version15.js"></script>
+<script type="module" src="bauhaus/r15/page.js"></script>
+<script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw15.js', { scope: './' }).catch(() => {});</script>
+</body>
+</html>

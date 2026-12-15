@@ -1,0 +1,76 @@
+/* ================= Round 12: tactile paper map, braver moments ================= */
+.sty-paper .world { background: #E9E4D8; }
+/* plant activation frame (power) */
+.act12 { position: absolute; pointer-events: none; transform-origin: 50% 50%; }
+.act12 i { position: absolute; background: #F1BE00; }
+.act12 .t, .act12 .b { left: -6px; right: -6px; height: 6px; transform-origin: 0 50%; }
+.act12 .t { top: -6px; } .act12 .b { bottom: -6px; transform-origin: 100% 50%; }
+.act12 .l, .act12 .r { top: -6px; bottom: -6px; width: 6px; }
+.act12 .r { right: -6px; transform-origin: 50% 0; } .act12 .l { left: -6px; transform-origin: 50% 100%; }
+/* setup: map carousel — previous and next map peek out behind the current one */
+.su12-car { position: relative; padding-left: 70px; column-gap: 76px; }
+.su12-car > .su11-sil svg { width: 340px; height: 340px; }
+.su12-car > .su11-sil { position: relative; z-index: 2; }
+.su12-side { position: absolute; top: 50%; z-index: 1; width: 200px; height: 200px; padding: 0; border: 0; background: var(--white); box-shadow: inset 0 0 0 2px var(--ink); opacity: .5; transform: translateY(-50%); transition: opacity .2s, transform .2s; cursor: pointer; }
+.su12-side svg { width: 100%; height: 100%; display: block; }
+.su12-side.prev { left: 0; } .su12-side.next { left: 292px; }
+.su12-side i { position: absolute; top: 50%; width: 44px; height: 44px; margin-top: -22px; display: grid; place-items: center; background: var(--ink); color: var(--white); font-style: normal; font-size: 28px; line-height: 1; }
+.su12-side.prev i { left: 0; } .su12-side.next i { right: 0; }
+.su12-side:hover, .su12-side:focus-visible { opacity: .85; transform: translateY(-50%) scale(1.03); }
+/* setup: difficulty as rising steps, each level in its own colour */
+.su12-g { width: 120px; height: 90px; display: block; }
+.su12-g rect { fill: var(--paper2); }
+.su11-lv button:nth-child(1) .su12-g rect.on { fill: var(--blue); }
+.su11-lv button:nth-child(2) .su12-g rect.on { fill: var(--yellow); }
+.su11-lv button:nth-child(3) .su12-g rect.on { fill: var(--red); }
+.su12-g .dot { fill: var(--ink); }
+.su11-lv button[aria-checked="true"] { box-shadow: inset 0 0 0 4px var(--ink); }
+/* setup: who you play against, before you start */
+.su12-rv { margin-top: 22px; display: grid; gap: 10px; }
+.su12-rv ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.su12-rv li { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 10px 14px 10px 10px; background: var(--white); border-left: 6px solid var(--c); min-width: 170px; }
+.su12-rv li .mark, .su12-rv li svg { grid-row: span 2; }
+.su12-rv li small { font-size: 12px; color: var(--ink2, #555); }
+/* setup maps as a thick plate (round 12 map notes): a dark offset copy under the land reads as the slab's wall */
+.su11-sil svg, .su12-side svg, .pk-sil svg { filter: drop-shadow(0 7px 0 #4A463F); overflow: visible; }
+/* auction: the bid banner — no black. White card with a red edge that pulls forward; red when you lead.
+   Everything sits on one line: plant, leader, label and figure, the bid window and the keys share one height and one centre line. */
+.bid9, .bid9.live { grid-template-columns: auto minmax(0, 1fr) auto; height: 80px; background: var(--white); color: var(--ink); box-shadow: inset 10px 0 0 var(--red), inset 0 0 0 2px var(--paper3); padding: 0 12px 0 22px; }
+.bid9.lead { background: var(--red); color: var(--white); box-shadow: inset 10px 0 0 var(--yellow); }
+.bid9 .b9-l, .bid9 .b9-who, .bid9 .b9-who > span, .bid9 .bid-win { display: flex !important; flex-direction: row; align-items: center; gap: 8px; height: 56px; }
+.bid9 .b9-who .lbl, .bid9 .bid-win .lbl { color: inherit !important; opacity: .75; line-height: 1; margin: 0; white-space: nowrap; }
+.bid9 .b9-who b.num { font-size: 26px; line-height: 1; white-space: nowrap; }
+.bid9 .b6-pl { width: 56px; height: 56px; box-shadow: inset 0 0 0 2px var(--ink); }
+.bid9 .bid-win { justify-self: center; background: var(--paper) !important; color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink) !important; padding: 0 4px 0 14px !important; }
+.bid9 .bid-v, .bid9.live .bid-v, .bid9.lead .bid-v { background: none; box-shadow: none; color: var(--ink); width: 104px; height: 56px; line-height: 56px; font-size: 40px; }
+.bid9 .b-st { height: 56px; box-shadow: inset 0 0 0 2px var(--ink); }
+.bid9.lead .b-st { box-shadow: none; }
+.bid9.lead { animation: lead12 1.4s ease-in-out infinite; }
+@keyframes lead12 { 50% { box-shadow: inset 16px 0 0 var(--yellow); } }
+@media (prefers-reduced-motion: reduce) { .bid9.lead { animation: none; } }
+/* fuel market: no black. Each price column is a little raised stone tray on a recessed paper rail; units are cream tiles with a
+   soft bottom edge, the next ones to buy turn yellow. Fuels your plants don't burn step back (greyed a little, not hidden). */
+.lad6.lad10 .lr-l { background: var(--paper2); box-shadow: inset 0 2px 0 rgba(0,0,0,.08); padding: 4px; gap: 4px; }
+.lad6.lad10 .lc { background: var(--white); box-shadow: 0 2px 0 var(--paper3), inset 0 0 0 1px var(--paper3); padding: 3px 1px 1px; }
+.lad6.lad10 .lc i.av { background: var(--paper); box-shadow: 0 1.5px 0 var(--stone); }
+.lad6.lad10 .lc i.buy { background: var(--yellow); box-shadow: 0 1.5px 0 #B08A00; }
+.lad6.lad10 .lc i.sold { opacity: .25; box-shadow: none; }
+.lad6.lad10 .lc i.sold.took { opacity: .45; box-shadow: inset 0 0 0 1.5px var(--stone); }
+.lad6.lad10 .lc > span { color: var(--grey); font-size: 10px; line-height: 1; padding: 1px 0 0; letter-spacing: -.02em; }
+.lad6.lad10 .lc.has { box-shadow: 0 2px 0 #B08A00, inset 0 0 0 2px var(--yellow); }
+.lad10 .lr.nob { filter: grayscale(.85); opacity: .5; }
+.lad10 .lr.nob .lr-l { opacity: 1; }
+/* your plants in the fuel phase: the store is a 2×2 square, and a plant you can buy for says so */
+.bh7.ph-resources .mine-r .po-sl { grid-template-columns: repeat(2, 22px); gap: 3px; }
+.bh7.ph-resources .mine-r .po.tap11 { position: relative; cursor: pointer; }
+.bh7.ph-resources .mine-r .po.tap11::after { content: '+ Fuel'; position: absolute; right: 6px; bottom: 6px; padding: 3px 6px; background: var(--yellow); color: var(--ink); font: 700 11px/1 var(--f-n, monospace); }
+.bh7.ph-resources .mine-r .po.tap11.pk11::after { content: '✓ Fuel'; background: var(--red); color: var(--white); }
+/* round poster: the round number a size smaller (q17) */
+.m-round .mr10-in .mr-n { font-size: 190px; line-height: .8; }
+/* win: the finish tape and the stat particles */
+
+/* win HUD on the bright paper map (no veil): ink type, a hard offset shadow instead of a glow */
+
+/* cost tokens on the rails: small round paper tokens; the route you are about to build stays yellow and bigger */
+.tag.cost12 { width: 22px; height: 22px; margin: -11px 0 0 -11px; background: #FBF8F1; box-shadow: 0 0 0 1.5px var(--stone), 0 2px 0 var(--stone); }
+.tag.cost12 .num { font-size: 11px; color: var(--ink2); }

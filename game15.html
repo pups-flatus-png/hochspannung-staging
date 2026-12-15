@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>/* STAGING: own save data on the shared origin */(()=>{const P='stg:',s=Storage.prototype,g=s.getItem,t=s.setItem,r=s.removeItem;s.getItem=function(k){return g.call(this,P+k)};s.setItem=function(k,v){return t.call(this,P+k,v)};s.removeItem=function(k){return r.call(this,P+k)}})()</script><script src="perf-probe.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Grid Master STAGING</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GM Staging">
+<link rel="apple-touch-icon" href="icons/bh15-180.png">
+<link rel="manifest" href="manifest15.webmanifest">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<script type="importmap">{"imports":{"./studio/data-de.js":"./bauhaus/r15/mapdata.js"}}</script>
+<link rel="stylesheet" href="bauhaus/r15/r9.css">
+<link rel="stylesheet" href="bauhaus/r15/page.css">
+<link rel="stylesheet" href="bauhaus/r15/r11.css">
+<link rel="stylesheet" href="bauhaus/r15/r12.css">
+<link rel="stylesheet" href="bauhaus/r15/r13.css">
+<link rel="stylesheet" href="bauhaus/r15/r14.css">
+<link rel="stylesheet" href="bauhaus/r15/r15.css">
+<link rel="stylesheet" href="bauhaus/r15/feel15.css">
+<link rel="stylesheet" href="bauhaus/r15/r16.css">
+<link rel="stylesheet" href="bauhaus/r15/setup17.css">
+<link rel="stylesheet" href="bauhaus/r15/promo16.css">
+<link rel="stylesheet" href="bauhaus/r15/res19.css">
+</head>
+<body class="bh3 page play">
+<!-- the home-screen app: only the game, scaled to fill the screen; bauhaus15.html stays the studio page -->
+<div class="frame-wrap" id="frame"></div>
+<script src="version15.js"></script>
+<script type="module" src="bauhaus/r15/page.js"></script>
+<script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw15.js', { scope: './' }).catch(() => {});</script>
+</body>
+</html>

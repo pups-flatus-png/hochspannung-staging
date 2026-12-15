@@ -1,0 +1,158 @@
+/* GM2 Bauhaus round 11 — loaded after r9.css. */
+
+/* ---------- iPad: double tap never zooms the page ---------- */
+html, body, .screen, .screen * { touch-action: manipulation; }
+.screen { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* ---------- auction: the bid banner keeps one colour; the bid box sits centred ---------- */
+.bid9.live, .bid9.lead { background: var(--ink); }
+.bid9 .bid-v, .bid9.live .bid-v, .bid9.lead .bid-v { color: var(--yellow); }
+.bid9 .bid-win { align-self: center; display: grid; grid-template-rows: auto auto; row-gap: 4px; align-content: center; }
+.bid9 .bid-v { height: 50px; line-height: 50px; font-size: 44px; }
+.bid9 .b9-who .lbl { color: var(--yellow); }
+
+/* ---------- Market button: a little price board ---------- */
+.fuel11 { height: auto !important; min-height: 60px; padding: 6px 18px 6px 6px !important; gap: 12px; }
+.fuel11 .f11-art { display: block; width: 64px; height: 44px; } .fuel11 .f11-art svg { display: block; }
+.fuel11 .f11-t { display: grid; line-height: 1.05; text-align: left; } .fuel11 .f11-t b { font-family: var(--f-d); font-size: 20px; letter-spacing: .02em; }
+.fuel11 .f11-t small { font-family: var(--f-b, sans-serif); font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+
+/* ---------- resources: every fuel is a full row of the price board ---------- */
+.lad6.lad10 { gap: 6px; }
+.lad6.lad10 .lr { padding-bottom: 0; gap: 3px; }
+.lad6.lad10 .lr-h { min-height: 34px; gap: 8px; }
+.lad10 .lr-n { font-size: 18px; min-width: 74px; }
+.lad6.lad10 .lr-l { gap: 2px; padding: 3px; background: var(--ink); }
+.lad6.lad10 .lc { padding: 4px 2px 3px; gap: 3px; background: #26262A; }
+.lad6.lad10 .lc > span { font-family: var(--f-n, 'IBM Plex Mono', monospace); font-size: 13px; font-weight: 600; color: #BDB9B0; }
+.lad6.lad10 .lc i, .lad6.lad10 .lr[data-r="uranium"] .lc i { width: 24px; height: 24px; }
+.lad6.lad10 .lc i .fuel, .lad6.lad10 .lc i svg { width: 19px; height: 19px; }
+.lad6.lad10 .lc i.av { background: var(--paper); }
+.lad6.lad10 .lc i.sold { opacity: .22; background: transparent; }
+.lad6.lad10 .lc i.sold.took { opacity: .5; background: transparent; box-shadow: inset 0 0 0 1.5px #6A665F; }
+.lad6.lad10 .lc i.buy { background: var(--yellow); }
+.lad6.lad10 .lc.has { background: var(--yellow); } .lad6.lad10 .lc.has > span { color: var(--ink); font-weight: 700; }
+.lad10 .lr.nob .lr-l { opacity: .62; }
+.lad10 .lr.nob .lr-x { font-size: 12px; color: var(--grey); }
+.lad10 .lr.pick11 .lr-l { box-shadow: 0 0 0 3px var(--yellow); }
+.lad10 .lr-up { white-space: nowrap; }
+.pk11-h { margin: 0 0 6px; font-size: 13px; color: var(--grey); }
+
+/* ---------- your plants in Resources: the plant has character; tap one to buy for it ---------- */
+.bh7.ph-resources .mine-r .po.md { height: 112px; display: grid; grid-template-columns: 46% minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.bh7.ph-resources .mine-r .po-top { grid-row: 1 / 3; grid-column: 1; position: relative; height: auto; overflow: hidden; }
+.bh7.ph-resources .mine-r .po-top .motif { opacity: 1; position: absolute; inset: 0; width: 100%; height: 100%; }
+.bh7.ph-resources .mine-r .po-n { position: relative; z-index: 1; font-size: 32px; }
+.bh7.ph-resources .mine-r .po-t { display: none; }
+.bh7.ph-resources .mine-r .po-foot { grid-column: 2; padding: 8px 8px 4px; gap: 4px; }
+.bh7.ph-resources .mine-r .po-sl { grid-column: 2; padding: 0 8px 8px; align-content: start; grid-template-columns: repeat(4, 20px); }
+.bh7.ph-resources .mine-r .po.empty { display: grid; place-items: center; grid-template-columns: 1fr; }
+.mine-r .po.tap11 { cursor: pointer; transition: transform .16s var(--m), box-shadow .16s var(--m); }
+.mine-r .po.tap11:active { transform: translateY(2px); }
+.mine-r .po.pk11 { box-shadow: inset 0 0 0 4px var(--ink), 5px 5px 0 var(--yellow); }
+/* rows: a slim line of facts, then the rail with its − n + beside it */
+.lad6.lad10 .lr, .lad6.lad10 .lr.nob { display: grid; grid-template-columns: minmax(0, 1fr) 132px; grid-template-rows: auto auto; column-gap: 8px; row-gap: 3px; align-items: center; }
+.lad6.lad10 .lr-h { grid-column: 1 / -1; min-height: 22px; gap: 8px; }
+.lad6.lad10 .lr-h .fuel { width: 20px; height: 20px; }
+.lad10 .lr-n { font-size: 17px; min-width: 64px; }
+.lad10 .lr-left { font-size: 12px; } .lad10 .lr-left b { font-size: 14px; }
+.lad10 .lr-up { padding: 1px 7px; font-size: 12px; }
+.lad10 .lr-c { font-size: 18px; min-width: 0; }
+.lad6.lad10 .lr-l { grid-column: 1; }
+.lad6.lad10 .qty { grid-column: 2; display: grid; grid-template-columns: 44px 1fr 44px; height: 52px; align-items: stretch; }
+.lad6.lad10 .qty button { width: 44px; height: 52px; }
+.lad6.lad10 .qty b { height: 52px; line-height: 52px; text-align: center; font-size: 22px; }
+.lad6.lad10 .q-no { background: repeating-linear-gradient(-45deg, transparent 0 8px, var(--paper2) 8px 10px); }
+.lad6.lad10 .lc i, .lad6.lad10 .lr[data-r="uranium"] .lc i { width: 19px; height: 22px; }
+.lad6.lad10 .lc i .fuel, .lad6.lad10 .lc i svg { width: 16px; height: 16px; }
+.lad6.lad10 .lc { padding: 3px 1px 2px; gap: 2px; } .lad6.lad10 .lc > div { gap: 1px; }
+.lad6.lad10 .lc > span { font-size: 12px; line-height: 1; }
+.lad6.lad10 .lr[data-r="uranium"] .lc i { width: 24px; }
+/* the − n + sits on the facts line; the rail runs the full width under it */
+.lad6.lad10 .lr, .lad6.lad10 .lr.nob { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+.lad6.lad10 .lr-h { grid-column: 1; grid-row: 1; min-height: 44px; }
+.lad6.lad10 .qty { grid-column: 2; grid-row: 1; height: 44px; grid-template-columns: 44px 40px 44px; }
+.lad6.lad10 .qty button, .lad6.lad10 .qty b { height: 44px; line-height: 44px; }
+.lad6.lad10 .q-no { width: 0; }
+.lad6.lad10 .lr-l { grid-column: 1 / -1; grid-row: 2; }
+.lad6.lad10 .lc i, .lad6.lad10 .lr[data-r="uranium"] .lc i { width: 20px; height: 19px; }
+.lad6.lad10 .lr[data-r="uranium"] .lc i { width: 26px; }
+.lad6.lad10 .lc > span { font-size: 11px; }
+.lad6.lad10 { gap: 2px; }
+.rf10, .rf10-x { min-height: 48px; }
+.rf10-row { margin-bottom: 4px; }
+.bh7.ph-resources .mine-r .po.md { height: 100px; }
+.bh6.ph-resources .you { gap: 6px; padding-top: 6px; }
+.lad6.lad10 .lr-h { min-height: 42px; } .lad6.lad10 .qty, .lad6.lad10 .qty button, .lad6.lad10 .qty b { height: 44px; }
+.lad6.lad10 .lr { row-gap: 0; }
+.rf10, .rf10-x { min-height: 46px; }
+
+/* ---------- round poster: one headline, one column ---------- */
+.mr11-st { display: flex; align-items: center; gap: 12px; margin: 22px 0 0 12px; font-family: var(--f-d); font-weight: 700; font-size: 19px; letter-spacing: .02em; }
+.mr11-st .mr10-sb i { width: 30px; height: 8px; background: rgba(255,255,255,.35); } .mr11-st .mr10-sb i.on { background: var(--white); }
+.m-round .mr10-in { bottom: 56px; }
+.m-round .mr10-in .mr-n { font-size: 300px; }
+.m-round .mr10-o { right: 56px; top: 52px; width: 520px; }
+.m-round .mr10-ph { right: 56px; bottom: 132px; width: 520px; }
+.m-round .mr-go { right: 56px !important; left: auto; bottom: 52px; width: 520px; box-sizing: border-box; height: 72px !important; background: var(--red) !important; box-shadow: 6px 6px 0 var(--ink); font-size: 26px !important; }
+.m-round .mr-go:active { translate: 3px 3px; box-shadow: 3px 3px 0 var(--ink); }
+.m-round .mr10-ph li.now { box-shadow: inset 0 0 0 3px var(--red); }
+.m-round .mr10-ph .lbl { display: none; }
+.mark.mark-c { box-shadow: inset 0 0 0 2px rgba(0,0,0,.18); } .mark.mark-c b { display: none; }
+
+/* ---------- setup: map first, regions last ---------- */
+.su11-map { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: center; }
+.su11-sil { display: block; background: var(--white); box-shadow: inset 0 0 0 2px var(--ink); padding: 6px; line-height: 0; }
+.su11-sil svg { display: block; width: 440px; height: 440px; }
+.su11-mt { display: grid; gap: 10px; align-content: center; }
+.su11-mn { font-family: var(--f-d); font-weight: 700; font-size: 60px; line-height: .95; }
+.su11-mt p { margin: 0; font-size: 17px; } .su11-mt p b { font-size: 20px; }
+.su11-rk { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+.su11-rk li { display: flex; align-items: center; gap: 6px; } .su11-rk i { width: 14px; height: 14px; display: inline-block; }
+.su11-mt .su10-mb { justify-self: start; }
+.sn-b { stroke: var(--ink); stroke-width: 2; opacity: .12; stroke-linecap: round; }
+.sn-p { stroke: var(--yellow); stroke-width: 6; opacity: 0; stroke-linecap: round; }
+.sn-s { fill: var(--red); }
+.su11-reg [data-reg] { cursor: pointer; }
+.su11-need { font-family: var(--f-d); font-weight: 700; font-size: 22px !important; }
+.su11-rl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.su11-rb { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 12px; text-align: left; font-weight: 700; font-size: 15px; background: var(--white); box-shadow: inset 0 0 0 1.5px var(--paper3); }
+.su11-rb i { width: 18px; height: 18px; flex: none; background: #D3CEC2; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.su11-rb[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--ink); } .su11-rb[aria-pressed="true"] i { background: var(--rc); }
+.su11-msg { font-size: 15px !important; color: var(--red); font-weight: 600; } .su11-msg.ok { color: var(--green); }
+.su11-shuf { justify-self: start; min-height: 52px; padding: 0 20px; font-weight: 700; font-size: 16px; background: var(--yellow); box-shadow: inset 0 0 0 2px var(--ink), 4px 4px 0 var(--ink); }
+.su11-shuf:active { translate: 2px 2px; box-shadow: inset 0 0 0 2px var(--ink), 2px 2px 0 var(--ink); }
+.su11-rv { display: grid; gap: 6px; margin-top: 4px; } .su11-rv > span:last-child { display: flex; gap: 6px; }
+.su11 .su10-c { overflow: visible; }
+/* colour step: big swatches, no company names in Classic */
+.su11-cols button { position: relative; overflow: hidden; min-height: 176px; }
+.su11-sw { width: 96px; height: 96px; background: var(--c); box-shadow: 8px 8px 0 var(--ink); }
+.su11-flood { position: absolute; inset: 0; background: var(--c); pointer-events: none; z-index: 2; }
+.su11-cos button { position: relative; overflow: hidden; }
+/* difficulty: a gauge that fills with red */
+.su11-lv button { position: relative; min-height: 280px; grid-template-rows: auto auto auto 1fr; }
+.su11-g { display: flex; gap: 6px; align-items: end; height: 96px; }
+.su11-g i { width: 38px; background: var(--paper2); } .su11-g i:nth-child(1) { height: 34%; } .su11-g i:nth-child(2) { height: 67%; } .su11-g i:nth-child(3) { height: 100%; }
+.su11-g i.on { background: var(--red); }
+.su11-lv em { font-style: normal; font-family: var(--f-n, monospace); font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--ink); align-self: end; padding-top: 8px; border-top: 1.5px solid var(--paper3); }
+.su11-lv button[aria-checked="true"] .su11-g i.on { background: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .su11-flood { display: none; } }
+.su11 .su11-shuf { min-height: 52px !important; height: auto !important; padding: 0 22px !important; font-size: 16px !important; }
+
+/* ---------- menu: Continue is a black block (the grey in the company colour did not belong to the page) ---------- */
+.home8 .h9-cont { background: var(--ink) !important; box-shadow: 6px 6px 0 var(--yellow) !important; }
+.home8 .h9-cont:active { box-shadow: 3px 3px 0 var(--yellow) !important; }
+.home8 .h9-cont .mark { box-shadow: 0 0 0 3px var(--yellow); }
+.h11-st { margin-top: 6px; }
+.h11-lv { display: grid; gap: 6px; margin-top: 14px; }
+.h11-lv > div { display: grid; grid-template-columns: 80px minmax(0, 1fr) 120px; gap: 12px; align-items: center; font-size: 15px; }
+.h11-lv b { font-family: var(--f-d); } .h11-lv .num { text-align: right; color: var(--ink); }
+.h11-bar { height: 14px; background: var(--paper2); } .h11-bar i { display: block; height: 100%; background: var(--red); }
+
+/* ---------- win: each city fires a flash on a dark, empty board ---------- */
+
+.w5-btn { flex-wrap: wrap; justify-content: flex-end; }
+/* round 11 fix: on the dark win map the ghost buttons need a paper ground to stay legible (AA) */
+.w5-btn .btn.ghost { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+/* Classic mode has no initials: on the winner's own colour plate the chip shows as a paper square holding the colour */
+.w5-mark .mark.mark-c { box-shadow: inset 0 0 0 10px var(--paper); }

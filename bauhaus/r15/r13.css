@@ -1,0 +1,167 @@
+/* GM2 Bauhaus round 13 — phase summaries and the "before you" card.
+   One card per phase end: a check in a yellow square, a title, then one row per company (its colour as the left bar).
+   The round table reads across: plant, fuel, build, power, cash. Yours is framed in ink. */
+.desk.sum13 .you { display: none; }
+.desk.sum13 .dec { overflow: auto; }
+.sm13 { display: grid; gap: 12px; align-content: start; }
+.sm13-h { display: flex; align-items: center; gap: 14px; }
+.sm13-h h2 { font-size: 28px; line-height: 1.05; }
+.sm13-s { font-family: var(--f-t); font-size: 15px; color: var(--grey); }
+.sm13-ok { flex: none; width: 44px; height: 44px; display: grid; place-items: center; background: var(--yellow); color: var(--ink); }
+.sm13-ok.now { background: var(--ink); color: var(--yellow); } .sm13-ok b { font-size: 22px; }
+.sm13-k { margin-top: 4px; }
+.sm13-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sm13-r { display: grid; grid-template-columns: 28px minmax(0, auto) minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 9px 14px 9px 12px;
+  background: var(--white); box-shadow: inset 5px 0 0 var(--c); padding-left: 17px; }
+.sm13-r.me { outline: 3px solid var(--ink); outline-offset: -3px; }
+.sm13-n { font-family: var(--f-d); font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm13-x { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px 14px; font-family: var(--f-t); font-size: 14px; color: var(--grey); min-width: 0; }
+.sm13-x em, .sm13-bid.no { font-style: normal; color: var(--grey); font-family: var(--f-t); font-size: 14px; }
+.sm13-f { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); } .sm13-f b { font-size: 18px; }
+.sm13-c { font-size: 20px; text-align: right; min-width: 46px; }
+.sm13-bid { font-family: var(--f-t); font-size: 14px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.sm13-cities { text-align: right; color: var(--ink2); }
+.sm13-au .sm13-r { grid-template-columns: 28px auto minmax(0, 1fr) auto; }
+.sm13-au .sm13-x { justify-content: flex-start; }
+.sm13-pls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+.sm13-pl { position: relative; display: inline-flex; align-items: stretch; height: 38px; background: var(--paper); }
+.sm13-pl > b { display: grid; place-items: center; min-width: 44px; padding: 0 6px; background: var(--bg); color: var(--k); font-size: 20px; }
+.sm13-pl > span { display: flex; align-items: center; gap: 3px; padding: 0 9px; font-size: 14px; } .sm13-pl > span b { font-size: 15px; }
+.sm13-pl i { font-style: normal; color: var(--grey); font-family: var(--f-t); font-size: 13px; } .sm13-pl .sm13-ar { margin: 0 2px; }
+.sm13-pl.new { outline: 3px solid var(--yellow); outline-offset: 0; }
+.sm13-pl.new em { position: absolute; top: -9px; right: -3px; padding: 1px 5px; background: var(--yellow); color: var(--ink); font: 700 10px/1.3 var(--f-t); letter-spacing: .08em; text-transform: uppercase; font-style: normal; }
+.sm13-p { font-family: var(--f-t); font-size: 15px; color: var(--grey); margin: 2px 0 0; }
+/* the round table */
+.sm13-t { display: grid; gap: 6px; }
+.sm13-th, .sm13-tr { display: grid; grid-template-columns: minmax(0, 2fr) repeat(5, minmax(0, 1fr)); align-items: center; gap: 4px; }
+.sm13-th span { font: 600 11px var(--f-t); letter-spacing: .08em; text-transform: uppercase; color: var(--grey); text-align: center; }
+.sm13-tr { background: var(--white); box-shadow: inset 5px 0 0 var(--c); padding: 9px 8px 9px 17px; }
+.sm13-tr.me { outline: 3px solid var(--ink); outline-offset: -3px; }
+.sm13-who { display: flex; align-items: center; gap: 8px; min-width: 0; } .sm13-who b { font-family: var(--f-d); font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm13-td { display: grid; justify-items: center; line-height: 1.1; } .sm13-td b { font-size: 21px; } .sm13-td small { font: 13px var(--f-t); color: var(--grey); }
+.sm13-td.no b { color: var(--stone); } .sm13-td.pw small { color: var(--green); font-weight: 600; } .sm13-td.cash b { color: var(--ink); background: var(--yellow); padding: 0 5px; }
+/* fuel: a − / + under each plant, the cart drawn in its slots (dashed until bought) */
+.ph-resources .mine-r .po.md { height: auto; }
+.ps13 { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; height: 40px; background: var(--white); border-top: 2px solid var(--ink); }
+.ps13 button { height: 100%; font: 700 24px/1 var(--f-d); color: var(--ink); background: var(--paper2); }
+.ps13 button:not([disabled]):active { background: var(--yellow); } .ps13 button[disabled] { color: var(--stone); }
+.ps13 button:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+.ps13 b { text-align: center; font-size: 22px; }
+.po-sl i.cart13 { background: var(--white); outline: 2px dashed var(--ink); outline-offset: -2px; }
+.lr-c small { font: 600 13px var(--f-t); color: var(--grey); }
+.lr-nx13 { font: 13px var(--f-t); color: var(--grey); margin-left: 10px; white-space: nowrap; } .lr-nx13 b { color: var(--ink); font-size: 15px; }
+/* win: the end position — the winning grid stays lit, a caption names it */
+.w13-cap { position: absolute; left: 50%; bottom: 108px; transform: translateX(-50%); display: grid; justify-items: center; gap: 2px; padding: 14px 30px 16px;
+  background: var(--white); box-shadow: inset 0 -6px 0 var(--c), 0 0 0 3px var(--ink); text-align: center; pointer-events: none; }
+.w13-cap .lbl { font-size: 12px; } .w13-cap b { font-family: var(--f-d); font-size: 34px; line-height: 1.05; } .w13-cap span:last-child { font: 16px var(--f-t); color: var(--grey); }
+/* fuel market: the supply workshop. Ivory cabinet, recessed compartments with raised tokens, supply lines to your plants */
+.desk.ws13on .you { display: none; }
+.desk.ws13on .dec { overflow: auto; display: flex; flex-direction: column; }
+.ws13 { position: relative; display: grid; grid-template-columns: 228px minmax(0, 1fr); column-gap: 52px; margin-top: 10px; }
+.ws13on .ws13-col { gap: 8px; }
+.ws13-ln { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.ws13-ln path { fill: none; stroke: var(--stone); stroke-width: 2; stroke-dasharray: 4 4; }
+.ws13-ln circle { fill: var(--paper); stroke: var(--stone); stroke-width: 2; }
+.ws13-ln .live { stroke: var(--ink); stroke-width: 3; stroke-dasharray: none; } .ws13-ln circle.live { fill: var(--yellow); }
+.ws13-col { position: relative; display: flex; flex-direction: column; gap: 10px; }
+.ws13-pc { justify-content: center; }
+.ws13-r { background: var(--white); border: 2px solid var(--ink); padding: 7px 10px; display: grid; gap: 5px; }
+.ws13-r.has { box-shadow: 4px 4px 0 var(--yellow); }
+.ws13-r.off { border-color: var(--paper3); } /* round 13 (q26): nothing greyed out */
+.ws13-rh { display: flex; align-items: center; gap: 8px; } .ws13-rn { font: 700 17px var(--f-d); }
+.ws13-pr { margin-left: auto; font-size: 22px; }
+.ws13-tray { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 5px; background: var(--paper2); box-shadow: inset 0 2px 3px rgba(40, 30, 10, .22), inset 0 -1px 0 rgba(255, 255, 255, .7); }
+.ws13-tray i { height: 26px; display: grid; place-items: center; background: var(--paper); box-shadow: 0 1px 0 rgba(40, 30, 10, .25), inset 0 1px 0 rgba(255, 255, 255, .8); }
+.ws13-tray i.buy { background: var(--yellow); transform: translateY(-2px); box-shadow: 0 3px 0 rgba(40, 30, 10, .3); }
+.ws13-tray i.gone { background: none; box-shadow: none; outline: 1px dashed var(--stone); outline-offset: -3px; }
+.ws13-rf { display: flex; align-items: center; justify-content: space-between; gap: 6px; font: 13px var(--f-t); color: var(--grey); }
+.ws13-rf b { color: var(--ink); }
+.ws13-r .qty { display: flex; gap: 4px; }
+.ws13-r .qty button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ink); background: var(--white); font: 700 20px/1 var(--f-d); color: var(--ink); }
+.ws13-r .qty button[data-d="1"] { background: var(--ink); color: var(--white); }
+.ws13-r .qty button[disabled] { opacity: .3; } .ws13-r .qty button:not([disabled]):active { background: var(--yellow); color: var(--ink); }
+.ws13-r .qty button:focus-visible, .ws13-p .ps13 button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.ws13-x { font-style: italic; }
+.ws13-p { display: grid; grid-template-columns: 74px minmax(0, 1fr); background: var(--white); border: 2px solid var(--ink); }
+.ws13-p.has { box-shadow: 4px 4px 0 var(--yellow); }
+.ws13-pa { position: relative; background: var(--bg); color: var(--k); grid-row: span 2; }
+.ws13-pa .motif { position: absolute; inset: auto 0 0 auto; width: 70px; height: 70px; }
+.ws13-pa b { position: absolute; left: 6px; top: 4px; font-size: 26px; }
+.ws13-pb { padding: 8px 10px; display: grid; gap: 5px; align-content: start; }
+.ws13-pt { font: 700 16px var(--f-d); } .ws13-io { font: 13px var(--f-t); color: var(--grey); } .ws13-io b { color: var(--ink); }
+.ws13-sl { display: flex; flex-wrap: wrap; gap: 4px; }
+.ws13-sl i { width: 26px; height: 26px; display: grid; place-items: center; background: var(--paper2); box-shadow: inset 0 2px 3px rgba(40, 30, 10, .2); }
+.ws13-sl i.on { background: var(--paper); box-shadow: 0 1px 0 rgba(40, 30, 10, .25); }
+.ws13-sl i.cart { background: var(--white); box-shadow: none; outline: 2px dashed var(--ink); outline-offset: -2px; }
+.ws13-st { justify-self: start; font: 700 11px var(--f-t); letter-spacing: .06em; text-transform: uppercase; padding: 2px 6px; }
+.ws13-st.ok { background: var(--ink); color: var(--white); } .ws13-st.no { background: var(--red); color: var(--white); }
+.ws13-p .ps13 { grid-column: 2; height: 34px; }
+.ws13-f { margin-top: auto; padding-top: 10px; display: flex; gap: 22px; align-items: baseline; border-bottom: 3px solid var(--ink); padding-bottom: 6px; }
+.ws13-f > span { display: flex; gap: 8px; align-items: baseline; } .ws13-f > span:last-child { margin-left: auto; }
+.ws13-f b { font-size: 22px; } .ws13-f b.neg { color: var(--red); }
+/* statistics: the main game's figures on the Bauhaus sheet */
+.st13 { display: grid; gap: 28px; margin-top: 18px; }
+.st13 .lbl { display: block; }
+.st13-fs { display: flex; gap: 12px; align-items: end; }
+.st13-f { display: grid; gap: 4px; } .st13-f select { font: 600 16px var(--f-t); padding: 8px 32px 8px 10px; border: 2px solid var(--ink); background: var(--white); color: var(--ink); border-radius: 0; }
+.st13-f select:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.st13-n { margin-left: auto; font-size: 18px; }
+.st13-s { display: grid; gap: 14px; }
+.st13-sh { display: flex; gap: 14px; align-items: baseline; border-top: 4px solid var(--ink); padding-top: 10px; }
+.st13-sh > b { font-size: 22px; color: var(--red); } .st13-sh h3 { font: 700 26px/1.05 var(--f-d); margin: 0; } .st13-sh p { margin: 2px 0 0; color: var(--grey); }
+.st13-s h4 { margin: 10px 0 0; }
+.st13-g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .st13-g2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.st13-t { display: grid; gap: 2px; align-content: start; padding: 10px 12px; background: var(--white); border-left: 4px solid var(--ink); }
+.st13-t > b { font-size: 28px; line-height: 1.1; } .st13-t small { font-size: 13px; color: var(--grey); }
+.st13-t.good { border-left-color: var(--green); } .st13-t.bad { border-left-color: var(--red); }
+.st13 small.up { color: var(--green); } .st13 small.dn { color: var(--red); }
+.st13-rk { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--paper3); font-size: 15px; flex: none; }
+.st13-rk.w { background: var(--yellow); }
+.st13-last { display: grid; gap: 12px; padding: 16px; background: var(--white); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--c); }
+.st13-last .st13-t { background: var(--paper); }
+.st13-lh { display: flex; gap: 14px; align-items: center; } .st13-lh .st13-rk { width: 56px; height: 56px; font-size: 24px; }
+.st13-lh h3 { font: 700 34px/1 var(--f-d); margin: 0; } .st13-lh p { margin: 4px 0 0; color: var(--grey); } .st13-lh > svg, .st13-lh > span:last-child { margin-left: auto; }
+.st13-lp { display: flex; gap: 6px; align-items: center; margin: 0; flex-wrap: wrap; } .st13-lp > b { border: 2px solid var(--ink); padding: 2px 8px; font-size: 16px; }
+.st13-lp span { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; color: var(--grey); }
+.st13-rec { display: grid; grid-template-columns: 150px 1fr; gap: 20px; align-items: center; }
+.st13-rec > div { display: grid; gap: 10px; } .st13-big { margin: 0; font-size: 18px; } .st13-big b { font-size: 34px; }
+.st13-form { display: flex; gap: 6px; flex-wrap: wrap; margin: 0; }
+.st13-hs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.st13-h { display: grid; gap: 2px; padding: 12px; background: var(--white); border-top: 4px solid var(--yellow); } .st13-h b { font-size: 30px; } .st13-h small { color: var(--grey); font-size: 13px; }
+.st13-tiers { display: flex; gap: 18px; margin: 0; align-items: baseline; } .st13-tiers b { font-size: 26px; }
+.st13-as { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.st13-a { display: flex; gap: 10px; padding: 10px; background: var(--white); border: 2px solid var(--paper3); } .st13-a.l3 { border-color: var(--yellow); box-shadow: 4px 4px 0 var(--yellow); }
+.st13-a > div { display: grid; gap: 3px; flex: 1; } .st13-a small { font-size: 12px; color: var(--grey); }
+.st13-md { display: flex; gap: 3px; align-self: start; padding-top: 3px; } .st13-md i { display: block; width: 12px; height: 12px; border: 2px solid var(--ink); border-radius: 50%; } .st13-md i.on { background: var(--ink); }
+.st13-a.l3 .st13-md i.on { background: var(--yellow); }
+.st13-pg { height: 6px; background: var(--paper3); } .st13-pg em { display: block; height: 100%; background: var(--red); }
+.st13-os { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.st13-o { padding: 12px; background: var(--white); border-left: 6px solid var(--green); } .st13-o b { font-size: 30px; } .st13-o p { margin: 4px 0 0; color: var(--grey); }
+.st13-note { margin: 0; color: var(--grey); font-size: 14px; }
+.st13-tb { width: 100%; border-collapse: collapse; font-size: 15px; } .st13-tb th, .st13-tb td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--paper3); }
+.st13-tb thead th { font: 700 12px var(--f-t); letter-spacing: .06em; text-transform: uppercase; color: var(--grey); border-bottom: 2px solid var(--ink); }
+.st13-tb tbody th { font-weight: 600; white-space: nowrap; } .bh3 .st13-tb tbody th > * { display: inline-block; vertical-align: -3px; margin-right: 6px; }
+.st13-mix { display: flex; height: 22px; gap: 2px; border: 2px solid var(--ink); }
+.st13-key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; font-size: 14px; } .st13-key i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; border: 1px solid var(--ink); }
+.st13-b { display: grid; grid-template-columns: 120px 1fr 110px; gap: 10px; align-items: center; } .st13-b i { height: 12px; background: var(--paper3); } .st13-b em { display: block; height: 100%; }
+.st13-b b { text-align: right; }
+.st13-hl { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.st13-hl li { display: flex; gap: 12px; align-items: center; padding: 8px 12px; background: var(--white); } .st13-hl li > div { flex: 1; } .st13-hl p { margin: 2px 0 0; } .st13-hl small, .st13-hl li > span { color: var(--grey); font-size: 13px; }
+/* round 13 (q16): every map at once, as a grid; the chosen one is framed and described on the right */
+.su13-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+.su13-maps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.su13-maps button { display: grid; gap: 4px; justify-items: center; padding: 8px 6px 10px; border: 0; background: var(--white); color: var(--ink); cursor: pointer; font: 600 12px/1.2 var(--f-b, inherit); text-align: center; }
+.su13-maps button svg { width: 100%; height: auto; aspect-ratio: 1; display: block; }
+.su13-maps button:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+.su13-maps button[aria-checked="true"] { background: var(--yellow); box-shadow: inset 0 0 0 4px var(--ink); }
+.su13-maps button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+@media (max-width: 900px) { .su13-grid { grid-template-columns: 1fr; } .su13-maps { grid-template-columns: repeat(3, 1fr); } }
+/* round 13 (q18): a braver difficulty graphic. Full-width steps in the level colour; the chosen card floods with it */
+.su11-lv button:nth-child(1) { --lc: var(--blue); --lk: var(--white); } .su11-lv button:nth-child(2) { --lc: var(--yellow); --lk: var(--ink); } .su11-lv button:nth-child(3) { --lc: var(--red); --lk: var(--white); }
+.su11-lv .su12-g { width: 100%; height: 150px; }
+.su11-lv .su12-g rect.on { fill: var(--lc); }
+.su11-lv button[aria-checked="true"] { background: var(--lc); color: var(--lk); box-shadow: inset 0 0 0 4px var(--ink); }
+.su11-lv button[aria-checked="true"] .su12-g rect { fill: color-mix(in srgb, var(--lk) 25%, transparent); } .su11-lv button[aria-checked="true"] .su12-g rect.on { fill: var(--lk); }
+.su11-lv button[aria-checked="true"] em, .su11-lv button[aria-checked="true"] small { color: var(--lk); border-top-color: currentColor; }
+.mk13-open { position: absolute; left: 50%; top: 50%; z-index: 5; pointer-events: none; padding: 14px 30px; background: var(--red); color: var(--white); box-shadow: 0 6px 0 var(--ink); white-space: nowrap; }
+.mk13-open b { font: 700 44px/1 var(--f-d); text-transform: uppercase; letter-spacing: .04em; }

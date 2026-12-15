@@ -1,0 +1,221 @@
+/* GM2 Bauhaus round 14 — feedback round: transitions, readable markers, bigger fuel, power lines, a calmer desk. */
+/* order strip: you always carry a small "You" flag; a company that dropped out of the running auction is greyed */
+.bh4 .order li { position: relative; }
+.order .pl-you { position: absolute; top: 0; left: 0; z-index: 2; background: var(--ink, #161616); color: var(--white, #fff); font: 700 10px/1 Barlow, system-ui; letter-spacing: .12em; text-transform: uppercase; padding: 3px 6px 2px; }
+.order li.out14 .pl { filter: grayscale(1); opacity: .42; }
+.order li.out14 .pl::after { content: 'Out'; position: absolute; right: 6px; bottom: 6px; font: 700 10px/1 Barlow, system-ui; letter-spacing: .12em; text-transform: uppercase; color: var(--ink, #161616); }
+
+/* auction: every card the same width (selection is a lift and a red frame, not a wider column) */
+.screen .mk-now { transition: none; align-items: stretch; }
+.screen .mk .po.md, .screen .mk.sel .po.md { height: 150px; }
+.screen .mk.sel { transform: translateY(-6px); box-shadow: 0 0 0 4px var(--red), 0 8px 0 var(--ink); }
+.screen .mk { min-width: 0; }
+/* the bid banner: one compact row. Plant and leader on the left; on the right one ink unit: − [your bid] + +5 */
+.screen .bid9, .screen .bid9.live { display: flex !important; align-items: center; gap: 12px; height: 72px; padding: 0 8px 0 20px; background: var(--white); color: var(--ink); box-shadow: inset 8px 0 0 var(--red), inset 0 0 0 2px var(--ink); animation: none; }
+.screen .bid9.lead { background: var(--white); box-shadow: inset 8px 0 0 var(--yellow), inset 0 0 0 2px var(--ink); animation: none; }
+.screen .bid9 .b9-l { flex: 1; min-width: 0; height: auto; }
+.screen .bid9 .b6-pl { width: 48px; height: 48px; font-size: 22px; }
+.screen .bid9 .b9-who b.num { font-size: 24px; }
+.screen .bid9 .b14-w { display: flex !important; align-items: stretch; gap: 0; height: 56px; padding: 0 !important; background: var(--ink) !important; color: var(--white); box-shadow: none !important; }
+.screen .bid9.lead .b14-w { background: var(--red) !important; }
+.screen .bid9 .b14-v { display: grid; align-content: center; justify-items: center; padding: 0 12px; }
+.screen .bid9 .b14-v .lbl { font-size: 10px; line-height: 1; opacity: .7; color: inherit; }
+.screen .bid9 .b14-w .bid-v { width: 96px; height: 36px; line-height: 36px; font-size: 34px; background: none; box-shadow: none; color: var(--yellow); }
+.screen .bid9 .b14-w:not(.mine) .bid-v { color: var(--white); }
+.screen .bid9 .b14-w .b-st { width: 46px; height: 56px; background: none !important; color: var(--white) !important; box-shadow: inset 1px 0 0 rgba(255,255,255,.18); font-size: 26px; }
+.screen .bid9 .b14-w .b-st:first-child { box-shadow: inset -1px 0 0 rgba(255,255,255,.18); }
+.screen .bid9 .b14-w .b-st.five { width: 50px; background: var(--yellow) !important; color: var(--ink) !important; font-size: 17px; box-shadow: none; }
+.screen .bid9 .b14-w .b-st:active { background: var(--yellow) !important; color: var(--ink) !important; }
+/* discard: the plant to give up is marked, confirm below */
+.dsc-b { position: relative; } .dsc-b.on14 .po { box-shadow: inset 0 0 0 6px var(--red); filter: grayscale(.6); }
+.dsc14 { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%) rotate(-6deg); background: var(--red); color: var(--white); font: 700 18px/1 var(--f-d); text-transform: uppercase; padding: 8px 12px; box-shadow: 0 4px 0 var(--ink); pointer-events: none; }
+/* the market-open stamp: bigger and heavier */
+.mk13-open { padding: 22px 44px; box-shadow: 0 0 0 6px var(--white), 0 0 0 10px var(--ink), 0 14px 0 6px var(--ink); }
+.mk13-open b { font-size: 72px; letter-spacing: .02em; }
+.screen .mk .po { overflow: hidden; width: 100%; box-sizing: border-box; }
+.screen .mk .po-foot { gap: 2px; padding-left: 6px; padding-right: 6px; }
+.screen .mk .po-foot .fuel, .screen .mk .po-foot svg { max-width: 18px; max-height: 18px; }
+.screen .mk .po-foot b.num { font-size: 22px; }
+.screen .bid9 .b14-k .b-st { width: auto; min-width: 0; }
+.mk13-open b { font-size: 60px; }
+
+/* Resources: the desk widens to 940 and the map slides nearly out; the order of play stands as a column at the right edge */
+.screen.ph-resources .stage { overflow: hidden; grid-template-rows: auto minmax(0, 1fr); }
+.screen.ph-resources .order { flex-direction: column; align-items: stretch; padding: 12px 10px 0; gap: 8px; }
+.screen.ph-resources .order li, .screen.ph-resources .order li.act { flex: none; }
+.screen.ph-resources .world { width: 560px; opacity: .9; }
+.ph-resources .dec { display: grid !important; grid-template-columns: minmax(0, 1fr) 270px; column-gap: 18px; align-items: start; overflow: auto; }
+.r14-main { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+/* rival columns: bigger, plainer, readable while you watch */
+.rs14.rv-strip { position: static; display: flex; flex-direction: column; gap: 10px; width: auto; transform: none; background: none; padding: 0; box-shadow: none; }
+.rs14 .rs6-c { background: var(--white); border: 2px solid var(--paper3); padding: 10px; }
+.rs14 .rs6-c.now { border-color: var(--ink); box-shadow: 6px 6px 0 var(--c); }
+.rs14 .rs6-c.done { opacity: .75; }
+.rs14 .rs6-h b { font-size: 17px; }
+.rs14 .rs6-b span { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; font-size: 18px; }
+/* the market while a rival buys: full width, big units */
+.ph-resources .lad10 .lr-l i { width: 30px; height: 30px; }
+.ph-resources .lad10 .lr-h { font-size: 16px; }
+.ph-resources .lad10 .lr { padding: 10px 12px; }
+/* your shop: wider fuel compartments with large units; a price step starts with a tick and its price */
+.ph-resources .ws13 { grid-template-columns: 330px minmax(0, 1fr); }
+.ph-resources .ws13-tray { grid-template-columns: repeat(9, 1fr); padding-top: 16px; }
+.ph-resources .ws13-tray i { position: relative; height: 34px; }
+.ph-resources .ws13-tray i.np14 { box-shadow: -3px 0 0 var(--ink), 0 1px 0 rgba(40, 30, 10, .25); }
+.ph-resources .ws13-tray i.np14:first-child { box-shadow: 0 1px 0 rgba(40, 30, 10, .25); }
+.ph-resources .ws13-tray i small { position: absolute; top: -15px; left: 0; font: 700 11px/1 var(--f-t); color: var(--ink); white-space: nowrap; }
+.ph-resources .ws13-sl i { width: 28px; height: 28px; }
+.sm13-f { font-size: 18px; gap: 5px; }
+
+/* Build: chosen cities (several at once) */
+.op.sel14 { background: var(--ink); color: var(--white); box-shadow: inset 6px 0 0 var(--yellow); }
+.op.sel14 .op-d { color: rgba(255,255,255,.7); }
+.op.sel14 .op-i { background: var(--yellow); color: var(--ink); border-color: var(--yellow); }
+.op.sel14 .op-c { color: var(--yellow); }
+.s2n14 { margin: 0 0 10px; padding: 10px 12px; background: var(--yellow); color: var(--ink); font-size: 13px; line-height: 1.4; box-shadow: inset 4px 0 0 var(--ink); }
+/* the chosen city's label: an ink plate with a pointer onto the city and the price in red */
+.nm7.opt.foc { outline: none; padding: 6px 6px 6px 12px; font-family: var(--f-d); font-size: 17px; background: var(--ink); color: var(--white); box-shadow: 6px 6px 0 var(--yellow); z-index: 3; }
+.nm7.opt.foc > .num { background: var(--red); font-size: 16px; padding: 3px 8px; }
+.nm7.opt.foc::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 0; height: 0; margin-left: -8px; border: 8px solid transparent; border-bottom: 0; border-top-color: var(--ink); }
+
+/* Power: a plant charges up. The bar sweeps across the banner; a switched-on plant keeps a full yellow bar at its foot */
+.pw-r { position: relative; overflow: hidden; }
+.pw-r .chg14 { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background: repeating-linear-gradient(90deg, rgba(242,181,48,.55) 0 18px, rgba(242,181,48,.35) 18px 22px); transform-origin: left; pointer-events: none; mix-blend-mode: multiply; }
+.pw-r.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: var(--yellow); box-shadow: inset 0 2px 0 var(--ink); }
+.pw-r:not(.on) { filter: grayscale(.85); opacity: .7; }
+.pw-r:not(.on):hover { opacity: .9; }
+
+/* the winning poster, shown before it is saved */
+.pv14 { position: absolute; inset: 0; z-index: 40; display: grid; grid-template-rows: 26px minmax(0, 1fr) auto; justify-items: center; padding: 26px 0 22px; gap: 0; }
+.pv14-slot { width: 520px; height: 14px; background: #000; box-shadow: 0 3px 0 var(--red); align-self: end; }
+.pv14-sheet { height: 100%; aspect-ratio: 3 / 4; margin-top: -4px; background: var(--white); box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); transform-origin: top; }
+.pv14-sheet svg { width: 100%; height: 100%; display: block; }
+.pv14-b { display: flex; gap: 12px; margin-top: 16px; }
+.pv14-b .btn { min-width: 180px; }
+/* round 14: every button presses like a printed block: its hard shadow collapses as it goes down */
+.bh7 button { transition: transform 120ms cubic-bezier(.2,0,0,1), box-shadow 120ms cubic-bezier(.2,0,0,1); }
+.bh7 button:not(:disabled):active { transform: translate(2px, 3px); }
+.bh7 .commit .go:not(:disabled), .bh7 .btn.go:not(:disabled) { box-shadow: 4px 5px 0 var(--ink); }
+.bh7 .commit .go:not(:disabled):active, .bh7 .btn.go:not(:disabled):active { box-shadow: 0 0 0 var(--ink); transform: translate(4px, 5px); }
+.tap14 { position: fixed; z-index: 9999; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 3px solid var(--ink); pointer-events: none; }
+
+/* ---------- round 14 setup: bigger map cards, side panel with the map large and its special rules ---------- */
+.su13-grid { grid-template-columns: minmax(0, 1fr) 250px; }
+.su13-maps { grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.su13-maps button { padding: 8px 6px 10px; font-size: 13px; transition: transform .18s cubic-bezier(.2,0,0,1), box-shadow .18s; }
+.su13-maps button:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 2px var(--ink), 0 6px 0 var(--ink); }
+.mp14-n { font: 500 11px/1.2 var(--f-b, inherit); color: var(--ink3, #6b675e); }
+.su13-maps button[aria-checked="true"] .mp14-n { color: var(--ink); }
+.mp14 { position: absolute; inset: 0; z-index: 12; display: grid; justify-items: end; }
+.mp14-bg { position: absolute; inset: 0; background: rgba(22,22,24,.55); }
+.mp14-p { position: relative; width: min(760px, 92%); height: 100%; overflow: auto; background: var(--paper); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr auto; gap: 18px 26px; padding: 30px 32px 0; box-shadow: -10px 0 0 var(--ink); }
+.mp14-p::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: linear-gradient(var(--red) 0 33%, var(--yellow) 0 66%, var(--blue) 0); }
+.mp14 .mp14-x { position: absolute; top: 12px; right: 14px; width: 44px; height: 44px; border: 0; background: var(--ink); color: var(--paper); font-size: 26px; cursor: pointer; z-index: 1; }
+.mp14-map { grid-column: 1 / -1; background: var(--white); display: grid; place-items: center; padding: 14px; }
+.mp14-map svg { width: 100%; max-height: 42vh; height: auto; display: block; transform-origin: 50% 60%; }
+.mp14-t { grid-column: 1 / -1; display: grid; gap: 8px; }
+.mp14-t h2 { margin: 0; font: 800 clamp(34px, 4.4vw, 56px)/.95 var(--f-d); letter-spacing: -.02em; }
+.mp14-t p { margin: 0; font-size: 16px; } .mp14-t p b { font-size: 19px; }
+.mp14-r { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; align-content: start; }
+.mp14-r li { display: grid; grid-template-columns: 64px 1fr; gap: 14px; padding: 16px 18px 16px 0; background: var(--white); box-shadow: inset 0 -4px 0 var(--ink); }
+.mp14-r li:nth-child(3n+1) .mp14-ic { background: var(--red); color: var(--paper); }
+.mp14-r li:nth-child(3n+2) .mp14-ic { background: var(--yellow); color: var(--ink); }
+.mp14-r li:nth-child(3n) .mp14-ic { background: var(--blue); color: var(--paper); }
+.mp14-r li.std .mp14-ic { background: var(--paper3, #D3CEC2); color: var(--ink); }
+.mp14-ic { display: grid; place-items: center; align-self: stretch; margin: -16px 0; }
+.mp14-r b { display: block; font: 800 19px/1.15 var(--f-d); margin: 4px 0 6px; }
+.mp14-r p { margin: 0 0 6px; font-size: 15px; line-height: 1.45; max-width: 60ch; }
+.mp14 .mp14-b { background: var(--white); box-shadow: inset 0 0 0 2px var(--ink); padding: 0 22px; }
+.mp14-f { grid-column: 1 / -1; position: sticky; bottom: 0; display: flex; gap: 10px; justify-content: flex-end; padding: 16px 0 20px; background: linear-gradient(transparent, var(--paper) 30%); }
+@media (max-width: 700px) { .mp14-p { width: 100%; padding: 22px 16px 0; } .su13-maps { grid-template-columns: repeat(3, 1fr); } }
+.mp14-r .pkd-why b { display: inline; font: 700 15px/1.45 var(--f-b, inherit); margin: 0; }
+.mp14-map svg { max-height: 34vh; }
+.su13-grid .su11-mn { font-size: clamp(28px, 3.4vw, 50px); line-height: 1; overflow-wrap: anywhere; hyphens: auto; }
+.su13-grid .su11-rk { min-width: 0; }
+/* round 14 (q12): difficulty as three Bauhaus forms: circle, square, triangle; the chosen one turns and lands */
+.su11-lv button { position: relative; overflow: hidden; }
+.su14-lv { width: 96px; height: 96px; display: block; margin: 0 0 6px; transition: transform .35s cubic-bezier(.2,0,0,1); }
+.su14-lv > * { fill: var(--blue); } .su11-lv button:nth-child(2) .su14-lv > * { fill: var(--yellow); } .su11-lv button:nth-child(3) .su14-lv > * { fill: var(--red); }
+.su14-lv .k { fill: var(--ink) !important; transition: transform .45s cubic-bezier(.2,0,0,1); transform-origin: 60px 60px; }
+.su11-lv button:hover .su14-lv { transform: rotate(-8deg) scale(1.06); }
+.su11-lv button[aria-checked="true"] .su14-lv { transform: scale(1.12); }
+.su11-lv button[aria-checked="true"] .su14-lv .k { transform: rotate(90deg) scale(1.3); }
+.su11-lv button[aria-checked="true"] .su14-lv circle.k { transform: scale(2.2); }
+@media (prefers-reduced-motion: reduce) { .su14-lv, .su14-lv .k { transition: none; } }
+.su14-lv { width: 120px; height: 120px; }
+.su11-lv button[aria-checked="true"] .su14-lv > *:not(.k) { fill: var(--paper); }
+.su11-lv button[aria-checked="true"] .su14-lv path.k { transform: translateY(-6px) scale(1.5); }
+/* round 14: rival personalities: one Bauhaus glyph each (Baulöwe square, Sparfuchs circle, Ökostromer triangle, Blockierer bar) */
+.ps14 { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: center; margin-top: 6px; font: 700 14px/1.2 var(--f-d); }
+.ps14 small { grid-column: 2; font: 500 12px/1.3 var(--f-b, inherit); color: var(--ink3, #6b675e); }
+.ps14 i, .ps14g { width: 16px; height: 16px; display: inline-block; grid-row: span 2; }
+.ps14g { position: absolute; left: 2px; bottom: 2px; width: 12px; height: 12px; box-shadow: 0 0 0 2px var(--paper); pointer-events: none; }
+.pl { position: relative; }
+.ps-builder i, .ps14g.ps-builder { background: var(--red); }
+.ps-hoarder i, .ps14g.ps-hoarder { background: var(--yellow); border-radius: 50%; }
+.ps-eco i, .ps14g.ps-eco { background: #3E8E5A; clip-path: polygon(50% 0, 100% 100%, 0 100%); box-shadow: none; }
+.ps-blocker i, .ps14g.ps-blocker { background: var(--ink); height: 7px; align-self: center; }
+.ps14m { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; font: 600 13px/1 var(--f-b, inherit); opacity: .85; }
+.ps14m i { width: 11px; height: 11px; display: inline-block; outline: 2px solid currentColor; outline-offset: 1px; }
+.mr-nm .ps14m { font: 600 13px/1 var(--f-b, sans-serif); letter-spacing: 0; text-transform: none; }
+/* round 14: the bid keys must never be cut off: in the auction the desk is a column where only the future row gives way */
+.screen.ph-auction .dec { display: flex; flex-direction: column; }
+.screen.ph-auction .dec > * { flex-shrink: 0; }
+.screen.ph-auction .dec > .mk-fut { flex-shrink: 1; min-height: 0; overflow: hidden; }
+
+/* round poster (round 14, "too much red"): a Bauhaus composition instead of one red disc. The ground is an ink
+   quarter disc; blue, yellow and one thin red line are set against it; each round turns the composition a little. */
+.mr14 { position: absolute; left: 0; top: 0; bottom: 0; width: 600px; overflow: hidden; pointer-events: none; }
+.mr14 i { position: absolute; display: block; }
+.m-round .mr-circle { left: -230px; bottom: -260px; width: 820px; height: 820px; border-radius: 50%; background: var(--ink); }
+.mr14 .c-y { left: calc(250px + var(--k) * 18px); top: 56px; width: 180px; height: 180px; border-radius: 50%; background: var(--yellow); mix-blend-mode: multiply; }
+.mr14 .c-b { left: 56px; top: calc(60px + var(--k) * 10px); width: 150px; height: 150px; background: var(--blue); rotate: calc(var(--k) * 15deg); }
+.mr14 .c-l { left: -40px; top: 300px; width: 760px; height: 10px; background: var(--red); rotate: calc(-24deg + var(--k) * 4deg); transform-origin: 0 50%; }
+.mr14 .c-r { left: 250px; top: 214px; width: 120px; height: 120px; border-radius: 50%; box-shadow: inset 0 0 0 6px var(--ink); }
+.mr14 .c-d { left: 430px; top: 300px; width: 0; height: 0; border-left: 46px solid transparent; border-right: 46px solid transparent; border-bottom: 80px solid var(--yellow); }
+.m-round .mr10-in { z-index: 2; }
+.m-round .mr10-k { color: var(--yellow); }
+.m-round .mr11-st .mr10-sb i.on { background: var(--yellow); }
+.m-round .mr10-ph li.now { background: var(--white); box-shadow: inset 0 0 0 3px var(--ink), inset 0 -8px 0 var(--yellow); }
+.m-round .mr-go { background: var(--ink) !important; box-shadow: 6px 6px 0 var(--yellow); }
+.m-round .mr-go:active { box-shadow: 3px 3px 0 var(--yellow); }
+.m-round .mr-go .g-tm { background: var(--yellow); }
+
+/* power: Power all, one quiet ink bar under the plants */
+.screen .pw14-all { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 8px; height: 56px; padding: 0 18px 0 26px; background: var(--ink) !important; color: var(--white) !important; font-family: var(--f-d) !important; font-size: 22px !important; font-weight: 700; box-shadow: inset 8px 0 0 var(--yellow); text-align: left; cursor: pointer; }
+.screen .pw14-all span { font: 500 14px/1 var(--f-t, inherit); opacity: .7; }
+.screen .pw14-all:disabled { opacity: .5; }
+
+/* resources: your cash beside the fuel offer, and what is left after the cart (round 14: "need to see my total cash here") */
+.rf14-cash { display: grid; align-content: center; min-width: 118px; padding: 0 14px; background: var(--yellow); color: var(--ink); line-height: 1.05; }
+.rf14-cash .lbl { font-size: 11px; color: var(--ink); opacity: .75; }
+.rf14-cash b { font-size: 28px; }
+.rf14-cash small { font-size: 12px; font-weight: 600; }
+.rf14-cash.over { background: var(--red); color: var(--white); } .rf14-cash.over .lbl { color: var(--white); }
+
+/* round 14, from the user's animation reference: the tile cascade over the bid banner and the quarter-pie reveal of the gate text */
+.screen .bid9 { position: relative; }
+.cas14 { position: absolute; inset: 0; z-index: 5; display: grid; grid-template-columns: repeat(8, 1fr); pointer-events: none; }
+.cas14 span { display: grid; place-items: center; background: var(--t); overflow: hidden; }
+.cas14 i { display: block; width: 70%; aspect-ratio: 1; background: var(--paper); }
+.cas14 i.c { border-radius: 50%; } .cas14 i.h { border-radius: 100% 100% 0 0; height: 35%; aspect-ratio: auto; } .cas14 i.q { border-radius: 100% 0 0 0; }
+.cas14 i.d { rotate: 45deg; width: 50%; } .cas14 i.s { width: 44%; } .cas14 i.r { rotate: 180deg; }
+@property --pie { syntax: '<angle>'; inherits: false; initial-value: 90deg; }
+.gate7 .g-t.pie14 { -webkit-mask: conic-gradient(from 90deg at 0 0, #000 var(--pie), transparent 0); mask: conic-gradient(from 90deg at 0 0, #000 var(--pie), transparent 0); }
+
+/* power: an idle plant already shows what it could power, quiet in outline until it is switched on */
+.pw-r .pw-c.can14 { color: transparent; -webkit-text-stroke: 1.5px var(--ink2); } .pw-r .pw-c.can14 .city-ic { opacity: .35; }
+
+/* connection costs (q06): the shape is the price class. Cheap: a paper circle; middle: a paper square; dear: an ink square */
+.tag.cost12 { width: 24px; height: 24px; margin: -12px 0 0 -12px; box-shadow: 0 0 0 2px var(--ink); background: var(--paper); }
+.tag.cost12 .num { font-size: 12px; color: var(--ink); }
+.tag.cost12.mid14 { border-radius: 0; rotate: 45deg; }
+.tag.cost12.mid14 .num { rotate: -45deg; }
+.tag.cost12.hi14 { border-radius: 0; background: var(--ink); box-shadow: 3px 3px 0 var(--red); }
+.tag.cost12.hi14 .num { color: var(--white); }
+/* city prices on the build map (q06): affordable ones are yellow plates with an ink shadow; ones out of budget are
+   flat paper with an ink outline and a struck price, not a washed-out grey box */
+.nm7.opt:not(.foc) { background: var(--yellow); box-shadow: 3px 3px 0 var(--ink); }
+.nm7.opt:not(.foc) > .num { background: none; color: var(--ink); font-size: 15px; }
+.nm7.opt.no { opacity: 1; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--ink2); }
+.nm7.opt.no > .num { background: none; color: var(--ink2); font-size: 12px; text-decoration: line-through; }

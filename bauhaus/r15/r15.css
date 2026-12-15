@@ -1,0 +1,216 @@
+/* setup, map grid (review q07): the side column is gone, so five tiles take the full width and each map nearly fills its tile */
+.su13-grid { grid-template-columns: minmax(0, 1fr); }
+.su13-grid .su11-mt { display: none; }
+.su13-maps { gap: 8px; }
+.su13-maps button { padding: 6px 6px 10px; }
+.su13-maps button svg { aspect-ratio: auto; width: 100%; height: 100px; } /* the stage is a fixed 1180×820 frame, so a fixed height fits three rows */
+.su13-maps { grid-template-columns: repeat(7, minmax(0, 1fr)); } /* round 15 (user, "overlapping"): 19 maps make a fourth row under the Back / Next bar; seven columns keep them to three rows */
+.su13-maps button { overflow-wrap: anywhere; }
+/* map panel (review q08): no white banner. The map fills the left half on a yellow disc; name, regions and rules stand to its right */
+.mp14-p { width: min(1100px, 96%); grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 18px 28px; padding: 28px 30px 0 40px; }
+.mp14-map { grid-column: 1; grid-row: 1 / -1; position: sticky; top: 0; align-self: start; height: calc(100% - 0px); min-height: min(720px, 86vh); padding: 0; background: radial-gradient(circle at 54% 48%, var(--yellow) 0 38%, transparent 38.3%); }
+.mp14-map svg { max-height: 82vh; width: 100%; }
+.mp14-t { grid-column: 2; padding-top: 30px; }
+.mp14-t h2 { font-size: clamp(40px, 5vw, 72px); }
+.mp14-r { grid-column: 2; grid-template-columns: minmax(0, 1fr); }
+.mp14-f { grid-column: 2; }
+@media (max-width: 900px) { .mp14-p { grid-template-columns: minmax(0, 1fr); padding-left: 22px; } .mp14-map, .mp14-t, .mp14-r, .mp14-f { grid-column: 1; grid-row: auto; } .mp14-map { position: static; min-height: 0; } .mp14-map svg { max-height: 44vh; } }
+/* fuel phase (review q16): the desk has the whole screen. The stage (turn order and map) waits off the right edge and
+   slides in over the desk from "Show map"; the rivals' plants get the room the map had */
+.screen.ph-resources .stage { position: absolute; top: 96px; right: 0; bottom: 0; width: 600px; z-index: 6; background: var(--st); box-shadow: -10px 0 0 var(--ink); transform: translateX(calc(100% + 12px)); transition: transform .5s cubic-bezier(.2, 0, 0, 1); }
+.screen.ph-resources.map15 .stage { transform: none; }
+.screen.ph-resources .stage .world { width: 600px; opacity: 1; }
+.screen.ph-resources .stage .order { flex-direction: row; padding: 10px; gap: 6px; }
+.screen.ph-resources .stage .order li { flex: 1 1 0; min-width: 0; }
+.screen.ph-resources .d-head { padding-right: 216px; } /* GM-33: the map key ends the phase rail, clear of the rivals; the map opens below it */
+.ph-resources .dec { grid-template-columns: minmax(0, 1fr) 380px; }
+.map15b { display: none; }
+.screen.ph-resources .map15b { display: flex; position: absolute; right: 22px; top: 18px; z-index: 7; width: 208px; height: 64px; padding: 0 14px; border: 0; align-items: center; gap: 10px; background: var(--ink); color: var(--white); cursor: pointer; }
+.screen.ph-resources .map15b span { white-space: nowrap; font: 700 16px/1 var(--f-d); letter-spacing: .02em; }
+.screen.ph-resources .map15b i { flex: none; width: 16px; height: 16px; border-radius: 50%; background: var(--yellow); }
+.screen.ph-resources .map15b:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .screen.ph-resources .stage { transition: none; } }
+/* build (review q18): with cities chosen, the total stands as a red plate at the end of the budget bar */
+.budget { align-items: center; }
+.budget .tot15 { margin-left: auto; display: grid; justify-items: end; gap: 2px; margin-block: -8px; margin-right: -12px; padding: 6px 14px; background: var(--red); color: var(--white); }
+.budget .tot15 small { font: 600 12px/1 var(--f-t); opacity: .9; }
+.budget .tot15 b { font-size: 30px; line-height: 1; }
+
+/* round 15: all 19 boards are playable; a board's own rules are named but not yet enforced */
+.mp15-note { grid-column: 2; margin: 0; padding: 10px 14px; background: var(--yellow); color: var(--ink); font-size: 14px; line-height: 1.35; }
+
+/* round 15 (review: "too busy", "the number repeats the sentence", "Idle is not symmetrical", "Power all need not be a banner"):
+   each plant is one row with a fixed grid: poster, fuel, and a round switch that holds the city count.
+   Off: an ink ring. On: a filled yellow disc. Power all is the master switch at the foot of that same column. */
+.screen .pw { gap: 8px; }
+.screen .pw-r { grid-template-columns: 96px minmax(0, 1fr) 64px !important; gap: 16px; padding: 0 16px 0 0; min-height: 76px; background: var(--paper2); box-shadow: none; opacity: 1; filter: none; }
+.screen .pw-r.on { background: var(--white); box-shadow: inset 0 0 0 3px var(--ink); }
+.screen .pw-r::after, .screen .pw-r.on::after { display: none; }
+.screen .pw-r:not(.on) .po { filter: grayscale(.9); opacity: .55; }
+.screen .pw-r .pw-st { justify-content: flex-start; }
+.screen .pw-r:not(.on) .pw-st { opacity: .5; }
+.pw15-sw { width: 56px; height: 56px; justify-self: end; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 3px var(--ink); transition: background .25s, box-shadow .25s; }
+.pw15-sw b { font: 700 26px/1 var(--f-d); color: var(--ink); }
+.pw-r.on .pw15-sw { background: var(--yellow); box-shadow: inset 0 0 0 3px var(--ink), 0 0 0 5px var(--yellow); }
+.pw-r:not(.on):hover .pw15-sw { background: var(--white); }
+.pw15-foot { display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin-top: 14px; padding-right: 12px; }
+.pw15-foot > span { font: 700 15px/1 var(--f-d); color: var(--ink2); }
+.screen .pw15-foot .pw14-all { all: unset; box-sizing: border-box; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); cursor: pointer; box-shadow: 4px 4px 0 var(--yellow); }
+.screen .pw15-foot .pw14-all svg { width: 28px; height: 28px; fill: var(--yellow); }
+.screen .pw15-foot .pw14-all:hover { box-shadow: 6px 6px 0 var(--yellow); }
+.screen .pw15-foot .pw14-all:active { box-shadow: 2px 2px 0 var(--yellow); transform: translate(2px, 2px); }
+.screen .pw15-foot .pw14-all:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.screen .pw15-foot .pw14-all:disabled { opacity: .4; cursor: default; }
+
+/* round 15: the city meter replaces the squeezed income track */
+.screen .pay.pw15-m { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: row; align-items: stretch; gap: 0; margin-top: auto; background: var(--ink); color: var(--white); }
+.pw15-h { display: flex; flex-wrap: wrap; align-content: center; gap: 5px; padding: 14px 16px; }
+.screen .pw15-m .pc { width: 30px; height: 30px; padding: 0; display: grid; place-items: center; background: transparent; box-shadow: inset 0 0 0 2px #5a5853; }
+.screen .pw15-m .pc { color: #7d7972; } .screen .pw15-m .pc .city-ic { margin: 0; font-size: 18px; }
+.screen .pw15-m .pc.tgt { background: rgba(241,190,0,.22); box-shadow: inset 0 0 0 2px var(--yellow); }
+.screen .pw15-m .pc.tgt { color: var(--yellow); }
+.screen .pw15-m .pc.cur { background: var(--yellow); box-shadow: none; }
+.screen .pw15-m .pc.cur { color: var(--ink); }
+.screen .pw15-m .pc.sp { box-shadow: none; background: repeating-linear-gradient(135deg, transparent 0 4px, rgba(241,190,0,.4) 4px 6px); }
+.pw15-i { display: grid; align-content: center; justify-items: end; gap: 4px; min-width: 150px; padding: 12px 18px; background: var(--yellow); color: var(--ink); }
+.pw15-i .lbl { font: 600 12px/1.2 var(--f-t, inherit); color: var(--ink); opacity: .8; text-align: right; }
+.pw15-i b { font-size: 46px; line-height: .95; }
+.screen .pw-st em { font: italic 500 13px/1 var(--f-t, inherit); color: var(--grey); align-self: center; }
+.screen .pw-st i.need { background: transparent; box-shadow: inset 0 0 0 1.5px var(--paper3); opacity: .55; }
+
+/* round 15 (review: "geometric is too artsy and arbitrary"): the round poster keeps only the ink disc, the number and the stage */
+.mr14 i:not(.mr-circle) { display: none; }
+
+/* round 15, fuel: no − / + on the market tiles (you buy under each plant); the rival ladder's units shrink to their column;
+   your cash closes the rival column */
+.ph-resources .ws13-rf .qty { display: none; }
+.ph-resources .lad10 .lc > div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; width: 100%; }
+.ph-resources .lad10 .lr-l i { width: auto; min-width: 0; height: 28px; }
+.ph-resources .lad10 .lr-l i svg, .ph-resources .lad10 .lr-l i .fuel { max-width: 100%; }
+.rs14 .rf14-cash { position: sticky; bottom: 0; display: flex; align-items: baseline; gap: 10px; min-height: 64px; padding: 10px 14px; flex-wrap: wrap; }
+.rs14 .rf14-cash b { font-size: 34px; }
+.ph-resources .rs14.rv-strip { gap: 6px; } .ph-resources .rs14 .rs6-c { padding: 8px 10px; }
+
+/* round 15 (user): in stage 3 six plants are on sale and the bid banner was pushed out of view. The market rows give way
+   to the banner: with five or more plants the cards are shorter. */
+.screen.ph-auction .dec > .mk-now:has(.mk:nth-child(5)) .mk .po.md { height: 118px; } .screen.ph-auction .dec > .mk-now:has(.mk:nth-child(5)) .mk.sel .po.md { height: 140px; }
+
+/* round 15 (user, "fix overlap"): on the narrow desk a long Continue label squeezed the done line under it. The done line
+   keeps one line; the button takes the rest and names only what comes next ("Round 10", "Final count"). */
+.commit.endc { grid-template-columns: auto minmax(0, 1fr); }
+.commit.endc .endph b { white-space: nowrap; font-size: 18px; }
+.commit.endc .endph-go { min-width: 0; } .commit.endc .endph-go span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* round 15, second pass: the cash-out track is the income table as a staircase. Each step's height is what that many
+   powered cities pay; the step you reach is yellow, the steps before it fill in as you switch plants on. */
+.screen .pay.pw16 { grid-template-columns: minmax(0, 1fr) auto; min-height: 132px; }
+.pw16 .pw15-h { flex-wrap: nowrap; align-items: flex-end; align-content: stretch; gap: 3px; padding: 26px 14px 12px; min-width: 0; }
+.screen .pw16 .pc, .pw16 .pc0 { position: relative; flex: 1 1 0; min-width: 0; max-width: 40px; width: auto; height: var(--h); min-height: 22px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 0 5px; background: #2e2d2a; box-shadow: inset 0 3px 0 #5a5853; color: #8d8981; transition: height .3s; }
+.pw16 .pc0 { max-width: 16px; background: #24231f; box-shadow: inset 0 3px 0 #403f3a; }
+.pw16 .pc em, .pw16 .pc0 em { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -3px); font: 600 10px/1 var(--f-m, monospace); font-style: normal; color: #8d8981; white-space: nowrap; }
+.pw16 .pc0 em { display: none; }
+.pw16 .many .pc em { display: none; } .pw16 .many .pc.tgt:last-of-type em, .pw16 .many .pc.cur em { display: block; }
+.screen .pw16 .pc .city-ic { font-size: 15px; margin: 0; }
+.screen .pw16 .pc.tgt { background: rgba(241,190,0,.28); box-shadow: inset 0 3px 0 var(--yellow); color: var(--yellow); }
+.screen .pw16 .pc.tgt em { color: var(--yellow); }
+.screen .pw16 .pc.cur { background: var(--yellow); box-shadow: inset 0 3px 0 var(--white); color: var(--ink); }
+.screen .pw16 .pc.cur em { color: var(--yellow); }
+.screen .pw16 .pc.sp { background: repeating-linear-gradient(135deg, transparent 0 4px, rgba(241,190,0,.28) 4px 6px); box-shadow: inset 0 0 0 1px rgba(241,190,0,.35); }
+.screen .pw16 .pc.sp em { color: #6a675f; }
+/* the highest step you reach carries the red cap, the one thing the eye lands on */
+.screen .pw16 .pc.tgt:not(:has(+ .pc.tgt)) { background: var(--yellow); color: var(--ink); box-shadow: inset 0 6px 0 var(--red); }
+.screen .pw16 .pc.tgt:not(:has(+ .pc.tgt)) em { font-size: 13px; font-weight: 700; color: var(--white); }
+.pw16 .pw15-i { min-width: 140px; }
+.pw16 .pw15-i b { font-size: 52px; }
+
+/* round 15, second pass: the power plate over the map */
+.tally.t16 { right: 28px; bottom: 28px; min-width: 330px; padding: 22px 30px 20px 30px; overflow: hidden; background: var(--ink); color: var(--white); box-shadow: 10px 10px 0 var(--yellow); animation: none; isolation: isolate; }
+.t16 .t16-sun { position: absolute; z-index: -1; right: -70px; top: -70px; width: 250px; height: 250px; border-radius: 50%; background: var(--red); transform: scale(.35); transform-origin: 70% 30%; transition: transform .35s cubic-bezier(.2,.9,.3,1.3); }
+.t16 .t16-bolt { position: absolute; right: 22px; top: 18px; width: 54px; height: 54px; fill: var(--yellow); }
+.t16 .lbl { color: var(--yellow); letter-spacing: .14em; }
+.tally.t16 > b { font-size: 96px; color: var(--white); }
+.tally.t16 .t-s { color: var(--white); font-size: 18px; } .tally.t16 .t-s b { color: var(--yellow); font-size: 24px; }
+.t16 .t16-bar { display: block; height: 8px; margin-top: 12px; background: #3a3935; } .t16 .t16-bar i { display: block; height: 100%; background: var(--yellow); transform: scaleX(0); transform-origin: left; transition: transform .3s ease-out; }
+.t16 .t16-ring { position: absolute; left: 30px; top: 40px; width: 120px; height: 120px; border-radius: 50%; box-shadow: inset 0 0 0 5px var(--yellow); pointer-events: none; }
+.t16-coin { position: absolute; z-index: 20; padding: 8px 16px; background: var(--yellow); color: var(--ink); font-size: 34px; border-radius: 999px; box-shadow: 0 0 0 4px var(--ink); pointer-events: none; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .t16 .t16-sun, .t16 .t16-bar i { transition: none; } }
+
+/* round 15: the Randomise button lost its right padding to a button reset; the label touched the edge */
+.su-h .su7-rnd { padding: 0 18px !important; }
+
+/* round 15: a rotated mid-cost tag also rotated its own translate (individual rotate applies before transform), so the
+   diamonds landed beside the map. The diamond is now a rotated backing; the tag itself stays unrotated. */
+.tag.cost12.mid14 { rotate: none; background: none; box-shadow: none; }
+.tag.cost12.mid14::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--paper); box-shadow: 0 0 0 2px var(--ink); rotate: 45deg; }
+.tag.cost12.mid14 .num { rotate: none; position: relative; }
+
+/* game15.html, the home-screen app: no page around the game, centred on the screen */
+body.page.play { padding: 0; height: 100dvh; overflow: hidden; display: grid; place-items: center; background: var(--paper); }
+
+/* round 15, the Sun opening edge to edge: the title sits in the sky, PLAY on the line where the art now puts it */
+.p9-poster.p15-sun .p9-title { top: 92px; }
+.home8 .p9-poster.p15-sun .p9-play { top: 629px; }
+
+/* MOTION-TILES.md, approved verbs wired in (2026-11-30) */
+/* hop: the red triangle under the next price; it jumps when units leave the market or go into your cart */
+.lad6.lad10 .lc, .ws13-tray i { position: relative; }
+.pm15 { position: absolute; left: 50%; bottom: -9px; width: 0; height: 0; margin-left: -6px; border: solid transparent; border-width: 0 6px 8px; border-bottom-color: var(--red, #D7301F); pointer-events: none; z-index: 2; }
+/* turn: a rival deciding, a half-disc turning in an open ring instead of the three dots */
+.wait6 .turn15 { margin-left: auto; position: relative; width: 40px; height: 40px; flex: none; }
+.wait6 .turn15 svg { position: absolute; inset: 0; width: 40px; height: 40px; overflow: visible; }
+.wait6 .t15-r path { fill: none; stroke: var(--ink, #161616); stroke-width: 4; }
+.wait6 .t15-h circle { fill: var(--c); } .wait6 .t15-h path { fill: var(--paper, #EEEDE8); }
+
+/* round 15: map step = plinth rail (rail15.js; from prototypes/map-select, user's pick 30 Nov) */
+.su10-s[data-k="map"] .su10-c { align-content: stretch; overflow: hidden; }
+.su15-rail { position: relative; height: 100%; min-height: 420px; display: grid; grid-template: minmax(0, 1fr) 160px / minmax(0, 1fr) auto; /* q36: a fixed info row (the longest map, Baden-Württemberg, needs 160) keeps the rail at one height for every map */ column-gap: 24px; padding-bottom: 16px; box-sizing: border-box; } /* the carousel above, the map's name, facts and arrows on their own row below it: nothing overlaps the ruler */
+.su15-rail .ra-cv { grid-area: 1 / 1 / 2 / -1; width: 100%; height: 100%; min-height: 0; contain: size; touch-action: none; cursor: grab; }
+.su15-rail .ra-cv:active { cursor: grabbing; }
+.su15-rail .ra-info { grid-area: 2 / 1; align-self: start; padding-top: 8px; pointer-events: none; }
+.su15-rail .ra-info .fx-r { display: none; }
+.su15-rail .ra-nav { grid-area: 2 / 2; align-self: start; padding-top: 8px; padding-bottom: 4px; display: flex; align-items: center; gap: 10px; font: 600 15px var(--f-t); color: var(--grey); font-variant-numeric: tabular-nums; }
+.su15-rail .ra-nav b { color: var(--ink); font: 700 22px var(--f-d); }
+.su15-rail .ra-a { width: 52px; height: 52px; display: grid; place-items: center; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); transition: transform .12s cubic-bezier(.16,1,.3,1); }
+.su15-rail .ra-a:active { transform: translateY(2px); }
+.su15-rail .ra-reg { position: absolute; left: 50%; top: 4px; translate: -50% 0; margin: 0; padding: 8px 14px; background: var(--ink); color: var(--paper); font: 700 16px var(--f-d); opacity: 0; transition: opacity .15s; pointer-events: none; }
+.su15-rail .ra-reg.on { opacity: 1; }
+.su15-rail .fx-n { margin: 0; font: 700 36px/1 var(--f-d); letter-spacing: -.015em; }
+.su15-rail .fx-c { margin: 6px 0 0; font: 400 17px/1.3 var(--f-t); color: var(--grey); } .su15-rail .fx-c b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.su15-rail .fx-ru { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 24px; font: 600 15px/1.25 var(--f-t); }
+.su15-rail .fx-ru li { display: flex; gap: 10px; align-items: flex-start; } .su15-rail .fx-ru svg { flex: none; margin-top: -2px; color: var(--red); } .su15-rail .fx-ru li.std svg { color: var(--grey); }
+/* which build is running, at the foot of the game menu */
+.menu .mn-v { margin: 6px 0 0; padding: 10px 2px 2px; border-top: 1px solid var(--paper3, #E2DCCD); display: grid; gap: 2px; }
+.menu .mn-v b { font-size: 15px; } .menu .mn-v small { font-size: 12px; line-height: 1.35; color: #5b5850; }
+/* rival buying: the row they buy from is marked in their colour and says what they take (review 30 Nov: "the player feels left out") */
+/* a rival's take, printed on the row: a solid rule in their colour, then a hatched plate of their ink (no stretch, no glow) */
+.lad10 .tk15w { flex: 1; display: flex; justify-content: flex-end; gap: 6px; min-width: 0; }
+.lad10 .tk15 { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 12px; font-size: 14px; white-space: nowrap;
+  box-shadow: inset 5px 0 0 var(--c); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--c) 16%, transparent) 0 1.5px, transparent 1.5px 5px), var(--paper, #EEEDE8); }
+.lad10 .tk15 b { font-family: var(--f-d); font-size: 16px; }
+.lad10 .tk15w.many .nm { display: none; }
+/* region names step aside while city plates are up, so the two never overprint */
+.regs { transition: opacity .25s cubic-bezier(.4,0,.2,1); } .regs.off15 { opacity: 0; }
+/* the fuel market takes the whole map while it is open: four full-width ladders, units large enough to count at a glance */
+.mkt9 { left: 12px; right: 12px; top: 182px; bottom: 12px; width: auto; padding: 22px 26px 20px; grid-template-rows: auto repeat(4, minmax(0, 1fr)); gap: 12px; }
+.mk9-h b { font-size: 30px; } .mk9-h span { font-size: 15px; }
+.mk9-r { grid-template-rows: auto minmax(0, 1fr); gap: 6px; min-height: 0; }
+.mk9-k { grid-template-columns: 34px 1fr auto auto auto; gap: 12px; } .mk9-k > b { font-size: 22px; }
+.mk9-nx { font-size: 14px; } .mk9-nx b { font-size: 24px; } .mk9-l { font-size: 15px; min-width: 64px; } .mk9-up { font-size: 15px; padding: 3px 8px; }
+.mk9-lad { gap: 5px; } .mk9-c { grid-template-rows: minmax(0, 1fr) auto; } .mk9-c > div { gap: 3px; padding: 4px; align-content: space-evenly; }
+.mk9-lad, .mk9-c { min-height: 0; } .mk9-c > div { min-height: 0; grid-auto-rows: minmax(0, 18px); } .mk9-c i { height: auto; min-height: 0; grid-template-rows: minmax(0, 1fr); } .mk9-c svg { max-height: 100%; } /* units shrink with a low box, never past its edge */ .mk9-c small { font-size: 15px; font-family: var(--f-d); }
+/* the plant just bought carries a yellow tab, so it is clear which one moves in when another is given up */
+.dsc-b.new14 .po { box-shadow: inset 0 0 0 4px var(--yellow); }
+.nw14 { position: absolute; left: 8px; top: 8px; z-index: 2; background: var(--yellow); color: var(--ink); font: 700 13px/1 var(--f-d); text-transform: uppercase; letter-spacing: .08em; padding: 5px 8px; box-shadow: 0 3px 0 var(--ink); }
+.dsc-b[disabled] { cursor: default; } .dsc-b[disabled]:hover .po { box-shadow: none; } .dsc-b.new14[disabled]:hover .po { box-shadow: inset 0 0 0 4px var(--yellow); }
+
+/* discard: what happens to the fuel on the plant you give up */
+.dsc-f { display: flex; flex-direction: column; gap: 6px; margin: 14px 0 0; font: 600 15px/1.3 var(--f-t); }
+.dsc-f span { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.dsc-f .ls { color: var(--red); }
+
+/* round-1 order draw: split-flap letters */
+.mr10-bar.fl15 .mr-nm { letter-spacing: .02em; }
+.fl15c { display: inline-block; min-width: .62em; text-align: center; margin-right: 2px; padding: 0 1px; background: color-mix(in srgb, var(--k) 10%, transparent); box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--k) 25%, transparent); transform-origin: 50% 50%; font-variant-numeric: tabular-nums; }
+
+/* China shows three plants on sale: keep the four-column card width so a card is never stretched wide */
+.screen.ph-auction .dec > .mk-now:not(:has(.mk:nth-child(4))) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }

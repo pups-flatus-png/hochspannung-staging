@@ -1,0 +1,11 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Grid Master opening film</title>
+<!-- DEC-146/147: the recreated opening, in its own page like intro15.html: the home screen underneath, the film's see-through canvas above. Tells the same four things (frameElement 'gm2-intro': play, end, fail). -->
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#F7EAE1}#f{position:absolute;inset:0;width:100%;height:100%}#h{position:absolute;left:0;top:0;width:1180px;height:820px;border:0;transform-origin:0 0;pointer-events:none}canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}</style>
+<div id="f"><iframe id="h" src="home.html" tabindex="-1" aria-hidden="true"></iframe><canvas></canvas></div>
+<script type="module">
+const tell = (what) => frameElement?.dispatchEvent(new CustomEvent('gm2-intro', { detail: what }));
+addEventListener('gm2-gl-lost', () => tell('fail'));
+import('./embed.js').then(m => m.run(document.querySelector('canvas'), document.getElementById('h'), tell)).catch(e => { console.warn('intro:', e); tell('fail'); });
+</script>
