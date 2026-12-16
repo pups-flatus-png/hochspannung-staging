@@ -558,7 +558,7 @@ rl-i { display: block; text-align: center; height: 1lh; }
 .screen.ph-resources.rs19 .desk > .dec > .rv-strip.rs14 { align-self: stretch; min-height: 0; }
 .screen.ph-resources.rs19 .desk.ws13on > .dec > .rv-strip.rs14 { height: 100%; overflow: hidden auto; scrollbar-width: none; }
 .screen.ph-resources.rs19 .desk .rs14.rv-strip > .rs6-c { flex: 1 0 auto; grid-template-rows: auto minmax(0, 1fr); }
-.screen.ph-resources.rs19 .desk .rs14.rv-strip .rs6-p { grid-auto-rows: minmax(24px, 44px); align-content: start; } /* plant rows keep their size with any number of rivals (China) */
+.screen.ph-resources.rs19 .desk .rs14.rv-strip .rs6-p { grid-auto-rows: minmax(24px, 1fr); max-height: 140px; } /* plant rows start at 24px and share only the spare height (up to 44px), so the rivals fit without scrolling */
 .ord19 { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; flex: none; background: var(--ink); color: var(--white); font: 700 12px/1 var(--f-b, 'Barlow', sans-serif); font-style: normal; font-variant-numeric: tabular-nums; }
 .rs6-c > .ord19 { position: absolute; top: 0; left: 0; z-index: 1; }
 .cash19 > .ord19 { position: absolute; top: 0; left: 0; z-index: 2; }

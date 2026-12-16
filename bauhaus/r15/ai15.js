@@ -73,7 +73,8 @@ export function createAI(E) {
   /* the cities this player stands on after the next build phase, if it spends `spend` first */
   const reach = (S, p, spend = 0) => Math.min(Q.rules(S).end, p.cities.length + Math.max(0, Math.floor((p.money - spend - fuelAll(S, p)) / cityPrice(S, p))));
   /* capacity the fuel in the pool can fire, however many cities */
-  const fueled = (S, p) => { const o = Q.powerOptions(S, { ...p, cities: Array(99).fill(0) }, Q.bestPower(S, { ...p, cities: Array(99).fill(0) })); return o ? o.cities : 0; };
+  const fueled = (S, p) => { const q = { ...p, cities: Object.assign([...p.cities], { length: 99 }) }; /* holes, not fake ids: the nuclear-free check looks up each city */
+    const o = Q.powerOptions(S, q, Q.bestPower(S, q)); return o ? o.cities : 0; };
   function planValue(S, p, n) {
     const q = E.PLANTS[n], R = Q.rules(S), pl = L(p, S).plan;
     const own = p.plants.map(x => E.PLANTS[x]).filter(x => !x.mine), capOld = own.reduce((a, x) => a + x.cities, 0);
