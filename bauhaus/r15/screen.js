@@ -361,8 +361,6 @@ export function mountScreen(host, o = {}) {
   const autoBar = () => { if (!auto || auto.pid !== ME) return; const stop = h('button', 'btn ghost auto-stop', 'Stop'); stop.onclick = () => { auto = null; stop.remove(); };
     if (E.actor(St()) === ME) { desk.querySelector('.gd18')?.remove(); commit.innerHTML = `<p class="auto-say" role="status">Bidding for you up to ${eur(auto.max)}</p>`; } else stop.setAttribute('aria-label', `Stop bidding up to ${auto.max} €`);
     commit.className = 'commit auto'; commit.appendChild(stop); };
-  /* GM-38: on a turn change the desk's frame stays and the new content is uncovered top to bottom (P-M17) */
-  const uncover = () => [dec, commit].forEach(e => e?.animate?.(D.reduced ? [{ opacity: .3 }, { opacity: 1 }] : [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)' }], { duration: D.reduced ? 120 : 240, easing: 'cubic-bezier(.2, 0, 0, 1)' }));
   async function loop() { if (busy || !alive) return; busy = true;
     try { while (alive) { if (phaseOf(C.ES) !== phase) { await finish(); return; }
         const pid = E.actor(C.ES); drawOrder();
@@ -374,7 +372,7 @@ export function mountScreen(host, o = {}) {
         if (pid !== ME && C.humans?.has(pid)) { await handover(pid); if (!alive) return; ME = pid; drawYou(); drawOrder(); }
         if (pid === ME && !briefed) { briefed = true; const bf = BRIEF[phase]?.(); if (bf) { await brief(bf); if (!alive) return; } }
         if (pid === ME && gate) { const g = gate; gate = null; await g(); if (!alive) return; }
-        const turned = T._lastA != null && T._lastA !== pid; if (!PX.draw()) render(); autoBar(); if (turned) uncover(); if (pid === ME) { if (T._lastA !== ME && started15) F.blink2(commit.querySelector('.go:not(:disabled)')); T._lastA = ME; return; } T._lastA = pid; /* LS17: your turn: only the next action blinks, twice */
+        if (!PX.draw()) render(); autoBar(); if (pid === ME) { if (T._lastA !== ME && started15) F.blink2(commit.querySelector('.go:not(:disabled)')); T._lastA = ME; return; } T._lastA = pid; /* LS17: your turn: only the next action blinks, twice */
         if (prefs.rivals === 'step') { if (!(await stepTap(pid))) return; } else await wait(fast() ? 120 : 1000); await T._turn; if (!alive) return; const a = AI.decide(C.ES, pid), was = C.ES; try { await act(a); } catch (e) { console.error(e); if (alive && C.ES === was) { C.ES = E.apply(was, a).state; C.acts?.push(a); } } /* a rival's broken animation never costs the move */ if (alive && C.ES === was) throw new Error('rival move refused: ' + a.type); } } /* DEC-108: no rival buys while the desk is still turning */
     catch (e) { console.error(e); if (alive) o.onFail?.(); } finally { busy = false; } }
   /* round 18 (q41, DEC-086): hot-seat. A full-screen plate in the next person's colour asks to pass the iPad; their tap takes over the desk */
