@@ -1,4 +1,4 @@
-/* Resources phase as picked in the resource studio (DEC-103 to DEC-108). .rs19 is set on the root by screen.js (not in Korea, not in
+/* Resources phase as picked in the resource studio (DEC-103 to DEC-108). .rs19 is set on the root by screen.js (not in
    the studio); .m19 marks the market view, on the desk and on the copy of it that turns away. */
 /* desk: rail, the buying rival's banner, the market, your mat as a thin band */
 .rs19 .desk.m19:not(.sum13) { grid-template-rows: 64px minmax(0, 1fr) 46px !important; }
@@ -37,6 +37,24 @@
 .rs19 .m19 .lad .lc i { flex: 0 1 24px; width: 24px !important; min-width: 0; height: 28px !important; max-height: calc(100% - 4px); display: grid; place-items: center; }
 .rs19 .m19 .lad .lc i svg, .rs19 .m19 .lad .lc i .fuel { width: 20px !important; height: 20px !important; max-height: 100%; }
 .rs19 .m19 .lad .pm15 { left: 0; right: 0; top: -3px; bottom: auto; width: auto; height: 4px; margin: 0; border: 0; background: var(--red, #D7301F); z-index: 2; }
+/* Korea (DEC-056, DEC-076): the same reservoirs twice, South's four beside North's three */
+.rs19 .m19 .sd18 { flex: 1 1 0; min-height: 0; grid-template-columns: minmax(0, 4fr) minmax(0, 3fr); grid-template-rows: minmax(0, 1fr); gap: 0 14px; margin: 0; }
+.rs19 .m19 .sd18:has(> p) { grid-template-rows: auto minmax(0, 1fr); }
+.rs19 .m19 .sd18-m { display: flex; flex-direction: column; min-height: 0; }
+.rs19 .m19 .sd18 .lad { gap: 6px !important; }
+.rs19 .m19 .sd18-m + .sd18-m .lad { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.rs19 .m19 .sd18 .lad .lr-h { gap: 4px !important; min-height: 138px !important; }
+.rs19 .m19 .sd18 .lad .lr-h > :first-child { flex: none; margin-right: calc(100% - 26px); } /* icon left: the cheaper tab has the right */
+.rs19 .desk.m19:has(.sd18:not(.sd19r)) > .commit { grid-template-columns: minmax(0, 1fr) !important; }
+.rs19 .desk.m19:has(.sd18:not(.sd19r)) > .commit .btn:disabled { display: none; } /* nothing picked yet: Buy nothing gets the whole key */
+.rs19 .m19 .sd18 .lad .lr-n { font-size: 15px !important; min-width: 0; }
+.rs19 .m19 .sd18 .lad .lr-left, .rs19 .m19 .sd18 .lad .lr-up { flex: 1 0 100%; flex-wrap: wrap; gap: 0 4px; font-size: 11px !important; white-space: normal; }
+.rs19 .m19 .sd18 .lad .nx19 { font-size: 26px; }
+.rs19 .m19 .sd18 .lad .nx19 small { display: block; margin: 0 0 2px; font-size: 11px; }
+.rs19 .m19 .sd18 .lad .lc { padding: 0 4px !important; gap: 2px !important; }
+.rs19 .m19 .sd18 .lad .lc > span { font-size: 12px !important; }
+.rs19 .m19 .sd18 .lad .lc > div { gap: 1px !important; flex: 1 1 0; }
+.rs19 .m19 .sd18 .lad .lc i svg, .rs19 .m19 .sd18 .lad .lc i .fuel { width: 100% !important; max-width: 18px; }
 /* rivals: what they bought sits in the card's head line, so four of them fit; a fifth scrolls into view when it buys */
 .rs19 .rs14 .rs6-c { grid-template-columns: minmax(0, 1fr) auto 62px; column-gap: 0; }
 .rs19 .rs14 .rs6-c > .rs6-h { grid-area: 1 / 1 / 2 / 4; }

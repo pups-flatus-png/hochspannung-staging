@@ -283,10 +283,10 @@
 .opts .sn18::before { content: ''; flex: none; width: 12px; height: 12px; background: var(--c); } .opts .sn18 span { margin-left: auto; }
 .opts .sn18 s { text-decoration-thickness: 2px; } .opts .sn18 span { font-size: 13px; }
 /* round 18 (q28–q29, DEC-080): after the game, how each rival played */
-.w18-why { display: grid; gap: 4px; margin-top: 10px; }
-.w18-why ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.w18-why li { display: grid; grid-template-columns: 18px auto minmax(0, 1fr); gap: 8px; align-items: center; font-size: 13px; line-height: 1.25; }
-.w18-why li b { font-family: var(--f-d); font-size: 14px; }
+
+
+
+
 /* round 18 (q41, DEC-086): hot-seat; the plate that asks to pass the iPad, and the setup row choosing how many people play */
 .hs18 { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: var(--c); color: var(--k, #FFFFFF); }
 .hs18-in { display: grid; justify-items: center; gap: 12px; text-align: center; }
@@ -299,7 +299,7 @@
 .bh3 .su10-c .su18-hs button[aria-checked="true"] { background: var(--ink, #161616); color: var(--paper, #EEEDE8); }
 .hs18-mk { display: grid; place-items: center; padding: 14px; background: var(--paper, #EEEDE8); box-shadow: 6px 6px 0 rgba(22,22,22,.4); margin-bottom: 8px; }
 /* round 18 (q43, DEC-086): the scenario's verdict on the game-over column */
-.w18-sc { display: grid; gap: 2px; margin: 4px 0 10px; padding: 8px 12px; background: rgba(22,22,22,.25); } .w18-sc.ok { background: var(--yellow); color: var(--ink); } .w18-sc b { font-family: var(--f-d); font-size: 18px; }
+  
 /* round 18 (q21, DEC-075): the sale keys carry their result on a second line */
 .um17 .um17-b { display: grid; align-content: center; justify-items: center; gap: 1px; height: 56px; line-height: 1; }
 .um17 .um17-b small { font-family: var(--f-n, inherit); font-size: 12px; font-weight: 600; opacity: .8; }

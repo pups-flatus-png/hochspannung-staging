@@ -151,8 +151,8 @@ html, body, .screen, .screen * { touch-action: manipulation; }
 
 /* ---------- win: each city fires a flash on a dark, empty board ---------- */
 
-.w5-btn { flex-wrap: wrap; justify-content: flex-end; }
+
 /* round 11 fix: on the dark win map the ghost buttons need a paper ground to stay legible (AA) */
-.w5-btn .btn.ghost { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+
 /* Classic mode has no initials: on the winner's own colour plate the chip shows as a paper square holding the colour */
-.w5-mark .mark.mark-c { box-shadow: inset 0 0 0 10px var(--paper); }
+

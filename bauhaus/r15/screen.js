@@ -267,10 +267,6 @@ export function mountScreen(host, o = {}) {
   const shake = () => A(world, [{ transform: 'translate(0,0)' }, { transform: 'translate(-5px,3px)' }, { transform: 'translate(4px,-2px)' }, { transform: 'translate(-2px,1px)' }, { transform: 'none' }], 280, { easing: 'linear' });
   W.onLand = () => { shake(); };
   Object.assign(T, { root, C, R, W, cam, phase, prefs });
-  /* GM-77 (DEC-164): on the board only you and the rival acting (or the one who just acted) are in colour; hold the map to see everyone */
-  let peek = false, peekT = 0; const calm = () => { const s = St(); if (peek || s.players.length < 3 || phaseOf(s) === 'over') return W.quiet?.(null); const a = E.actor(s), r = a !== ME ? a : T._lastRival; W.ring?.(T._lastBuilt || []); W.quiet?.([ME, r].filter(x => x != null && s.players[x]).map(x => s.players[x].co)); };
-  stage.addEventListener('pointerdown', () => { clearTimeout(peekT); peekT = setTimeout(() => { peek = true; calm(); }, 350); });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => stage.addEventListener(n, () => { clearTimeout(peekT); if (peek) { peek = false; calm(); } }));
   const rootLoc = (e) => { const rr = root.getBoundingClientRect(), sc = rr.width / root.offsetWidth; const r = e.getBoundingClientRect(); return [(r.left - rr.left) / sc, (r.top - rr.top) / sc, r.width / sc, r.height / sc]; };
 
   const setCommit = (ghost, go, onGhost, onGo, dis = {}) => { desk.classList.remove('rv16'); commit.classList.remove('rest'); commit.className = 'commit' + (ghost ? '' : ' one'); const was = commit._go15; commit._go15 = go;
@@ -356,7 +352,7 @@ export function mountScreen(host, o = {}) {
   async function act(a) { const s0 = D.speed; if (a.pid !== ME && fast()) D.speed = 4; if (a.pid !== ME) T.undo = null;
     const px = /^(XRAISE|XDROP|SUBPICK)$/.test(a.type); /* promo actions skip the phase's own animations */
     const trig = endgameCheck(E, C.ES, a); /* asked before the move: does it end the game? */
-    try { if (!px) await pre[phase]?.(a); if (!alive || !E.validate(C.ES, a).ok) return; const before = C.ES; const r = E.apply(C.ES, a); C.ES = r.state; if (a.pid === ME && T.split) { C.split[ME] = T.split; T.split = null; } C.log.push({ a, ev: r.events, round: before.round }); C.acts?.push(a); if (!C.humans?.has(a.pid)) { T._lastRival = a.pid; T._lastBuilt = a.type === 'BUILD' ? a.cities : null; calm(); } phEv.push(...r.events.map(e => ({ ...e, _pid: a.pid }))); if (!alive) return;
+    try { if (!px) await pre[phase]?.(a); if (!alive || !E.validate(C.ES, a).ok) return; const before = C.ES; const r = E.apply(C.ES, a); C.ES = r.state; if (a.pid === ME && T.split) { C.split[ME] = T.split; T.split = null; } C.log.push({ a, ev: r.events, round: before.round }); C.acts?.push(a); phEv.push(...r.events.map(e => ({ ...e, _pid: a.pid }))); if (!alive) return;
       promoNotice(root, r.events, C.ES); /* GM-46 */
       if (!px) await post[phase]?.(a, r.events, before); if (!alive) return; drawOrder(); drawYou(); if (trig && !C.humans?.has(a.pid)) await endNotice(root, C, trig); }
     finally { D.speed = s0; } }
@@ -369,7 +365,7 @@ export function mountScreen(host, o = {}) {
   const uncover = () => [dec, commit].forEach(e => e?.animate?.(D.reduced ? [{ opacity: .3 }, { opacity: 1 }] : [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)' }], { duration: D.reduced ? 120 : 240, easing: 'cubic-bezier(.2, 0, 0, 1)' }));
   async function loop() { if (busy || !alive) return; busy = true;
     try { while (alive) { if (phaseOf(C.ES) !== phase) { await finish(); return; }
-        const pid = E.actor(C.ES); drawOrder(); calm();
+        const pid = E.actor(C.ES); drawOrder();
         if (auto) { const au = St().auc; if (St().fsm !== ST.BID || au.plant !== auto.plant) auto = null;
           else if (pid === auto.pid) { const a = { type: 'RAISE', pid, bid: au.bid + 1 };
             if (a.bid <= auto.max && E.validate(C.ES, a).ok) { if (auto.pid === ME) { render(); autoBar(); } await wait(fast() ? 150 : 650); if (!alive) return; if (auto) await act(a); continue; }
@@ -575,8 +571,8 @@ export function mountScreen(host, o = {}) {
     const hist = { coal: [], oil: [], garbage: [], uranium: [] }; const bought = {}; const took = { coal: [], oil: [], garbage: [], uranium: [] }; let basket = null; let picks = {}; let pickT = null;
     let side = NPR ? null : 'south'; const nP = (s, r, k) => Q.nextPrice(s, r, k, null, side); const IND = !!E.X.india; /* Korea: the market your cart buys from, chosen for every purchase, no default (DEC-056). India: one unit a turn */
     /* DEC-103 to DEC-108, picked in prototypes/resource-studio: while rivals buy, four reservoirs, the buyer's banner on top, your mat a thin
-       band; the desk turns over between that market (class m19) and your shop. Korea keeps its two markets side by side. The studio brings its own options. */
-    const R19 = !NPR && !window.GM2_RSM; root.classList.toggle('rs19', R19); if (R19) root.style.setProperty('--desk', DESK_RES + 'px');
+       band; the desk turns over between that market (class m19) and your shop. Korea's two markets stand side by side, each as reservoirs. The studio brings its own options. */
+    const R19 = !window.GM2_RSM; root.classList.toggle('rs19', R19); if (R19) root.style.setProperty('--desk', DESK_RES + 'px');
     const zero = () => ({ coal: 0, oil: 0, garbage: 0, uranium: 0 });
     const cost = (b) => RES.reduce((s, r) => s + (b[r] ? Q.buyCost(St(), r, b[r], null, side) : 0), 0);
     const fits = (b) => { const P = St().players[ME]; const pool = { ...P.pool }; RES.forEach(r => pool[r] += b[r]); return Q.canHold(P, pool) && RES.every(r => b[r] <= mkOf(St(), side)[r]) && (!IND || RES.reduce((a, r) => a + b[r], 0) <= 1); };
