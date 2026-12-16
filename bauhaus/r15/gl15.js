@@ -163,7 +163,7 @@ void main(){
        direction of flow (vLocal.x 0→1) behind a hot head; an amber-white core with a hint of the owner */
     float f=vEx.z, t=vLocal.x; float lit=1.-smoothstep(f-.05,f,t), head=exp(-pow((t-f)*14.,2.))*step(f,1.05);
     vec3 core=mix(vec3(1.,.8,.55)*1.6,pcol,.25); float sg=max(.0016,fwidth(vLocal.z)*1.3), pf=vLocal.y<.01?exp(-pow(vLocal.z/sg,2.))*.0016/sg:1.; /* y<.01: the trench wire, not an overhead span or drop (same mode) */ /* a Gaussian across the wire, never narrower than ~a pixel: no hard edge to stair-step */
-    o=vec4(vEx.x*(core*lit*6.5+mix(pcol,vec3(1.),.3)*head*9.)*pf*uGS,1.); if(vT.a>.2) o.rgb*=smoothstep(vT.g*.55,vT.g*.95,abs(t-vT.r)); return; }
+    o=vec4(vEx.x*(core*lit*6.5+mix(pcol,vec3(1.),.3)*head*9.)*pf*uGS,1.); if(vT.a>.2&&vLocal.y<.01) o.rgb*=smoothstep(vT.g*.55,vT.g*.95,abs(t-vT.r)); return; } /* the cost terminal's hole is the trench wire's alone: an overhead cable's tint is its company colour */
   if(abs(mode-5.)<.5){ /* the board: ivory composite, engraved channels from the distance field, region seams */
     float f=groove(vW.xz); bool top=vW.y>-.003&&n.y>.7, floor_=vW.y<-uChD+.003&&n.y>.7, wall=n.y<.7&&f<.012;
     if(top){ float fw=max(fwidth(f),1e-5); float cv=smoothstep(-fw*.7,fw*.7,f); if(cv<.01) discard; alpha=cv; } /* coverage-AA'd lip, no staircase */

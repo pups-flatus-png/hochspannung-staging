@@ -12,10 +12,10 @@ export function gameRecord(C, cfg) {
   const pl = ES.players.map(() => ({ inc: 0, maxInc: 0, plantSpend: 0, plants: 0, markup: 0, disc: 0, top: null, types: {}, res: zr(), burned: 0, slot: 0, conn: 0, built: 0, mix: {}, powered: 0 }));
   const fired = {}; const rounds = new Set();
   for (const L of C.log || []) { rounds.add(L.round); for (const e of L.ev || []) { const p = pl[e.pid]; if (!p) continue;
-    if (e.type === 'PlantWon') { const t = E.PLANTS[e.plant].type; p.plantSpend += e.price; p.plants++; p.types[t] = (p.types[t] || 0) + 1; if (e.discount) p.disc++; p.markup += Math.max(0, e.price - (e.discount ? 1 : e.plant)); if (!p.top || e.price > p.top.price) p.top = { n: e.plant, price: e.price }; }
+    if (e.type === 'PlantWon') { if (e.plant == null) continue; /* saved by a build that dropped it */ const t = E.PLANTS[e.plant].type; p.plantSpend += e.price; p.plants++; p.types[t] = (p.types[t] || 0) + 1; if (e.discount) p.disc++; p.markup += Math.max(0, e.price - (e.discount ? 1 : e.plant)); if (!p.top || e.price > p.top.price) p.top = { n: e.plant, price: e.price }; }
     else if (e.type === 'ResourcesBought') { const k = RES.reduce((a, r) => a + (e.got?.[r] || 0), 0);
       /* shortcut: the event has one total; split it over the resources by units. Exact per type needs a per-type cost in the event */
-      RES.forEach(r => { const u = e.got?.[r] || 0; if (u) { p.res[r][0] += u; p.res[r][1] += k ? e.cost * u / k : 0; } }); }
+      RES.forEach(r => { const u = e.got?.[r] || 0; if (u) { p.res[r][0] += u; p.res[r][1] += k ? (e.cost || 0) * u / k : 0; } }); }
     else if (e.type === 'CityConnected') { p.slot += e.slot || 0; p.conn += e.conn || 0; p.built++; }
     else if (e.type === 'PlantFired') { fired[e.pid] = e.plants; p.burned += RES.reduce((a, r) => a + (e.used?.[r] || 0), 0); }
     else if (e.type === 'IncomePaid') { p.inc += e.income; p.maxInc = Math.max(p.maxInc, e.income); p.powered += e.powered;
