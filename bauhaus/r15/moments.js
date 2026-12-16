@@ -59,12 +59,11 @@ export function mountMoment(host, kind = 'round', o = {}) {
     root.querySelectorAll('.mr10-ph li').forEach((b, i) => A(b, [{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 500, { delay: (R1 ? 600 : 1200) + i * 110 }));
     /* the why line comes last, once the order (and the round-1 draw) has settled */
     const why = root.querySelector('.mr10-why'); why.style.visibility = 'hidden'; Promise.resolve(drawn).then(() => { why.style.visibility = ''; A(why, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 400, { delay: R1 ? 0 : 1700 }); });
-    const go = root.querySelector('.mr-go'); const t0 = performance.now(), ready = Promise.all([o.ready, drawn]);
-    /* Start shows once the next screen is built (o.ready), never earlier than its place in the sequence. Round 1 (user, 14 Dec): it stands
-       right after the four phases, built or not. That fade is queued now, so it plays even while the build holds the page */
-    const early = V.round === 1 && !at; /* also on Continue */
-    if (go) { if (early) A(go, [{ opacity: 0 }, { opacity: 1 }], 200, { delay: R1 ? 1400 : 2000 }); else go.style.visibility = 'hidden';
-      ready.then(() => { if (!early) { go.style.visibility = ''; A(go, [{ opacity: 0 }, { opacity: 1 }], 400, { delay: Math.max(0, 1900 - (performance.now() - t0)) }); } go.querySelector('.g-tm')?.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 3200, easing: 'linear', fill: 'both' }); go.focus({ preventScroll: true }); if (o.auto) tm = setTimeout(done, 3200); }); }
+    const go = root.querySelector('.mr-go'); const ready = Promise.all([o.ready, drawn]);
+    /* The button stands right after the four phases, built or not (user, 14 Dec for round 1, 16 Dec for every round and Continue); a tap before
+       the table stands is held until it does. The fade is queued now, so it plays even while the build holds the page */
+    if (go) { A(go, [{ opacity: 0 }, { opacity: 1 }], 200, { delay: R1 ? 1400 : 1900 });
+      ready.then(() => { go.querySelector('.g-tm')?.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 3200, easing: 'linear', fill: 'both' }); go.focus({ preventScroll: true }); if (o.auto) tm = setTimeout(done, 3200); }); }
     /* in a game the poster waits for Continue (or lifts by itself when the player chose automatic) */
     let tm = null; if (o.onDone) { let gone = false; var done = () => { if (gone || !root.isConnected) return; gone = true; clearTimeout(tm); o.onDone(); }; /* a tap before the table stands keeps the key down and goes on by itself */ go.onclick = () => { Object.assign(go.style, { translate: '3px 3px', boxShadow: '3px 3px 0 var(--yellow)' }); go.setAttribute('aria-busy', 'true'); ready.then(done); }; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', `Round ${V.round}`); T.done = done; } }
 
