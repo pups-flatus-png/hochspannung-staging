@@ -1,6 +1,6 @@
-/* round 15 (user, 30 Nov: picked concept A of the map-selection prototypes) · Plinth rail. A row of plaster plinths on a rail. Drag it: it runs on with inertia, clicks into a detent at every
-   map, and the plinth in the middle stands up (its edge turns red), then lets its regions rise in their colours. Touching a
-   region on the lifted map presses it down and names it. */
+/* DEC-172 (GM-79) · Plan drawer, on the rail of round 15. Every map is a drawing sheet standing in an architect's drawer. Drag: the sheets run on with
+   inertia and click into a detent at every map; the one in the middle is pulled up out of the drawer, then its regions rise in
+   their colours. Touching a region on the pulled sheet presses it down and names it. */
 import { MAPS, relief, rising, Spring, loop, fit, tick, facts, chev, clamp, ease, RM } from './relief15.js';
 
 export function mount(host, api) {
@@ -43,19 +43,16 @@ export function mount(host, api) {
     thunk = Math.max(0, thunk - dt * 6); pressS.step(dt);
     const { g, w, h } = fit(c); const s2 = Math.round(Math.max(60, Math.min((h - 80) / .98, w * .5))); if (s2 !== S) { S = s2; cache.clear(); }
     const G = geo(); g.clearRect(0, 0, w, h);
-    /* the rail itself: a ruled groove with one detent per map; the notch above the middle is fixed */
-    const ry = G.cy + S * .5 + 34; g.fillStyle = 'rgba(22,22,22,.12)'; g.fillRect(0, ry, w, 2); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(0, ry + 2, w, 1);
-    for (let j = 0; j < N; j++) { const x = xOf(j - P.x, G); if (x < -20 || x > w + 20) continue; const on = j === det; g.fillStyle = on ? '#D7301F' : 'rgba(22,22,22,.45)'; g.fillRect(x - (on ? 2 : 1), ry - (on ? 12 : 7), on ? 4 : 2, on ? 12 : 7); }
-    g.fillStyle = '#161616'; g.beginPath(); g.moveTo(G.cx - 7, ry + 16); g.lineTo(G.cx + 7, ry + 16); g.lineTo(G.cx, ry + 6); g.fill();
+    const ry = G.cy + S * .5 + 34;
     const idx = []; for (let j = 0; j < N; j++) { const o = j - P.x; if (Math.abs(o) < 4.2) idx.push(j); } idx.sort((a, b) => Math.abs(b - P.x) - Math.abs(a - P.x));
     const since = now - settledAt;
     for (const j of idx) { const o = j - P.x, a = Math.abs(o), sc = scOf(o) * (j === det ? 1 - .018 * thunk : 1), x = xOf(o, G), near = clamp(1 - a * 2.2), lifted = j === api.i && mode === 'rest' ? 1 : 0;
-      const pw = S * sc, ph = S * .9 * sc, T = (10 + 12 * near) * sc, y = G.cy + .45 * S * (1 - sc) - near * 10; g.globalAlpha = clamp(1.15 - a * .35, .5, 1); /* all stand on one line; the far ones fade */
-      /* plinth: front band, then top face; red edge once it is the map in your hand */
-      g.save(); g.shadowColor = 'rgba(60,45,25,.28)'; g.shadowBlur = 18 + 30 * near; g.shadowOffsetY = 10 + 16 * near; g.fillStyle = '#CFC8B8'; g.fillRect(x - pw / 2, y - ph / 2, pw, ph + T); g.restore();
-      g.fillStyle = near > .5 ? `rgba(215,48,31,${(near - .5) * 2})` : 'transparent'; g.fillRect(x - pw / 2, y + ph / 2, pw, T);
-      const tg = g.createLinearGradient(0, y - ph / 2, 0, y + ph / 2); tg.addColorStop(0, '#F8F6F1'); tg.addColorStop(1, '#ECE7DC'); g.fillStyle = tg; g.fillRect(x - pw / 2, y - ph / 2, pw, ph);
-      g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(x - pw / 2, y - ph / 2, pw, 1.5); g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(x - pw / 2, y + ph / 2 - 1, pw, 1);
+      const pw = S * sc, ph = S * .9 * sc, y = G.cy + .45 * S * (1 - sc) - near * 16; g.globalAlpha = clamp(1.15 - a * .35, .5, 1);
+      /* the sheet: paper, an ink frame, and on the pulled one its sheet number where a drawing carries it */
+      g.save(); g.shadowColor = 'rgba(40,32,20,.3)'; g.shadowBlur = 14 + 30 * near; g.shadowOffsetX = 4 + 8 * near; g.shadowOffsetY = 8 + 16 * near; g.fillStyle = '#FBFAF5'; g.fillRect(x - pw / 2, y - ph / 2, pw, ph); g.restore();
+      g.strokeStyle = '#161616'; g.lineWidth = 1 + near; g.strokeRect(x - pw / 2, y - ph / 2, pw, ph);
+      g.lineWidth = .75; g.strokeStyle = 'rgba(22,22,22,.35)'; const m = 9 * sc; g.strokeRect(x - pw / 2 + m, y - ph / 2 + m, pw - 2 * m, ph - 2 * m);
+      if (near > .5) { g.fillStyle = `rgba(215,48,31,${(near - .5) * 2})`; g.fillRect(x - pw / 2, y - ph / 2, pw, 6); g.font = `700 12px Futura, 'Century Gothic', sans-serif`; g.textAlign = 'left'; g.fillText(`${String(j + 1).padStart(2, '0')} / ${N}`, x - pw / 2 + m + 8, y - ph / 2 + m + 18); }
       /* the relief */
       const R = rel(j); let lift = {}, paint = () => ({ a: 'plaster' });
       if (lifted) { const rs = rising(R, since - .18, { h: S * .05 }); lift = rs.lift; paint = (r) => ({ a: 'plaster', b: 'region', t: rs.prog[r] }); 
@@ -63,7 +60,17 @@ export function mount(host, api) {
         if (!RM && !press && since > 2.6) { const ks = Object.keys(rs.prog), t2 = since - 2.6, r = ks[Math.floor(t2 / 1.4) % ks.length]; lift[r] = (lift[r] || 0) + S * .04 * Math.sin(Math.PI * ((t2 % 1.4) / 1.4)) ** 2; } } /* plaster straight to pigment: no red stage */
       if (press && j === api.i) lift = { ...lift, [press]: (lift[press] || 0) - 7 * pressS.x };
       R.draw(g, x - R.W * sc / 2, y - ph / 2 + ph * .03 + 2 * sc, { scale: sc, h0: 3 + 5 * near, lift, paint, shadow: .9 });
-      if (a > .5) { g.fillStyle = 'rgba(22,22,22,' + clamp(1.2 - a * .25) + ')'; g.font = `700 ${Math.max(12, Math.round(17 * sc / .5))}px Futura, 'Century Gothic', sans-serif`; g.textAlign = 'left'; g.fillText(MAPS[j].name, x - pw / 2 + 14 * sc, y + ph / 2 - 14 * sc, pw - 28 * sc); /* never wider than its card */ } }
+      if (a > .5) { g.fillStyle = 'rgba(22,22,22,' + clamp(1.2 - a * .25) + ')'; g.font = `700 ${Math.max(12, Math.round(17 * sc / .5))}px Futura, 'Century Gothic', sans-serif`; g.textAlign = 'left'; g.fillText(MAPS[j].name, x - pw / 2 + 14 * sc, y - ph / 2 + 26 * sc, pw - 28 * sc); /* at the head of the sheet, where it shows above the drawer */ } }
+    g.globalAlpha = 1;
+    /* the drawer front, over the sheets' feet: oak-grey body, a lit top lip, index notches and one steel pull */
+    const dy = ry - 30, dh = h - dy;
+    g.save(); g.shadowColor = 'rgba(40,32,20,.35)'; g.shadowBlur = 16; g.shadowOffsetY = -3; g.fillStyle = '#D9D3C3'; g.fillRect(0, dy, w, dh); g.restore();
+    g.fillStyle = '#F4F1E8'; g.fillRect(0, dy, w, 3); g.fillStyle = 'rgba(22,22,22,.55)'; g.fillRect(0, dy + 3, w, 1);
+    for (let j = 0; j < N; j++) { const x = xOf(j - P.x, G); if (x < -20 || x > w + 20) continue; const on = j === det; g.fillStyle = on ? '#D7301F' : 'rgba(22,22,22,.4)'; g.fillRect(x - (on ? 2 : 1), dy + 4, on ? 4 : 2, on ? 12 : 7); }
+    const hw = Math.min(150, w * .3), hy = dy + Math.min(30, dh * .5);
+    g.fillStyle = 'rgba(22,22,22,.18)'; g.fillRect(G.cx - hw / 2 + 3, hy + 4, hw, 12);
+    g.fillStyle = '#8B9299'; g.fillRect(G.cx - hw / 2, hy, hw, 12); g.fillStyle = '#C3C9CF'; g.fillRect(G.cx - hw / 2, hy, hw, 4);
+    g.strokeStyle = '#161616'; g.lineWidth = 1.5; g.strokeRect(G.cx - hw / 2, hy, hw, 12);
     g.globalAlpha = 1;
   });
   return () => { stop(); off(); removeEventListener('keydown', key); };

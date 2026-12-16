@@ -637,3 +637,9 @@ rl-i { display: block; text-align: center; height: 1lh; }
 .shp77 i { position: absolute; left: 0; top: 0; margin: -20px 0 0 -8.5px; line-height: 0; }
 .shp77 .shp { stroke: #161616; stroke-width: 2.2; paint-order: stroke; stroke-linejoin: round; }
 .mark.mark-c { display: inline-grid; place-items: center; } .mark.mark-c .shp { opacity: .9; }
+
+/* every key shows its whole label: German and armed labels wrap to two lines instead of being cut off (user, 16 Dec) */
+.commit .btn.ghost, .btn.brief13 { white-space: normal !important; line-height: 1.08; padding-inline: 10px !important; text-wrap: balance; overflow-wrap: break-word; hyphens: auto; }
+.commit .btn.ghost.armed16 { font-size: 17px !important; }
+.commit.endc:not(:has(.endph + .un18)) .endph, .commit.endc .endph { min-width: 0; }
+.commit.endc .endph b { white-space: normal !important; overflow-wrap: break-word; min-width: 0; }
