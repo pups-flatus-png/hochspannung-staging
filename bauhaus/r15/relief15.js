@@ -123,18 +123,20 @@ let fxOpen = null;
 const fxFrom = (k, p) => { const c = k.getBoundingClientRect(), b = p.getBoundingClientRect(); return `inset(${c.top - b.top}px ${b.right - c.right}px ${b.bottom - c.bottom}px ${c.left - b.left}px)`; };
 const fxAnim = (p, k, open) => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
   const f = [{ clipPath: fxFrom(k, p) }, { clipPath: 'inset(0px 0px 0px 0px)' }], t = p.firstElementChild;
-  t.animate(open ? [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }] : [{ opacity: 1 }, { opacity: 0 }], { duration: open ? 260 : 100, delay: open ? 140 : 0, fill: open ? 'backwards' : 'forwards', easing: 'cubic-bezier(.2,0,0,1)' });
-  return p.animate(open ? f : f.reverse(), { duration: open ? 400 : 260, fill: open ? 'none' : 'forwards', easing: open ? 'cubic-bezier(.2,0,0,1)' : 'cubic-bezier(.4,0,.2,1)' }); };
+  t.animate(open ? [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }] : [{ opacity: 1 }, { opacity: 0 }], { duration: open ? 160 : 70, delay: open ? 50 : 0, fill: open ? 'backwards' : 'forwards', easing: 'cubic-bezier(.2,0,0,1)' });
+  return p.animate(open ? f : f.reverse(), { duration: open ? 220 : 160, fill: open ? 'none' : 'forwards', easing: open ? 'cubic-bezier(.2,0,0,1)' : 'cubic-bezier(.4,0,.2,1)' }); };
 function fxClose() { if (!fxOpen) return; const { k, p } = fxOpen; fxOpen = null; k.setAttribute('aria-expanded', 'false');
   const done = () => { if (p.isConnected && p.matches(':popover-open')) p.hidePopover(); p.getAnimations({ subtree: true }).forEach(x => x.cancel()); };
-  const an = p.isConnected && fxAnim(p, k, false); if (an) setTimeout(done, 270); else done(); } // a timer, not .finished: that never settles while the page is not rendering
+  const an = p.isConnected && fxAnim(p, k, false); if (an) setTimeout(done, 170); else done(); } // a timer, not .finished: that never settles while the page is not rendering
 document.addEventListener('pointerdown', e => { if (fxOpen && !fxOpen.p.contains(e.target) && !fxOpen.k.contains(e.target)) fxClose(); }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fxClose(); });
 document.addEventListener('click', e => { const k = e.target.closest?.('.fx-ru .fx-k'); if (!k) return;
   if (fxOpen) return fxClose();
   const p = k.nextElementSibling; if (!p || p.matches(':popover-open')) return;
   const c = k.getBoundingClientRect(), vw = document.documentElement.clientWidth, w = Math.min(Math.max(c.width, 380), vw - 24);
-  p.style.width = w + 'px'; p.style.setProperty('--kh', c.height + 'px'); p.showPopover();
+  let h = 0; // every rule of a map opens to the same size: that of its longest text (GM-88)
+  for (const q of k.closest('.fx-ru').querySelectorAll('.fx-pl')) { q.style.width = w + 'px'; q.style.minHeight = ''; q.style.setProperty('--kh', c.height + 'px'); q.showPopover(); h = Math.max(h, q.offsetHeight); q.hidePopover(); }
+  p.style.minHeight = h + 'px'; p.showPopover();
   p.style.left = Math.max(12, Math.min(c.left, vw - 12 - w)) + 'px'; p.style.top = Math.max(12, c.bottom - p.offsetHeight) + 'px';
   fxOpen = { k, p }; k.setAttribute('aria-expanded', 'true'); tick(); fxAnim(p, k, true); });
 

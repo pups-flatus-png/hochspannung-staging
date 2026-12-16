@@ -163,7 +163,7 @@ body.page.play { padding: 0; height: 100dvh; overflow: hidden; display: grid; pl
 
 /* round 15: map step = plinth rail (rail15.js; from prototypes/map-select, user's pick 30 Nov) */
 .su10-s[data-k="map"] .su10-c { align-content: stretch; overflow: hidden; }
-.su15-rail { position: relative; height: 100%; min-height: 420px; display: grid; grid-template: minmax(0, 1fr) 160px / minmax(0, 1fr) auto; /* q36: a fixed info row (the longest map, Baden-Württemberg, needs 160) keeps the rail at one height for every map */ column-gap: 24px; padding-bottom: 16px; box-sizing: border-box; } /* the carousel above, the map's name, facts and arrows on their own row below it: nothing overlaps the ruler */
+.su15-rail { position: relative; height: 100%; min-height: 420px; display: grid; grid-template: minmax(0, 1fr) 188px / minmax(0, 1fr) auto; /* q36: a fixed info row (Baden-Württemberg's two rows of rules need 188, GM-88) keeps the rail at one height for every map */ column-gap: 24px; padding-bottom: 4px; box-sizing: border-box; } /* the carousel above, the map's name, facts and arrows on their own row below it: nothing overlaps the ruler */
 .su15-rail .ra-cv { grid-area: 1 / 1 / 2 / -1; width: 100%; height: 100%; min-height: 0; contain: size; touch-action: none; cursor: grab; }
 .su15-rail .ra-cv:active { cursor: grabbing; }
 .su15-rail .ra-info { grid-area: 2 / 1 / 3 / -1; /* under the arrows the rules take the full width (GM-78) */ align-self: start; padding-top: 8px; pointer-events: none; }
@@ -176,14 +176,15 @@ body.page.play { padding: 0; height: 100dvh; overflow: hidden; display: grid; pl
 .su15-rail .ra-reg.on { opacity: 1; }
 .su15-rail .fx-n { margin: 0; font: 700 36px/1 var(--f-d); letter-spacing: -.015em; }
 .su15-rail .fx-c { margin: 6px 0 0; font: 400 17px/1.3 var(--f-t); color: var(--grey); } .su15-rail .fx-c b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
-.su15-rail .fx-ru { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px 10px; font: 600 15px/1.25 var(--f-t); }
-.su15-rail .fx-ru li { display: flex; gap: 10px; align-items: flex-start; }
+.su15-rail .fx-ru { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); grid-auto-rows: minmax(50px, 1fr); gap: 8px 10px; font: 600 15px/1.25 var(--f-t); }
+.su15-rail .fx-ru li { display: flex; gap: 10px; align-items: stretch; }
 .su15-rail .fx-ru button { pointer-events: auto; flex: 1; display: flex; gap: 10px; align-items: center; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 0; font: inherit; color: inherit; text-align: left; background: var(--white); box-shadow: inset 0 0 0 1px var(--paper3), inset 0 -3px 0 var(--ink); }
 .su15-rail .fx-ru button span { flex: 1; } .su15-rail .fx-ru button svg:last-child { color: var(--ink); }
 .su15-rail .fx-ru button:active { transform: translateY(1px); }
-.fx-pl { position: fixed; inset: auto; margin: 0; padding: 0; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); overflow: hidden; pointer-events: auto; }
+.fx-pl:popover-open { display: flex; flex-direction: column; justify-content: space-between; } /* the title bar stays on the slot when the box is taller than its text */
+.fx-pl { box-sizing: border-box; position: fixed; inset: auto; margin: 0; padding: 0; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); overflow: hidden; pointer-events: auto; }
 .fx-pl p { margin: 0; padding: 16px 18px 18px; font: 400 16px/1.45 var(--f-t); text-wrap: pretty; }
-.su15-rail .fx-ru .fx-pl button { display: flex; width: 100%; box-sizing: border-box; min-height: var(--kh); background: var(--ink); color: var(--paper); box-shadow: none; }
+.su15-rail .fx-ru .fx-pl button { display: flex; flex: none; width: 100%; box-sizing: border-box; min-height: var(--kh); background: var(--ink); color: var(--paper); box-shadow: none; }
 .su15-rail .fx-ru .fx-pl button:active { transform: none; }
 .su15-rail .fx-ru .fx-pl button svg:last-child { color: var(--paper); rotate: 90deg; }
 .su15-rail .fx-ru svg { flex: none; margin-top: -2px; color: var(--red); } .su15-rail .fx-ru li.std svg { color: var(--grey); }
