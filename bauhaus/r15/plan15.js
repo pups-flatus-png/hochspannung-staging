@@ -46,8 +46,13 @@ export function mountPlan(world, W, cam, asp) {
     net.querySelectorAll('.pv20-run').forEach(e => runs.push(A(e, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], step, e.dataset.t * step, 'linear')));
     net.querySelectorAll('.pv20-city').forEach(e => runs.push(A(e, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'none' }], D.reduced ? 0 : quick ? 160 : 340, e.dataset.t * step)));
     await Promise.all(runs.map(a => a.finished.catch(() => {}))); }
-  async function leave() { if (!el) return; const e = el; run++; el = null; world.classList.remove('pv20on');
+  /* dissolve first, straight down and still synced, where plan and board lie exactly on each other; only then tip back.
+     The plan is affine and the board perspective, so any overlap with the tilt shows as a double image */
+  async function leave() { if (!el) return; const e = el; run++;
+    await A(e, [{ opacity: 1 }, { opacity: 0 }], D.reduced ? 0 : 520, 0, 'cubic-bezier(.4,0,.2,1)').finished.catch(() => {});
+    el = null; e.remove(); world.classList.remove('pv20on');
+    world.querySelectorAll(':scope > :is(.regs, .names, .tags, .pins, .cam-ov)').forEach(o => o.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, {}], { duration: D.reduced ? 0 : 1200, easing: 'ease-out' }));
     cam.resetTouched?.();
-    await Promise.all([cam.fly(W.frameAll(asp()), 900), A(e, [{ opacity: 1 }, { opacity: 0 }], D.reduced ? 0 : 380).finished.catch(() => {})]); e.remove(); }
+    await cam.fly(W.frameAll(asp()), 900); }
   return { show, leave, sync, get on() { return !!el; } };
 }

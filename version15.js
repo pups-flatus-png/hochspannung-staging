@@ -1,6 +1,6 @@
 /* The one place the round-15 build is named. The game shows it in its menu; sw15.js names its offline store after it.
    Ship a change: set BUILD to the current time (date +%s) and a letter, and say in NOTE what changed. */
-self.GM2_BUILD = '1797455516a';
-self.GM2_NOTE = 'Statistics for this game and all games, from the end screen';
+self.GM2_BUILD = '1797456065a';
+self.GM2_NOTE = 'Opening: the grid builds slower, with a pulse from the red square';
 
 self.GM2_CHANNEL = 'stg';

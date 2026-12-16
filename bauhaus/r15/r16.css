@@ -465,7 +465,7 @@
 .d15 { cursor: pointer; background: var(--paper); } .d15 > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .d15 path { fill: none; stroke: var(--ink); stroke-width: 1.3; } .d15 .d15-fill { fill: var(--paper); stroke: none; }
 .d15-sq rect { transform-box: fill-box; transform-origin: center; }
-.d15-net path, .d15-out { stroke-dasharray: 1 1; } .d15-map { transform-origin: 0 0; } .d15-src { transform-box: fill-box; transform-origin: center; stroke: var(--ink); stroke-width: 3; }
+.d15-net path, .d15-out { stroke-dasharray: 1 1; } .d15-map { transform-origin: 0 0; } .d15-src { transform-box: fill-box; transform-origin: center; stroke: var(--ink); stroke-width: 1.5; } .d15-city rect { transform-box: fill-box; transform-origin: center; }
 .d15-w { position: absolute; left: 230px; top: 58px; width: 720px; margin: 0; text-align: center; } .d15 .d15-w span { font: 500 52px/1 var(--f-d) !important; letter-spacing: 22px !important; margin-right: -22px; text-transform: uppercase; white-space: nowrap; color: var(--paper); }
 .d15-hint { position: absolute; left: 0; width: 100%; top: 776px; margin: 0; display: flex; gap: 26px; justify-content: center; align-items: center; font: 700 24px/1 var(--f-d); letter-spacing: 14px; text-indent: 14px; text-transform: uppercase; }
 .d15-hint::before, .d15-hint::after { content: ''; width: 62px; border-top: 2px solid var(--ink); }
