@@ -43,7 +43,7 @@ function cascade(el) { const c = document.createElement('div'); c.className = 'c
   c.innerHTML = CAS.map((k, i) => `<span style="--t:${CASC[i]}"><i class="${k}"></i></span>`).join(''); el.appendChild(c);
   const ts = [...c.children]; ts.forEach((t, i) => A(t, [{ transform: 'scale(0) rotate(-90deg)' }, { transform: 'scale(1.08) rotate(6deg)', offset: .7 }, { transform: 'none' }], 320, { delay: i * 45 }));
   Promise.all(ts.map((t, i) => A(t, [{ transform: 'none', opacity: 1 }, { transform: 'perspective(400px) rotateY(90deg)', opacity: 1 }], 220, { delay: 520 + i * 40, fill: 'forwards' }))).then(() => c.remove()); }
-const A = (el, kf, ms, o = {}) => el ? el.animate(kf, { duration: D.reduced ? 1 : ms / sp(), easing: MECH, fill: 'both', ...o, delay: D.reduced ? 0 : (o.delay || 0) / sp() }).finished.catch(() => {}) : /* a cancelled animation must not stop the turn loop */ Promise.resolve();
+const A = (el, kf, ms, o = {}) => el ? new Promise((r) => { el.animate(kf, { duration: D.reduced ? 1 : ms / sp(), easing: MECH, fill: 'both', ...o, delay: D.reduced ? 0 : (o.delay || 0) / sp() }).finished.then(r, r); setTimeout(r, (ms + (o.delay || 0)) / sp() + 1500); }) : /* Safari may never settle `finished` */ /* a cancelled animation must not stop the turn loop */ Promise.resolve();
 /* hop: an eased move with a sine lift, sampled because WAAPI cannot ease x and the lift separately */
 const arcKF = (x0, y0, x1, y1, H, s0 = 1, s1 = 1) => Array.from({ length: 11 }, (_, i) => { const f = i / 10, u = EASE.mech(f);
   return { offset: f, transform: `translate(${x0 + (x1 - x0) * u}px, ${y0 + (y1 - y0) * u - H * Math.sin(Math.PI * u)}px) scale(${s0 + (s1 - s0) * u})` }; });
@@ -372,7 +372,7 @@ export function mountScreen(host, o = {}) {
         /* the next person takes over first: the pauses below belong to whoever plays now, and a pause left waiting blocks their turn */
         if (pid !== ME && C.humans?.has(pid)) { await handover(pid); if (!alive) return; ME = pid; drawYou(); drawOrder(); }
         if (pid === ME && !briefed) { briefed = true; const bf = BRIEF[phase]?.(); if (bf) { await brief(bf); if (!alive) return; } }
-        if (pid === ME && gate) { const g = gate; gate = null; await g(); if (!alive) return; }
+        if (pid === ME && gate) { const g = gate; gate = null; g().then(() => { if (alive) loop(); }); return; } /* the pause must not hold `busy`: anything that draws your shop meanwhile would have every key dropped (user, 16 Dec) */
         if (!PX.draw()) render(); autoBar(); if (pid === ME) { if (T._lastA !== ME && started15) F.blink2(commit.querySelector('.go:not(:disabled)')); T._lastA = ME; return; } T._lastA = pid; /* LS17: your turn: only the next action blinks, twice */
         if (prefs.rivals === 'step') { if (!(await stepTap(pid))) return; } else await wait(fast() ? 120 : 1000); await T._turn; if (!alive) return; const a = AI.decide(C.ES, pid), was = C.ES; try { await act(a); } catch (e) { console.error(e); if (alive && C.ES === was) { C.ES = E.apply(was, a).state; C.acts?.push(a); } } /* a rival's broken animation never costs the move */ if (alive && C.ES === was) throw new Error('rival move refused: ' + a.type); } } /* DEC-108: no rival buys while the desk is still turning */
     catch (e) { console.error(e); if (alive) o.onFail?.(); } finally { busy = false; } }
