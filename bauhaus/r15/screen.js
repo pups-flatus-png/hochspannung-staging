@@ -485,6 +485,10 @@ export function mountScreen(host, o = {}) {
         await A(bk, [{ transform: 'none' }, { transform: 'translateY(-12px) rotate(-3deg)', offset: .3 }, { transform: `translate(${dx}px, ${dy}px) scale(0, ${sy})` }], fast() ? 150 : 230, { delay: 520 + i * 32, easing: 'cubic-bezier(.4,0,1,1)', fill: 'backwards' });
         bk.remove(); e.style.visibility = '';
         await A(e, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1.03)', offset: .7 }, { transform: 'none' }], fast() ? 100 : 150, { easing: 'cubic-bezier(0,0,.2,1)' }); })); };
+    /* DEC-168: bids go round the seats, not the order track, so a live auction shows the seats: from whoever opened, the one to bid framed, dropped ones struck */
+    const bidHead = (title, s, au) => { const i = s.seats.indexOf(au.chooser), ring = [...s.seats.slice(i), ...s.seats.slice(0, i)].filter(id => id === au.chooser || !s.players[id].done);
+      return `<div class="d-h bo-h"><h2>${title}</h2><div class="bo"><span>Bidding order</span><ol>${ring.map(id => { const now = id === au.bidders[au.turn], out = !au.bidders.includes(id);
+        return `<li class="${now ? 'now' : out ? 'out' : ''}" aria-label="${id === ME ? 'You' : nameOf(s.players[id].co)}${now ? ', to bid' : out ? ', dropped out' : ''}"${now ? ' aria-current="step"' : ''}>${coMark(s.players[id].co, 24)}</li>`; }).join('')}</ol></div></div>`; };
     render = () => { const s = St(), V = view(), a = E.actor(s), mine = a === ME; const money = s.players[ME].money;
       if (s.fsm === ST.DISCARD) { drawDiscard(mine); return; }
       const cur = V.plantMarket.current, fut = V.plantMarket.future; const au = s.fsm === ST.BID ? s.auc : null;
@@ -493,7 +497,7 @@ export function mountScreen(host, o = {}) {
       if (sel !== lastSel || min !== lastMin) { bid = min; lastSel = sel; lastMin = min; } bid = Math.max(min, Math.min(bid, money));
       const title = au ? `Plant ${pn(au.plant)} at auction` : mine ? 'Choose a plant' : `${nameOf(s.players[a].co)} chooses`;
       const old = {}; dec.querySelectorAll('.mk[data-n], .mk-fr > .po[data-n]').forEach(e => { old[e.dataset.n] = e.getBoundingClientRect(); });
-      dec.innerHTML = `${head(title)}
+      dec.innerHTML = `${au ? bidHead(title, s, au) : head(title)}
         <div class="mk-now" role="listbox" aria-label="On sale now" style="grid-template-columns:${cols(cur)}">${cur.map(n => { const off = (!mine || au) && n !== sel; const mb = Q.minBid(s, n); const disc = mb < n; return `<button class="mk${n === sel ? ' sel' : ''}${off ? ' off' : ''}${disc ? ' disc' : ''}" role="option" aria-selected="${n === sel}" data-n="${n}"${off ? ' aria-disabled="true"' : ''}${disc ? ` aria-label="Plant ${n}, discount: opens at ${mb}"` : ''}>${poster(E, n, { slots: false })}${disc ? `<span class="disc7"><b>Discount</b><span>opens at <b class="num">${eur(mb)}</b></span></span>` : ''}</button>`; }).join('')}</div>
         ${fut.length ? `<div class="mk-fut"><div class="mk-l"><b>Future</b><span>Moves up when a plant is sold.</span></div><div class="mk-fr">${fut.map(n => poster(E, n, { size: 'xs', slots: false })).join('')}</div>${deckPile(s)}</div>` : ''}
         ${sel != null ? bidPanel(au, mine, min) : '<div class="bid9 idle" aria-hidden="true"><span class="b6-wait">No plant chosen yet</span></div>'}`;
