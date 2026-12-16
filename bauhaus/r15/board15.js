@@ -271,14 +271,22 @@ const chanData = () => memo.chan ??= (() => { const EB = {}, shapes = [], chanG 
       for (let i = 0; i < seg; i++) { const a0 = i / seg * Math.PI * 2, a1 = (i + 1) / seg * Math.PI * 2, dm = Math.abs(((a0 + a1) / 2 - ga + Math.PI * 3) % (Math.PI * 2) - Math.PI);
         if (dm < gap + Math.PI / seg || Math.PI - dm < gc + Math.PI / seg) continue; wallQ(chanG, [T[0] + Math.cos(a0) * CH.rT, T[1] + Math.sin(a0) * CH.rT], [T[0] + Math.cos(a1) * CH.rT, T[1] + Math.sin(a1) * CH.rT], CH.d, c4(C.chWall)); } }
     EB[ekey(a, b)] = { a, b, TA, TB }; }
-  /* where a link crosses water it runs on a slim causeway, so the channel never hangs in the air */
+  /* where a link crosses water it runs in a slim graphite cable tray on round piers: engineering over open sea, never invented
+     land. The tray's floor is the channel floor, so inlay, filament and masts carry on unchanged */
+  const brG = new G(), DK = c4('#4B453D', 1), PIER = c4('#6B665C', 1), fl = -CH.d, SEA = -ARCH.thick;
   for (const k in EB) { const { TA, TB } = EB[k], N = 120, L = Math.hypot(TB[0] - TA[0], TB[1] - TA[1]), runs = []; let run = null;
     for (let i = 0; i <= N; i++) { const t = i / N, wet = !inLand(lerp(TA[0], TB[0], t), lerp(TA[1], TB[1], t));
       if (wet && run == null) run = t; if ((!wet || i === N) && run != null) { runs.push([run, t]); run = null; } }
-    for (const [t0, t1] of runs) { const a = cl(t0 - .05 / L), b = cl(t1 + .05 / L), u = [(TB[0] - TA[0]) / L, (TB[1] - TA[1]) / L], nv = [-u[1], u[0]];
-      const A = [lerp(TA[0], TB[0], a), lerp(TA[1], TB[1], a)], B = [lerp(TA[0], TB[0], b), lerp(TA[1], TB[1], b)];
-      const strip = (hw) => [[A[0] + nv[0] * hw, A[1] + nv[1] * hw], [B[0] + nv[0] * hw, B[1] + nv[1] * hw], [B[0] - nv[0] * hw, B[1] - nv[1] * hw], [A[0] - nv[0] * hw, A[1] - nv[1] * hw]];
-      bevelSlab(strip(CH.w + .014), 0, .1, .005, c4(C.ivory), c4(C.ivoryWall), chanG, .005); topOnly(strip(CH.w + .004), -CH.d, c4(C.floor), chanG); } }
+    for (const [t0, t1] of runs) { const a = cl(t0 - .02 / L), b = cl(t1 + .02 / L), u = [(TB[0] - TA[0]) / L, (TB[1] - TA[1]) / L], nv = [-u[1], u[0]], len = (b - a) * L;
+      const at = (s, k) => [lerp(TA[0], TB[0], a) + u[0] * s + nv[0] * k, lerp(TA[1], TB[1], a) + u[1] * s + nv[1] * k];
+      /* in short pieces, so each rises or sinks with the region under it (see wallQ) */
+      const n = Math.max(1, Math.ceil(len / .03)), bar = (k0, k1, top, depth, bv) => { for (let i = 0; i < n; i++) { const s0 = len * i / n, s1 = len * (i + 1) / n;
+        bevelSlab([at(s0, k0), at(s1, k0), at(s1, k1), at(s0, k1)], top, depth, bv, DK, DK, brG, bv); } };
+      bar(-CH.w - .006, CH.w + .006, fl, .008, .0008);
+      for (const s of [-1, 1]) bar(s * CH.w, s * (CH.w + .006), -.001, -.001 - fl, .0016);
+      const np = Math.round(len / .24), h = fl - .008 - SEA;
+      for (let i = 0; i < np; i++) { const q = at(len * (i + .5) / np, 0);
+        brG.put(lathe([[0, 0], [.017, 0], [.017, .012], [.0145, .0155], [.0068, .0155], [.0054, .024], [.0054, h - .012], [.011, h], [0, h]], 24, () => PIER, new G(), true), q[0], SEA, q[1]); } } }
   /* the channel field: f = distance to the nearest cut boundary (negative inside), stored as R8 over the board's extent.
      shortcut: capped at 2048² on iPad memory grounds (the prototype used 4096²); raise it if the cut's edges look soft */
   const GMIN = -.02, GR = .1, TX = .003, xs = LAND.flat().map(q => q[0]), zs = LAND.flat().map(q => q[1]);
@@ -291,7 +299,7 @@ const chanData = () => memo.chan ??= (() => { const EB = {}, shapes = [], chanG 
     const [A, B] = pts, dx = B[0] - A[0], dz = B[1] - A[1], ll = dx * dx + dz * dz || 1;
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const px = x0 + (i + .5) * sx, pz = z0 + (j + .5) * sz;
       const t = cl(((px - A[0]) * dx + (pz - A[1]) * dz) / ll), d = Math.hypot(px - A[0] - dx * t, pz - A[1] - dz * t) - s.r, o = j * W + i; if (d < f[o]) f[o] = d; } }
-  return { EB, out: chanG.out(), groove: [f, W, H, [x0, z0, x0 + W * sx, z0 + H * sz]] }; })();
+  return { EB, out: chanG.out(), bridge: brG.out(), groove: [f, W, H, [x0, z0, x0 + W * sx, z0 + H * sz]] }; })();
 const typeOuts = () => memo.types ??= [annexG(), hallG(), factoryG()].map(g => g.out()); /* the AO bake is the costly part */
 /* the three costly builds (~0.7 s, 0.1 s, 0.7 s on a Mac, seconds on an iPad) run in a worker (warm15.js); without one, or if it
    fails, the first table builds them itself as before */
@@ -334,6 +342,7 @@ moveRegions(true);
 const CHD = chanData(), EDGE = {};
 for (const k in CHD.EB) { const e = CHD.EB[k]; EDGE[k] = { ...e, ends: { [e.a]: e.TA, [e.b]: e.TB } }; }
 R.add(mkO(CHD.out), M4.id(), [1, 1, 1, 0], ex(MODE.board));
+R.add(mkO(CHD.bridge), M4.id(), [1, 1, 1, 0], ex(MODE.ceramic));
 R.setGroove(...CHD.groove, 0, 1);
 /* round 19: unit bars in 48 pieces, so a line crossing into a sunk region follows the board instead of sloping through it */
 const bars = (h, d, col, g = new G(), N = 48) => { for (let i = 0; i < N; i++) g.put(box(1 / N, h, d, col), (i + .5) / N, 0, 0); return g; };

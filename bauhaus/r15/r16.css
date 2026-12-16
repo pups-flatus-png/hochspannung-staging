@@ -626,3 +626,9 @@ rl-i { display: block; text-align: center; height: 1lh; }
 .pv20-c { position: absolute; right: 16px; bottom: 20px; display: flex; align-items: center; gap: 16px; padding: 8px 18px 8px 8px; background: #EEEDE8; color: #161616; border: 2px solid #161616; box-shadow: 6px 6px 0 #161616; }
 .pv20-c b { display: flex; align-items: center; gap: 7px; font-size: 26px; }
 .world.pv20on > :is(.regs, .names, .tags, .pins, .cam-ov) { visibility: hidden; }
+
+/* region names as map lettering: light, small, widely tracked caps between two hairline rules, on a paper halo so channels
+   pass behind the letters instead of through them. The left padding balances the trailing tracking */
+.reg { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 11px; letter-spacing: .34em; color: var(--ink); text-shadow: 0 0 2px #EEE8DC, 0 0 3px #EEE8DC, 0 0 6px rgb(238 232 220 / .75); }
+.reg::before, .reg::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: .55; box-shadow: 0 0 2px #EEE8DC; }
+.reg::after { margin-left: -.34em; }
