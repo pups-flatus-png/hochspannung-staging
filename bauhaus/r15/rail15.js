@@ -10,7 +10,7 @@ export function mount(host, api) {
     <p class="ra-reg" aria-live="polite"></p>`;
   const c = host.querySelector('.ra-cv'), info = host.querySelector('.ra-info'), num = host.querySelector('.ra-n'), regEl = host.querySelector('.ra-reg');
   const N = MAPS.length; const P = new Spring(api.i, 230, 30); let mode = 'rest', v = 0, settledAt = performance.now() / 1000 - 9, lastDet = api.i, cache = new Map(), S = 0, thunk = 0, press = null, pressS = new Spring(0, 400, 28);
-  const rel = (j) => { const k = j + ':' + Math.round(S); if (!cache.has(k)) cache.set(k, relief(MAPS[j], S * .84, S * .74, { pad: 4, maxH: 40, dot: Math.max(2.2, S / 150) })); return cache.get(k); };
+  const rel = (j) => { const k = j + ':' + Math.round(S); if (!cache.has(k)) cache.set(k, relief(MAPS[j], S * .8, S * .64, { pad: 4, fitLand: true, maxH: 40, dot: Math.max(2.2, S / 150) })); return cache.get(k); };
   const showInfo = (i) => { info.innerHTML = facts(MAPS[i]); num.innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b> / ${N}`; };
   showInfo(api.i);
   const settle = (i) => { if (i !== api.i) api.set(i, 'rail'); showInfo(i); settledAt = performance.now() / 1000; tick(true); };
@@ -24,7 +24,7 @@ export function mount(host, api) {
   const scOf = (o) => { const a = Math.abs(o); return a <= 1 ? 1 - .58 * ease.inOut(a) : Math.max(.24, .42 - (a - 1) * .06); }; /* the others are small: a glimpse, not a choice */
   c.onpointerdown = (e) => { c.setPointerCapture(e.pointerId); down = true; sx = lx = e.clientX; lt = e.timeStamp; p0 = P.x; v = 0; moved = 0; mode = 'drag';
     const G = geo(), r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; const R = rel(api.i);
-    if (Math.abs(P.x - api.i) < .02) { const y0 = G.cy - 10 - S * .45 + S * .027 + 2, rx = x - (G.cx - R.W / 2), ry = y - y0 + 8 + S * .03; const hit = R.hit(rx, ry); if (hit) { press = hit; pressS.t = 1; regEl.textContent = MAPS[api.i].regs[hit].name; regEl.classList.add('on'); tick(); } } };
+    if (Math.abs(P.x - api.i) < .02) { const y0 = G.cy - 16 - S * .45 + S * .175, rx = x - (G.cx - R.W / 2), ry = y - y0 + 8 + S * .03; const hit = R.hit(rx, ry); if (hit) { press = hit; pressS.t = 1; regEl.textContent = MAPS[api.i].regs[hit].name; regEl.classList.add('on'); tick(); } } };
   c.onpointermove = (e) => { if (!down) return; const dx = e.clientX - sx; moved = Math.max(moved, Math.abs(dx)); if (moved > 8 && press) { pressS.t = 0; press = null; regEl.classList.remove('on'); }
     if (moved > 8) { P.x = p0 - dx / geo().sp; const dt = Math.max(1, e.timeStamp - lt); v = .8 * v + .2 * (-(e.clientX - lx) / geo().sp) / (dt / 1000); lx = e.clientX; lt = e.timeStamp; } };
   c.onpointerup = (e) => { if (!down) return; down = false; pressS.t = 0; if (press) { press = null; setTimeout(() => regEl.classList.remove('on'), 900); }
@@ -59,8 +59,8 @@ export function mount(host, api) {
         /* once it stands, its regions take turns to rise a little: press one to read its name */
         if (!RM && !press && since > 2.6) { const ks = Object.keys(rs.prog), t2 = since - 2.6, r = ks[Math.floor(t2 / 1.4) % ks.length]; lift[r] = (lift[r] || 0) + S * .04 * Math.sin(Math.PI * ((t2 % 1.4) / 1.4)) ** 2; } } /* plaster straight to pigment: no red stage */
       if (press && j === api.i) lift = { ...lift, [press]: (lift[press] || 0) - 7 * pressS.x };
-      R.draw(g, x - R.W * sc / 2, y - ph / 2 + ph * .03 + 2 * sc, { scale: sc, h0: 3 + 5 * near, lift, paint, shadow: .9 });
-      if (a > .5) { g.fillStyle = 'rgba(22,22,22,' + clamp(1.2 - a * .25) + ')'; g.font = `700 ${Math.max(12, Math.round(17 * sc / .5))}px Futura, 'Century Gothic', sans-serif`; g.textAlign = 'left'; g.fillText(MAPS[j].name, x - pw / 2 + 14 * sc, y - ph / 2 + 26 * sc, pw - 28 * sc); /* at the head of the sheet, where it shows above the drawer */ } }
+      R.draw(g, x - R.W * sc / 2, y - ph / 2 + S * .175 * sc, { scale: sc, h0: 3 + 5 * near, lift, paint, shadow: .9 });
+      if (a > .5) { g.fillStyle = 'rgba(22,22,22,' + clamp(1.2 - a * .25) + ')'; g.font = `700 ${Math.max(12, Math.round(17 * sc / .5))}px Futura, 'Century Gothic', sans-serif`; g.textAlign = 'center'; g.fillText(MAPS[j].name, x, y - ph / 2 - 10, Math.max(pw, G.sp * .48)); /* the neighbours' names hover above their sheets, clear of the map */ } }
     g.globalAlpha = 1;
     /* the drawer front, over the sheets' feet: oak-grey body, a lit top lip, index notches and one steel pull */
     const dy = ry - 30, dh = h - dy;

@@ -25,10 +25,10 @@ function clipHalf(poly, mx, my, nx, ny) { const out = [];
   return out; }
 
 /* same projection and framing as silhouette() in bauhaus/r15/start.js, so shapes match the game exactly */
-export function project(m, W, H, pad = 8) {
+export function project(m, W, H, pad = 8, fitLand = false) {
   const lat0 = m.c.reduce((a, p) => a + p[0], 0) / m.c.length; const k = Math.cos(lat0 * Math.PI / 180); const pj = (la, lo) => [lo * k, -la];
-  const pts = m.c.map(([la, lo]) => pj(la, lo)); const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); const mg = Math.max(x1 - x0, y1 - y0) * .1; x0 -= mg; x1 += mg; y0 -= mg; y1 += mg;
+  const pts = m.c.map(([la, lo]) => pj(la, lo)); const coast = fitLand && LANDS[m.id]?.length ? LANDS[m.id].flat().map(([lo, la]) => pj(la, lo)) : null; const fb = coast ? [...pts, ...coast] : pts; const xs = fb.map(p => p[0]), ys = fb.map(p => p[1]);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); const mg = Math.max(x1 - x0, y1 - y0) * (coast ? 0 : .1); x0 -= mg; x1 += mg; y0 -= mg; y1 += mg;
   const s = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (y1 - y0)); const ox = (W - (x1 - x0) * s) / 2, oy = (H - (y1 - y0) * s) / 2;
   const X = ([x, y]) => [ox + (x - x0) * s, oy + (y - y0) * s];
   return { P: pts.map(X), land: (LANDS[m.id] || []).map(pl => pl.map(([lo, la]) => X(pj(la, lo)))) };
@@ -37,7 +37,7 @@ export function project(m, W, H, pad = 8) {
 /* relief(m, W, H): CSS-pixel size. draw(ctx, x, y, {h0, lift:{reg:px}, paint: reg => {a, b, t}, shadow}) */
 export function relief(m, W, H, o = {}) {
   const d = DPR * (o.res || 1), maxH = Math.ceil((o.maxH || 48) * d);
-  const { P, land } = project(m, W, H, o.pad ?? 8);
+  const { P, land } = project(m, W, H, o.pad ?? 8, o.fitLand);
   const landPath = new Path2D(); land.forEach(pl => { pl.forEach((q, i) => i ? landPath.lineTo(q[0], q[1]) : landPath.moveTo(q[0], q[1])); landPath.closePath(); });
   const cells = P.map((p, i) => { let poly = [[-W, -H], [2 * W, -H], [2 * W, 2 * H], [-W, 2 * H]];
     P.forEach((q, j) => { if (j !== i && (q[0] !== p[0] || q[1] !== p[1])) poly = clipHalf(poly, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, q[0] - p[0], q[1] - p[1]); }); return poly; });
