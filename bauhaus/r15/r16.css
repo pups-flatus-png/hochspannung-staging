@@ -643,3 +643,8 @@ rl-i { display: block; text-align: center; height: 1lh; }
 .commit.endc:not(:has(.endph + .un18)) .endph, .commit.endc .endph { min-width: 0; }
 .commit.endc .endph b { white-space: normal !important; overflow-wrap: break-word; min-width: 0; }
 .screen.ph-auction .dec > .mk-now:has(.mk:nth-child(5)) .po .po-t { white-space: nowrap; letter-spacing: .04em; }
+
+/* statistics from the end screen: the home screen's sheet, over the result */
+.eg15-stats.eg15-stats > * { pointer-events: auto; }
+.eg15-stats.eg15-stats { pointer-events: none; position: absolute; inset: 0; width: auto !important; height: auto !important; z-index: 20; background: none; text-align: left; }
+.st13-tabs { margin-bottom: 18px; }

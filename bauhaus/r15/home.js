@@ -229,7 +229,8 @@ export function panel(root, kind, o = {}) {
       <div class="h9-tut"><b>Guided game</b><span>Your first game shows one sentence and an arrow at each step. Want it again?</span><button class="btn h18-gd">Guide my next game</button></div>`; }
   else if (kind === 'stats') { sh.setAttribute('aria-label', 'Statistics'); const s = readStats();
     /* round 13: the full statistics (stats13.js), with filters that redraw the sheet */
-    const f = {}; const draw = () => { sh.innerHTML = `${head('Statistics')}<div class="st13">${s && s.played ? statsHTML(s.hist || [], f) : `<p class="h8-lead">${s?.shared?.length ? 'No finished solo games yet. Your records start with your first one.' : 'No finished games yet. Your records start with your first game.'}</p>`}${sharedHTML(s?.shared)}</div>`;
+    const f = {}; let tab = o.game ? 'game' : 'all'; const draw = () => { sh.innerHTML = `${head('Statistics')}${o.game ? `<div class="su-seg su-seg6 st13-tabs" role="radiogroup" aria-label="Statistics">${[['game', 'This game'], ['all', 'All games']].map(([v, t]) => `<button role="radio" aria-checked="${tab === v}" data-tab="${v}">${t}</button>`).join('')}</div>` : ''}<div class="st13">${tab === 'game' ? statsHTML([o.game], {}, true) : `${s && s.played ? statsHTML(s.hist || [], f) : `<p class="h8-lead">${s?.shared?.length ? 'No finished solo games yet. Your records start with your first one.' : 'No finished games yet. Your records start with your first game.'}</p>`}${sharedHTML(s?.shared)}`}</div>`;
+      sh.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); });
       sh.querySelector('.h9-x').onclick = () => close(); sh.querySelectorAll('.st13-f select').forEach(x => x.onchange = () => { f[x.dataset.k] = x.value || undefined; draw(); sh.querySelector(`.st13-f select[data-k="${x.dataset.k}"]`)?.focus(); }); };
     draw(); }
   else { sh.setAttribute('aria-label', 'Settings');

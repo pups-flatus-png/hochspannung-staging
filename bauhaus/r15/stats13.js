@@ -23,7 +23,7 @@ export function gameRecord(C, cfg) {
   const me = ES.players[0], rank = rk.indexOf(0) + 1, other = ES.players[rank === 1 ? rk[1] : rk[0]];
   const opp = { res: zr(), powered: 0, inc: 0, k: n - 1 }; pl.slice(1).forEach(p => { RES.forEach(r => { opp.res[r][0] += p.res[r][0]; opp.res[r][1] += p.res[r][1]; }); opp.powered += p.powered; opp.inc += p.inc; });
   return { v: 2, d: Date.now(), win: rank === 1, rank, co: me.co, n, level: cfg?.level, map: cfg?.map || 'de', mode: cfg?.mode, round: ES.round, cities: me.cities.length, powered: me.lastPowered, goal: RULES_N[n]?.end || 17, cash: me.money,
-    plantsEnd: me.plants.map(x => x.n), gap: other ? { co: other.co, d: Math.abs(me.lastPowered - other.lastPowered) } : null, full: rounds.size >= ES.round, me: pl[0], opp };
+    plantsEnd: me.plants.map(x => x.n ?? x), gap: other ? { co: other.co, d: Math.abs(me.lastPowered - other.lastPowered) } : null, full: rounds.size >= ES.round, me: pl[0], opp };
 }
 
 /* ---------- the sheet ---------- */
@@ -43,7 +43,7 @@ const spent = (g) => g.me ? g.me.plantSpend + RES.reduce((a, r) => a + g.me.res[
 const units = (res) => RES.reduce((a, r) => a + res[r][0], 0), costs = (res) => RES.reduce((a, r) => a + res[r][1], 0);
 const mainFuel = (g) => g.me && RES.slice().sort((a, b) => g.me.res[b][0] - g.me.res[a][0]).find(r => g.me.res[r][0]);
 
-export function statsHTML(all, f = {}) {
+export function statsHTML(all, f = {}, one = false) {
   const H = all.filter(g => (!f.level || g.level === f.level) && (!f.map || (g.map || 'de') === f.map));
   const levels = [...new Set(all.map(g => g.level).filter(Boolean))], maps = [...new Set(all.map(g => g.map || 'de'))];
   const sel = (k, label, opts) => `<label class="st13-f"><span class="lbl">${label}</span><select data-k="${k}"><option value="">All</option>${opts.map(([v, t]) => `<option value="${v}"${f[k] === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
@@ -56,7 +56,7 @@ export function statsHTML(all, f = {}) {
     <div class="st13-lh">${rk(L.rank)}<div><h3>${L.win ? 'Won' : `${L.rank}. place`}</h3>${L.gap ? `<p>${L.gap.d} ${L.gap.d === 1 ? 'city' : 'cities'} ${L.win ? 'ahead of' : 'behind'} ${CO_BH[L.gap.co]?.name || ''}</p>` : ''}</div>${L.co ? coMark(L.co, 44) : ''}</div>
     <div class="st13-g3">${tile(`Powered · goal ${L.goal || 17}`, L.powered ?? L.cities, vs(L.powered ?? L.cities, aPow, x => x.toFixed(1)))}${tile('Cities', L.cities, vs(L.cities, aCities, x => x.toFixed(1)))}${tile('Money at end', e0(L.cash), vs(L.cash, aCash, e0))}
       ${tile('Rounds', L.round, vs(L.round, aRound, x => x.toFixed(1), true))}${L.me ? tile('Income', e0(L.me.inc), vs(L.me.inc, aInc, e0)) + tile('Spent', e0(spent(L))) : ''}</div>
-    ${L.plantsEnd ? `<p class="st13-lp">${L.plantsEnd.map(x => `<b class="num">${x}</b>`).join('')}${mainFuel(L) ? `<span>${fuel(mainFuel(L), 18)} ${RES_BH[mainFuel(L)].name} · ${e1(L.me.res[mainFuel(L)][1] / L.me.res[mainFuel(L)][0])} per unit</span>` : ''}</p>` : ''}</article>`;
+    ${L.plantsEnd ? `<p class="st13-lp">${L.plantsEnd.filter(x => x != null).map(x => `<b class="num">${x}</b>`).join('')}${mainFuel(L) ? `<span>${fuel(mainFuel(L), 18)} ${RES_BH[mainFuel(L)].name} · ${e1(L.me.res[mainFuel(L)][1] / L.me.res[mainFuel(L)][0])} per unit</span>` : ''}</p>` : ''}</article>`;
   /* 01 record */
   let cur = 0, best = 0; H.forEach(g => { cur = g.win ? cur + 1 : 0; best = Math.max(best, cur); });
   const rate = W.length / H.length, R = 34, Cc = 2 * Math.PI * R;
@@ -122,6 +122,7 @@ export function statsHTML(all, f = {}) {
   const byMap = [...new Set(H.map(g => g.map || 'de'))].map(id => { const G = H.filter(g => (g.map || 'de') === id), Wm = G.filter(g => g.win), Dm = G.filter(g => g.me);
     return { id, n: G.length, w: Wm.length, best: Wm.length ? Math.min(...Wm.map(g => g.round)) : null, pay: Dm.length ? Math.max(...Dm.map(g => g.me.maxInc || 0)) : null }; }).sort((a, b) => b.n - a.n);
   const recs = `<table class="st18-rec"><thead><tr><th>Map</th><th>Best win</th><th>Highest income</th><th>Wins</th></tr></thead><tbody>${byMap.map(m => `<tr><th>${mapName(m.id)}</th><td class="num">${m.best != null ? `Round ${m.best}` : '—'}</td><td class="num">${m.pay ? e0(m.pay) : '—'}</td><td class="num">${m.w} of ${m.n}</td></tr>`).join('')}</tbody></table>`;
+  if (one) return (last + det).replace(/<small class="(up|dn)">[^<]*<\/small>/g, ''); /* one game has no average to compare with */
   return filters + last + sec('01', 'Your record', 'How often you win and how your form looks.', rec) + sec('R', 'Records per map', 'Your best on every map you have played.', recs) + sec('02', 'Highlights', 'Your best moments.', high)
     + sec('03', 'Achievements', 'Milestones across all your games, counted retroactively.', achS) + det + sec('07', 'Game history', 'All games, newest first.', hist);
 }

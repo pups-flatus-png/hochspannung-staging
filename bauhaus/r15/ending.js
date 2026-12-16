@@ -123,13 +123,13 @@ function ending(g, t, M) {
 }
 
 /* ---------- the mounted screen ---------- */
-export function mountEnding(host, { C: Cx, level = null, scen = null, onAgain } = {}) {
+export function mountEnding(host, { C: Cx, level = null, scen = null, onAgain, onStats } = {}) {
   const M = model(Cx, { level, scen }), st = stage(host, 'eg15-end'); let mapOnly = false;
   const final = () => st.paint(() => { if (!mapOnly) return ending(st.g, DUR, M); paper(st.g); gridMap(st.g, M, [40, 30, 1100, 700], 1, 1.3); });
   const say = document.createElement('div'); say.className = 'eg15-sr'; say.setAttribute('role', 'status'); st.el.appendChild(say);
   const skip = btn(L('Skip', 'Überspringen'), 'eg15-skip', () => finish()), acts = document.createElement('div'); acts.className = 'eg15-acts';
   const map = btn(L('See the final map', 'Die Schlusskarte ansehen'), '', () => { mapOnly = !mapOnly; map.textContent = mapOnly ? L('Back to the result', 'Zurück zum Ergebnis') : L('See the final map', 'Die Schlusskarte ansehen'); final(); });
-  acts.append(btn(L('Play again', 'Noch einmal'), 'go', () => onAgain?.()), map, btn(L('Save as poster', 'Als Plakat speichern'), '', (e) => poster(M, e.currentTarget)));
+  acts.append(btn(L('Play again', 'Noch einmal'), 'go', () => onAgain?.()), map, btn(L('Save as poster', 'Als Plakat speichern'), '', (e) => poster(M, e.currentTarget)), btn(L('Statistics', 'Statistik'), '', () => onStats?.(st.box)));
   st.box.appendChild(skip);
   const finish = st.run(DUR, (t) => ending(st.g, t, M), () => { skip.remove(); st.box.appendChild(acts);
     say.textContent = `${M.headline.join(' ')}. ` + M.ranking.map(p => `${p.rank}. ${p.name}: ${L(`${plural(p.powered, 'city')} powered`, `${p.powered} Städte versorgt`)}, €${p.money}.`).join(' '); acts.firstChild.focus({ preventScroll: true }); });

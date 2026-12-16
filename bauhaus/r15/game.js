@@ -2,6 +2,7 @@
    Start screen → setup → round poster → Auction, Resources, Build, Power (each behind its gate) → round poster → … → win.
    The rules come from the engine; each phase is its own screen, mounted fresh and destroyed when the phase ends. */
 import { gameRecord } from './stats13.js';
+import { panel } from './home.js';
 import { createController } from '../../studio/play.js';
 import { mountScreen, phaseOf } from './screen.js';
 import { warmBoard } from './board15.js';
@@ -108,7 +109,7 @@ export function mountGame(host, o = {}) {
     move.onclick = () => { g.remove(); const a = createAI(C.E).decide(C.ES, C.E.actor(C.ES)); C.ES = C.E.apply(C.ES, a).state; C.acts?.push(a); C.ES.round !== T.r0 && phaseOf(C.ES) !== 'over' ? round() : next(); }; host.appendChild(g); again.focus({ preventScroll: true }); }
   function quit() { C = null; LS.del('gm2-14-save'); T.played = true; start(); }
   function next() { if (phaseOf(C.ES) === 'over') win(); else phase(); }
-  function win() { if (!T.recorded) { T.recorded = true; record(); } swap('win', () => mountEnding(host, { C, level: LEVELS.find(l => l[0] === cfg?.level)?.[1], scen: cfg?.scenario ? T.scenRes : null, onAgain: () => { C = null; T.recorded = false; start(); } }), T.kind && T.kind !== 'start' && T.kind !== 'win' ? 'under' : null); }
+  function win() { if (!T.recorded) { T.recorded = true; record(); } swap('win', () => mountEnding(host, { C, level: LEVELS.find(l => l[0] === cfg?.level)?.[1], scen: cfg?.scenario ? T.scenRes : null, onStats: (box) => { let r = box.querySelector('.eg15-stats'); if (!r) { r = document.createElement('div'); r.className = 'bh3 bh4 bh5 bh6 bh7 bh8 start5 home8 eg15-stats'; box.appendChild(r); } if (!r.firstChild) panel(r, 'stats', { game: gameRecord(C, cfg) }); }, onAgain: () => { C = null; T.recorded = false; start(); } }), T.kind && T.kind !== 'start' && T.kind !== 'win' ? 'under' : null); }
   Object.assign(T, { opening: false, replay: () => { T.opening = true; start(); T.opening = false; }, start, newGame, round, phase, win, next, destroy: () => { cur?.destroy?.(); host.replaceChildren(); } });
   /* round 18 (q33): a lost WebGL context rebuilds the screen from the saved state instead of leaving a blank board. GM-14: whatever is
      showing. Under the round poster only the board built behind it goes: a tap on Start before the new one stands mounts it then.
