@@ -213,10 +213,19 @@ export function panel(root, kind, o = {}) {
   const scrim = document.createElement('div'); scrim.className = 'h9-scrim'; wrap.append(scrim, sh);
   const p = o.prefs || {}; p.motion ??= D.reduced ? 'reduced' : 'full'; p.auto = !!p.auto; p.names ??= 'chosen'; p.level ??= 'normal'; p.rivals ??= 'watch'; p.map ??= MAP.style; p.chroma ??= 'A';
   const seg = (k, items, label, note) => `<section><span class="lbl">${label}</span><div class="su-seg su-seg6" role="radiogroup" aria-label="${label}" data-k="${k}">${items.map(([v, t]) => `<button role="radio" aria-checked="${String(p[k]) === String(v)}" data-v="${v}">${t}</button>`).join('')}</div><small>${note}</small></section>`;
+  /* GM-07 (DEC-164): the exploded city, two parts: the building lifts off its plinth */
+  const EXPLODED = `<svg viewBox="0 0 200 250" aria-hidden="true"><g stroke="#161616" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M100 160 180 200 100 240 20 200Z" fill="#161616" opacity=".08" stroke="none"/>
+    <path d="M20 176 100 216V232L20 192Z" fill="#DDD6C6"/><path d="M180 176 100 216V232L180 192Z" fill="#C9C1AE"/><path d="M100 136 180 176 100 216 20 176Z" fill="#F4F1E8"/>
+    <path d="M100 160 132 176 100 192 68 176Z" fill="none" stroke-dasharray="3 4"/>
+    <path class="h19-g" d="M68 176V92M132 176V92" fill="none" stroke-dasharray="3 4"/>
+    <g class="h19-b"><path d="M68 116 100 132V192L68 176Z" fill="#C8372D"/><path d="M132 116 100 132V192L132 176Z" fill="#9E2921"/><path d="M100 100 132 116 100 132 68 116Z" fill="#E05A50"/>
+      <path d="M106 76 118 82V122L106 116Z" fill="#C8372D"/><path d="M128 77 118 82V122L128 117Z" fill="#9E2921"/><path d="M116 71 128 77 118 82 106 76Z" fill="#E05A50"/></g></g></svg>`;
   const head = (t) => `<header class="h9-ph"><h2>${t}</h2><button class="h9-x" aria-label="Close">×</button></header>`;
   if (kind === 'how') { sh.setAttribute('aria-label', 'How to play');
     sh.innerHTML = `${head('How to play')}<p class="h8-lead">Build a power network across the map. Every round has five steps.</p>
       <ol class="h9-how">${HOW.map(([t, d], i) => `<li><span class="h8-hn num">${i + 1}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
+      <button class="h19-ex" aria-label="A city in two parts. Tap to put it together and take it apart again">${EXPLODED}<span class="h19-t"><b>The building</b><span>Your colour: the city is on your grid and pays you.</span></span><span class="h19-t"><b>The plinth</b><span>The place itself. It has room for up to three companies.</span></span></button>
       <div class="h9-tut"><b>Guided game</b><span>Your first game shows one sentence and an arrow at each step. Want it again?</span><button class="btn h18-gd">Guide my next game</button></div>`; }
   else if (kind === 'stats') { sh.setAttribute('aria-label', 'Statistics'); const s = readStats();
     /* round 13: the full statistics (stats13.js), with filters that redraw the sheet */
@@ -237,6 +246,7 @@ export function panel(root, kind, o = {}) {
   root.appendChild(wrap);
   const E = 'cubic-bezier(.7,0,.2,1)';
   const close = () => (D.reduced ? Promise.resolve() : Promise.all([sh.animate([{ transform: 'none' }, { transform: 'translateX(-100%)' }], { duration: 380, easing: E, fill: 'both' }).finished, scrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'both' }).finished])).then(() => wrap.remove());
+  { const x = sh.querySelector('.h19-ex'); if (x) { x.onclick = () => x.classList.toggle('open'); if (D.reduced) x.querySelectorAll('.h19-b, .h19-g').forEach(e => e.style.transition = 'none'); setTimeout(() => x.classList.add('open'), D.reduced ? 0 : 900); } }
   sh.querySelector('.h18-gd')?.addEventListener('click', (e) => { try { localStorage.setItem('gm2-18-guide', 'on'); } catch {} e.currentTarget.textContent = 'Your next game is guided'; e.currentTarget.disabled = true; }); sh.querySelector('.h9-x').onclick = close; scrim.onclick = close; wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   if (!D.reduced) { sh.animate([{ transform: 'translateX(-100%)' }, { transform: 'none' }], { duration: 460, easing: E, fill: 'both' }); scrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 460, fill: 'both' }); }
   setTimeout(() => sh.querySelector('.h9-x').focus({ preventScroll: true }), 30);

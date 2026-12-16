@@ -103,3 +103,6 @@
 .screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c) > .rs6-c.rs6-c { padding: 4px 8px; row-gap: 3px; }
 .screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c) > .rs6-c .rs6-h .mark { width: 26px !important; height: 26px !important; font-size: 26px !important; }
 .screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c) > .rs6-c .rs6-p.rs6-p { grid-auto-rows: 24px; gap: 2px; }
+/* your city count beside your cash: it decides how much fuel is worth buying (user, 16 Dec) */
+.rf14-cash .rf14-cit { margin-left: auto; display: grid; justify-items: end; align-content: center; gap: 2px; padding-left: 12px; box-shadow: -2px 0 0 currentColor; }
+.rs14 .rf14-cash .rf14-cit b { font-size: 34px; line-height: 1; }

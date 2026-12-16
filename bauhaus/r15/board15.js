@@ -407,7 +407,7 @@ for (const k in EDGE) { const E = EDGE[k];
 /* the overhead line's resting state for the current style: built routes stand, unbuilt ones show only their channel */
 function overheadState(k) { const E = EDGE[k], o = S.edges[k], built = !!o?.length && !E.pending;
   if (!built) E.builder = null; else if (E.builder == null) E.builder = o[0];
-  if (E.building) return; const show = NET !== 'A' && built, first = NET === 'C' && E.builder != null ? c4(PL[E.builder], 1) : null;
+  if (E.building) return; const show = NET !== 'A' && built, first = NET === 'C' && E.builder != null ? c4(own15(E.builder), 1) : null;
   E.pyl.forEach((q, i) => { q.visible = show; q.tint = first || NEUTRAL.pylon; q.m = M4.trs(E.pts[i][0], PY.base, E.pts[i][1], E.ry); q.ex[2] = 0; });
   E.cab.forEach((c, i) => { c.visible = show; c.tint = first || NEUTRAL.cable; if (!show) E.chalo[i].visible = false; }); Object.values(E.drop).forEach(Dr => showDrop(Dr, show, first)); }
 const COST = 'B'; /* cost terminals: the link cost on a disc at the channel's midpoint */
@@ -457,7 +457,9 @@ if (!opt.owners) view.players.forEach((p, i) => (p.cities || []).forEach(id => S
 view.players.forEach((p, i) => (p.links || []).forEach(([a, b]) => { const k = ekey(a, b); if (EDGE[k]) (S.edges[k] ??= []).includes(i) || S.edges[k].push(i); }));
 const SLOT = SLOT_COST;
 /* what each city offers the player now, from the screen's name info: a click and a cost make it an option ('no': unaffordable) */
-let FT; const PICK = c4('#161616', 1); /* a chosen city's whole station turns ink black: yellow is a company colour (user, 15 Dec) */
+let FT; /* GM-67 (DEC-164): a chosen city rises on an ivory column; height is the one mark no company uses */
+/* GM-77 (DEC-164): companies outside QUIET step back to the board's own stone; null shows everyone */
+let QUIET = null, RING = new Set(); const own15 = (i) => !QUIET || QUIET.has(i) ? PL[i] : '#BDB6A6';
 let INFO = {}, AV = {}, MARK = new Set(), PREV = new Set(), FOCUS = null;
 function evaluate(id) { const o = S.occ[id], i = INFO[id]; if (!regOk(id)) return { ok: false, why: 'region', slot: null };
   if (i?.cost == null || !i.click) return { ok: false, why: '', slot: null };
@@ -675,7 +677,9 @@ function letterL({ sel, busy, lock, z, kv, ppw, bbox, free, taken, onPath, mine,
   const rank = (id) => id === sel ? 0 : AV[id]?.ok ? 1 : mine.has(id) ? 2 : S.occ[id].length ? 3 : 4;
   for (const id of DE.cities.map(q => q.id).sort((p, q) => rank(p) - rank(q) || SHOWN.has(q) - SHOWN.has(p))) {
     const av = AV[id], f = F[id], o = S.occ[id], isSel = id === sel, open = av.slot != null, ok = av.ok, buy = ok || av.why === 'money';
-    const x = P[id][0] + f.sx, z0 = P[id][1], zf = z0 + f.d / 2; f.frame.visible = (isSel || MARK.has(id)) && ok; if (FT) { const m = MARK.has(id); f.it.tint = m ? PICK : FT[0]; f.strip.tint = m ? PICK : FT[1]; } if (!regOk(id)) { ease1('L' + id, 0); continue; } /* DEC-038: every city in play keeps its name, always, and only on its plate in front of the podium */
+    const x = P[id][0] + f.sx, z0 = P[id][1], zf = z0 + f.d / 2; f.frame.visible = (isSel || MARK.has(id)) && ok; if (!regOk(id)) { ease1('L' + id, 0); continue; } { const k = ease1('C' + id, MARK.has(id) ? 1 : 0); if (k > .01) { const w = f.w * .34; block([x, FY + f.dip, z0], [w, 0, 0], [0, .13 * k, 0], [0, 0, w], c4('#F4F1E8', 1), .12, 1); } }
+    if (RING.has(id)) { const w = f.w * 1.55, d = (f.d + f.sd) * 1.55, t = .007, ink = c4('#161616', 1), bar = (cx, cz, sx, sz) => block([cx, .001, cz], [sx, 0, 0], [0, .003, 0], [0, 0, sz], ink, 0, 1);
+      bar(x, z0 - d / 2, w + t, t); bar(x, z0 + d / 2, w + t, t); bar(x - w / 2, z0, t, d); bar(x + w / 2, z0, t, d); } /* DEC-038: every city in play keeps its name, always, and only on its plate in front of the podium */
     let a = ok || o.length ? 1 : .62; if (busy && !isSel) a *= lock ? .25 : .45; /* lock: all but the target recede; building: the rest dim */
     const thT = (lock && TL.flat && !isSel ? 0 : scr ? lerp(TL.incl, 90 - pitchD, TL.comp) : TL.incl) * Math.PI / 180; /* lock hinges the plates flat */
     TH[id] = TH[id] == null || D.reduced ? thT : TH[id] + (thT - TH[id]) * dk; if (Math.abs(thT - TH[id]) > .002) R.invalidate();
@@ -706,7 +710,7 @@ function letterL({ sel, busy, lock, z, kv, ppw, bbox, free, taken, onPath, mine,
     if (!bare) setLines([nm], at(pad + nm.w / 2, pad), U, N, Dn, kvs, al, 0);
     if (pr && right) setLines([pr], at(pad + nm.w + nm.h * .9 + pr.w / 2, pad + nm.h - pr.h), U, N, Dn, kvs, al * (ok ? 1 : .6), 0);
     const v2 = pad + nh + gp, empty = gr ? '#5A554E' : '#CBC1AC';
-    for (let k = 0; k < nPip; k++) { const col = k < o.length ? PL[o[k]] : empty, on = k < o.length || k < S.step;
+    for (let k = 0; k < nPip; k++) { const col = k < o.length ? own15(o[k]) : empty, on = k < o.length || k < S.step;
       block(add(at(pad + pip / 2 + k * pip * 1.45, v2 + (hp - pip) / 2), Dn, pip * kvs / 2), sc(U, pip), sc(N, k < o.length ? .0014 : .0004), sc(Dn, pip * kvs), c4(col, 1), 0, pa * (on ? 1 : .3)); }
     if (pr && !right) setLines([pr], at(pad + pipW + pr.w / 2, v2), U, N, Dn, kvs, al * (ok ? 1 : .6), 0);
     if (note) setLines([note], at(pad + pipW + pr.w + hp * .9 + note.w / 2, v2 + hp - note.h), U, N, Dn, kvs, al, 0);
@@ -717,10 +721,11 @@ function letterL({ sel, busy, lock, z, kv, ppw, bbox, free, taken, onPath, mine,
   linkCosts({ busy, lock, z, kv, ppw, bbox, free, taken, onPath, mine, c }, TL.costPx); }
 function refresh() {
   AV = Object.fromEntries(DE.cities.map(c => [c.id, evaluate(c.id)]));
+  for (const q of pieces) q.it.tint = c4(own15(q.p), 1);
   for (const c of DE.cities) { const id = c.id, o = S.occ[id], av = AV[id], f = F[id];
     f.frame.visible = av.ok; f.pool.visible = av.ok; f.pool.ex[0] = /\bfoc\b/.test(INFO[id]?.cls || '') ? 1.15 : .6; f.pips.forEach((p, i) => { const own = o[i];
-      p.tint = own != null ? c4(PL[own], 1) : [1, 1, 1, 0]; p.ex = own == null && i === o.length && av.ok ? ex(MODE.paint, 1, .5) : ex(MODE.paint, i < S.step || own != null ? 1 : .35); }); }
-  for (const k in EDGE) { const o = S.edges[k], E = EDGE[k]; E.inlay.visible = !!o?.length && !E.pending; if (o?.length) E.inlay.tint = c4(PL[o[0]], 1); overheadState(k); }
+      p.tint = own != null ? c4(own15(own), 1) : [1, 1, 1, 0]; p.ex = own == null && i === o.length && av.ok ? ex(MODE.paint, 1, .5) : ex(MODE.paint, i < S.step || own != null ? 1 : .35); }); }
+  for (const k in EDGE) { const o = S.edges[k], E = EDGE[k]; E.inlay.visible = !!o?.length && !E.pending; if (o?.length) E.inlay.tint = c4(own15(o[0]), 1); overheadState(k); }
   R.invalidate();
 }
 async function fallOn(pc, tx, tz, slot, s1) {
@@ -779,7 +784,7 @@ const flashStud = (st, amt = .9) => tween(D.reduced ? 120 : 420, k => { st.ex[0]
 function pointAt(pts, cum, s) { let i = 1; while (i < pts.length - 1 && cum[i] < s) i++; const k = cl((s - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1)); return [lerp(pts[i - 1][0], pts[i][0], k), lerp(pts[i - 1][1], pts[i][1], k), i]; }
 async function connect(path, added, p, id) {
   const col = c4(PL[p], 1);
-  const lay = (k) => { const E = EDGE[k]; E.pending = false; E.inlay.visible = true; E.inlay.tint = c4(PL[S.edges[k][0]], 1); };
+  const lay = (k) => { const E = EDGE[k]; E.pending = false; E.inlay.visible = true; E.inlay.tint = c4(own15(S.edges[k][0]), 1); };
   const flash = () => { const f = F[id].it; tween(D.reduced ? 120 : 360, k => { f.ex[2] = .6 * (1 - k) * (1 - k); R.invalidate(); }, { hold: R.hold }); (TERM[id] || []).forEach(st => flashStud(st, .5));
     if (!S.powered && !D.reduced) pieces.filter(q => q.city === id && q.p === p).forEach(q => tween(520, k => { q.glow = Math.max(q.glow, .55 * (1 - k) * (1 - k)); upd(q); }, { hold: R.hold })); /* the windows answer the current's arrival */
     cue('city.connect', { id, player: p }); };
@@ -844,6 +849,7 @@ function power(p, ids, src, onEach, instant = D.reduced) { S.powered = true; con
     const emb = NET === 'A'; E.fil.visible = emb && own && v > 0; E.halo.ex[0] = v; E.halo.ex[2] = f; E.halo.visible = emb && own && v > 0;
     E.cab.forEach((c, i) => { c.ex[0] = emb ? 0 : v * 1.1; c.ex[2] = f * E.n - i; const h = E.chalo[i]; h.ex[0] = v; h.ex[2] = f * E.n - i; h.visible = !emb && own && v > 0 && c.visible; }); Object.values(E.drop).forEach(Dr => Dr.c.ex[0] = emb ? 0 : v * 1.1); };
   const light = (q) => { const g0 = q.glow, fi = F[q.city].it, fl = F[q.city].lum; fl.visible = true;
+    if (!instant) tween(380, k => { q.y = FY + F[q.city].dip - .007 * Math.sin(Math.PI * Math.sqrt(k)) * (1 - k * .4); upd(q); }, { ease: 'out', hold: R.hold }); /* GM-75: the city dips as it takes the load */
     return tween(instant ? 0 : 420, k => { q.glow = lerp(g0, .62, k); fi.ex[2] = .35 * k; fl.ex[0] = k; upd(q); }, { ease: 'out', hold: R.hold }).then(() => run === powerRun && cue('city.lightup', { id: q.city })); };
   /* arrival time at each city: Dijkstra over the player's links at a constant current speed from the first city */
   const V = 2.4, at = {}, via = [];
@@ -906,6 +912,8 @@ const W = { R, K, FOV, onFrame: null, netSet: new Set(), inPlay: regOk,
   preview(pairs) { PREV = new Set(pairs.map(([a, b]) => ekey(a, b)).filter(k => EDGE[k])); R.invalidate(); },
   clearPreview() { PREV = new Set(); R.invalidate(); },
   mark(ids = []) { MARK = new Set(ids); R.invalidate(); },
+  ring(ids = []) { RING = new Set(ids); R.invalidate(); },
+  quiet(cos) { const q = cos ? new Set(cos.map(c => PID[c])) : null; if (String(q && [...q]) === String(QUIET && [...QUIET])) return; QUIET = q; refresh(); R.invalidate(); },
   reach() {}, /* the gold frames on the buyable plinths already say what is in reach */
   /* the Magnetic Lock for something that is no city piece (the opening's symbol): it hangs `lift` above surface y at x, z,
      is taken, dropped and struck home; place(matrix) poses it. Resolves at contact */

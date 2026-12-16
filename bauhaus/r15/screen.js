@@ -267,11 +267,15 @@ export function mountScreen(host, o = {}) {
   const shake = () => A(world, [{ transform: 'translate(0,0)' }, { transform: 'translate(-5px,3px)' }, { transform: 'translate(4px,-2px)' }, { transform: 'translate(-2px,1px)' }, { transform: 'none' }], 280, { easing: 'linear' });
   W.onLand = () => { shake(); };
   Object.assign(T, { root, C, R, W, cam, phase, prefs });
+  /* GM-77 (DEC-164): on the board only you and the rival acting (or the one who just acted) are in colour; hold the map to see everyone */
+  let peek = false, peekT = 0; const calm = () => { const s = St(); if (peek || s.players.length < 3 || phaseOf(s) === 'over') return W.quiet?.(null); const a = E.actor(s), r = a !== ME ? a : T._lastRival; W.ring?.(T._lastBuilt || []); W.quiet?.([ME, r].filter(x => x != null && s.players[x]).map(x => s.players[x].co)); };
+  stage.addEventListener('pointerdown', () => { clearTimeout(peekT); peekT = setTimeout(() => { peek = true; calm(); }, 350); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => stage.addEventListener(n, () => { clearTimeout(peekT); if (peek) { peek = false; calm(); } }));
   const rootLoc = (e) => { const rr = root.getBoundingClientRect(), sc = rr.width / root.offsetWidth; const r = e.getBoundingClientRect(); return [(r.left - rr.left) / sc, (r.top - rr.top) / sc, r.width / sc, r.height / sc]; };
 
   const setCommit = (ghost, go, onGhost, onGo, dis = {}) => { desk.classList.remove('rv16'); commit.classList.remove('rest'); commit.className = 'commit' + (ghost ? '' : ' one'); const was = commit._go15; commit._go15 = go;
     commit.innerHTML = `${ghost ? `<button class="btn ghost"${dis.ghost ? ' disabled' : ''}>${ghost}</button>` : ''}<button class="btn go"${dis.go ? ' disabled' : ''}><span class="lb15">${go}</span></button>`;
-    if (was && was !== go && !dis.go) F.relabel(commit.querySelector('.lb15')); /* the price or verb on the key changed: show it changing */
+    if (was && was !== go && !dis.go && !D.reduced) A(commit.querySelector('.lb15'), [{ opacity: .3 }, { opacity: 1 }], 140); /* the price or verb on the key changed: it changes in place, nothing moves (user, 16 Dec) */
     if (ghost && onGhost) { if (dis.arm) F.arm(commit.querySelector('.ghost'), dis.arm, onGhost); else commit.querySelector('.ghost').onclick = onGhost; } if (onGo) commit.querySelector('.go').onclick = onGo; queueMicrotask(guide); fitKey(); requestAnimationFrame(fitKey); return commit; };
   /* round 19: a long city name (Clermont-Ferrand, Mönchengladbach) steps the key's type down until it fits; never cut off (user) */
   const fitKey = () => { const b = commit.querySelector('.go'), l = b?.querySelector('.lb15'); if (!l) return; l.style.fontSize = ''; const cs = getComputedStyle(b), room = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
@@ -352,7 +356,7 @@ export function mountScreen(host, o = {}) {
   async function act(a) { const s0 = D.speed; if (a.pid !== ME && fast()) D.speed = 4; if (a.pid !== ME) T.undo = null;
     const px = /^(XRAISE|XDROP|SUBPICK)$/.test(a.type); /* promo actions skip the phase's own animations */
     const trig = endgameCheck(E, C.ES, a); /* asked before the move: does it end the game? */
-    try { if (!px) await pre[phase]?.(a); if (!alive || !E.validate(C.ES, a).ok) return; const before = C.ES; const r = E.apply(C.ES, a); C.ES = r.state; if (a.pid === ME && T.split) { C.split[ME] = T.split; T.split = null; } C.log.push({ a, ev: r.events, round: before.round }); phEv.push(...r.events.map(e => ({ ...e, _pid: a.pid }))); if (!alive) return;
+    try { if (!px) await pre[phase]?.(a); if (!alive || !E.validate(C.ES, a).ok) return; const before = C.ES; const r = E.apply(C.ES, a); C.ES = r.state; if (a.pid === ME && T.split) { C.split[ME] = T.split; T.split = null; } C.log.push({ a, ev: r.events, round: before.round }); C.acts?.push(a); if (!C.humans?.has(a.pid)) { T._lastRival = a.pid; T._lastBuilt = a.type === 'BUILD' ? a.cities : null; calm(); } phEv.push(...r.events.map(e => ({ ...e, _pid: a.pid }))); if (!alive) return;
       promoNotice(root, r.events, C.ES); /* GM-46 */
       if (!px) await post[phase]?.(a, r.events, before); if (!alive) return; drawOrder(); drawYou(); if (trig && !C.humans?.has(a.pid)) await endNotice(root, C, trig); }
     finally { D.speed = s0; } }
@@ -361,9 +365,11 @@ export function mountScreen(host, o = {}) {
   const autoBar = () => { if (!auto || auto.pid !== ME) return; const stop = h('button', 'btn ghost auto-stop', 'Stop'); stop.onclick = () => { auto = null; stop.remove(); };
     if (E.actor(St()) === ME) { desk.querySelector('.gd18')?.remove(); commit.innerHTML = `<p class="auto-say" role="status">Bidding for you up to ${eur(auto.max)}</p>`; } else stop.setAttribute('aria-label', `Stop bidding up to ${auto.max} €`);
     commit.className = 'commit auto'; commit.appendChild(stop); };
+  /* GM-38: on a turn change the desk's frame stays and the new content is uncovered top to bottom (P-M17) */
+  const uncover = () => [dec, commit].forEach(e => e?.animate?.(D.reduced ? [{ opacity: .3 }, { opacity: 1 }] : [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)' }], { duration: D.reduced ? 120 : 240, easing: 'cubic-bezier(.2, 0, 0, 1)' }));
   async function loop() { if (busy || !alive) return; busy = true;
     try { while (alive) { if (phaseOf(C.ES) !== phase) { await finish(); return; }
-        const pid = E.actor(C.ES); drawOrder();
+        const pid = E.actor(C.ES); drawOrder(); calm();
         if (auto) { const au = St().auc; if (St().fsm !== ST.BID || au.plant !== auto.plant) auto = null;
           else if (pid === auto.pid) { const a = { type: 'RAISE', pid, bid: au.bid + 1 };
             if (a.bid <= auto.max && E.validate(C.ES, a).ok) { if (auto.pid === ME) { render(); autoBar(); } await wait(fast() ? 150 : 650); if (!alive) return; if (auto) await act(a); continue; }
@@ -372,8 +378,8 @@ export function mountScreen(host, o = {}) {
         if (pid !== ME && C.humans?.has(pid)) { await handover(pid); if (!alive) return; ME = pid; drawYou(); drawOrder(); }
         if (pid === ME && !briefed) { briefed = true; const bf = BRIEF[phase]?.(); if (bf) { await brief(bf); if (!alive) return; } }
         if (pid === ME && gate) { const g = gate; gate = null; await g(); if (!alive) return; }
-        if (!PX.draw()) render(); autoBar(); if (pid === ME) { if (T._lastA !== ME && started15) F.blink2(commit.querySelector('.go:not(:disabled)')); T._lastA = ME; return; } T._lastA = pid; /* LS17: your turn: only the next action blinks, twice */
-        if (prefs.rivals === 'step') { if (!(await stepTap(pid))) return; } else await wait(fast() ? 120 : 1000); await T._turn; if (!alive) return; const a = AI.decide(C.ES, pid), was = C.ES; try { await act(a); } catch (e) { console.error(e); if (alive && C.ES === was) C.ES = E.apply(was, a).state; } /* a rival's broken animation never costs the move */ if (alive && C.ES === was) throw new Error('rival move refused: ' + a.type); } } /* DEC-108: no rival buys while the desk is still turning */
+        const turned = T._lastA != null && T._lastA !== pid; if (!PX.draw()) render(); autoBar(); if (turned) uncover(); if (pid === ME) { if (T._lastA !== ME && started15) F.blink2(commit.querySelector('.go:not(:disabled)')); T._lastA = ME; return; } T._lastA = pid; /* LS17: your turn: only the next action blinks, twice */
+        if (prefs.rivals === 'step') { if (!(await stepTap(pid))) return; } else await wait(fast() ? 120 : 1000); await T._turn; if (!alive) return; const a = AI.decide(C.ES, pid), was = C.ES; try { await act(a); } catch (e) { console.error(e); if (alive && C.ES === was) { C.ES = E.apply(was, a).state; C.acts?.push(a); } } /* a rival's broken animation never costs the move */ if (alive && C.ES === was) throw new Error('rival move refused: ' + a.type); } } /* DEC-108: no rival buys while the desk is still turning */
     catch (e) { console.error(e); if (alive) o.onFail?.(); } finally { busy = false; } }
   /* round 18 (q41, DEC-086): hot-seat. A full-screen plate in the next person's colour asks to pass the iPad; their tap takes over the desk */
   const handover = (pid) => new Promise(res => { const co = St().players[pid].co, nm = nameOf(co);
@@ -389,7 +395,7 @@ export function mountScreen(host, o = {}) {
   async function human(a, split = null) { if (busy || !alive) return false; const a0 = { ...a, pid: ME }; const v = E.validate(C.ES, a0); const key = F.lastKey();
     if (!v.ok) { flash(v.reason); F.refuse(key || commit.querySelector('.go')); return false; }
     { const k = key && root.contains(key) ? key : commit.querySelector('.go'); setTimeout(() => F.confirm(k, a.type), F.still() ? 0 : F.MS.press); } busy = true; T.split = split; /* where your fuel lies after this move */ /* LS02: press first, then the light */ commit.querySelectorAll('button').forEach(b => b.disabled = true);
-    const snap = { ES: C.ES, n: C.log.length, split: structuredClone(C.split) }; /* DEC-077: your last move can be taken back until a rival has moved after it */
+    const snap = { ES: C.ES, n: C.log.length, m: C.acts?.length, split: structuredClone(C.split) }; /* DEC-077: your last move can be taken back until a rival has moved after it */
     try { await act(a0); T.undo = snap; } catch (e) { console.error(e); } finally { busy = false; } loop(); return true; }
   /* round 9: when a phase ends the screen stays: a bar says it is done and Continue goes on to the next phase's poster
      (which then plays by itself). With "Next phase: automatic" it continues after a moment. */
@@ -406,12 +412,12 @@ export function mountScreen(host, o = {}) {
     if (sum && phase === 'resources') { root.classList.add('fsum', 'map15'); root.style.setProperty('--desk', '580px'); setTimeout(() => R.resize(), D.reduced ? 0 : 520); }
     /* build the next screen first, then show Continue: building it blocks the page for a second or more on iPad, and a tap
        on a button that is already showing then seemed to do nothing until it was pressed again */
-    commit.innerHTML = ''; await wait(D.reduced ? 0 : 450); o.onReady?.();
+    commit.querySelectorAll('button').forEach(b => { b.disabled = true; b.onclick = null; }); /* GM-38: the old key stays until the bar is ready; no blank half second */ await wait(D.reduced ? 0 : 450); o.onReady?.();
     commit.className = 'commit endc'; commit.innerHTML = `<div class="endph" role="status"><span class="lbl">${PHASES[ph].name} done</span><b>${DONE[phase]}</b></div><button class="btn go endph-go" aria-label="Continue to ${nextName}">${prefs.auto ? '<i class="g-tm"></i>' : ''}<span>${nx === 'over' ? 'Final count' : nextName[0].toUpperCase() + nextName.slice(1)}</span>${arrow}</button>`;
-    A(commit, [{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 360);
+    A(commit, [{ transform: 'translateY(16px)', opacity: .35 }, { transform: 'none', opacity: 1 }], 240);
     /* round 18 (q23, DEC-077): when your move ended the phase, no rival has moved since: it can still be taken back */
     if (T.undo && !o.preserve) { const u = h('button', 'un18', '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3 1 7l4 4M1 7h9a5 5 0 0 1 0 10H7" fill="none" stroke="currentColor" stroke-width="2"/></svg>Undo my move'); commit.querySelector('.endph').appendChild(u);
-      u.onclick = () => { if (gone || !T.undo) return; gone = true; clearTimeout(tm); C.ES = T.undo.ES; C.split = T.undo.split; C.log.length = T.undo.n; T.undo = null; o.onUndo?.(); }; }
+      u.onclick = () => { if (gone || !T.undo) return; gone = true; clearTimeout(tm); C.ES = T.undo.ES; C.split = T.undo.split; C.log.length = T.undo.n; if (C.acts) C.acts.length = T.undo.m; T.undo = null; o.onUndo?.(); }; }
     const b = commit.querySelector('.endph-go'); b.onclick = go; setTimeout(() => b.focus({ preventScroll: true }), 40); setTimeout(() => F.blink2(b), 420);
     b.querySelector('.g-tm')?.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 2200, easing: 'linear', fill: 'both' });
     tm = prefs.auto ? setTimeout(go, 2200) : null; T.endGo = go; }
@@ -648,7 +654,7 @@ export function mountScreen(host, o = {}) {
       const morph = mine && side && !desk.classList.contains('ws13on') && !D.reduced ? Object.fromEntries([...dec.querySelectorAll('.lr[data-r]')].map(e => [e.dataset.r, rootLoc(e)])) : null; /* O2: rivals' market → your shop is one move */ const rsm = morph && window.GM2_RSM?.hand, rsmB = !mine && desk.classList.contains('ws13on') && !D.reduced && window.GM2_RSM?.back, snap = rsm || rsmB ? window.GM2_RSM.snap?.({ root, dec, desk }) : null; const shop19 = mine && !!side, turn = R19 && !D.reduced && live && (shop19 ? desk.classList.contains('m19') && T.begun : desk.classList.contains('ws13on')), face = turn ? face19() : null; /* resource studio only (DEC-102): try other hand-overs on the real screen */ const one = mine ? prefill() : null; const oneC = one ? cost(one) : 0; const isOne = one && RES.every(r => one[r] === b0(r)); function b0(r) { return basket[r]; } const b = mine ? basket : zero();
       const caps = Q.caps(P); const used = RES.filter(r => caps[r] || caps.any || ((r === 'coal' || r === 'oil') && caps.hybrid)); /* any: flux generator and warehouse */ const tot = cost(b);
       const strip0 = turn ? rootLoc(strip)[1] : 0;
-      dec.innerHTML = `${head(mine ? 'Fuel for the next power' : live && a !== ME ? `${nameOf(s.players[a].co)} buys` : 'What the rivals took')}${mine && side ? `<div class="rf10-row"><button class="rf10 lv16${isOne ? ' on' : ''}" aria-pressed="${!!isOne && RES.some(r => one[r])}"${RES.every(r => !one[r]) ? ' disabled' : ''}><span class="lv16-s" aria-hidden="true"><i></i></span><span class="rf10-i">${RES.filter(r => one[r]).map(r => `<span>${fuel(r, 20)}<b class="num">${one[r]}</b></span>`).join('') || '<em>Your plants are full</em>'}</span><span class="rf10-t"><b>Fuel for one round</b><span>Cheapest mix to run every plant once</span></span><b class="num rf10-c" data-roll="one">${eur(oneC)}</b></button>${NPR ? `<span class="sd17" role="group" aria-label="Buy from">${['south', 'north'].map(x => `<button data-sd="${x}" aria-pressed="${side === x}">${x === 'south' ? 'South' : 'North'}<small>${x === 'south' ? 'all fuels' : 'no uranium'}</small></button>`).join('')}</span>` : ''}${tot ? '<button class="rf10-x">Clear</button>' : ''}<span class="rf14-cash${tot > P.money ? ' over' : ''}" aria-live="polite"><span class="lbl">Your cash</span><b class="num" data-cash data-roll="cash${ME}">${eur(P.money)}</b><small>${tot ? `${eur(P.money - tot)} after` : 'nothing in the cart'}</small></span></div>` : ''}${mine && !side ? /* round 18 (q22, DEC-076): both markets side by side; tap a fuel in the one you buy from (the cheaper next unit is marked) */
+      dec.innerHTML = `${head(mine ? 'Fuel for the next power' : live && a !== ME ? `${nameOf(s.players[a].co)} buys` : 'What the rivals took')}${mine && side ? `<div class="rf10-row"><button class="rf10 lv16${isOne ? ' on' : ''}" aria-pressed="${!!isOne && RES.some(r => one[r])}"${RES.every(r => !one[r]) ? ' disabled' : ''}><span class="lv16-s" aria-hidden="true"><i></i></span><span class="rf10-i">${RES.filter(r => one[r]).map(r => `<span>${fuel(r, 20)}<b class="num">${one[r]}</b></span>`).join('') || '<em>Your plants are full</em>'}</span><span class="rf10-t"><b>Fuel for one round</b><span>Cheapest mix to run every plant once</span></span><b class="num rf10-c" data-roll="one">${eur(oneC)}</b></button>${NPR ? `<span class="sd17" role="group" aria-label="Buy from">${['south', 'north'].map(x => `<button data-sd="${x}" aria-pressed="${side === x}">${x === 'south' ? 'South' : 'North'}<small>${x === 'south' ? 'all fuels' : 'no uranium'}</small></button>`).join('')}</span>` : ''}${tot ? '<button class="rf10-x">Clear</button>' : ''}<span class="rf14-cash${tot > P.money ? ' over' : ''}" aria-live="polite"><span class="lbl">Your cash</span><b class="num" data-cash data-roll="cash${ME}">${eur(P.money)}</b><small>${tot ? `${eur(P.money - tot)} after` : 'nothing in the cart'}</small><span class="rf14-cit"><b class="num">${P.cities.length}</b><span class="lbl">Cities</span></span></span></div>` : ''}${mine && !side ? /* round 18 (q22, DEC-076): both markets side by side; tap a fuel in the one you buy from (the cheaper next unit is marked) */
         `<div class="sd18"><p>Tap a fuel in the market you buy from · one market per purchase</p>${['south', 'north'].map(x => `<div class="sd18-m"><button class="sd18-h" data-sd="${x}">${x === 'south' ? 'South market' : 'North market'}<small>${x === 'south' ? 'all fuels' : 'no uranium'}</small></button><div class="lad lad6 lad10">${RES.filter(r => capOf(r, x)).map(r => ladder(r, 0, false, false, x)).join('')}</div></div>`).join('')}</div>` : mine ? shop(b, used) : NPR ? /* round 19: rivals buying in Korea see the same two markets side by side, read-only */
         `<div class="sd18 sd19r">${['south', 'north'].map(x => `<div class="sd18-m"><h3 class="sd18-h">${x === 'south' ? 'South market' : 'North market'}<small>${x === 'south' ? 'all fuels' : 'no uranium'}</small></h3><div class="lad lad6 lad10">${RES.filter(r => capOf(r, x)).map(r => ladder(r, x === 'south' ? b[r] : 0, false, false, x)).join('')}</div></div>`).join('')}</div>`
         : `<div class="lad lad6 lad10">${RES.filter(r => capOf(r, 'south')).map(r => ladder(r, b[r], false, false)).join('')}${umTile(s)}</div>`}`;
@@ -850,9 +856,9 @@ export function mountScreen(host, o = {}) {
       dec.querySelectorAll('.op:not(.on)').forEach(b => b.onclick = () => pick(b.dataset.c));
       { const nw = dec.querySelector('.st16 .new'); if (nw && !D.reduced) A(nw.firstElementChild, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], 420, { delay: 300 }); C._st16 = St().step || 1; }
       const lbl = sel.length === 1 ? `Build ${CITY[sel[0].city].name} · ${eur(tot)}` : sel.length ? `Build ${sel.length} cities · ${eur(tot)}` : 'Choose a city';
-      const rest = !sel.length, was = commit.classList.contains('rest');
+      
       setCommit(built.length ? 'Done' : 'Pass', lbl, () => done(), () => buildOne(), { go: !sel.length || busyB, ghost: busyB, arm: built.length ? null : 'Tap again' });
-      commit.classList.toggle('rest', rest); if (was && !rest) A(commit.querySelector('.go'), [{ transform: 'translateY(115%)' }, { transform: 'none' }], 260, { easing: F.EZ.out, fill: 'backwards' });
+      
       drawPins(); };
     /* placement close-up: low and from the side, like the placement prototype; the frame's screen-up offset turns with the yaw */
     const side = (f, k) => { const y = -.5, o = .7 * W.K, cz = f.tz - o; return { ...f, tx: f.tx + Math.sin(y) * o, tz: cz + Math.cos(y) * o, yaw: y, pitch: .6, dist: Math.max(4.6 * W.K, f.dist * k) }; };
@@ -918,7 +924,7 @@ export function mountScreen(host, o = {}) {
 
   /* ================= POWER ================= */
   if (phase === 'power') { W.mono?.(true, 900); /* the whole phase plays at dusk (user, 10 Dec); the next phase builds a fresh board in daylight */
-    let use = null; let o2 = null, pay = 0, burnOf = {}, plan = null; let sellU = null; /* DEC-054: Australia's mines sell or hold only when you say so */
+    let use = null, useFor = null; let o2 = null, pay = 0, burnOf = {}, plan = null; let sellU = null; /* DEC-054: Australia's mines sell or hold only when you say so */
     const calc = () => { const P = St().players[ME]; const list = P.plants.filter(n => use.has(n)); o2 = (list.length && Q.powerOptions(St(), P, list)) || { powered: 0 }; pay = PAY[Math.min(o2.powered, 20)];
       plan = o2.use ? burnPlan(E.PLANTS, P, { ...Object.fromEntries(me().plants.map(pl => [pl.n, pl.store])), ...(me().wh ? { w: me().wh } : {}) }, list, o2.use, !Q.fluxU(P)) : null; burnOf = plan?.by || {}; };
     /* round 15 (review: "cash-out track should be braver, less squeezed"; "show built cities against the chosen plants"): one house per
@@ -929,9 +935,12 @@ export function mountScreen(host, o = {}) {
       const step = (i, c) => `<span class="pc${c}" data-i="${i}" style="--h:${(PAY[Math.min(20, i + 1)] / top * 100).toFixed(1)}%"><em class="num">${PAY[Math.min(20, i + 1)]}</em>${c.includes('sp') ? '' : '<i class="city-ic"></i>'}</span>`;
       return `<div class="pay pw15-m pw16" aria-label="${lit} of ${n} cities powered, income ${PAY[Math.min(lit, 20)]}"><div class="pw15-h${n + spare > 10 ? ' many' : ''}"><span class="pc0" style="--h:${(PAY[0] / top * 100).toFixed(1)}%"><em class="num">${PAY[0]}</em></span>${Array.from({ length: n }, (_, i) => step(i, i < lit ? ' tgt' : '')).join('')}${Array.from({ length: spare }, (_, k) => step(n + k, ' sp')).join('')}</div>
         <div class="pw15-i"><span class="lbl">${lit} of ${n} ${n === 1 ? 'city' : 'cities'}${cap > n ? ` · ${cap - n} spare` : cap && cap < n ? ` · ${n - cap} short` : ''}</span><b class="num">${eur(PAY[Math.min(lit, 20)])}</b></div></div>`; };
+    /* GM-69 (DEC-164): while rivals power, the free space is the payday ledger: one row per company, filled in as each is paid */
+    const ledger = (s, a) => { const paid = {}; C.log.forEach(L => L.round === R0 && (L.ev || []).forEach(e => { if (e.type === 'IncomePaid') paid[e.pid] = e.income; }));
+      return `<div class="pd19"><h3>Payday</h3><ol>${s.players.map(p => { const got = s.powered.includes(p.id); return `<li class="${p.id === a ? 'now' : got ? 'done' : ''}"><i style="background:${CO_BH[p.co].col}" aria-hidden="true"></i><span>${nameOf(p.co)}</span>${p.id === ME ? '<em>You</em>' : ''}<b class="num">${got ? `+${eur(paid[p.id] ?? PAY[Math.min(p.lastPowered || 0, 20)])}` : ''}</b></li>`; }).join('')}</ol></div>`; };
     render = () => { const s = St(), a = E.actor(s), mine = a === ME; const P = s.players[ME];
-      if (!mine) { const done = s.powered.includes(ME); dec.innerHTML = `${head(done ? 'Your cities are powered' : 'Power your cities')}${payRow(done ? P.lastPowered : 0, P.cities.length)}`; waiting(a); return; }
-      if (!use) use = new Set(); /* round 14: every plant starts switched off; you charge each one up */ calc();
+      if (!mine) { const done = s.powered.includes(ME); dec.innerHTML = `${head(done ? 'Your cities are powered' : 'Power your cities')}${ledger(s, a)}${payRow(done ? P.lastPowered : 0, P.cities.length)}`; waiting(a); return; }
+      if (!use || useFor !== ME) { use = new Set(); useFor = ME; sellU = null; } /* round 14: every plant starts switched off; you charge each one up. Hot-seat: per person */ calc();
       dec.innerHTML = `${head('Power your cities', use.size ? 'Tap a plant to switch it off again.' : 'Every plant is off. Tap one to charge it up.')}<div class="pw" role="group" aria-label="Your plants">${P.plants.map(n => { const on = use.has(n); const q = E.PLANTS[n]; return `<button class="pw-r${on ? ' on' : ''}" aria-pressed="${on}" data-n="${n}" aria-label="Plant ${n}: ${on ? 'on' : 'off'}, powers ${q.cities} ${q.cities === 1 ? 'city' : 'cities'}">${poster(E, n, { size: 'sm', slots: false, sub: P.sub === n })}<span class="pw-st" aria-label="${on ? 'burns' : 'needs'} ${q.need || 0} fuel">${on ? (burnOf[n] || []).map(r => `<i class="on" data-r="${r}">${fuel(r, 16)}</i>`).join('') || '<em>free</em>' : q.need ? Array.from({ length: q.need }, (_, i) => { const k = burnsIn(E.PLANTS, n); return `<i class="need">${fuel(k[q.type === 'flux' ? i : 0], 16)}</i>`; }).join('') + (q.type === 'hybrid' ? '<em>or oil</em>' : q.type === 'flux' ? '<em>any fuel</em>' : '') : '<em>free</em>'}</span><span class="pw15-sw" aria-hidden="true"><b class="num">${q.cities + (P.sub === n ? 1 : 0)}</b></span></button>`; }).join('') || '<p class="d-p">No plants: you earn the base income.</p>'}</div>
         <div class="pw15-foot"><ul class="cd16" aria-label="Before you power"><li class="${use.size || !P.plants.length ? 'on' : ''}"><i aria-hidden="true"></i>Plants switched on</li><li class="${o2.powered >= P.cities.length ? 'on' : ''}"><i aria-hidden="true"></i>Every city reached</li></ul>${P.plants.some(n => !use.has(n)) ? `<span>All plants</span><button class="pw14-all" aria-label="Power all: switch on every plant you have fuel for"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button>` : ''}</div>
         ${payRow(o2.powered, P.cities.length, o2.cities || 0)}${umRow(s, P)}`;
@@ -963,6 +972,12 @@ export function mountScreen(host, o = {}) {
       /* round 10: "power burn too subtle". The plant lifts and flares, a big "−2 coal" rises off it, the units blow up and go */
       A(po, [{ transform: 'none', boxShadow: '0 0 0 0 transparent', filter: 'none' }, { transform: 'translateY(-12px) scale(1.04)', boxShadow: `0 0 0 8px ${PAL.yellow}, 0 14px 0 8px ${PAL.red}`, filter: 'brightness(1.15)', offset: .3 }, { transform: 'none', boxShadow: `0 0 0 5px ${PAL.yellow}`, filter: 'none' }], 900);
       const toks = [...po.querySelectorAll('.pw-st i.on')].slice(0, q.need); const fx = h('div', 'fx'); root.appendChild(fx);
+      /* GM-75 (DEC-164): the breaker. A lever stands open on the plant, falls and slams shut; contact is at ~520 ms, the current leaves at 650 */
+      { const [x, y, w, hh] = rootLoc(po), br = h('div', 'br19', '<i></i><i></i><b></b>'); Object.assign(br.style, { left: (x + w / 2) + 'px', top: (y + hh / 2) + 'px' }); fx.appendChild(br);
+        if (D.reduced) A(br, [{ opacity: 0 }, { opacity: 1 }], 120);
+        else { A(br, [{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], 160);
+          A(br.querySelector('b'), [{ transform: 'rotate(-58deg)' }, { transform: 'rotate(-58deg)', offset: .5, easing: 'cubic-bezier(.6, 0, 1, .6)' }, { transform: 'rotate(0deg)' }], 520, { fill: 'backwards' });
+          A(br, [{ translate: '0 0' }, { translate: '0 3px', offset: .3 }, { translate: '0 0' }], 180, { delay: 520 }); } }
       /* round 12, geometric activation (the user's video 16): four bars draw a frame round the plant one after another, then the frame steps out twice and fades */
       /* round 16 (q33 burst): a point at the plant's heart becomes a square that turns a quarter, breaks into four corner angles
          that fly out to the plant's corners, then everything is still */
