@@ -1,7 +1,6 @@
-/* DEC-140 (replaces DEC-134's film, keeps its sheet): the film is intro15.js, played on the game's own board in a frame
-   behind the title; it ends where this sheet draws its map. Without 3D the flat DEC-134 drawing plays instead: a red square
-   turns once into the plant in Essen, the grid grows and the map slides right. The first tap carries the same map into the "New game" door of the menu, with no cut. A tap while it draws skips to the end.
-   Reduced motion shows the finished sheet. */
+/* DEC-134 (the opening again since DEC-174; the films in intro15.js and intro16/ are parked): a red square turns once into the
+   plant in Essen, the grid grows, the country appears around it and the map slides right. The first tap carries the same map into
+   the "New game" door of the menu, with no cut. A tap while it draws skips to the end. Reduced motion shows the finished sheet. */
 import { D } from '../../studio/director.js';
 import { GERMANY as DE } from './mapdata.js';
 import { HC } from './home.js';
@@ -43,11 +42,9 @@ export function mountDraft(root, o = {}) {
   const $ = (s) => el.querySelector(s), $$ = (s) => [...el.querySelectorAll(s)], runs = [];
   const A = (e, kf, duration, delay = 0, easing = DRAW) => runs.push(e.animate(kf, { duration, delay, easing, fill: 'both' }));
   const st = { el, live: true, done: false };
-  let film = null, playing = false, wait = 0;
-  const dropFilm = () => { clearTimeout(wait); film?.contentWindow?.intro?.destroy(); film?.remove(); film = null; $('.d15-map').style.opacity = ''; $('.d15-lit').style.display = ''; };
-  st.finish = () => { if (st.done) return; st.done = true; clearTimeout(wait); if (film) { if (playing) film.contentWindow.intro.skip(); else dropFilm(); }
+  st.finish = () => { if (st.done) return; st.done = true;
     runs.forEach(a => a.finish()); if (!D.reduced && !o.still) $('.d15-hint').classList.add('on'); };
-  st.destroy = () => { st.live = false; dropFilm(); el.remove(); };
+  st.destroy = () => { st.live = false; el.remove(); };
   const type = (t0) => { A($('.d15-wo'), WIPE, 700, t0, MECH); A($('.d15-dim'), WIPE, 600, t0 + 200); A($('.d15-wf'), WIPE, 600, t0 + 400);
     A($('.d15-tag'), SHOW, 300, t0 + 700); A($('.d15-hint'), SHOW, 300, t0 + 950); };
   const flat = () => {
@@ -63,18 +60,7 @@ export function mountDraft(root, o = {}) {
     $$('.d15-lit rect:not(.d15-src)').forEach(e => A(e, SHOW, 180, 2600 + e.dataset.d * 160));
     type(3550); runs[runs.length - 1].finished.then(st.finish, () => {});
   };
-  if (D.reduced || o.still) { flat(); st.finish(); }
-  else {
-    film = document.createElement('iframe'); film.className = 'd15-film'; film.tabIndex = -1; film.setAttribute('aria-hidden', 'true');
-    $('.d15-map').style.opacity = 0; $('.d15-lit').style.display = 'none'; /* the film's map is uncoloured: so is the drawing that takes its place */ type(0); runs.forEach(a => a.pause()); /* the title waits, hidden, until the film says the country stands */
-    const fail = () => { if (st.done || !film) return; console.warn('intro16: film failed (no WebGL2, GL lost or 3.5 s timeout), showing the flat opening'); dropFilm(); runs.splice(0).forEach(a => a.cancel()); flat(); };
-    film.addEventListener('gm2-intro', (e) => { if (e.detail === 'fail') fail();
-      else if (e.detail === 'play') { playing = true; clearTimeout(wait); }
-      else if (e.detail === 'title') runs.forEach(a => a.play());
-      else st.finish(); });
-    wait = setTimeout(fail, 3500); /* a film that never comes: the sheet stays empty until then */
-    film.src = new URL('./intro16/film.html', import.meta.url); el.prepend(film);
-  }
+  flat(); if (D.reduced || o.still) st.finish();
   el.onclick = () => st.done ? o.onPlay?.() : st.finish();
   return st;
 }
@@ -88,9 +74,6 @@ export async function morphDraft(root, poster, makeMenu) {
   const k = root.getBoundingClientRect().width / W, r0 = root.getBoundingClientRect(), a = pel.querySelector('.d15-fill').getBoundingClientRect(), b = pic.querySelector('path').getBoundingClientRect();
   const s = b.width / a.width, x = (b.left - r0.left - (a.left - r0.left) * s) / k, y = (b.top - r0.top - (a.top - r0.top) * s) / k;
   const run = (e, kf, duration, delay = 0) => e.animate(kf, { duration, delay, easing: MECH, fill: 'both' }).finished;
-  /* the film's board gives way to the flat drawing of the same map, which then travels */
-  const film = pel.querySelector('.d15-film');
-  if (film) { map.style.opacity = ''; run(map, [{ opacity: 0 }, { opacity: 1 }], 280); await run(film, [{ opacity: 1 }, { opacity: 0 }], 280).catch(() => {}); film.contentWindow?.intro?.destroy(); film.remove(); }
   pel.querySelectorAll('.d15-w, .d15-tag, .d15-hint, .d15-dim').forEach(e => run(e, [{ opacity: 1 }, { opacity: 0 }], 180));
   pel.querySelectorAll('.d15-sh, .d15-side, .d15-out').forEach(e => run(e, [{ opacity: 1 }, { opacity: 0 }], 260, 240));
   door.animate([{ clipPath: 'inset(-3px 100% -11px -3px)' }, { clipPath: 'inset(-3px -11px -11px -3px)' }], { duration: 440, delay: 60, easing: MECH, fill: 'backwards' });

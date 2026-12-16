@@ -120,12 +120,15 @@ export function createEngine(MAP, H = {}) {
     let hy = c.hybrid; const x = Math.min(ec, hy); ec -= x; hy -= x; const y = Math.min(eo, hy); eo -= y; return ec + eo + eg + eu <= c.any; } // flux and warehouse hold any fuel
   function clampPool(p) { let g = 0; const dropped = {}; while (!canHold(p, p.pool) && g++ < 300) { const c = caps(p), q = p.pool; const ov = r => q[r] - c[r]; const r = RES.filter(r => q[r] > 0).sort((a, b) => ov(b) - ov(a))[0]; if (!r) break; q[r]--; dropped[r] = (dropped[r] || 0) + 1; } return dropped; }
   /* shortest connection cost from p's network to every active city (Dijkstra) */
+  const paths = new Map(); // by regions and network: the AI asks for the same ones thousands of times; callers only read the result
   function netPaths(S, p) {
-    if (!p.cities.length) return null; const act = new Set(activeIds(S)), d = {}, pv = {}, done = new Set();
+    if (!p.cities.length) return null; const key = S.regions.join() + '|' + p.cities.join(), hit = paths.get(key); if (hit) return hit;
+    if (paths.size > 4000) paths.clear();
+    const act = new Set(activeIds(S)), d = {}, pv = {}, done = new Set();
     act.forEach(c => d[c] = Infinity); p.cities.forEach(c => d[c] = 0);
     for (;;) { let u = null, b = Infinity; for (const c of act) if (!done.has(c) && d[c] < b) { b = d[c]; u = c; } if (u === null) break; done.add(u);
       for (const [to, cost] of ADJ[u] || []) if (act.has(to) && d[u] + cost < d[to]) { d[to] = d[u] + cost; pv[to] = u; } }
-    return { d, pv };
+    const out = { d, pv }; paths.set(key, out); return out;
   }
   function linkPath(S, p, target) { const r = netPaths(S, p); if (!r) return []; const out = []; let c = target, g = 0; while (r.pv[c] != null && g++ < 200) { out.push([r.pv[c], c]); c = r.pv[c]; } return out.reverse(); }
   /* how many spaces a city has open now and what each costs (Japan, Baden-Württemberg: small and cross-border cities) */
@@ -214,7 +217,9 @@ export function createEngine(MAP, H = {}) {
     }
   }
   const yes = (x = {}) => ({ ok: true, ...x }), no = (reason) => ({ ok: false, reason });
-  const sim = (S) => JSON.parse(JSON.stringify(S));
+  const sim = (S) => { if (S === null || typeof S !== 'object') return S; // plain-JSON clone, about twice as fast as stringify: the AI copies states by the thousand
+    if (Array.isArray(S)) { const a = new Array(S.length); for (let i = 0; i < S.length; i++) a[i] = sim(S[i]); return a; }
+    const o = {}; for (const k in S) if (S[k] !== undefined) o[k] = sim(S[k]); return o; };
 
   /* ---------- transitions ---------- */
   function go(S, to) { const fr = S.fsm; if (fr && fr !== to && !FSM_NEXT[fr].includes(to)) throw new Error('illegal transition ' + fr + ' → ' + to); S.fsm = to; }
