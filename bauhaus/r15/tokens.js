@@ -66,7 +66,7 @@ const COLN = { kohle: 'Brown', eco: 'Green', petro: 'Blue', atom: 'Yellow', netz
 for (const [k, d] of Object.entries(CO_BH)) { d.fullName = d.name; d.colName = COLN[k]; Object.defineProperty(d, 'name', { get() { return MODE.classic ? COLN[k] : d.fullName; }, enumerable: true, configurable: true }); }
 export function coMark(co, size = 40) {
   const d = CO_BH[co];
-  if (MODE.classic) return `<span class="mark mark-c" style="--c:${d.col};--k:${d.ink};width:${size}px;height:${size}px;font-size:${size}px" aria-label="${d.name}"><b></b></span>`;
+  if (MODE.classic) return `<span class="mark mark-c" style="--c:${d.col};--k:${d.ink};width:${size}px;height:${size}px;font-size:${size}px" aria-label="${d.name}"><b></b>${shapeSVG(d.mark, d.ink, Math.round(size * .56))}</span>`;
   return `<span class="mark" style="--c:${d.col};--k:${d.ink};width:${size}px;height:${size}px;font-size:${size}px" aria-label="${d.name}"><b>${d.ini}</b></span>`;
 }
 /* the poster motif: the plant itself, drawn from rectangles, circles and triangles, set into the bottom-right of a 100×100 box */

@@ -563,7 +563,6 @@ rl-i { display: block; text-align: center; height: 1lh; }
 .rs6-c > .ord19 { position: absolute; top: 0; left: 0; z-index: 1; }
 .cash19 > .ord19 { position: absolute; top: 0; left: 0; z-index: 2; }
 .rs6-c { position: relative; }
-.screen.ph-resources.rs19 .desk .rs14.rv-strip > .cash19 { margin-top: auto; }
 .screen.ph-resources.rs19 .desk.ws13on .ws13-col > .um19 { gap: 3px; padding: 6px 10px; }
 .screen.ph-resources.rs19 .desk.ws13on .um19-r > span { padding: 2px 0 1px; gap: 0; }
 .screen.ph-resources.rs19 .desk.ws13on .um19-r i svg { width: 13px; height: 13px; }
@@ -632,3 +631,9 @@ rl-i { display: block; text-align: center; height: 1lh; }
 .reg { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 11px; letter-spacing: .34em; color: var(--ink); text-shadow: 0 0 2px #EEE8DC, 0 0 3px #EEE8DC, 0 0 6px rgb(238 232 220 / .75); }
 .reg::before, .reg::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: .55; box-shadow: 0 0 2px #EEE8DC; }
 .reg::after { margin-left: -.34em; }
+
+/* DEC-172 (GM-77): a shape per company, over its buildings and in its mark */
+.shp77 { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.shp77 i { position: absolute; left: 0; top: 0; margin: -20px 0 0 -8.5px; line-height: 0; }
+.shp77 .shp { stroke: #161616; stroke-width: 2.2; paint-order: stroke; stroke-linejoin: round; }
+.mark.mark-c { display: inline-grid; place-items: center; } .mark.mark-c .shp { opacity: .9; }

@@ -22,6 +22,8 @@
 .xa16 .xa-step button:disabled { opacity: .3; }
 .xa16 .xa-go { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
 .xa16 .xa-go .btn { min-height: 56px; font-size: 18px; }
+.xa16 .xa-bid { grid-template-rows: auto minmax(26px, auto); } /* room for the high bidder before there is one: the panel keeps one size */
+.xa16 .xa-step.off, .xa16 .xa-go.off { filter: grayscale(1); opacity: .4; } .xa16 .off button:disabled { opacity: 1; }
 .xa16 .xa-wait { margin: 0; font-size: 16px; color: var(--ink2); }
 .xa16 .xa-pl { display: flex; gap: 10px; flex-wrap: wrap; }
 .xa16 .xa-pk { padding: 0; border: 0; background: none; cursor: pointer; transition: transform .16s cubic-bezier(.16,1,.3,1); }

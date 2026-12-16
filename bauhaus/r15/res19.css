@@ -90,7 +90,8 @@
 .rs19 .desk.m19:not(.sum13):not(:has(> .commit .wait6)) > .commit { width: 380px; }
 .rs19 .desk.ws13on > .commit { margin-right: 398px; }
 /* shop: the receipt stands on your cash, both always in view under the rivals */
-.rs19 .cash19 { position: sticky; bottom: 0; margin-top: auto; z-index: 1; }
+.rs19 .dec:has(> .cash19) { position: relative; } .rs19 .dec:has(> .cash19) > .rv-strip::after { content: ''; flex: 0 0 var(--cash19h, 0px); } /* room for the rivals to scroll out from behind your cash; WebKit drops padding-bottom here */
+.rs19 .cash19 { position: absolute; right: 0; bottom: 0; width: 380px; z-index: 3; }
 .rs19 .cash19 .rf14-cash { position: static; }
 .rc19 { padding: 10px 14px; background: var(--white); box-shadow: inset 0 0 0 2px var(--ink); font-size: 14px; }
 .rc19 ul { list-style: none; margin: 4px 0 6px; padding: 0; display: grid; gap: 2px; }

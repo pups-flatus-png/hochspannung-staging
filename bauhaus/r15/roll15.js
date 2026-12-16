@@ -23,10 +23,12 @@ function reel(el, from, to) { const node = [...el.childNodes].reverse().find(n =
   Promise.all(runs.map(r => r())).then(() => box.replaceWith(text), () => {}); }
 
 export function watchRoll(root, game) { const last = seen.get(game) || seen.set(game, new Map()).get(game);
-  const scan = () => { const next = [];
+  const scan = () => { const next = [], turn = [];
     root.querySelectorAll('[data-roll]').forEach(el => { if (el.querySelector('rl-n')) return; const v = read(el); if (v == null) return;
       const k = el.dataset.roll, was = last.get(k); next.push([k, v]);
       if ('still' in el.dataset) { el._r15 = v; return; } /* GM-68: the figure is counting by itself; only remember where it stands */ if (el._r15 === v) return; el._r15 = v;
-      if (was != null && was !== v && !D.reduced && el.getClientRects().length) reel(el, was, v); });
+      if (was != null && was !== v && !D.reduced) turn.push([el, was, v]); });
+    turn.filter(([el]) => el.getClientRects().length).forEach(t => reel(...t)); /* all measuring before the first write: one layout */
     next.forEach(([k, v]) => last.set(k, v)); }; /* after the walk, so two places showing one number both turn */
-  const mo = new MutationObserver(scan); mo.observe(root, { childList: true, subtree: true, characterData: true }); scan(); return () => mo.disconnect(); }
+  let due = 0; /* once per frame, before it is painted, however often the screen changed */
+  const mo = new MutationObserver(() => { due ||= requestAnimationFrame(() => { due = 0; scan(); }); }); mo.observe(root, { childList: true, subtree: true, characterData: true }); scan(); return () => { cancelAnimationFrame(due); mo.disconnect(); }; }
