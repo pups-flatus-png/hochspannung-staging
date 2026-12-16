@@ -462,16 +462,15 @@
 .st20-s ol { margin: 0; padding: 0; list-style: none; } .st20-s li { display: grid; grid-template-columns: 78px 22px auto minmax(0, 1fr); gap: 12px; align-items: center; min-height: 48px; border-top: 2px solid var(--ink); font-size: 16px; }
 .st20-s li i { width: 22px; height: 22px; } .st20-s li b { font: 700 19px/1.2 var(--f-d); } .st20-s li small { text-align: right; font-size: 14px; font-weight: 600; }
 /* DEC-119: the opening "Line, outline, body" */
-.d15-film { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
 .d15 { cursor: pointer; background: var(--paper); } .d15 > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.d15 path { fill: none; stroke: var(--ink); stroke-width: 2; } .d15-dim path { stroke-width: 1.5; } .d15-dim text { font: 500 12px var(--f-n); fill: var(--ink); }
-.d15-net path, .d15-out { stroke-dasharray: 1 1; } .d15-map { transform-origin: 0 0; } .d15-map rect { stroke: var(--ink); stroke-width: 2; } .d15-src { transform-box: fill-box; transform-origin: center; }
-.d15 .d15-sh { fill: rgba(22, 22, 22, .18); stroke: none; } .d15 .d15-side path { fill: var(--paper3); stroke: none; } .d15 .d15-fill { fill: var(--paper); stroke: none; }
-.d15-w { margin: 0; font: 700 92px/.92 var(--f-d); letter-spacing: .01em; text-transform: uppercase; } .d15-w span { position: absolute; left: 78px; top: 220px; white-space: nowrap; } .d15-wo { color: transparent; -webkit-text-stroke: 1.5px var(--ink); }
-.d15-tag { position: absolute; left: 82px; top: 420px; margin: 0; font: 600 16px/1 var(--f-t); letter-spacing: .2em; text-transform: uppercase; }
-.d15-hint { position: absolute; left: 82px; top: 634px; margin: 0; font: 600 18px/1 var(--f-t); letter-spacing: .12em; text-transform: uppercase; }
+.d15 path { fill: none; stroke: var(--ink); stroke-width: 1.3; } .d15 .d15-fill { fill: var(--paper); stroke: none; }
+.d15-sq rect { transform-box: fill-box; transform-origin: center; }
+.d15-net path, .d15-out { stroke-dasharray: 1 1; } .d15-map { transform-origin: 0 0; } .d15-src { transform-box: fill-box; transform-origin: center; stroke: var(--ink); stroke-width: 3; }
+.d15-w { position: absolute; left: 230px; top: 58px; width: 720px; margin: 0; text-align: center; } .d15 .d15-w span { font: 500 52px/1 var(--f-d) !important; letter-spacing: 22px !important; margin-right: -22px; text-transform: uppercase; white-space: nowrap; color: var(--paper); }
+.d15-hint { position: absolute; left: 0; width: 100%; top: 776px; margin: 0; display: flex; gap: 26px; justify-content: center; align-items: center; font: 700 24px/1 var(--f-d); letter-spacing: 14px; text-indent: 14px; text-transform: uppercase; }
+.d15-hint::before, .d15-hint::after { content: ''; width: 62px; border-top: 2px solid var(--ink); }
 .d15-hint.on { animation: d15on 2.4s ease-in-out infinite; } @keyframes d15on { 50% { opacity: .4; } }
-.home8 .d15-go { position: absolute; left: 560px; top: 100px; width: 540px; height: 640px; padding: 0; background: none !important; } .home8 .d15-go:focus-visible { outline: 4px solid var(--blue); outline-offset: 4px; }
+.home8 .d15-go { position: absolute; left: 230px; top: 30px; width: 720px; height: 780px; padding: 0; background: none !important; } .home8 .d15-go:focus-visible { outline: 4px solid var(--blue); outline-offset: 4px; }
 
 /* GM-16: six plants on sale stand in two rows. The market takes the room two rows need and gives it back first: the bid banner is never cut */
 .screen.ph-auction .dec > .mk-now:has(.mk:nth-child(5)) { flex: 0 1 300px; min-height: 160px; max-height: 300px; grid-auto-rows: minmax(0, 1fr); }
@@ -636,7 +635,7 @@ rl-i { display: block; text-align: center; height: 1lh; }
 .shp77 { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .shp77 i { position: absolute; left: 0; top: 0; margin: -20px 0 0 -8.5px; line-height: 0; }
 .shp77 .shp { stroke: #161616; stroke-width: 2.2; paint-order: stroke; stroke-linejoin: round; }
-.mark.mark-c { display: inline-grid; place-items: center; } .mark.mark-c .shp { opacity: .9; }
+.mark.mark-c { display: inline-grid; place-items: center; justify-content: center; align-items: center; } .mark.mark-c .shp { opacity: .9; }
 
 /* every key shows its whole label: German and armed labels wrap to two lines instead of being cut off (user, 16 Dec) */
 .commit .btn.ghost, .btn.brief13 { white-space: normal !important; line-height: 1.08; padding-inline: 10px !important; text-wrap: balance; overflow-wrap: break-word; hyphens: auto; }

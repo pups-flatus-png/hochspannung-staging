@@ -1,14 +1,16 @@
-/* DEC-134 (the opening again since DEC-174; the films in intro15.js and intro16/ are parked): a red square turns once into the
-   plant in Essen, the grid grows, the country appears around it and the map slides right. The first tap carries the same map into
-   the "New game" door of the menu, with no cut. A tap while it draws skips to the end. Reduced motion shows the finished sheet. */
+/* The start screen "Quadrat" (DEC-175, after Josef Albers) behind the DEC-134 opening: a red square turns once into the plant in
+   Essen, the grid and the country appear around it, then the map settles and three squares open behind it. The first tap carries
+   the same map into the "New game" door of the menu, with no cut. A tap while it draws skips to the end. Reduced motion shows the
+   finished sheet. The films in intro15.js and intro16/ are parked (DEC-174). */
 import { D } from '../../studio/director.js';
 import { GERMANY as DE } from './mapdata.js';
 import { HC } from './home.js';
 
-const W = 1180, H = 820, BOX = [560, 110, 540, 610];
+const W = 1180, H = 820, BOX = [425, 252, 330, 330], K = 1.6;
+const SQ = [[374, 210, 432, 'yellow'], [302, 138, 576, 'red'], [230, 30, 720, 'blue']];
 const DRAW = 'cubic-bezier(.16,1,.3,1)', MECH = 'cubic-bezier(.7,0,.2,1)';
 const GRID = 'G<wbr>rid'; // split, or i18n.js would turn the name into “Netz”
-const DASH = [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], SHOW = [{ opacity: 0 }, { opacity: 1 }];
+const DASH = [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], SHOW = [{ opacity: 0 }, { opacity: 1 }], HIDE = [{ opacity: 1 }, { opacity: 0 }];
 const WIPE = [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }];
 
 function sheet() {
@@ -23,20 +25,19 @@ function sheet() {
   while (q.length) { const a = q.shift(); for (const [x, y] of DE.edges) { const b = x === a ? y : y === a ? x : null; if (b && dist[b] == null) { dist[b] = dist[a] + 1; q.push(b); } } }
   const d = (id) => dist[id] ?? 9, box = (id, r, f) => `<rect x="${at[id][0] - r}" y="${at[id][1] - r}" width="${2 * r}" height="${2 * r}" fill="${f}" data-d="${d(id)}"/>`;
   const mark = ''; /* the logo no longer lies on the map (user, 15 Dec 2026) */
-  return `<svg class="d15-map" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><filter id="d15b"><feGaussianBlur stdDeviation="10"/></filter></defs>
-      <path class="d15-sh" d="${land}" transform="translate(12 26)" filter="url(#d15b)"/><g class="d15-side"><path d="${land}" transform="translate(0 14)"/></g>
+  return `<svg class="d15-sq" viewBox="0 0 ${W} ${H}" aria-hidden="true">${SQ.slice().reverse().map(([x, y, a, c]) => `<rect x="${x}" y="${y}" width="${a}" height="${a}" fill="${HC[c]}"/>`).join('')}</svg>
+    <svg class="d15-map" viewBox="0 0 ${W} ${H}" aria-hidden="true">
       <g class="d15-land"><path class="d15-fill" d="${land}"/><path class="d15-out" d="${land}" pathLength="1"/></g>
       <g class="d15-net">${DE.edges.map(([a, b]) => `<path d="M${at[a]}L${at[b]}" pathLength="1" data-d="${Math.min(d(a), d(b))}"/>`).join('')}</g>
-      <g class="d15-city">${DE.cities.map(c => box(c.id, 6, HC.paper)).join('')}</g>
-      <g class="d15-lit">${DE.cities.filter(c => c.id !== src && d(c.id) <= 3).map(c => box(c.id, 6, HC.yellow)).join('')}${box(src, 10, HC.red).replace('<rect', '<rect class="d15-src"')}</g>${mark}</svg>`;
+      <g class="d15-city">${DE.cities.map(c => box(c.id, 4, HC.ink)).join('')}</g>
+      <g class="d15-lit">${box(src, 12, HC.red).replace('<rect', '<rect class="d15-src"')}</g>${mark}</svg>`;
 }
 
 export function mountDraft(root, o = {}) {
   const el = document.createElement('div'); el.className = 'h8-poster d15';
   el.innerHTML = `${sheet()}
-    <svg class="d15-dim" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="M80 190H520M80 182V198M520 182V198"/><text x="300" y="180" text-anchor="middle">440</text></svg>
-    <h1 class="d15-w" aria-label="Grid Master"><span class="d15-wo" aria-hidden="true">${GRID}<br>Master</span><span class="d15-wf" aria-hidden="true">${GRID}<br>Master</span></h1>
-    <p class="d15-tag">Build. Connect. Power.</p><p class="d15-hint">Tap the map to start</p>
+    <h1 class="d15-w" aria-label="Grid Master"><span aria-hidden="true">${GRID} Master</span></h1>
+    <p class="d15-hint"><span>Start</span></p>
     <button class="d15-go" aria-label="Play"></button>`;
   root.appendChild(el);
   const $ = (s) => el.querySelector(s), $$ = (s) => [...el.querySelectorAll(s)], runs = [];
@@ -45,20 +46,19 @@ export function mountDraft(root, o = {}) {
   st.finish = () => { if (st.done) return; st.done = true;
     runs.forEach(a => a.finish()); if (!D.reduced && !o.still) $('.d15-hint').classList.add('on'); };
   st.destroy = () => { st.live = false; el.remove(); };
-  const type = (t0) => { A($('.d15-wo'), WIPE, 700, t0, MECH); A($('.d15-dim'), WIPE, 600, t0 + 200); A($('.d15-wf'), WIPE, 600, t0 + 400);
-    A($('.d15-tag'), SHOW, 300, t0 + 700); A($('.d15-hint'), SHOW, 300, t0 + 950); };
   const flat = () => {
-    /* until the slide the map stands in the middle of the sheet */
-    const mid = W / 2 - (BOX[0] + BOX[2] / 2), src = $('.d15-src'), x = +src.getAttribute('x') + 10, y = +src.getAttribute('y') + 10;
-    const at = (s, r) => `translate(${W / 2 - mid - x}px, ${H / 2 - y}px) scale(${s}) rotate(${r}deg)`;
+    /* while it is drawn the map stands large in the middle of the sheet; it settles as the squares open */
+    const cx = BOX[0] + BOX[2] / 2, cy = BOX[1] + BOX[3] / 2, big = `translate(${W / 2 - K * cx}px, ${H / 2 - K * cy}px) scale(${K})`;
+    const src = $('.d15-src'), x = +src.getAttribute('x') + 12, y = +src.getAttribute('y') + 12;
+    const at = (s, r) => `translate(${cx - x}px, ${cy - y}px) scale(${s / K}) rotate(${r}deg)`;
     A(src, [{ transform: at(0, -90) }, { transform: at(3.2, 0), offset: .45 }, { transform: at(3.2, 0), offset: .6 }, { transform: 'none' }], 1100, 0, MECH);
-    A($('.d15-map'), [{ transform: `translateX(${mid}px)` }, { transform: 'none' }], 700, 3400, MECH);
+    A($('.d15-map'), [{ transform: big }, { transform: 'none' }], 800, 3300, MECH);
     $$('.d15-net path').forEach(e => A(e, DASH, 320, 1100 + e.dataset.d * 180)); $$('.d15-city rect').forEach(e => A(e, SHOW, 160, 1300 + e.dataset.d * 180));
     A($('.d15-land'), [{ clipPath: `circle(0px at ${x}px ${y}px) view-box` }, { clipPath: `circle(${H}px at ${x}px ${y}px) view-box` }], 1600, 1500, 'cubic-bezier(.4,0,.2,1)');
-    A($('.d15-out'), DASH, 1400, 1600);
-    A($('.d15-side'), [{ transform: 'translateY(-14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 450, 2800); A($('.d15-sh'), SHOW, 450, 2850);
-    $$('.d15-lit rect:not(.d15-src)').forEach(e => A(e, SHOW, 180, 2600 + e.dataset.d * 160));
-    type(3550); runs[runs.length - 1].finished.then(st.finish, () => {});
+    A($('.d15-out'), DASH, 1400, 1600); A($('.d15-out'), HIDE, 400, 3500);
+    $$('.d15-sq rect').reverse().forEach((e, i) => A(e, [{ transform: 'scale(0)' }, { transform: 'none' }], 620, 3380 + i * 170, MECH));
+    A($('.d15-w'), WIPE, 600, 4100, MECH); A($('.d15-hint'), SHOW, 300, 4450);
+    runs[runs.length - 1].finished.then(st.finish, () => {});
   };
   flat(); if (D.reduced || o.still) st.finish();
   el.onclick = () => st.done ? o.onPlay?.() : st.finish();
@@ -74,8 +74,8 @@ export async function morphDraft(root, poster, makeMenu) {
   const k = root.getBoundingClientRect().width / W, r0 = root.getBoundingClientRect(), a = pel.querySelector('.d15-fill').getBoundingClientRect(), b = pic.querySelector('path').getBoundingClientRect();
   const s = b.width / a.width, x = (b.left - r0.left - (a.left - r0.left) * s) / k, y = (b.top - r0.top - (a.top - r0.top) * s) / k;
   const run = (e, kf, duration, delay = 0) => e.animate(kf, { duration, delay, easing: MECH, fill: 'both' }).finished;
-  pel.querySelectorAll('.d15-w, .d15-tag, .d15-hint, .d15-dim').forEach(e => run(e, [{ opacity: 1 }, { opacity: 0 }], 180));
-  pel.querySelectorAll('.d15-sh, .d15-side, .d15-out').forEach(e => run(e, [{ opacity: 1 }, { opacity: 0 }], 260, 240));
+  pel.querySelectorAll('.d15-w, .d15-hint').forEach(e => run(e, [{ opacity: 1 }, { opacity: 0 }], 180));
+  pel.querySelectorAll('.d15-sq').forEach(e => run(e, [{ opacity: 1 }, { opacity: 0 }], 260, 240));
   door.animate([{ clipPath: 'inset(-3px 100% -11px -3px)' }, { clipPath: 'inset(-3px -11px -11px -3px)' }], { duration: 440, delay: 60, easing: MECH, fill: 'backwards' });
   await run(map, [{ transform: 'none' }, { transform: `translate(${x}px, ${y}px) scale(${s})` }], 600).catch(() => {});
   pic.style.opacity = ''; await run(map, [{ opacity: 1 }, { opacity: 0 }], 160).catch(() => {});

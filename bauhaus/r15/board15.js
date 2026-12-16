@@ -677,11 +677,13 @@ const M_BLOCK = mk(box(1, 1, 1, [1, 1, 1, 1])), BLK = []; let bi = 0;
 /* a solid block: unit box (x ±.5, y 0..1, z ±.5) spanned by A, B, C from O; plates, pips and leaders */
 function block(O, A, B, C, tint, hz, a) { const it = BLK[bi] || (BLK[bi] = R.add(M_BLOCK, M4.id(), tint, ex(MODE.ceramic))); bi++; it.visible = true;
   it.m = [...A, 0, ...B, 0, ...C, 0, ...O, 1]; it.tint = tint; it.ex = [0, a > .995 ? 1 : a, hz, MODE.ceramic]; }
-/* DEC-172, the lit well: the board reads as sunk around the chosen city. A lit floor, shadow under the far and left lips, light caught on the near and right ones */
-function litWell(x, z, w, d, k) { const t = w * .11 * k, bar = (cx, cz, sx, sz, col, y, hz) => block([cx, .0008, cz], [sx, 0, 0], [0, y, 0], [0, 0, sz], c4(col, 1), hz, k);
-  bar(x, z, w, d, '#F3CF55', .0009, .3);
-  bar(x, z - d / 2 + t / 2, w, t, '#8E7A3E', .0016, 0); bar(x - w / 2 + t / 2, z, t, d, '#A38C45', .0015, 0);
-  bar(x, z + d / 2 - t / 4, w, t / 2, '#FFF6D2', .0014, .45); bar(x + w / 2 - t / 4, z, t / 2, d, '#FFF6D2', .0013, .45); }
+/* DEC-176: the chosen city is circled by a dotted line that runs around it; yellow dots on an ink edge read on every region colour */
+function runDots(x, z, w, d, k) { const per = 2 * (w + d), n = Math.round(per / .03), step = per / n, off = D.reduced ? 0 : performance.now() * 4e-5 % step,
+  dot = (px, pz, sz, y, col, hz) => block([px, .0008, pz], [sz * k, 0, 0], [0, y, 0], [0, 0, sz * k], c4(col, 1), hz, 1);
+  for (let i = 0; i < n; i++) { let t = i * step + off, px, pz;
+    if (t < w) [px, pz] = [t - w / 2, -d / 2]; else if ((t -= w) < d) [px, pz] = [w / 2, t - d / 2]; else if ((t -= d) < w) [px, pz] = [w / 2 - t, d / 2]; else [px, pz] = [-w / 2, d / 2 - (t - w)];
+    dot(x + px, z + pz, .016, .0014, '#161616', 0); dot(x + px, z + pz, .0115, .0024, '#F1BE00', .35); }
+  if (!D.reduced) R.invalidate(); }
 const TH = {}, SHOWN = new Set(); let TLM = {}; /* per-city eased inclination; labels up last frame (hysteresis); live screen measurements */
 function letterL({ sel, busy, lock, z, kv, ppw, bbox, free, taken, onPath, mine, c }) {
   const now = performance.now(), dk = 1 - Math.exp(-Math.min(.25, (now - (letterL.t || now)) / 1000) * 9); letterL.t = now; bi = 0;
@@ -691,7 +693,7 @@ function letterL({ sel, busy, lock, z, kv, ppw, bbox, free, taken, onPath, mine,
   const rank = (id) => id === sel ? 0 : AV[id]?.ok ? 1 : mine.has(id) ? 2 : S.occ[id].length ? 3 : 4;
   for (const id of DE.cities.map(q => q.id).sort((p, q) => rank(p) - rank(q) || SHOWN.has(q) - SHOWN.has(p))) {
     const av = AV[id], f = F[id], o = S.occ[id], isSel = id === sel, open = av.slot != null, ok = av.ok, buy = ok || av.why === 'money';
-    const x = P[id][0] + f.sx, z0 = P[id][1], zf = z0 + f.d / 2; f.frame.visible = (isSel || MARK.has(id)) && ok; if (!regOk(id)) { ease1('L' + id, 0); continue; } { const k = ease1('C' + id, MARK.has(id) ? 1 : 0); if (k > .01) litWell(x, z0 + f.sd / 2, f.w * 1.75, (f.d + f.sd) * 1.75, k); }
+    const x = P[id][0] + f.sx, z0 = P[id][1], zf = z0 + f.d / 2; const on = isSel || MARK.has(id); f.frame.visible = false; f.pool.visible = ok && !on; if (!regOk(id)) { ease1('L' + id, 0); continue; } { const k = ease1('C' + id, on ? 1 : 0); if (k > .01) runDots(x, z0 + f.sd / 2, f.w * 1.4 + .02, (f.d + f.sd) * 1.4 + .02, k); }
     if (RING.has(id)) { const w = f.w * 1.55, d = (f.d + f.sd) * 1.55, t = .007, ink = c4('#161616', 1), bar = (cx, cz, sx, sz) => block([cx, .001, cz], [sx, 0, 0], [0, .003, 0], [0, 0, sz], ink, 0, 1);
       bar(x, z0 - d / 2, w + t, t); bar(x, z0 + d / 2, w + t, t); bar(x - w / 2, z0, t, d); bar(x + w / 2, z0, t, d); } /* DEC-038: every city in play keeps its name, always, and only on its plate in front of the podium */
     let a = ok || o.length ? 1 : .62; if (busy && !isSel) a *= lock ? .25 : .45; /* lock: all but the target recede; building: the rest dim */
