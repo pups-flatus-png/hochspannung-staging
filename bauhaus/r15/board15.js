@@ -216,7 +216,7 @@ function landSlab(poly, g, r = .0065, depth = .14, K = 3, noTop = false) { const
    pigmented wall down to the sea, a channel floor under its cuts, and a graphite bed under the seam. The renderer lifts each
    region by its own amount (gl2.js regionOf), so everything standing on it travels with it */
 const REGK = Object.keys(DE.regions);
-const ARCH = { seam: .0035, seamD: .026, bevel: .011, thick: .21, drop: .075, speed: 1650 }; /* round 16 (DEC-034): unused regions sink deeper, plates are thicker, the lift is slower */ /* thick: the wall standing above the sea */
+const ARCH = { seam: .0035, seamD: .026, bevel: .0075, thick: .13, drop: .075, speed: 1650 }; /* round 16 (DEC-034): unused regions sink deeper, plates are thicker, the lift is slower */ /* thick: the wall standing above the sea */
 let RF = null; /* the region raster: the costliest step (seconds on an iPad), built on first use and kept for the page */
 const rfBuild = () => { const CELL = .006, xs = LAND.flat().map(q => q[0]), zs = LAND.flat().map(q => q[1]), m = 4 * CELL;
   const x0 = Math.min(...xs) - m, z0 = Math.min(...zs) - m, NX = Math.ceil((Math.max(...xs) + m - x0) / CELL) + 1, NZ = Math.ceil((Math.max(...zs) + m - z0) / CELL) + 1;
@@ -441,11 +441,11 @@ const M_CQ = mk(new G().quad([-.5, 0, -.5], [-.5, 0, .5], [.5, 0, .5], [.5, 0, -
 const M_BLOB = mk(annulus(1, 0, [0, 0, 0, 0], 0, 40)); /* wound to face up: as a plain disc it was back-face culled and never drew */
 const M_POOL = mk(disc(1, [0, 0, 0, 0], 0, 40));
 const M_TYPE = typeOuts().map(mkO), M_PIECE = M_TYPE[0];
-const F = {}; const FOOT_M = .04; /* a plinth's contact occlusion reaches 14 mm past its edge */
+const F = {}; const FOOT_M = .014; /* a plinth's contact occlusion reaches 14 mm past its edge */
 for (const c of DE.cities) { const [x, z] = P[c.id];
   F[c.id] = { dip: 0, sx: 0, sz: 0, sd: STRIP, xs: 0, w: FSZ[0][0], d: FSZ[0][1], it: R.add(M_FOUND, M4.id(), [1, 1, 1, 1], ex(MODE.ceramic)),
     strip: Object.assign(R.add(M_STRIP, M4.id(), [1, 1, 1, 1], ex(MODE.ceramic)), { visible: false }),
-    blob: R.add(M_CQ, M4.id(), [1, 1, 1, 0], ex(MODE.contact, .8, FOOT_M, 0)),
+    blob: R.add(M_CQ, M4.id(), [1, 1, 1, 0], ex(MODE.contact, .36, FOOT_M, 0)),
     pips: [0, 1, 2].map(() => R.add(M_PIP, M4.id(), [1, 1, 1, 0], ex(MODE.paint))),
     frame: Object.assign(R.add(M_FRAME, M4.id(), [1, 1, 1, 0], ex(MODE.glow, .9, .12, 3.2)), { visible: false }),
     lum: Object.assign(R.add(M_FRAME, M4.id(), [1, 1, 1, 0], ex(MODE.glow, .99, 0, 2.4)), { visible: false }),

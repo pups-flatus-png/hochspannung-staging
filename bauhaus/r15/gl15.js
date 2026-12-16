@@ -83,10 +83,7 @@ void mineral(vec2 p, float k, float flat_, inout vec3 n, inout vec3 alb, inout f
       /* round 16 (DEC-034, "more stone structure"): the composite shows its stone: faint bedding veils, a cloud and fine
          closed pores in the tone, never a pattern that competes with the cities */
       float bd=fbm(vec2(p.x*1.4+p.y*.35,p.y*7.5)+2.); alb*=1.+((c1-.5)*.045+(bd-.5)*.06+(c2-.5)*.03)*k;
-      float pp=pit(p,240.,.15,.22,dir)*fade(p*720.)*k; alb*=1.-pp*.06; n=normalize(n-vec3(dir.x,0.,dir.y)*pp*.25*flat_);
-      /* DEC-172, cast slab: the pour is visible at playing distance as mottle, close up as fine aggregate */
-      float hc; float ag=chip(p,120.,.4,.3,hc)*fade(p*360.)*k; alb*=(1.+(fbm(p*4.5+11.)-.5)*.42*k+(vnoise(p*38.+3.)-.5)*.16*fade(p*38.)*k)*(1.+ag*(hc-.55)*.5);
-      vec2 cq=p*55.; g+=vec2(vnoise(cq)-.5,vnoise(cq+17.)-.5)*.05*fade(cq*.5); } }
+      float pp=pit(p,240.,.15,.22,dir)*fade(p*720.)*k; alb*=1.-pp*.06; n=normalize(n-vec3(dir.x,0.,dir.y)*pp*.25*flat_); } }
   else if(M==2){ /* machined: fine parallel tooling along the slab, perfectly even tone, the sheen broken into streaks */
     vec2 mq=vec2(p.x*7.,p.y*1200.); float st=vnoise(mq)*.6+vnoise(mq*vec2(.5,.43)+3.)*.4, sf2=fade(vec2(0.,mq.y*.25));
     alb*=1.+((st-.5)*.018*sf2+(c1-.5)*.012)*k; g=vec2(0.,(st-.5)*.03*sf2); rough=clamp(rough+(st-.5)*.18*sf2,.2,.9); }
@@ -186,7 +183,7 @@ void main(){
       alb=mix(alb,uRegC[int(vReg+.5)]*(vCol.r/.863)*tex,uMatC.z*(uLiftOn>.5?uRegOn[int(vReg+.5)]:1.)); } /* out of play: no pigment, plain ivory body */
     if(floor_){ ao*=mix(.5,.85,smoothstep(.0,.012,-f)); }
     if(wall){ ao*=mix(.45,.95,clamp((vW.y+uChD)/uChD,0.,1.)); }
-    if(!top&&!floor_&&!wall){ ao*=mix(.7,1.,smoothstep(-.22,-.0,vW.y)); } /* board edge falling to the water */
+    if(!top&&!floor_&&!wall){ ao*=mix(.7,1.,smoothstep(-.14,-.0,vW.y)); } /* board edge falling to the water */
     alb*=uBoard; spec=1.; rough=mr; } /* the board's value is set per lighting set-up: it recedes so the pieces lead */
   if(abs(mode-3.)<.5){ /* deep, desaturated water: slow broad swell in the normal, dark under the coast, a faint sky sheen */
     vec2 q=vW.xz; float w1=fbm(q*1.3+vec2(uTime*.01,0.)), w2=fbm(q*5.+vec2(0.,uTime*.015));
