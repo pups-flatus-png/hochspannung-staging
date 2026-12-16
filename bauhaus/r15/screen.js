@@ -404,9 +404,9 @@ export function mountScreen(host, o = {}) {
     const sum = gate ? null : SUM[phase]?.(nx); if (sum) showCard(sum);
     /* user, 15 Dec: four rows on a full-width desk is too empty; in Resources the summary becomes a side panel and the map slides in beside it */
     if (sum && phase === 'resources') { root.classList.add('fsum', 'map15'); root.style.setProperty('--desk', '580px'); setTimeout(() => R.resize(), D.reduced ? 0 : 520); }
-    /* build the next screen first, then show Continue: building it blocks the page for a second or more on iPad, and a tap
-       on a button that is already showing then seemed to do nothing until it was pressed again */
-    commit.querySelectorAll('button').forEach(b => { b.disabled = true; b.onclick = null; }); /* GM-38: the old key stays until the bar is ready; no blank half second */ await wait(D.reduced ? 0 : 450); o.onReady?.();
+    /* Continue shows first and the next screen is built after it has painted: built first, your old key stood greyed out for
+       seconds on the iPad and read as "I can't confirm" (user, 16 Dec). A tap during the build is handled when it ends */
+    setTimeout(() => { if (!gone) o.onReady?.(); }, D.reduced ? 50 : 600);
     commit.className = 'commit endc'; commit.innerHTML = `<div class="endph" role="status"><span class="lbl">${PHASES[ph].name} done</span><b>${DONE[phase]}</b></div><button class="btn go endph-go" aria-label="Continue to ${nextName}">${prefs.auto ? '<i class="g-tm"></i>' : ''}<span>${nx === 'over' ? 'Final count' : nextName[0].toUpperCase() + nextName.slice(1)}</span>${arrow}</button>`;
     A(commit, [{ transform: 'translateY(16px)', opacity: .35 }, { transform: 'none', opacity: 1 }], 240);
     /* round 18 (q23, DEC-077): when your move ended the phase, no rival has moved since: it can still be taken back */
@@ -733,7 +733,7 @@ export function mountScreen(host, o = {}) {
             n++; cash.innerHTML = eur(m0 - Math.round(tot * n / Math.max(1, all))); })); await wait(D.reduced ? 0 : 90); } }
       await Promise.all(flights);
       const split = after(cart); /* the stores keep the split you bought with */
-      fx.remove(); basket = null; picks = {}; pickT = null; const sd = side; if (NPR) side = null; await human({ type: 'BUY', cart, ...(NPR ? { side: sd } : {}) }, split); }
+      fx.remove(); basket = null; picks = {}; pickT = null; const sd = side; if (NPR) side = null; if (!(await human({ type: 'BUY', cart, ...(NPR ? { side: sd } : {}) }, split)) && alive) render(); /* refused: the keys come back */ }
     T.snapAll = snapAll;
     T.enter = async () => { if (!root.querySelector('.map15b')) { const mb = h('button', 'map15b', '<i aria-hidden="true"></i><span>Show map</span>'); mb.setAttribute('aria-expanded', 'false');
         mb.onclick = () => { const on = root.classList.toggle('map15'); mb.setAttribute('aria-expanded', String(on)); mb.querySelector('span').textContent = on ? 'Hide map' : 'Show map'; if (on) requestAnimationFrame(() => R.resize()); }; root.appendChild(mb); }
