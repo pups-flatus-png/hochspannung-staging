@@ -53,7 +53,7 @@ export function mountGame(host, o = {}) {
     s.played++; if (rank === 1) s.wins++; s.bestCities = Math.max(s.bestCities, me.cities.length); s.bestCash = Math.max(s.bestCash, me.money); s.bestRank = s.bestRank ? Math.min(s.bestRank, rank) : rank;
     s.last = { win: rank === 1, rank, co: me.co, cities: me.cities.length, round: ES.round }; if (cfg?.daily) { s.daily = s.daily || {}; const was = s.daily[cfg.daily]; if (!was || rank < was.rank || (rank === was.rank && ES.round < was.round)) s.daily[cfg.daily] = { win: rank === 1, rank, round: ES.round, cities: me.cities.length }; } /* q38: your best result of each day */ if (cfg?.scenario) { const x = scenOf(cfg.scenario), r = x?.check(ES, C); if (r) { s.scen = s.scen || {}; if (!s.scen[x.id]?.ok) s.scen[x.id] = { ok: r.ok, why: r.why || '', round: ES.round }; T.scenRes = { name: x.name, ...r }; } } s.hist = [...(s.hist || []), { ...s.last, ...gameRecord(C, cfg) }].slice(-150); try { if (localStorage.getItem('gm2-18-guide') === 'on') localStorage.removeItem('gm2-18-guide'); } catch {} /* DEC-084: a guided game asked for in How to play guides once */ LS.set('gm2-14-stats', s); LS.del('gm2-14-save'); };
   const T = { host, prefs, get cur() { return cur; }, get C() { return C; }, get root() { return cur?.root; }, get R() { return cur?.R || { resize() {} }; }, kind: null };
-  /* round 11: round poster ↔ table is a sideways push (the poster comes in from the right and leaves to the left) instead of a curtain */
+  /* GM-71 (DEC-159): the round poster drops in from the top and, after Start, leaves through the bottom; phase posters move left to right */
   /* round 14: the next phase screen is built ahead (behind the poster or the finished phase), so a tap on Start or
      Continue moves at once instead of freezing while the 3D table is built */
   const swap = (kind, make, push) => { const prev = cur; const pre = T.pre; T.pre = null; let olds = push && !D.reduced && !o.preserve ? [...host.children] : null;
@@ -64,8 +64,8 @@ export function mountGame(host, o = {}) {
     if (olds) { const nEl = cur.root || host.lastElementChild; nEl.style.position = 'absolute'; nEl.style.left = '0'; nEl.style.top = '0'; nEl.style.zIndex = '2'; const ez = 'cubic-bezier(.7, 0, .2, 1)', ms = 760;
       const an = push === 'under' ? [nEl.animate([], { duration: 1400 })] /* DEC-136: the last table stays until the ending's colours cover it */
         : push === 'gate' ? [nEl.animate([{ translate: '-100% 0' }, { translate: '0 0' }], { duration: ms, easing: ez }), ] /* DEC-111: only the poster moves; the table under it stays where it is */
-        : push === 'in' ? [nEl.animate([{ translate: '100% 0' }, { translate: '0 0' }], { duration: ms, easing: ez }), ]
-        : [nEl.animate([{ translate: '28% 0' }, { translate: '0 0' }], { duration: ms, easing: ez }), ...olds.map(e => e.animate([{ translate: '0 0' }, { translate: '-100% 0' }], { duration: ms, easing: ez, fill: 'forwards' }))];
+        : push === 'in' ? [nEl.animate([{ translate: '0 -100%' }, { translate: '0 0' }], { duration: ms, easing: ez }), ]
+        : olds.map(e => e.animate([{ translate: '0 0' }, { translate: '0 100%' }], { duration: ms, easing: ez, fill: 'forwards' })); /* 'out': only the poster moves, as in DEC-111 */
       Promise.all(an.map(x => x.finished.catch(() => {}))).then(() => { prev?.destroy?.(); olds.forEach(e => e.remove()); nEl.style.zIndex = ''; }); }
     cur.begin?.(); return cur; };
   /* a fuel move between plants is kept at once; the rest of the save stays as the phase left it */
@@ -89,7 +89,7 @@ export function mountGame(host, o = {}) {
     C.ES = C.E.newGame({ seed, promos: Array.isArray(s.promos) ? s.promos : s.promos ? Object.keys(PROMOS) : undefined /* DEC-074: a chosen subset; true from older saves means all */, regions: s.regions?.length ? s.regions.slice() : undefined, players: cos.map((co, i) => ({ name: CO_BH[co].name, co, ai: i >= H ? s.level : null })) });
     { const x = scenOf(s.scenario); if (x?.setup) C.ES = x.setup(C.ES); } /* DEC-086: a scenario may change the start */
     T.mode = s.mode; save(); round(); }
-  function round(at) { const fromTable = T.kind && T.kind !== 'start'; T.played = true; let ready; const built = new Promise(r => { ready = r; });
+  function round(at) { const fromTable = !!T.kind; /* from the menu too: every round poster comes from the top */ T.played = true; let ready; const built = new Promise(r => { ready = r; });
     swap('round', () => mountMoment(host, 'round', { C, at, auto: !!prefs.auto, ready: built, onDone: () => phase(true) }), fromTable ? 'in' : null);
     /* the next 3D scene is built while the poster comes in, and Start appears only once it is ready: a tap during the
        build used to land on a frozen page and seemed lost (user, 30 Nov: "buttons react only after repeated presses") */

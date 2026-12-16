@@ -574,3 +574,10 @@ rl-i { display: block; text-align: center; height: 1lh; }
 .screen.ph-resources.fsum .map15b { display: none; }
 .screen.ph-resources.fsum .d-head { padding-right: 0; }
 @media (prefers-reduced-motion: reduce) { .screen.ph-resources.fsum { transition: none; } }
+/* GM-37: six marks at full size are wider than the poster's text column, which then grows over the phase sign */
+.gate7 .g-o6:has(> .g-p6:nth-child(11)) { gap: 4px; }
+.gate7 .g-o6:has(> .g-p6:nth-child(11)) .g-ar svg { display: block; width: 28px; }
+/* GM-74: six seats leave 79 px a card; three- and four-figure cash has to fit inside it */
+.bh9 .order[data-n="6"] li:not(.menu-li) .pl.pl { column-gap: 3px; padding-left: 4px; padding-right: 3px; }
+.bh9 .order[data-n="6"] li:not(.menu-li) .pl.pl .mark { font-size: 28px; }
+.bh9 .order[data-n="6"] li:not(.menu-li) .pl.pl .pl-s .pl-cash { font-size: 13px; letter-spacing: -.03em; }

@@ -25,7 +25,8 @@ function reel(el, from, to) { const node = [...el.childNodes].reverse().find(n =
 export function watchRoll(root, game) { const last = seen.get(game) || seen.set(game, new Map()).get(game);
   const scan = () => { const next = [];
     root.querySelectorAll('[data-roll]').forEach(el => { if (el.querySelector('rl-n')) return; const v = read(el); if (v == null) return;
-      const k = el.dataset.roll, was = last.get(k); next.push([k, v]); if (el._r15 === v) return; el._r15 = v;
+      const k = el.dataset.roll, was = last.get(k); next.push([k, v]);
+      if ('still' in el.dataset) { el._r15 = v; return; } /* GM-68: the figure is counting by itself; only remember where it stands */ if (el._r15 === v) return; el._r15 = v;
       if (was != null && was !== v && !D.reduced && el.getClientRects().length) reel(el, was, v); });
     next.forEach(([k, v]) => last.set(k, v)); }; /* after the walk, so two places showing one number both turn */
   const mo = new MutationObserver(scan); mo.observe(root, { childList: true, subtree: true, characterData: true }); scan(); return () => mo.disconnect(); }

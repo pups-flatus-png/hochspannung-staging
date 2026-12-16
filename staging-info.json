@@ -1,8 +1,8 @@
 {
- "build": "1797329123a",
- "builtAt": "2026-12-15T16:20:42.405Z",
+ "build": "1797403846a",
+ "builtAt": "2026-12-16T06:52:02.620Z",
  "sourceBranch": "gm2-bauhaus",
- "sourceCommit": "5bede0c",
+ "sourceCommit": "49b1d55",
  "modifiedTrackedFilesAtBuild": 0,
  "files": 93
 }

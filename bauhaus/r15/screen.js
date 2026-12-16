@@ -120,7 +120,7 @@ export function mountScreen(host, o = {}) {
   function drawYou() { xf.cancel(); const p = me(), P = St().players[ME]; const sm = phase === 'auction' ? 'sm' : 'md'; const open = !!desk.querySelector('.co-pop');
     you.innerHTML = `<div class="mat5 mat6"><button class="mat-mk" aria-expanded="${open}" aria-label="${nameOf(p.co)}: company card">${coMark(p.co, 60)}</button>
         <div class="mat-id">${phase === 'resources' && St().seq?.includes(ME) ? `<i class="ord19" title="Buying order" aria-label="Buys number ${St().seq.indexOf(ME) + 1}">${St().seq.indexOf(ME) + 1}</i>` : ''}<b>${nameOf(p.co)}</b><small>You</small></div>
-        <div class="mat-cash"><span class="lbl">Cash</span><b class="num" data-cash data-roll="cash${ME}">${eur(p.money)}</b></div>
+        <div class="mat-cash"><span class="lbl">Cash</span><b class="num" data-cash data-roll="mycash${ME}">${eur(p.money)}</b></div>
         <dl class="mat-sub"><div><dt class="lbl">Income</dt><dd class="num" data-inc data-roll="inc${ME}">${eur(income())}</dd></div><div><dt class="lbl">Cities</dt><dd class="num" data-cities data-roll="cit${ME}">${liveC[ME] ?? p.cities.length}</dd></div><div><dt class="lbl">Power for</dt><dd class="num">${Q.capacity(P)}</dd></div></dl></div>
       ${founders ? `<div class="mat-bm"><span class="up">${up(1)}${c7(p.co).ability}</span><span class="dn">${up(0)}${c7(p.co).malus}</span></div>` : ''}${promoChips(St(), P, E, p.wh)}<div class="mine-r" style="grid-template-columns:repeat(${Math.max(3, p.plants.length)}, minmax(0, 1fr))">${p.plants.map(pl => poster(E, pl.n, { store: pl.store, size: sm, sub: P.sub === pl.n })).join('')}${Array.from({ length: Math.max(0, 3 - p.plants.length) }, () => '<div class="po empty"><span>Empty slot</span></div>').join('')}</div>`;
     if (T.sweep16 != null) { const n = T.sweep16; T.sweep16 = null; requestAnimationFrame(() => F.sweep(you.querySelector(`.mine-r .po[data-n="${n}"]`))); }
@@ -769,7 +769,7 @@ export function mountScreen(host, o = {}) {
         po.setAttribute('role', 'button'); po.tabIndex = 0; po.setAttribute('aria-expanded', String(pop19 === n)); po.setAttribute('aria-label', `Plant ${n}`);
         if (pop19 !== n) return; const c = h('div', 'pop19 mine-r'); const k = po.cloneNode(true); ['role', 'tabindex', 'aria-expanded'].forEach(a => k.removeAttribute(a)); c.appendChild(k); you.appendChild(c);
         c.style.left = Math.min(rootLoc(po)[0] - rootLoc(you)[0], you.offsetWidth - 300) + 'px'; if (fresh) A(c, [{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220, { easing: F.EZ.out, fill: 'none' }); }); }
-    if (R19) new ResizeObserver(() => { you.classList.remove('tt19'); const last = [...you.querySelectorAll('.mine-r:not(.pop19) .po[data-n]')].pop(); if (!last || !desk.classList.contains('m19') || commit.querySelector('.wait6') || !commit.childElementCount) return;
+    if (R19) new ResizeObserver(() => { you.classList.remove('tt19'); const last = [...you.querySelectorAll('.mine-r:not(.pop19) .po')].pop(); /* GM-43: the empty slot counts, it used to run under Build */ if (!last || !desk.classList.contains('m19') || commit.querySelector('.wait6') || !commit.childElementCount) return;
       const [x, , w] = rootLoc(last); you.classList.toggle('tt19', x + w > rootLoc(commit)[0] - 8); }).observe(commit);
     if (R19) { const tap = (e) => { if (!desk.classList.contains('m19')) return; const n = e.target.closest('.you > .mine-r:not(.pop19) .po[data-n]')?.dataset.n || null; if (!n && !pop19) return; pop19 = n === pop19 ? null : n; band19(true, true); };
       root.addEventListener('click', tap); you.addEventListener('keydown', (e) => { if (desk.classList.contains('m19') && (e.key === 'Enter' || e.key === ' ') && e.target.closest('.po[data-n]')) { e.preventDefault(); const n = e.target.dataset.n; tap(e); you.querySelector(`.mine-r:not(.pop19) .po[data-n="${n}"]`)?.focus({ preventScroll: true }); } }); }
@@ -789,7 +789,7 @@ export function mountScreen(host, o = {}) {
       if (all.length) gate = holdRes;
       /* round 7: first the units they take light up in the market, then each lifts out and travels to their column */
       /* round 9: each unit lands in a free slot on the rival plant that burns it (the column's bought line if none fits) */
-      await wait(fast() ? 120 : 1200); dst.scrollIntoView({ block: 'nearest', behavior: D.reduced ? 'auto' : 'smooth' }); /* q03: the rival's card is in view when its units arrive */ const tgt = dst.querySelector('.rs6-b') || dst; const taken = new Set();
+      await wait(fast() ? 120 : 1200); dst.scrollIntoView({ block: 'nearest', behavior: 'instant' }); /* q03, GM-72: in view before the slots are measured; a smooth scroll left the units flying to where the card had been */ const tgt = dst.querySelector('.rs6-b') || dst; const taken = new Set();
       const rp = s.players[a.pid], hold = Object.fromEntries(view().players[a.pid].plants.map(pl => [pl.n, pl.store])), ad = added(hold, splitFuel(E.PLANTS, rp, Object.fromEntries(RES.map(r => [r, rp.pool[r] + (a.cart?.[r] || 0)])), [hold]), a.cart || {}); /* the same split the card shows afterwards */
       const slotFor = (r) => { const n = Object.keys(ad).find(n => ad[n][r] > 0); if (!n) return; ad[n][r]--; return [...dst.querySelectorAll(`.pr[data-n="${n}"] .pr-f i:not(.on)`)].find(x => !taken.has(x)); };
       all.forEach(([c, r], i) => { const [x0, y0, w0] = rootLoc(c); const sl = slotFor(r); if (sl) taken.add(sl); const [tx, ty, tw, th] = rootLoc(sl || tgt); const tok = h('i', 'fly fly7', fuel(r, 18)); tok.style.setProperty('--c', CO_BH[s.players[a.pid].co].col); Object.assign(tok.style, { left: x0 + 'px', top: y0 + 'px', width: w0 + 'px', height: w0 + 'px' }); fx.appendChild(tok);
@@ -981,6 +981,7 @@ export function mountScreen(host, o = {}) {
       /* DEC-113 (user; replaces the plate over the map, DEC-040): the cash plate is the only money on screen. It turns into the
          income plate, counts up with every city that lights, then becomes the cash plate again and adds the income */
       const cash = you.querySelector('[data-cash]'), plate = cash.closest('.mat-cash'), pl = plate.querySelector('.lbl'), nAll = Math.max(1, ids.length);
+      cash.dataset.still = ''; /* GM-68: no reels while the plate counts the payout itself; own roll key, as the order strip shows the old sum until it has landed */
       const bar = h('i', 'inc20'); plate.appendChild(bar); plate.classList.add('inc16'); pl.textContent = 'Income'; desk.classList.add('pay20');
       const step = (i) => { cells.forEach((c, j) => { c.classList.remove('tgt'); c.classList.toggle('cur', j < i); }); if (cells[i - 1]) A(cells[i - 1], [{ transform: 'scaleY(.3)', transformOrigin: 'bottom' }, { transform: 'scaleY(1.25)', transformOrigin: 'bottom', offset: .6 }, { transform: 'none', transformOrigin: 'bottom' }], 360);
         /* LS10: the figure and the bar are one value: both move on the same 240 ms curve */
@@ -998,6 +999,7 @@ export function mountScreen(host, o = {}) {
       cash.innerHTML = '+' + eur(income); await wait(D.reduced ? 0 : 500); plate.classList.remove('inc16'); bar.remove(); pl.innerHTML = `+${eur(income)}`; cash.innerHTML = eur(m0);
       await tween(D.reduced ? 0 : 760, k => { cash.innerHTML = eur(Math.round(m0 + income * k * k * k)); }, { ease: 'linear' });
       cash.innerHTML = eur(m0 + income); await A(plate, [{ transform: 'none' }, { transform: 'translateY(3px)', offset: .35 }, { transform: 'none' }], 260, { easing: 'ease-out' });
+      delete cash.dataset.still;
       setTimeout(() => { pl.textContent = 'Cash'; desk.classList.remove('pay20'); }, D.reduced ? 0 : 700); drawYou.cash = m0 + income;
       await cam.fly(W.frameAll(asp()), 1000); }
     post.power = async (a, ev, before) => { const e = ev.find(x => x.type === 'IncomePaid' && x.pid === a.pid); if (!e) return; const p = before.players[a.pid]; const ids = p.cities.slice(0, e.powered);
@@ -1007,7 +1009,7 @@ export function mountScreen(host, o = {}) {
       else if (ids.length) { /* a rival's grid lights the same way yours does: current runs out from its first city, link by link */
         const adj = {}; (p.links || []).forEach(([x, y]) => { (adj[x] ??= []).push(y); (adj[y] ??= []).push(x); });
         const depth = { [p.cities[0]]: 0 }, q = [p.cities[0]]; while (q.length) { const c = q.shift(); for (const n of adj[c] || []) if (depth[n] == null) { depth[n] = depth[c] + 1; q.push(n); } }
-        await cam.fly({ ...W.frameIds(ids, asp()), yaw: -.6, pitch: .6 }, 800); await W.flow(ids, p.co, depth); await wait(350); } };
+        await cam.fly(W.frameAll(asp()), 600); /* GM-70: one still view of the whole map for every rival; no move when it already stands */ await W.flow(ids, p.co, depth); await wait(350); } };
     T.powerSeq = () => commit.querySelector('.go')?.click();
   }
 
