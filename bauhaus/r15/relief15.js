@@ -118,12 +118,30 @@ const HS = document.createElement('label'); HS.setAttribute('aria-hidden', 'true
 document.body.appendChild(HS);
 export function tick(strong) { if (navigator.vibrate) navigator.vibrate(strong ? 14 : 6); else HS.click(); }
 
+/* a rule chip opens into its own explanation and closes back into its slot (P-M16, DEC-162) */
+let fxOpen = null;
+const fxFrom = (k, p) => { const c = k.getBoundingClientRect(), b = p.getBoundingClientRect(); return `inset(${c.top - b.top}px ${b.right - c.right}px ${b.bottom - c.bottom}px ${c.left - b.left}px)`; };
+const fxAnim = (p, k, open) => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  const f = [{ clipPath: fxFrom(k, p) }, { clipPath: 'inset(0px 0px 0px 0px)' }], t = p.firstElementChild;
+  t.animate(open ? [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }] : [{ opacity: 1 }, { opacity: 0 }], { duration: open ? 260 : 100, delay: open ? 140 : 0, fill: open ? 'backwards' : 'forwards', easing: 'cubic-bezier(.2,0,0,1)' });
+  return p.animate(open ? f : f.reverse(), { duration: open ? 400 : 260, fill: open ? 'none' : 'forwards', easing: open ? 'cubic-bezier(.2,0,0,1)' : 'cubic-bezier(.4,0,.2,1)' }); };
+function fxClose() { if (!fxOpen) return; const { k, p } = fxOpen; fxOpen = null; k.setAttribute('aria-expanded', 'false');
+  const done = () => { if (p.isConnected && p.matches(':popover-open')) p.hidePopover(); p.getAnimations({ subtree: true }).forEach(x => x.cancel()); };
+  const an = p.isConnected && fxAnim(p, k, false); if (an) setTimeout(done, 270); else done(); } // a timer, not .finished: that never settles while the page is not rendering
+document.addEventListener('pointerdown', e => { if (fxOpen && !fxOpen.p.contains(e.target) && !fxOpen.k.contains(e.target)) fxClose(); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fxClose(); });
+document.addEventListener('click', e => { const k = e.target.closest?.('.fx-ru .fx-k'); if (!k) return;
+  if (fxOpen) return fxClose();
+  const p = k.nextElementSibling; if (!p || p.matches(':popover-open')) return;
+  const c = k.getBoundingClientRect(), vw = document.documentElement.clientWidth, w = Math.min(Math.max(c.width, 380), vw - 24);
+  p.style.width = w + 'px'; p.style.setProperty('--kh', c.height + 'px'); p.showPopover();
+  p.style.left = Math.max(12, Math.min(c.left, vw - 12 - w)) + 'px'; p.style.top = Math.max(12, c.bottom - p.offsetHeight) + 'px';
+  fxOpen = { k, p }; k.setAttribute('aria-expanded', 'true'); tick(); fxAnim(p, k, true); });
+
 /* the facts the current step already shows, shared by every concept */
 const RULE_GLYPH = { city: 'M4 18V9l5-4 5 4v9zM14 18v-6h6v6', res: 'M5 18h14M7 18V8h4v10M13 18V5h4v13', nuke: 'M12 3a9 9 0 1 0 .01 0zM12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0', deck: 'M5 6h11v14H5zM8 3h11v14', order: 'M5 6h14M5 12h10M5 18h6', nodisc: 'M5 5l14 14M19 5L5 19', mine: 'M4 19l6-12 4 7 2-3 4 8z', cycle: 'M18 8a7 7 0 1 0 1 6M18 3v5h-5', step: 'M4 19h5v-5h5V9h6', plant: 'M6 19V9l4 3V9l4 3V5h4v14z', jump: 'M4 17c4-10 12-10 16 0M16 13l4 4 1-5' };
 export const ruleIcon = (ic, s = 22) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path d="${RULE_GLYPH[ic] || RULE_GLYPH.order}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="square"/></svg>`;
-export function facts(m, o = {}) { const rr = m.rules.length ? m.rules.map(r => `<li><button type="button" popovertarget="fx-pop">${ruleIcon(r.ic)}<span>${r.t}</span>${chev(1, 16)}</button></li>`).join('') : `<li class="std">${ruleIcon('order')}<span>Standard rules</span></li>`;
-  /* GM-78: a tapped rule opens the same list the game's Rules button shows (rl17, DEC-051) */
-  const pop = m.rules.length ? `<div class="fx-pop" id="fx-pop" popover role="dialog" aria-label="${m.name}"><header class="rl17-h"><span class="rl17-d"><b class="num">${m.rules.length}</b></span><div><b>${m.name}</b><span>${m.rules.length === 1 ? 'One rule changes the base game on this map.' : m.rules.length + ' rules change the base game on this map.'}</span></div><button type="button" popovertarget="fx-pop" popovertargetaction="hide" aria-label="Close">×</button></header><ol class="rl17-l">${m.rules.map((r, i) => `<li><i class="rl17-s rl17-${['circle', 'square', 'tri'][i % 3]}" aria-hidden="true"></i><div><b>${r.t}</b><span>${r.d}</span></div></li>`).join('')}</ol></div>` : '';
+export function facts(m, o = {}) { const rr = m.rules.length ? m.rules.map(r => `<li><button type="button" class="fx-k" aria-expanded="false">${ruleIcon(r.ic)}<span>${r.t}</span>${chev(1, 16)}</button><div class="fx-pl" popover="manual"><p>${r.d}</p><button type="button" class="fx-k">${ruleIcon(r.ic)}<span>${r.t}</span>${chev(1, 16)}</button></div></li>`).join('') : `<li class="std">${ruleIcon('order')}<span>Standard rules</span></li>`;
   return `<div class="fx15"><h2 class="fx-n">${m.name}</h2><p class="fx-c"><b>${m.c.length}</b> cities, <b>${Object.keys(m.regs).length}</b> regions</p>
-    ${o.regs === false ? '' : `<ul class="fx-r">${Object.values(m.regs).map(r => `<li><i style="background:${r.col}"></i>${r.name}</li>`).join('')}</ul>`}<ul class="fx-ru">${rr}</ul>${pop}</div>`; }
+    ${o.regs === false ? '' : `<ul class="fx-r">${Object.values(m.regs).map(r => `<li><i style="background:${r.col}"></i>${r.name}</li>`).join('')}</ul>`}<ul class="fx-ru">${rr}</ul></div>`; }
 export const chev = (dir = 1, s = 22) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path d="${dir > 0 ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg>`;

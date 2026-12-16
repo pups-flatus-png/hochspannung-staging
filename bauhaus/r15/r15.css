@@ -181,10 +181,12 @@ body.page.play { padding: 0; height: 100dvh; overflow: hidden; display: grid; pl
 .su15-rail .fx-ru button { pointer-events: auto; flex: 1; display: flex; gap: 10px; align-items: center; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 0; font: inherit; color: inherit; text-align: left; background: var(--white); box-shadow: inset 0 0 0 1px var(--paper3), inset 0 -3px 0 var(--ink); }
 .su15-rail .fx-ru button span { flex: 1; } .su15-rail .fx-ru button svg:last-child { color: var(--ink); }
 .su15-rail .fx-ru button:active { transform: translateY(1px); }
-.fx-pop { pointer-events: auto; width: min(560px, calc(100% - 32px)); max-height: calc(100% - 48px); padding: 0; border: 3px solid var(--ink); background: var(--paper); color: var(--ink); overflow: auto; overscroll-behavior: contain; }
-.fx-pop::backdrop { background: rgba(22, 22, 22, .32); }
-.fx-pop .rl17-h { grid-template-columns: auto 1fr auto; }
-.fx-pop .rl17-h > button { width: 48px; height: 48px; border: 0; background: transparent; color: inherit; font-size: 30px; line-height: 1; } .su15-rail .fx-ru svg { flex: none; margin-top: -2px; color: var(--red); } .su15-rail .fx-ru li.std svg { color: var(--grey); }
+.fx-pl { position: fixed; inset: auto; margin: 0; padding: 0; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); overflow: hidden; pointer-events: auto; }
+.fx-pl p { margin: 0; padding: 16px 18px 18px; font: 400 16px/1.45 var(--f-t); text-wrap: pretty; }
+.su15-rail .fx-ru .fx-pl button { display: flex; width: 100%; box-sizing: border-box; min-height: var(--kh); background: var(--ink); color: var(--paper); box-shadow: none; }
+.su15-rail .fx-ru .fx-pl button:active { transform: none; }
+.su15-rail .fx-ru .fx-pl button svg:last-child { color: var(--paper); rotate: 90deg; }
+.su15-rail .fx-ru svg { flex: none; margin-top: -2px; color: var(--red); } .su15-rail .fx-ru li.std svg { color: var(--grey); }
 /* which build is running, at the foot of the game menu */
 .menu .mn-v { margin: 6px 0 0; padding: 10px 2px 2px; border-top: 1px solid var(--paper3, #E2DCCD); display: grid; gap: 2px; }
 .menu .mn-v b { font-size: 15px; } .menu .mn-v small { font-size: 12px; line-height: 1.35; color: #5b5850; }
