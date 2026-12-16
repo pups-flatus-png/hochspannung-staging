@@ -906,6 +906,9 @@ const W = { R, K, FOV, onFrame: null, netSet: new Set(), inPlay: regOk,
   projectLine: (L) => R.project([L.mid[0], 0, L.mid[1]]), projectRegion: (r) => R.project([r.p[0], r.d, r.p[1]]),
   frameAll: (aspect, bot = 0) => { const f = fit(DE.cities.filter(c => regOk(c.id)).map(c => P[c.id]), aspect / (1 - bot), .9, .3 * K, 6 * K); f.tz -= .7 * K; if (!bot) return f;
     const span = f.dist * 2 * Math.tan(FOV / 2) / 1.05; f.dist /= (1 - bot); f.tz += (span / (1 - bot) * bot / 2) / Math.sin(f.pitch); return f; },
+  /* the plan view over the board (plan15.js) */
+  plan: () => ({ P, land: LAND, cities: DE.cities.filter(c => regOk(c.id)).map(c => c.id), edges: Object.values(EDGE).filter(E => regOk(E.a) && regOk(E.b)).map(E => [E.a, E.b]) }),
+  frameTop: (aspect) => { const f = fit(DE.cities.filter(c => regOk(c.id)).map(c => P[c.id]), aspect, 1.5, .3 * K, 6 * K); f.tz -= .7 * K; f.dist *= 1.16; f.tz -= .055 * f.dist * 2 * Math.tan(FOV / 2); /* clear of Market and Race */ return f; },
   frameIds: (ids, aspect) => fit(ids.filter(id => P[id]).map(id => P[id]), aspect, .95, 1.6 * K, 8 * K),
   /* the screen's per-city info (cost, state, click): it decides the options, prices and taps */
   setInfo(info) { INFO = info || {}; FOCUS = Object.keys(INFO).filter(id => /\bfoc\b/.test(INFO[id].cls || '')).at(-1) || null; refresh(); },

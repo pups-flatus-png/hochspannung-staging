@@ -6,6 +6,7 @@
    lines; a slimmer bid panel; the sale banner sits on the plant; fuel columns are taller with square light keys; rivals'
    purchases are shown only once made. */
 import { createAI } from './ai15.js'; /* round 15: rival styles are felt, never shown (review q10, q11) */
+import { mountPlan } from './plan15.js';
 import { createBoard } from './board15.js'; /* round 15: the board from prototypes/placement (WebGL2) */
 import { attachCamera } from '../../studio/world.js';
 import { DE } from '../../studio/state.js';
@@ -923,7 +924,7 @@ export function mountScreen(host, o = {}) {
   }
 
   /* ================= POWER ================= */
-  if (phase === 'power') { W.mono?.(true, 900); /* the whole phase plays at dusk (user, 10 Dec); the next phase builds a fresh board in daylight */
+  if (phase === 'power') { W.mono?.(true, 900); const plan20 = mountPlan(world, W, cam, asp); { const f0 = W.onFrame; W.onFrame = () => { f0(); plan20.sync(); }; } /* the whole phase plays at dusk (user, 10 Dec); the next phase builds a fresh board in daylight */
     let use = null, useFor = null; let o2 = null, pay = 0, burnOf = {}, plan = null; let sellU = null; /* DEC-054: Australia's mines sell or hold only when you say so */
     const calc = () => { const P = St().players[ME]; const list = P.plants.filter(n => use.has(n)); o2 = (list.length && Q.powerOptions(St(), P, list)) || { powered: 0 }; pay = PAY[Math.min(o2.powered, 20)];
       plan = o2.use ? burnPlan(E.PLANTS, P, { ...Object.fromEntries(me().plants.map(pl => [pl.n, pl.store])), ...(me().wh ? { w: me().wh } : {}) }, list, o2.use, !Q.fluxU(P)) : null; burnOf = plan?.by || {}; };
@@ -1023,11 +1024,11 @@ export function mountScreen(host, o = {}) {
     post.power = async (a, ev, before) => { const e = ev.find(x => x.type === 'IncomePaid' && x.pid === a.pid); if (!e) return; const p = before.players[a.pid]; const ids = p.cities.slice(0, e.powered);
       if (a.pid === ME) await powerSeq(ids, e.income, p.money, ev.find(x => x.type === 'PlantFired'));
       if (a.pid !== ME) tick(`Powers ${e.powered} ${e.powered === 1 ? 'city' : 'cities'} · +€${e.income}`);
-      if (a.pid === ME) {} else if (ids.length && (fast() || D.reduced)) await W.glowAll(ids, p.co, 700);
-      else if (ids.length) { /* a rival's grid lights the same way yours does: current runs out from its first city, link by link */
-        const adj = {}; (p.links || []).forEach(([x, y]) => { (adj[x] ??= []).push(y); (adj[y] ??= []).push(x); });
-        const depth = { [p.cities[0]]: 0 }, q = [p.cities[0]]; while (q.length) { const c = q.shift(); for (const n of adj[c] || []) if (depth[n] == null) { depth[n] = depth[c] + 1; q.push(n); } }
-        await cam.fly(W.frameAll(asp()), 600); /* GM-70: one still view of the whole map for every rival; no move when it already stands */ await W.flow(ids, p.co, depth); await wait(350); } };
+      if (a.pid === ME) return;
+      /* DEC-170: rivals power on the plan, top-down; the 3D network lights underneath, so it stands lit when the board comes back */
+      await Promise.all([plan20.show(p, ids, e.income, before.players, fast()), ids.length && W.glowAll(ids, p.co)]);
+      await wait(fast() ? 500 : 900);
+      const nx = E.actor(C.ES); if (phaseOf(C.ES) !== phase || nx === ME || C.humans?.has(nx)) await plan20.leave(); };
     T.powerSeq = () => commit.querySelector('.go')?.click();
   }
 
