@@ -2,6 +2,7 @@
    MutationObserver swaps each text node, aria-label and title for its German form as it appears, and keeps the English
    original so switching back restores it. Exact strings first, then patterns for strings with numbers or names.
    shortcut: strings missing from WORDS stay English; add them here when they turn up. */
+import { TUT_WORDS } from './tutorial.js';
 const WORDS = {
   'Powers / cities': 'Strom für / Städte', 'Built this turn': 'In diesem Zug gebaut', 'Choosing where to build': 'Wählt den Bauplatz', 'Builds nothing': 'Baut nichts',
   'The table stopped': 'Der Tisch hängt', 'Your game is saved. Try again, or let the computer make this one move.': 'Dein Spiel ist gespeichert. Versuch es noch einmal oder lass den Computer diesen einen Zug machen.', 'Try again': 'Noch einmal versuchen', 'Make this move for me': 'Diesen Zug für mich machen',
@@ -329,6 +330,7 @@ Object.assign(WORDS, {
 });
 /* GM-35, GM-36, GM-48 */
 Object.assign(WORDS, { 'Your turn · buy fuel': 'Du bist dran · Brennstoff kaufen', 'No special rules on this map.': 'Keine Sonderregeln auf dieser Karte.', 'Every company has its plants': 'Alle Firmen haben ihre Kraftwerke', 'Everyone has built': 'Alle haben gebaut', 'Everyone is paid': 'Alle sind bezahlt' });
+Object.assign(WORDS, TUT_WORDS, { 'Tutorial': 'Lernspiel', 'Skip lessons': 'Lektionen überspringen', 'Got it': 'Verstanden', 'Next': 'Weiter', 'Back': 'Zurück', 'Learn to play': 'Spielen lernen', 'A real game against two rivals, with a lesson at every new step.': 'Ein echtes Spiel gegen zwei Rivalen, mit einer Lektion bei jedem neuen Schritt.', 'Play the tutorial': 'Lernspiel starten', 'New here? A lesson-by-lesson game teaches every step.': 'Neu hier? Ein Spiel mit Lektionen erklärt jeden Schritt.' }); /* GM-97 */
 export function tr(s) { if (WORDS[s]) return WORDS[s]; for (const [re, f] of PAT) { const m = s.match(re); if (m) return f(...m); } return null; }
 
 const ORIG = new WeakMap(); let lang = 'en', obs = null;
