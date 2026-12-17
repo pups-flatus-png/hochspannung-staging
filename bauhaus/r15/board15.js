@@ -139,6 +139,8 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 /* the prototype's composition S: the architecture keeps its size and the geography is drawn in towards it (springs, scale 1/1.4) */
 const COMP = 'S', KS = 1.4;
 const PG = Object.fromEntries(DE.cities.map(c => [c.id, [wx(c.x), wz(c.y)]]));
+const PSC = (() => { const C = Object.fromEntries(DE.cities.map(c => [c.id, c])), L = DE.edges.map(([a, b]) => Math.hypot(C[a].x - C[b].x, C[a].y - C[b].y)).sort((a, b) => a - b);
+  const lm = L[Math.floor(L.length * .05)] || 1, T = L.map(l => lm * (l / lm) ** .6).sort((a, b) => a - b); return Math.min(1, Math.max(.78, (T[T.length >> 1] || 75.5) / 75.5)); })();
 let warp = (q) => q, P0 = PG;
 if (COMP === 'B' || COMP === 'S') { /* springs pull every link towards Lmin·(L/Lmin)^.6: the Ruhr keeps its spacing, the empty north-east closes up */
   const E0 = DE.edges.map(([a, b]) => [a, b, Math.hypot(PG[b][0] - PG[a][0], PG[b][1] - PG[a][1])]), lm = Math.min(...E0.map(e => e[2]));
@@ -150,6 +152,11 @@ if (COMP === 'B' || COMP === 'S') { /* springs pull every link towards Lmin·(L/
     for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const A = Q[ids[i]], B = Q[ids[j]], dx = B[0] - A[0], dz = B[1] - A[1], l = Math.hypot(dx, dz);
       if (l < lm * .95) { const f = (lm * .95 - l) / l * .25; A[0] -= dx * f; A[1] -= dz * f; B[0] += dx * f; B[1] += dz * f; } }
     ids.forEach(i => { Q[i][0] += (cx + (PG[i][0] - cx) * sc - Q[i][0]) * .02; Q[i][1] += (cz + (PG[i][1] - cz) * sc - Q[i][1]) * .02; }); }
+  /* user, 17 Dec: in a dense map (North America's north-east, France) the full three-building plateaus of neighbouring cities overlapped.
+     Last, push any two cities whose largest plateaus would overlap apart along the shorter axis. Open maps are untouched (checked: only na and fr moved). */
+  { const kk = KS * PSC, pw = .455 * kk * 1.04, pd = .445 * kk * 1.04; /* FSZ[3] is not defined yet here: its size in render units, +4 % gap */
+    for (let it = 0; it < 300; it++) for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const A = Q[ids[i]], B = Q[ids[j]], dx = B[0] - A[0], dz = B[1] - A[1], px = pw - Math.abs(dx), pz = pd - Math.abs(dz);
+      if (px > 0 && pz > 0) { if (px < pz) { const s = Math.sign(dx) || 1; A[0] -= s * px / 2; B[0] += s * px / 2; } else { const s = Math.sign(dz) || 1; A[1] -= s * pz / 2; B[1] += s * pz / 2; } } } }
   /* the land follows the cities: each coast vertex moves by the distance-weighted displacement of the cities around it */
   /* …but first as one rigid piece: a least-squares similarity carries the true outline whole, and only what the springs add
      beyond it bends the coast, softly, so the country keeps its shape (mean 1.8 % of its width off, was 3.2 %) */
@@ -164,8 +171,6 @@ const OX = SEC.reduce((a, c) => a + P0[c.id][0], 0) / SEC.length, OZ = SEC.reduc
 /* round 18 (q06, DEC-064): dense maps draw their geography larger under the same architecture, so every podium reads ~smaller
    against its neighbours. Measure: median link after the springs (5th-percentile link as the unit), relative to Germany's 75.5;
    Korea 0.78, Quebec 0.81, Italy 0.82, Japan 0.85, Russia 0.87; maps as open as Germany or more stay at 1 */
-const PSC = (() => { const C = Object.fromEntries(DE.cities.map(c => [c.id, c])), L = DE.edges.map(([a, b]) => Math.hypot(C[a].x - C[b].x, C[a].y - C[b].y)).sort((a, b) => a - b);
-  const lm = L[Math.floor(L.length * .05)] || 1, T = L.map(l => lm * (l / lm) ** .6).sort((a, b) => a - b); return Math.min(1, Math.max(.78, (T[T.length >> 1] || 75.5) / 75.5)); })();
 const sh = ([x, z]) => [(x - OX) / (KS * PSC), (z - OZ) / (KS * PSC)];
 const P = Object.fromEntries(DE.cities.map(c => [c.id, sh(P0[c.id])]));
 const CITY = Object.fromEntries(DE.cities.map(c => [c.id, c]));
