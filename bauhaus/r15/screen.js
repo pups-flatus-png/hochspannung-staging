@@ -20,7 +20,7 @@ import { place as splitFuel, added, burnPlan, burnsOf as burnsIn, roomOf, sum as
 import { mountTransfer } from './transfer15.js';
 import { watchRoll } from './roll15.js';
 import { endgameCheck, endNotice } from './ending.js'; /* DEC-136: the warning before your move ends the game, the notice when a rival ends it */
-import { promoPanel, promoChips, promoNotice, promoHistory, pn, promoList, promoInfo, sign as promoSign } from './promo15.js'; /* DEC-057: promo cards */ /* DEC-051: the active map's special rules for the Rules banner */
+import { eventHeld, promoPanel, promoChips, promoNotice, promoHistory, pn, promoList, promoInfo, sign as promoSign } from './promo15.js'; /* DEC-057: promo cards */ /* DEC-051: the active map's special rules for the Rules banner */
 let HELD = null; /* promo events drawn at the end of Power, shown once the next phase's screen exists */
 
 export const GROUP = { [ST.SELECT]: 'auction', [ST.BID]: 'auction', [ST.DISCARD]: 'auction', [ST.BUY]: 'resources', [ST.BUILD]: 'build', [ST.BUREAU]: 'power', [ST.OVER]: 'over' };
@@ -369,7 +369,7 @@ export function mountScreen(host, o = {}) {
     if (E.actor(St()) === ME) { desk.querySelector('.gd18')?.remove(); commit.innerHTML = `<p class="auto-say" role="status">Bidding for you up to ${eur(auto.max)}</p>`; } else stop.setAttribute('aria-label', `Stop bidding up to ${auto.max} €`);
     commit.className = 'commit auto'; commit.appendChild(stop); };
   async function loop() { if (busy || !alive) return; busy = true;
-    try { while (alive) { if (phaseOf(C.ES) !== phase) { await finish(); return; }
+    try { while (alive) { await eventHeld(root); if (!alive) return; /* an event card is open: the table waits */ if (phaseOf(C.ES) !== phase) { await finish(); return; }
         const pid = E.actor(C.ES); drawOrder();
         if (auto) { const au = St().auc; if (St().fsm !== ST.BID || au.plant !== auto.plant) auto = null;
           else if (pid === auto.pid) { const a = { type: 'RAISE', pid, bid: au.bid + 1 };
