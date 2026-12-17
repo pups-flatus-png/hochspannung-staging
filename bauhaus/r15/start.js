@@ -17,6 +17,7 @@ import { promoCard } from './promo15.js';
 import { mountPrint, morphPrint } from './print.js';
 import { mountDraft, morphDraft } from './draft15.js';
 import { MAP_ID } from './mapdata.js';
+import { mountIntro, morphIntro } from './intro17.js';
 import { mount as mountRail } from './rail15.js';
 const HOME = { seen: false };
 
@@ -249,7 +250,7 @@ export function mountStart(host, o = {}) {
   const makeMenu = (delay = 0) => { menu = mountMenu(root, { still: o.still, delay, logo, resume: rs, daily: dInfo(), onQuick: quick, onDaily: daily, onScen: scen, onNew: () => openSetup(), onResume: () => o.onResume?.(), onQuit: () => o.onQuit?.(),
     onGo: (k) => { T.panel = panel(root, k, { prefs: o.prefs, onChange: (k2, v) => { if (k2 === 'level') setup.level = v; o.onPrefs?.(k2, v); } }); } }); T.menu = menu; return menu; };
   if (o.poster || (!HOME.seen && !o.menu)) { HOME.seen = true;
-    const [mount, morph] = o.prefs?.opening === 6 ? [mountDraft, morphDraft] : [mountPrint, morphPrint]; /* DEC-119 */
+    const [mount, morph] = o.prefs?.opening === 6 ? [mountIntro, morphIntro] : [mountPrint, morphPrint]; /* DEC-119 */
     poster = mount(root, { still: o.still, variant: o.prefs?.opening, onPlay: async () => { if (T.going) return; T.going = true; await morph(root, poster, makeMenu); poster = null; } }); T.poster = poster; }
   else makeMenu();
 
