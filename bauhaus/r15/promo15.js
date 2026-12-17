@@ -26,9 +26,11 @@ export const sign = (k, s) => `<svg class="px-sg" viewBox="0 0 100 100" width="$
 export const GROUND = { plant: [PAL.ink2, PAL.white], auc: [PAL.yellow, PAL.ink], ev: [PAL.red, PAL.white], perm: [PAL.blue, PAL.white] }; /* ground colour per kind, as a plant poster's per fuel */
 /* DEC-175 (Look C): the poster's big number slot carries the card's own figure, as a plant carries its number; [text, small] */
 const FIG = { flux: ['33⅓'], sub: ['+1'], park: ['+1'], contract: ['−1'], store: ['+3'], tax: ['20 %', 1], short: ['−3'], surplus: ['+3'], spy: ['2nd', 1] };
+/* when a card comes into effect: promo cards sit face down in the plant deck and act as the market refills (after a plant is bought, or at the end of Power) */
+const WHEN = { ev: 'Takes effect the moment it is drawn, when the plant market refills: after a plant is bought or at the end of Power.', auc: 'Drawn the same way: an extra auction starts at once.', plant: 'Takes effect the moment it is drawn, when the plant market refills.', perm: 'Always active, no card in the deck.' };
 export function promoCard(k, o = {}) { const P = PROMOS[k], [bg, ink] = GROUND[P.kind], [f, sm] = FIG[k];
   return `<div class="px16 ${o.size || 'md'}" data-k="${k}" style="--bg:${bg};--k:${ink}"><div class="px-top"><b class="px-fig num${sm ? ' sm' : ''}">${f}</b><span class="px-pl">${sign(k, o.size === 'sm' ? 34 : 56)}</span><span class="px-y">${KIND[P.kind]}</span></div>
-    <b class="px-n">${P.name}</b><p class="px-t">${P.text}</p></div>`; }
+    <b class="px-n">${P.name}</b><p class="px-t">${P.text}<b class="px-w">${k === 'tax' ? 'Drawn when the plant market refills, then due at the next bureaucracy.' : WHEN[P.kind]}</b></p></div>`; }
 /* a drawn card arrives at half the studio's speed (user, 17.12.): out of the deck, the band unrolls, the sign stamps in */
 /* a drawn event card (taxes, shortage, surplus, flux) stops the game until you tap Got it: no rival moves, no phase ends underneath it.
    Reveals for an extra auction are excluded: the auction panel sits on top of them and must keep running. */
