@@ -18,6 +18,7 @@ import { MAP, PAL, RES, RES_BH, PLANT_BH, CO_BH, PHASES, shapeSVG, fuel, coMark,
 import { MAPS } from './maps.js';
 import { place as splitFuel, added, burnPlan, burnsOf as burnsIn, roomOf, sum as units } from './stores15.js'; /* which plant holds which fuel */
 import { mountTransfer } from './transfer15.js';
+import { lessons } from './tutorial.js'; /* GM-97 */
 import { watchRoll } from './roll15.js';
 import { endgameCheck, endNotice } from './ending.js'; /* DEC-136: the warning before your move ends the game, the notice when a rival ends it */
 import { eventHeld, promoPanel, promoChips, promoNotice, promoHistory, pn, promoList, promoInfo, sign as promoSign } from './promo15.js'; /* DEC-057: promo cards */ /* DEC-051: the active map's special rules for the Rules banner */
@@ -289,7 +290,7 @@ export function mountScreen(host, o = {}) {
     T._tk = setInterval(() => { if (!t.isConnected || tickMsg !== msg) { clearInterval(T._tk); return; } t.textContent = msg.slice(0, ++i); if (i >= msg.length) clearInterval(T._tk); }, 22 / sp()); };
   /* round 18 (q35, DEC-084): guided first game. While it is your turn in your first game, a yellow tag with one sentence
      and an arrow stands over the next thing to tap. It follows every redraw; × turns the tips off for good. */
-  const guideOn = () => { try { const g = localStorage.getItem('gm2-18-guide'); if (g === 'off') return false; if (g === 'on') return true; const s = JSON.parse(localStorage.getItem('gm2-14-stats') || '{}'); return !(s.played > 0 || s.shared?.length); } catch { return false; } };
+  const guideOn = () => { if (o.tutorial) return true; try { const g = localStorage.getItem('gm2-18-guide'); if (g === 'off') return false; if (g === 'on') return true; const s = JSON.parse(localStorage.getItem('gm2-14-stats') || '{}'); return !(s.played > 0 || s.shared?.length); } catch { return false; } };
   const GUIDE = {
     auction: () => C.ES.fsm === 'PHASE_2_BIDDING' ? ['.commit .go', 'Someone opened the bidding: raise to stay in, or drop out and keep your money.']
       : ['.commit .go', 'Pick a power plant from the top row, then open the bidding. Plants turn fuel into power for your cities.'],
