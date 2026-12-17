@@ -182,8 +182,8 @@ body.page.play { padding: 0; height: 100dvh; overflow: hidden; display: grid; pl
 .su15-rail .fx-ru button span { flex: 1; } .su15-rail .fx-ru button svg:last-child { color: var(--ink); }
 .su15-rail .fx-ru button:active { transform: translateY(1px); }
 .fx-pl:popover-open { display: flex; flex-direction: column; justify-content: space-between; } /* the title bar stays on the slot when the box is taller than its text */
-.fx-pl { box-sizing: border-box; position: fixed; inset: auto; margin: 0; padding: 0; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); overflow: hidden; pointer-events: auto; }
-.fx-pl p { margin: 0; padding: 16px 18px 18px; font: 400 16px/1.45 var(--f-t); text-wrap: pretty; }
+.fx-pl { box-sizing: border-box; position: fixed; inset: auto; margin: 0; padding: 0; border: 3px solid var(--ink); background: var(--paper); color: var(--ink); overflow: hidden; pointer-events: auto; box-shadow: 0 -14px 22px -14px rgba(20,18,14,.4); }
+.fx-pl p { margin: 0; padding: 14px 14px 16px 20px; font: 400 15px/1.4 var(--f-t); text-wrap: pretty; box-shadow: inset 6px 0 0 var(--red); } /* the red bar is the rule's own colour, as on its chip icon */
 .su15-rail .fx-ru .fx-pl button { display: flex; flex: none; width: 100%; box-sizing: border-box; min-height: var(--kh); background: var(--ink); color: var(--paper); box-shadow: none; }
 .su15-rail .fx-ru .fx-pl button:active { transform: none; }
 .su15-rail .fx-ru .fx-pl button svg:last-child { color: var(--paper); rotate: 90deg; }

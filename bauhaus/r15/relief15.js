@@ -133,7 +133,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') fxClose(); }
 document.addEventListener('click', e => { const k = e.target.closest?.('.fx-ru .fx-k'); if (!k) return;
   if (fxOpen) return fxClose();
   const p = k.nextElementSibling; if (!p || p.matches(':popover-open')) return;
-  const c = k.getBoundingClientRect(), vw = document.documentElement.clientWidth, w = Math.min(Math.max(c.width, 380), vw - 24);
+  const c = k.getBoundingClientRect(), vw = document.documentElement.clientWidth, w = Math.min(c.width, vw - 24); // exactly the chip's width: it grows upward and never covers the rule beside it
   let h = 0; // every rule of a map opens to the same size: that of its longest text (GM-88)
   for (const q of k.closest('.fx-ru').querySelectorAll('.fx-pl')) { q.style.width = w + 'px'; q.style.minHeight = ''; q.style.setProperty('--kh', c.height + 'px'); q.showPopover(); h = Math.max(h, q.offsetHeight); q.hidePopover(); }
   p.style.minHeight = h + 'px'; p.showPopover();
