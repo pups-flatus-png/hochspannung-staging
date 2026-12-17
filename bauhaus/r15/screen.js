@@ -5,7 +5,7 @@
    Round 5 review: cash on a yellow plate; the company mark opens a bigger card (rivals' marks too); the gate is shapes and
    lines; a slimmer bid panel; the sale banner sits on the plant; fuel columns are taller with square light keys; rivals'
    purchases are shown only once made. */
-import { createAI } from './ai15.js'; /* round 15: rival styles are felt, never shown (review q10, q11) */
+import { think } from './ai15.js'; /* round 15: rival styles are felt, never shown (review q10, q11) */
 import { mountPlan } from './plan15.js';
 import { createBoard } from './board15.js'; /* round 15: the board from prototypes/placement (WebGL2) */
 import { attachCamera } from '../../studio/world.js';
@@ -86,7 +86,7 @@ export function plantRow(E, pl, sub) { const q = E.PLANTS[pl.n], t = PLANT_BH[q.
 export function confirm2(b, ask, go) { const t0 = b.textContent; let armed = 0;
   b.onclick = () => { if (armed) { clearTimeout(armed); return go(); } b.textContent = ask; b.classList.add('armed'); armed = setTimeout(() => { armed = 0; b.textContent = t0; b.classList.remove('armed'); }, 3000); }; }
 export function mountScreen(host, o = {}) {
-  const C = o.C, E = C.E, Q = C.Q, AI = createAI(E); const prefs = o.prefs || (o.prefs = { rivals: 'watch' }); prefs.auto ??= false; const founders = o.mode === 'founders';
+  const C = o.C, E = C.E, Q = C.Q; const prefs = o.prefs || (o.prefs = { rivals: 'watch' }); prefs.auto ??= false; const founders = o.mode === 'founders';
   const phase = phaseOf(C.ES); const ph = PHASES.findIndex(p => p.id === phase);
   const w = 1180, hh = 820; const root = h('div', `bh3 bh4 bh5 bh6 bh7 bh9 screen ph-${phase} sty-paper`); Object.assign(root.style, { width: w + 'px', height: hh + 'px' }); root.style.setProperty('--desk', DESK[phase] + 'px'); host.appendChild(root);
   const St = () => C.ES; const view = () => C.view(); const me = () => view().players[ME];
@@ -374,7 +374,8 @@ export function mountScreen(host, o = {}) {
         if (pid === ME && !briefed) { briefed = true; const bf = BRIEF[phase]?.(); if (bf) { await brief(bf); if (!alive) return; } }
         if (pid === ME && gate) { const g = gate; gate = null; g().then(() => { if (alive) loop(); }); return; } /* the pause must not hold `busy`: anything that draws your shop meanwhile would have every key dropped (user, 16 Dec) */
         if (!PX.draw()) render(); autoBar(); if (pid === ME) { if (T._lastA !== ME && started15) F.blink2(commit.querySelector('.go:not(:disabled)')); T._lastA = ME; return; } T._lastA = pid; /* LS17: your turn: only the next action blinks, twice */
-        if (prefs.rivals === 'step') { if (!(await stepTap(pid))) return; } else await wait(fast() ? 120 : 1000); await T._turn; if (!alive) return; const a = AI.decide(C.ES, pid), was = C.ES; try { await act(a); } catch (e) { console.error(e); if (alive && C.ES === was) { C.ES = E.apply(was, a).state; C.acts?.push(a); } } /* a rival's broken animation never costs the move */ if (alive && C.ES === was) throw new Error('rival move refused: ' + a.type); } } /* DEC-108: no rival buys while the desk is still turning */
+        const was = C.ES, thought = think(E, was, pid); /* the rival thinks in a worker while the pause and the turn's animation run */
+        if (prefs.rivals === 'step') { if (!(await stepTap(pid))) return; } else await wait(fast() ? 120 : 1000); await T._turn; const a = await thought; if (!alive) return; if (C.ES !== was) continue; try { await act(a); } catch (e) { console.error(e); if (alive && C.ES === was) { C.ES = E.apply(was, a).state; C.acts?.push(a); } } /* a rival's broken animation never costs the move */ if (alive && C.ES === was) throw new Error('rival move refused: ' + a.type); } } /* DEC-108: no rival buys while the desk is still turning */
     catch (e) { console.error(e); if (alive) o.onFail?.(); } finally { busy = false; } }
   /* round 18 (q41, DEC-086): hot-seat. A full-screen plate in the next person's colour asks to pass the iPad; their tap takes over the desk */
   const handover = (pid) => new Promise(res => { const co = St().players[pid].co, nm = nameOf(co);

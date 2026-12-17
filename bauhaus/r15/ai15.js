@@ -28,13 +28,13 @@ export const LEVELS = {
   easy:   { valMul: 1.1,  reserve: 22, noise: .35, stock: false, buildGreed: .55, endAware: false, passChance: .15 },
   /* round 11, tuned by head-to-head simulation: Normal is the old Hard; Hard and Expert bid with more discipline and look ahead when building */
   normal: { valMul: .78,  reserve: 10, noise: .05, stock: false, buildGreed: .7,  endAware: true,  passChance: 0 },
-  hard:   { valMul: .74,  reserve: 10, noise: .03, stock: false, buildGreed: .7,  endAware: true,  passChance: 0, look: .5, premMul: .6, contW: .6, lookW: 0,
-            smart: { g: .4, b: .8, e: 1.2, f: .8, d: .4, lo: .3, hi: 1.7, jump: .25, open: .2 }, plan: { asset: .6, inc: .3, end: 6, slack: .3, mul: .9, scar: 3 } },
   /* round 18 (q27, DEC-080): Expert is stronger: tighter cash reserve, plans for the end two rounds sooner and fears scarce fuel more
      (head-to-head vs the previous Expert, 1200 mirrored games on six maps: win share 1.13 vs 0.87) */
   expert: { valMul: .70,  reserve: 3,  noise: 0,   stock: false, buildGreed: .8,  endAware: true,  passChance: 0, look: .5, premMul: .3, contW: .8, lookW: .25,
             smart: { g: .2, b: .5, e: 1, f: .5, d: .3, lo: .3, hi: 1.4, jump: .15, open: .12 }, plan: { asset: .6, inc: .15, end: 3, slack: .3, mul: .85, scar: 9 } },
 };
+/* Dec 2026: Hard plays the Expert heuristics and searches only its building (Expert searches everything, see createSearch) */
+LEVELS.hard = { ...LEVELS.expert };
 function hash(...xs) { let h = 2166136261; for (const x of xs) { for (const ch of String(x)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } } return ((h >>> 0) % 10000) / 10000; }
 
 export function createAI(E) {
@@ -268,4 +268,115 @@ export function createAI(E) {
     return null;
   }
   return { decide, plantValue };
+}
+
+/* ---- search (Dec 2026): the heuristics propose, simulated futures decide. For each candidate move the rest of the game is
+   played out k times with the Expert heuristics in every seat, from worlds drawn anew from what the table can see; the move that
+   wins most often is taken if it beats the heuristic's own move by `margin`. Normal does not search; Hard searches its building
+   only; Expert searches plants, bids, fuel and building. Deterministic for a given state. It takes up to about a second a move,
+   so the game runs it in aiworker15.js; createAI().decide stays the instant heuristic. Measured with engine/aibench.mjs (AI-BENCH.md). ---- */
+const SEARCH = { hard: { k: 6, margin: .03, only: [ST.BUILD] }, expert: { k: 8, margin: .03 } };
+/* a style tips close calls, never clear ones: how much a move appeals to it, in win probability */
+const TASTE = {
+  builder: (a) => a.type === 'BUILD' ? .012 * Math.min(4, a.cities.length) : 0,
+  hoarder: (a) => a.type === 'PASS' || a.type === 'DROP' ? .03 : a.type === 'BUILD' ? -.012 * Math.min(4, a.cities.length) : 0,
+  eco: (a, S, E) => (a.type === 'OPEN' || a.type === 'RAISE') && E.PLANTS[a.plant ?? S.auc.plant].type === 'eco' ? .05 : 0,
+  blocker: (a) => a.type === 'RAISE' ? .035 : 0,
+};
+export function createSearch(E, cfg = SEARCH) {
+  const AI = createAI(E), Q = E.queries;
+  const h32 = (...xs) => { let h = 2166136261; for (const x of xs) for (const ch of String(x)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const rng = (a) => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  /* a world consistent with what the table can see: the deck's order and contents, the dice and the rivals' styles are drawn anew */
+  function imagine(S, pid, k, model) {
+    const T = JSON.parse(JSON.stringify(S)); delete T.startEvents;
+    T.seed = T.rng = h32(S.round, pid, S.fsm, S.market.join(), k);
+    const r = rng(T.seed), seen = new Set([...S.market, ...S.players.flatMap(p => p.plants)]), top = Q.maxCities(S);
+    const pool = Object.keys(E.PLANTS).map(Number).filter(n => Number.isInteger(n) && n < 99 && !seen.has(n) && !PROMO_BY_ID[n] && n > top);
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const special = S.deck.filter(c => !Number.isInteger(c) || c === 99 || PROMO_BY_ID[c]), last = S.deck[S.deck.length - 1] === 99;
+    const d = pool.slice(0, S.deck.length - special.length);
+    for (const c of special) if (!(c === 99 && last)) d.splice(Math.floor(r() * (d.length + 1)), 0, c);
+    if (last) d.push(99);
+    T.deck = d; for (const p of T.players) p.ai = model;
+    return T;
+  }
+  function finish(T, pid) {
+    let g = 0; while (T.fsm !== ST.OVER && g++ < 3000) T = E.apply(T, AI.decide(T, E.actor(T))).state;
+    if (T.fsm !== ST.OVER) return 0;
+    const me = T.players[pid], best = Math.max(...T.players.filter(x => x.id !== pid).map(x => x.lastPowered)), rank = T.ranking.indexOf(pid);
+    return (rank === 0 ? 1 : 0) + .15 * (1 - rank / (T.n - 1)) + .02 * Math.max(-6, Math.min(6, me.lastPowered - best));
+  }
+  function candidates(S, p, base) {
+    const out = [base], add = (a) => { if (E.validate(S, a).ok && !out.some(x => JSON.stringify(x) === JSON.stringify(a))) out.push(a); }, pid = p.id;
+    if (S.subPick != null || S.xauc) return out;
+    switch (S.fsm) {
+      case ST.SELECT:
+        add({ type: 'PASS', pid });
+        for (const n of Q.buyable(S)) if (base.plant !== n && Q.minBid(S, n) <= p.money && AI.plantValue(S, p, n) > 0) add({ type: 'OPEN', pid, plant: n, bid: Q.minBid(S, n) });
+        break;
+      case ST.BID: add({ type: 'DROP', pid }); add({ type: 'RAISE', pid, bid: S.auc.bid + 1 }); break;
+      case ST.DISCARD: for (const n of p.plants) if (n !== S.auc.newPlant) add({ type: 'DISCARD', pid, plant: n }); break;
+      case ST.BUY: {
+        const side = base.side ? { side: base.side } : {};
+        add({ type: 'BUY', pid, cart: {}, ...side });
+        if (E.X.india) { for (const r of RES) add({ type: 'BUY', pid, cart: { [r]: 1 } }); break; }
+        for (const times of [1, 2]) { const cart = { coal: 0, oil: 0, garbage: 0, uranium: 0 }, pool = { ...p.pool };
+          const ps = p.plants.map(n => E.PLANTS[n]).filter(q => q.need && !q.mine).sort((a, b) => b.cities - a.cities);
+          for (let t = 1; t <= times; t++) for (const q of ps) { const fs = q.type === 'hybrid' ? ['coal', 'oil'] : q.type === 'flux' ? RES : [q.type];
+            let missing = q.need * t - (fs.length > 1 ? fs.reduce((a, r) => a + pool[r], 0) : pool[q.type]);
+            if (fs.length === 1) missing = ps.filter(z => z.type === q.type).reduce((a, z) => a + z.need * t, 0) - pool[q.type];
+            while (missing-- > 0) { let best = null, bc = Infinity;
+              for (const r of fs) { const c = { ...cart, [r]: cart[r] + 1 }; if (!E.validate(S, { type: 'BUY', pid, cart: c, ...side }).ok) continue; const cost = Q.buyCost(S, r, cart[r] + 1) - Q.buyCost(S, r, cart[r]); if (cost < bc) { bc = cost; best = r; } }
+              if (!best) break; cart[best]++; pool[best]++; } }
+          add({ type: 'BUY', pid, cart, ...side }); }
+        break; }
+      case ST.BUILD: {
+        const chain = (first) => { const T = JSON.parse(JSON.stringify(S)), q = T.players[pid], list = []; let money = p.money;
+          const order = first.slice();
+          for (let g = 0; g < 12; g++) { const opts = Q.buildOptions(T, q); let o = order.length ? opts.find(x => x.city === order.shift()) : opts[0]; if (!o) o = opts[0]; if (!o || o.cost > money) break;
+            list.push(o.city); money -= o.cost; q.cities.push(o.city); (T.owners[o.city] ??= []).push(pid); if (o.jump) q.jumpUsed = true; }
+          return list; };
+        const full = chain(base.cities);
+        for (let k = 0; k <= full.length; k++) add({ type: 'BUILD', pid, cities: full.slice(0, k) });
+        break; }
+    }
+    return out;
+  }
+  function decide(S, pid) {
+    const p = S.players[pid], base = AI.decide(S, pid), c = cfg[p.ai];
+    if (!c || (c.only && !c.only.includes(S.fsm))) return base;
+    const style = personaOf(S, pid), taste = (x) => (style ? TASTE[style](x.a, S, E) : 0);
+    let live = candidates(S, p, base).map(a => ({ a, sum: 0, n: 0, v: [] }));
+    if (live.length < 2) return base;
+    const all = live.slice();
+    let k = 0;
+    for (const stop of [c.k >> 2, c.k >> 1, c.k]) {
+      for (; k < stop; k++) { const W = imagine(S, pid, k, c.model || 'expert');
+        for (const x of live) { let v; try { v = finish(E.apply(W, x.a).state, pid); } catch { v = 0; } x.v[k] = v; x.sum += v; x.n++; } }
+      if (stop < c.k) { const b = all[0], rest = live.filter(x => x !== b).sort((x, y) => y.sum / y.n + taste(y) - x.sum / x.n - taste(x)).slice(0, Math.max(1, Math.ceil((live.length - 1) / 2))); live = [b, ...rest]; }
+    }
+    /* adaptive: a rival well behind the leader takes thinner chances, one in front keeps to the safe line */
+    const lead = p.cities.length - Math.max(...S.players.filter(x => x.id !== pid).map(x => x.cities.length)), margin = c.margin * (lead <= -3 ? .3 : lead >= 2 ? 1.7 : 1);
+    let best = all[0], bm = best.sum / best.n + taste(best) + margin;
+    for (const x of live) if (x !== all[0] && x.sum / x.n + taste(x) > bm) { best = x; bm = x.sum / x.n + taste(x); }
+    return best.a;
+  }
+  return { decide, candidates, imagine };
+}
+
+/* the game's way in: the searched move from the worker, or the instant heuristic if there is no worker, it fails or it takes too long */
+let worker = null, asked = 0; const waiting = new Map();
+const drop = (why) => { console.warn('AI worker:', why); worker?.terminate(); worker = null; const w = [...waiting.values()]; waiting.clear(); w.forEach(f => f(null)); };
+export function think(E, S, pid, limit = 8000) {
+  const p = S.players[pid], c = SEARCH[p.ai];
+  if (typeof Worker === 'undefined' || !c || S.xauc || S.subPick != null || (c.only && !c.only.includes(S.fsm))) return Promise.resolve(createAI(E).decide(S, pid));
+  if (!worker) { worker = new Worker(new URL('./aiworker15.js', import.meta.url), { type: 'module' });
+    worker.onerror = (e) => drop(e.message || 'failed to start');
+    worker.onmessage = ({ data }) => { if (data.error) console.warn('AI worker:', data.error); const f = waiting.get(data.id); waiting.delete(data.id); f?.(data.a ?? null); }; }
+  return new Promise((done) => {
+    const id = ++asked, t = setTimeout(() => drop('no answer in ' + limit + ' ms'), limit);
+    waiting.set(id, (a) => { clearTimeout(t); done(a && E.validate(S, a).ok ? a : createAI(E).decide(S, pid)); });
+    worker.postMessage({ id, S, pid });
+  });
 }
