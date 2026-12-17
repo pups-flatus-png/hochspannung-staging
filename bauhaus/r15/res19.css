@@ -94,7 +94,7 @@
 .rs19 .cash19 { position: absolute; right: 0; bottom: 0; width: 380px; z-index: 3; }
 .rs19 .cash19 .rf14-cash { position: static; }
 /* one yellow card: cash and cities on top, what the cart costs below a rule (user, 16 Dec); the buying-order number keeps its own column */
-.rs19 .cash19 .rf14-cash { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; align-content: start; align-items: start; }
+.rs19 .cash19 .rf14-cash { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-content: start; align-items: start; padding-top: 14px; padding-bottom: 16px; line-height: 1.15; } /* user, 17 Dec: the cash card was cramped, the last line touched the bottom edge */
 .rs19 .cash19:has(> .ord19) .rf14-cash { padding-left: 32px; }
 .rs19 .cash19 .rf14-cash > :is(.lbl, b, small) { grid-column: 1; justify-self: start; }
 .rs19 .cash19 .rf14-cash > .rf14-cit { grid-column: 2; grid-row: 1 / span 3; align-self: stretch; }

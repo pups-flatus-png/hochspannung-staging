@@ -355,9 +355,7 @@ export function mountScreen(host, o = {}) {
   const PX = promoPanel({ root, C, me: () => ME, human: (a) => human(a), poster }); if (HELD) { if (HELD.C === C) promoNotice(root, HELD.evs, C.ES); HELD = null; } /* DEC-057: extra auction and substation pick over the table */
   /* ---------- the turn loop: rivals act until it is your turn or the phase is over ---------- */
   let alive = true, busy = false; let render = () => {}; const pre = {}, post = {}; const phEv = []; let briefed = false; let gate = null; /* a pause a phase asks for before your turn */
-  let raises = 0; /* user, 17 Dec: a long chase on an expensive plant took too long; from the 4th raise of one auction the rivals bid fast */
-  const rush = () => St().fsm === ST.BID && raises >= 3;
-  async function act(a) { const s0 = D.speed; if (a.type === 'OPEN') raises = 0; else if (a.type === 'RAISE') raises++; if (a.pid !== ME && (fast() || rush())) D.speed = 4; if (a.pid !== ME) T.undo = null;
+  async function act(a) { const s0 = D.speed; if (a.pid !== ME && fast()) D.speed = 4; if (a.pid !== ME) T.undo = null;
     const px = /^(XRAISE|XDROP|SUBPICK)$/.test(a.type); /* promo actions skip the phase's own animations */
     const trig = endgameCheck(E, C.ES, a); /* asked before the move: does it end the game? */
     try { if (!px) await pre[phase]?.(a); if (!alive || !E.validate(C.ES, a).ok) return; const before = C.ES; const r = E.apply(C.ES, a); C.ES = r.state; if (a.pid === ME && T.split) { C.split[ME] = T.split; T.split = null; } C.log.push({ a, ev: r.events, round: before.round }); C.acts?.push(a); phEv.push(...r.events.map(e => ({ ...e, _pid: a.pid }))); if (!alive) return;
@@ -383,7 +381,7 @@ export function mountScreen(host, o = {}) {
         if (pid === ME && gate) { const g = gate; gate = null; g().then(() => { if (alive) loop(); }); return; } /* the pause must not hold `busy`: anything that draws your shop meanwhile would have every key dropped (user, 16 Dec) */
         if (!PX.draw()) render(); autoBar(); if (pid === ME) { if (T._lastA !== ME && started15) F.blink2(commit.querySelector('.go:not(:disabled)')); T._lastA = ME; return; } T._lastA = pid; /* LS17: your turn: only the next action blinks, twice */
         const was = C.ES, thought = think(E, was, pid); /* the rival thinks in a worker while the pause and the turn's animation run */
-        if (prefs.rivals === 'step') { if (!(await stepTap(pid))) return; } else await wait(fast() ? 120 : rush() ? 220 : 1000); await T._turn; const a = await thought; if (!alive) return; if (C.ES !== was) continue; try { await act(a); } catch (e) { console.error(e); if (alive && C.ES === was) { C.ES = E.apply(was, a).state; C.acts?.push(a); } } /* a rival's broken animation never costs the move */ if (alive && C.ES === was) throw new Error('rival move refused: ' + a.type); } } /* DEC-108: no rival buys while the desk is still turning */
+        if (prefs.rivals === 'step') { if (!(await stepTap(pid))) return; } else await wait(fast() ? 120 : 1000); await T._turn; const a = await thought; if (!alive) return; if (C.ES !== was) continue; try { await act(a); } catch (e) { console.error(e); if (alive && C.ES === was) { C.ES = E.apply(was, a).state; C.acts?.push(a); } } /* a rival's broken animation never costs the move */ if (alive && C.ES === was) throw new Error('rival move refused: ' + a.type); } } /* DEC-108: no rival buys while the desk is still turning */
     catch (e) { console.error(e); if (alive) o.onFail?.(); } finally { busy = false; } }
   /* round 18 (q41, DEC-086): hot-seat. A full-screen plate in the next person's colour asks to pass the iPad; their tap takes over the desk */
   const handover = (pid) => new Promise(res => { const co = St().players[pid].co, nm = nameOf(co);
@@ -904,7 +902,7 @@ export function mountScreen(host, o = {}) {
         if (trig && trig.kind === 'cities') { if (!(await endNotice(root, C, trig, { own: true, ES: E.apply(C.ES, a).state }))) { busyB = false; return; } endOk = true; } } const co = me().co; const m0 = left() + sel.reduce((a, x) => a + x.cost, 0);
       commit.querySelectorAll('button').forEach(b => b.disabled = true); pins.replaceChildren(); tags.replaceChildren(); W.clearPreview(); W.mark?.([]); setReach(null);
       const todo = sel; sel = []; focus = null;
-      for (const x of todo) { const route = x.route || []; const ids = [...new Set(route.flat())]; await near(ids.length ? ids : [x.city], 500);
+      for (const x of todo) { const route = x.route || []; const ids = [...new Set(route.flat())]; if (todo.length > 1) await near(ids.length ? ids : [x.city], 500); /* one city: picking it already framed it, so the build follows without a second camera move */
         await lay(co, x.city, route); built.push(x); shown.add(x.city); bump(ME, St().players[ME].cities.length + built.length); }
       you.querySelector('[data-cash]').innerHTML = eur(left()); await wait(D.reduced ? 0 : 500);
       await wait(250); busyB = false; render(); overview(); }
