@@ -686,10 +686,12 @@ function block(O, A, B, C, tint, hz, a) { const it = BLK[bi] || (BLK[bi] = R.add
   it.m = [...A, 0, ...B, 0, ...C, 0, ...O, 1]; it.tint = tint; it.ex = [0, a > .995 ? 1 : a, hz, MODE.ceramic]; }
 /* DEC-176 (rev., user 17 Dec): the chosen city is circled by the same light as the plumb strings: four thin beams, dashes flowing round the loop (beam shader, ex[2] = length) */
 const SELB = []; let sbi = 0; /* four beams per ringed city, grown on demand: every chosen city gets its own loop */
+const swell = () => { if (D.reduced) return .5; const p = (performance.now() / 2200) % 1, r = (p - .45) / .55; /* 0..1.15: weighty ease-in rise, overshoot, slow release */
+  return p < .45 ? 1.15 * (p / .45) ** 2 : 1.15 * (1 - r) ** 3 * (1 + .6 * r); };
 function runDots(x, z, w, d, k, y = .0016) {
-  const pulse = .64 + .36 * breath(); /* the loop breathes while the build waits */
+  const sw = swell(), pulse = .45 + .75 * sw, wf = 3 + 1.8 * sw; /* GM-96: the loop swells with weight in brightness AND width (beam .009 to .014) */
   [[-1, -1, 1, 0, w], [1, -1, 0, 1, d], [1, 1, -1, 0, w], [-1, 1, 0, -1, d]].forEach(([sx, sz, dx, dz, len]) => { const r = SELB[sbi] || (SELB[sbi] = Object.assign(R.add(M_RAY, M4.id(), [1, 1, 1, 0], ex(MODE.beam, .99, 0)), { visible: false })); sbi++; r.visible = true;
-    r.m = [-dz, 0, dx, 0, dx * len, 0, dz * len, 0, 0, 1, 0, 0, x + sx * w / 2, y, z + sz * d / 2, 1]; r.ex[0] = .9 * k * pulse; r.ex[2] = len; });
+    r.m = [-dz * wf, 0, dx * wf, 0, dx * len, 0, dz * len, 0, 0, wf, 0, 0, x + sx * w / 2, y, z + sz * d / 2, 1]; r.ex[0] = .9 * k * pulse; r.ex[2] = len; });
   if (!D.reduced) R.invalidate(); }
 const TH = {}, SHOWN = new Set(); let TLM = {}; /* per-city eased inclination; labels up last frame (hysteresis); live screen measurements */
 function letterL({ sel, busy, lock, z, kv, ppw, bbox, free, taken, onPath, mine, c }) {
