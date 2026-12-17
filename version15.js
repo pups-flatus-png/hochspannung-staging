@@ -1,6 +1,6 @@
 /* The one place the round-15 build is named. The game shows it in its menu; sw15.js names its offline store after it.
    Ship a change: set BUILD to the current time (date +%s) and a letter, and say in NOTE what changed. */
-self.GM2_BUILD = '1797498994c';
-self.GM2_NOTE = 'City plates keep clear stone between them on every map';
+self.GM2_BUILD = '1797498778b';
+self.GM2_NOTE = 'Dense maps: city plates no longer overlap (North America, France)';
 
 self.GM2_CHANNEL = 'stg';

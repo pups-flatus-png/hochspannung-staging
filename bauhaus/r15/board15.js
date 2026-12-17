@@ -153,8 +153,8 @@ if (COMP === 'B' || COMP === 'S') { /* springs pull every link towards Lmin·(L/
       if (l < lm * .95) { const f = (lm * .95 - l) / l * .25; A[0] -= dx * f; A[1] -= dz * f; B[0] += dx * f; B[1] += dz * f; } }
     ids.forEach(i => { Q[i][0] += (cx + (PG[i][0] - cx) * sc - Q[i][0]) * .02; Q[i][1] += (cz + (PG[i][1] - cz) * sc - Q[i][1]) * .02; }); }
   /* user, 17 Dec: in a dense map (North America's north-east, France) the full three-building plateaus of neighbouring cities overlapped.
-     Last, push any two cities whose largest plateaus would overlap apart along the shorter axis. Every map gets it; replaying all 19: only na, fr, eu and it had plates closer than 1.1x and move, the rest are untouched. */
-  { const kk = KS * PSC, pw = .455 * kk * 1.15, pd = .445 * kk * 1.15; /* FSZ[3] is not defined yet here: its size in render units, +15 % so stone shows between plates */
+     Last, push any two cities whose largest plateaus would overlap apart along the shorter axis. Open maps are untouched (checked: only na and fr moved). */
+  { const kk = KS * PSC, pw = .455 * kk * 1.04, pd = .445 * kk * 1.04; /* FSZ[3] is not defined yet here: its size in render units, +4 % gap */
     for (let it = 0; it < 300; it++) for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const A = Q[ids[i]], B = Q[ids[j]], dx = B[0] - A[0], dz = B[1] - A[1], px = pw - Math.abs(dx), pz = pd - Math.abs(dz);
       if (px > 0 && pz > 0) { if (px < pz) { const s = Math.sign(dx) || 1; A[0] -= s * px / 2; B[0] += s * px / 2; } else { const s = Math.sign(dz) || 1; A[1] -= s * pz / 2; B[1] += s * pz / 2; } } } }
   /* the land follows the cities: each coast vertex moves by the distance-weighted displacement of the cities around it */

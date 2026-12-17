@@ -182,10 +182,10 @@ export function poster(M, btn) {
   ov.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px;background:rgba(20,20,20,.82)';
   const box = document.createElement('div'); box.style.cssText = 'flex:1;min-height:0;display:flex;justify-content:center;width:100%'; box.append(cv);
   const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:12px';
-  const mk = (t, c) => { const k = document.createElement('button'); k.textContent = t; k.className = c; k.style.cssText = 'min-height:52px;padding:0 22px;border:0;font:700 18px/1 system-ui,sans-serif;background:#EEEDE8;color:#161616;cursor:pointer'; return k; };
+  const mk = (t, c) => { const k = document.createElement('button'); k.textContent = t; k.className = c; return k; };
   const save = mk(L('Save', 'Speichern'), 'go'), close = mk(L('Close', 'Schließen'), '');
   const done = () => { ov.remove(); btn?.focus?.(); };
-  close.onclick = done; ov.onclick = (e) => { if (e.target !== cv && !row.contains(e.target)) done(); }; /* a tap beside the sheet closes it too */ ov.addEventListener('keydown', e => { if (e.key === 'Escape') done(); });
+  close.onclick = done; ov.addEventListener('keydown', e => { if (e.key === 'Escape') done(); });
   save.onclick = async () => {
     save.disabled = true;
     try { const blob = await new Promise(r => cv.toBlob(r, 'image/png')), name = `grid-master-${M.map}-${M.round}-rounds.png`, file = new File([blob], name, { type: 'image/png' });
@@ -194,7 +194,7 @@ export function poster(M, btn) {
       save.textContent = L('Poster saved', 'Plakat gespeichert'); } catch { save.textContent = L('Could not save', 'Speichern fehlgeschlagen'); }
     setTimeout(() => { save.textContent = L('Save', 'Speichern'); save.disabled = false; }, 2200);
   };
-  row.append(save, close); ov.append(row, box); /* buttons first: they stay on screen whatever size the sheet takes */ document.body.append(ov); save.focus();
+  row.append(save, close); ov.append(box, row); document.body.append(ov); save.focus();
 }
 
 
