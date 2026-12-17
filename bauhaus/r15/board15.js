@@ -777,7 +777,7 @@ async function snap(pc, id, path, added) { GONE.add(id);
   await lockOn(pc, tx, tz, slot, dock.visible ? dock.ex[2] : 0, id);
   const v = await fallOn(pc, tx, tz, slot, s1);
   showGuides(0, 0, null, 0); cue('city.snap', { id, player: pc.p, v: +v.toFixed(2) });
-  impact(pc, id, v); GONE.delete(id); await connect(path, added, pc.p, id); await energize(pc, id); }
+  impact(pc, id, v); await connect(path, added, pc.p, id); await energize(pc, id); }
 function sim(fn, maxS = 2) { if (D.reduced || D.speed === 0) { for (let i = 0; i < 400 && !fn(1 / 120); i++); return Promise.resolve(); }
   const stop = R.hold(); let last = performance.now(), acc = 0, t = 0;
   return new Promise(res => { const step = (now) => { acc += Math.min(.1, (now - last) / 1000) * D.speed; /* real time down to 10 fps: a slow frame skips ahead instead of slowing the fall */ last = now; let done = false;
@@ -906,14 +906,14 @@ R.onFrame = () => { letter(); preview(); W.onFrame?.(); };
 
 /* the game lays a building: the link from → to first (its inlay laid by the current), then, with mark, the city's next
    building lifted in, locked on and dropped (the Magnetic Lock) */
-async function land(p, id, path, added) { PLACE_ID = id; const n = S.occ[id].length + 1, slot = Math.min(2, n - 1), [cx, cz] = P[id], [ox, oz] = slotXY(n, slot);
+async function land(p, id, path, added) { PLACE_ID = id; GONE.add(id); /* no selection square in the build */ const n = S.occ[id].length + 1, slot = Math.min(2, n - 1), [cx, cz] = P[id], [ox, oz] = slotXY(n, slot);
   const pc = newPiece(p); pc.it.mesh = M_TYPE[slot]; Object.assign(pc, { x: cx + ox, z: cz + oz, y: FY + .06, s: .01 }); upd(pc);
   { let vy = 0, vs = 0; await sim(dt => { vy += (-170 * (pc.y - HOV) - 2 * Math.sqrt(170) * .72 * vy) * dt; pc.y += vy * dt;
       vs += (-600 * (pc.s - 1) - 2 * Math.sqrt(600) * .8 * vs) * dt; pc.s += vs * dt; upd(pc);
       const r = cl((pc.y - FY - .06) / (HOV - FY - .06)); dockSet(cx + ox, cz + oz, slot, r * .7, 0); showGuides(cx + ox, cz + oz, pc, r * .55, slot, 1.4, 0); focus(r * .5);
       return Math.abs(pc.y - HOV) < .002 && Math.abs(vy) < .03 && Math.abs(pc.s - 1) < .003; }, .7); }
   S.occ[id].push(p); Object.assign(pc, { city: id, slot }); PLACE_ID = null; refresh();
-  await snap(pc, id, path, added); }
+  await snap(pc, id, path, added); MARK.has(id) || GONE.delete(id); }
 /* a region's name sits in the widest open ground among its own cities, never on a city: grid-search the region (nearest city
    in it, as the region field is drawn) for the point farthest from every city, measured with the label's wide aspect */
 function labelSpot(reg) { return ((memo.spots ??= {})[reg] ??= findSpot(reg)); } /* depends on the map only, and costs tens of ms */
@@ -943,7 +943,7 @@ const W = { R, K, FOV, onFrame: null, netSet: new Set(), inPlay: regOk,
   preview(pairs) { PREV = new Set(pairs.map(([a, b]) => ekey(a, b)).filter(k => EDGE[k])); R.invalidate(); },
   clearPreview() { PREV = new Set(); R.invalidate(); },
   rival(v) { RIVAL = !!v; },
-  mark(ids = []) { MARK = new Set(ids); R.invalidate(); },
+  mark(ids = []) { MARK = new Set(ids); GONE.forEach(g => MARK.has(g) || GONE.delete(g)); R.invalidate(); },
   ring(ids = []) { RING = new Set(ids); R.invalidate(); },
   quiet(cos) { const q = cos ? new Set(cos.map(c => PID[c])) : null; if (String(q && [...q]) === String(QUIET && [...QUIET])) return; QUIET = q; refresh(); R.invalidate(); },
   reach() {}, /* the gold frames on the buyable plinths already say what is in reach */

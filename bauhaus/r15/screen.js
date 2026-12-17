@@ -18,7 +18,6 @@ import { MAP, PAL, RES, RES_BH, PLANT_BH, CO_BH, PHASES, shapeSVG, fuel, coMark,
 import { MAPS } from './maps.js';
 import { place as splitFuel, added, burnPlan, burnsOf as burnsIn, roomOf, sum as units } from './stores15.js'; /* which plant holds which fuel */
 import { mountTransfer } from './transfer15.js';
-import { lessons } from './tutorial.js'; /* GM-97 */
 import { watchRoll } from './roll15.js';
 import { endgameCheck, endNotice } from './ending.js'; /* DEC-136: the warning before your move ends the game, the notice when a rival ends it */
 import { eventHeld, promoPanel, promoChips, promoNotice, promoHistory, pn, promoList, promoInfo, sign as promoSign } from './promo15.js'; /* DEC-057: promo cards */ /* DEC-051: the active map's special rules for the Rules banner */
@@ -82,7 +81,7 @@ export function poster(E, n, o = {}) {
 }
 /* one plant as a row: number | fuel it holds (aligned slots) | cities it powers */
 export function plantRow(E, pl, sub) { const q = E.PLANTS[pl.n], t = PLANT_BH[q.type]; const st = RES.flatMap(r => Array(pl.store?.[r] || 0).fill(r)); const cap = (q.store ?? q.need * 2);
-  return `<li class="pr" data-n="${pl.n}"><span class="pr-n num" style="--bg:${t.bg};--k:${t.ink}">${pn(pl.n)}</span><span class="pr-f">${cap ? Array.from({ length: cap }, (_, i) => st[i] ? `<i class="on">${fuel(st[i], 18)}</i>` : '<i></i>').join('') : '<em>free</em>'}</span><span class="pr-o num">${q.cities + (sub === pl.n ? 1 : 0)}<i class="city-ic" aria-hidden="true"></i></span></li>`; }
+  return `<li class="pr" data-n="${pl.n}"><span class="pr-n num" style="--bg:${t.bg};--k:${t.ink}">${pn(pl.n)}</span><span class="pr-f">${q.type === 'hybrid' ? `<span class="pr-hy" title="Burns coal or oil" aria-label="Coal or oil">${fuel('coal', 11)}${fuel('oil', 11)}</span>` : ''}${cap ? Array.from({ length: cap }, (_, i) => st[i] ? `<i class="on">${fuel(st[i], 18)}</i>` : '<i></i>').join('') : '<em>free</em>'}</span><span class="pr-o num">${q.cities + (sub === pl.n ? 1 : 0)}<i class="city-ic" aria-hidden="true"></i></span></li>`; }
 
 /* a destructive button that asks for a second tap within 3 s */
 export function confirm2(b, ask, go) { const t0 = b.textContent; let armed = 0;
@@ -212,9 +211,11 @@ export function mountScreen(host, o = {}) {
   /* round 19: a tap on any promo chip (a company's card, or the deck list in the Rules banner) shows that card */
   root.addEventListener('click', (e) => { const b = e.target.closest('.pxc16 [data-pk]'); if (!b) return; e.stopPropagation(); promoInfo(root, b.dataset.pk, b); });
   /* round 18 (q15, DEC-071): on a map with special rules the banner opens once by itself at the start of the game and folds at the first tap */
-  if (mapRules.length && St().round === 1 && phase === 'auction' && !C.rulesSeen) { C.rulesSeen = true;
-    setTimeout(() => { if (!rulesB.isConnected || stage.querySelector('.rules17p')) return; rulesB.click();
-      const shut = () => { removeEventListener('pointerdown', shut, true); if (stage.querySelector('.rules17p:not(.out15)')) rulesB.click(); }; setTimeout(() => addEventListener('pointerdown', shut, true), 400); }, D.reduced ? 0 : 900); }
+  /* user 2026-12-17: round 1 waits for the player: the banner opens and nobody bids until Begin (or any close) */
+  let rulesGate = null; if (mapRules.length && St().round === 1 && phase === 'auction' && !C.rulesSeen) { C.rulesSeen = true;
+    rulesGate = () => new Promise(res => { setTimeout(() => { if (!rulesB.isConnected) return res(); if (!stage.querySelector('.rules17p')) rulesB.click();
+      const m = stage.querySelector('.rules17p'); if (!m) return res(); const go = h('button', 'btn go', 'Begin'); go.onclick = () => { rulesB.isConnected && stage.querySelector('.rules17p:not(.out15)') && rulesB.click(); };
+      m.appendChild(go); const t = setInterval(() => { if (!alive || !m.isConnected || m.classList.contains('out15')) { clearInterval(t); res(); } }, 120); }, D.reduced ? 0 : 900); }); }
   let started15 = false;
   function drawOrder() { raceWarn(); const to = St().order.join(), ord = order(); if (swap15.busy) return;
     const moved = swap15.C === C && swap15.shown && swap15.to !== to && swap15.shown.length === ord.length && !D.reduced;
@@ -288,7 +289,7 @@ export function mountScreen(host, o = {}) {
     T._tk = setInterval(() => { if (!t.isConnected || tickMsg !== msg) { clearInterval(T._tk); return; } t.textContent = msg.slice(0, ++i); if (i >= msg.length) clearInterval(T._tk); }, 22 / sp()); };
   /* round 18 (q35, DEC-084): guided first game. While it is your turn in your first game, a yellow tag with one sentence
      and an arrow stands over the next thing to tap. It follows every redraw; × turns the tips off for good. */
-  const guideOn = () => { if (o.tutorial) return true; try { const g = localStorage.getItem('gm2-18-guide'); if (g === 'off') return false; if (g === 'on') return true; const s = JSON.parse(localStorage.getItem('gm2-14-stats') || '{}'); return !(s.played > 0 || s.shared?.length); } catch { return false; } };
+  const guideOn = () => { try { const g = localStorage.getItem('gm2-18-guide'); if (g === 'off') return false; if (g === 'on') return true; const s = JSON.parse(localStorage.getItem('gm2-14-stats') || '{}'); return !(s.played > 0 || s.shared?.length); } catch { return false; } };
   const GUIDE = {
     auction: () => C.ES.fsm === 'PHASE_2_BIDDING' ? ['.commit .go', 'Someone opened the bidding: raise to stay in, or drop out and keep your money.']
       : ['.commit .go', 'Pick a power plant from the top row, then open the bidding. Plants turn fuel into power for your cities.'],
@@ -620,7 +621,7 @@ export function mountScreen(host, o = {}) {
     const burnsOf = (n) => burnsIn(E.PLANTS, n), key = (v) => v === 'w' ? v : +v; /* 'w': the warehouse */
     const stores = () => { const p = me(); return { ...Object.fromEntries(p.plants.map(pl => [pl.n, pl.store])), ...(p.wh ? { w: p.wh } : {}) }; };
     /* where everything lies once the cart is paid: what you hold stays, your per-plant picks next, then one run for every plant, then storage */
-    const after = (b) => { const P = St().players[ME]; return splitFuel(E.PLANTS, P, Object.fromEntries(RES.map(r => [r, P.pool[r] + b[r]])), [stores(), picks], units(b) > 0); }; /* shortcut: a later purchase may still even out stores moved by hand; keep a manual flag if players mind */
+    const after = (b) => { const P = St().players[ME]; return splitFuel(E.PLANTS, P, Object.fromEntries(RES.map(r => [r, P.pool[r] + b[r]])), [stores(), picks], units(b) > 0 && !Object.keys(picks).length); }; /* shortcut: a later purchase may still even out stores moved by hand; keep a manual flag if players mind */
     const alloc = (b) => added(stores(), after(b), b);
     const shop = (b, used) => { const s = St(), P = s.players[ME], al = alloc(b), fin = after(b), tot = cost(b);
       const tile = (r) => { const on = used.includes(r), k = b[r], left = mkOf(s, side)[r], cp = capOf(r, side), pr = prOf(r, side), first = cp - left, nx = nP(s, r, k);
@@ -1089,7 +1090,7 @@ export function mountScreen(host, o = {}) {
   drawYou(); drawOrder(); { const bf0 = E.actor(St()) === ME ? BRIEF[phase]?.() : null; if (bf0) { showCard(bf0); commit.innerHTML = ''; } else render(); } drawNames();
   /* LS18: the desk wakes in the order you read it: your cash, the order of play, the rivals; 140 ms apart */
   const wake = () => { if (D.reduced) return; [you.querySelector('.mat-cash'), ...ob.querySelectorAll(':scope > li:not(.menu-li)'), dec.querySelector('.rv-strip')].filter(Boolean).forEach((e, i) => A(e, [{ opacity: .15, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], 260, { delay: i * 140, easing: F.EZ.out, fill: 'backwards' })); };
-  const start = async () => { if (!alive) return; started15 = true; guide(); wake(); F.morph(desk.querySelector('.dl16-s'), PHASES[PH0].shape, PHASES[ph].shape, 700); A(desk.querySelector('.dl16-p'), [{ transform: `rotate(${PH0 * 90 - (ph === 0 ? 360 : 0)}deg)` }, { transform: `rotate(${ph * 90}deg)` }], 700, { easing: F.EZ.mech }); if (phase === 'auction' && St().round === 1 && o.gate === false) { W.sink?.(); setTimeout(() => alive && W.rise?.(), 200); } if (o.hold) T.reopen?.(); if (T.enter) await T.enter(); if (o.tutorial && alive) await lessons(root, { S: St(), phase, me: ME }); loop(); };
+  const start = async () => { if (!alive) return; started15 = true; guide(); wake(); F.morph(desk.querySelector('.dl16-s'), PHASES[PH0].shape, PHASES[ph].shape, 700); A(desk.querySelector('.dl16-p'), [{ transform: `rotate(${PH0 * 90 - (ph === 0 ? 360 : 0)}deg)` }, { transform: `rotate(${ph * 90}deg)` }], 700, { easing: F.EZ.mech }); if (phase === 'auction' && St().round === 1 && o.gate === false) { W.sink?.(); setTimeout(() => alive && W.rise?.(), 200); } if (o.hold) T.reopen?.(); if (T.enter) await T.enter(); if (o.tutorial && alive) await lessons(root, { S: St(), phase, me: ME }); if (rulesGate && alive) await rulesGate(); if (alive) loop(); };
   const begin = () => { if (T.begun) return; T.begun = true; if (o.gate !== false) T.gate().then(start); else start(); };
   if (o.hold) T.begin = begin; else begin();
   return T;
