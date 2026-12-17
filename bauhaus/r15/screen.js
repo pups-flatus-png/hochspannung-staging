@@ -18,7 +18,6 @@ import { MAP, PAL, RES, RES_BH, PLANT_BH, CO_BH, PHASES, shapeSVG, fuel, coMark,
 import { MAPS } from './maps.js';
 import { place as splitFuel, added, burnPlan, burnsOf as burnsIn, roomOf, sum as units } from './stores15.js'; /* which plant holds which fuel */
 import { mountTransfer } from './transfer15.js';
-import { lessons } from './tutorial.js'; /* GM-97 */
 import { watchRoll } from './roll15.js';
 import { endgameCheck, endNotice } from './ending.js'; /* DEC-136: the warning before your move ends the game, the notice when a rival ends it */
 import { eventHeld, promoPanel, promoChips, promoNotice, promoHistory, pn, promoList, promoInfo, sign as promoSign } from './promo15.js'; /* DEC-057: promo cards */ /* DEC-051: the active map's special rules for the Rules banner */
@@ -108,9 +107,13 @@ export function mountScreen(host, o = {}) {
 
   /* the company card (round 6): bigger, icons, little text. Your mark and every rival's mark open the same card. */
   const coCard = (pid) => { const V = view(), p = V.players[pid], P = St().players[pid], c = CO_BH[p.co];
+  /* user 2026-12-17: why the number on a company is not its seat; one sentence per phase, shown on its card */
+  const ordNote = (pid) => { const i = order().indexOf(pid); if (i < 0) return ''; const back = phase === 'resources' || phase === 'build';
+    return `<p class="cc6-o"><b class="num">${i + 1}</b><span>${back ? 'Buying and building run backwards: the company with the fewest cities goes first, so the leader chooses last.' : phase === 'auction' ? 'Auction order: the company with the most cities bids first. A tie goes to the one with the biggest plant.' : 'Same order as the auction: the most cities first.'}</span></p>`; };
     return `<div class="cc6" style="--c:${c.col};--k:${c.ink}"><div class="cc6-h">${coMark(p.co, 84)}<div><span class="lbl">${pid === ME ? 'You' : 'Rival'}</span><b>${c.name}</b></div></div>
       <div class="cc6-s"><div class="cc6-cash"><span class="lbl">Cash</span><b class="num" data-roll="cash${pid}">${eur(p.money)}</b></div><div class="cc6-k" title="Cities"><i class="city-ic" aria-hidden="true"></i><b class="num">${p.cities.length}</b><span class="lbl">Cities</span></div><div class="cc6-k" title="Can power"><i class="bolt" aria-hidden="true"></i><b class="num">${Q.capacity(P)}</b><span class="lbl">Power</span></div></div>
       ${promoChips(St(), P, E, p.wh)}${p.plants.length ? `<ul class="cc6-p">${p.plants.map(pl => plantRow(E, pl, P.sub)).join('')}</ul>` : '<p class="cc6-none">No plants yet</p>'}
+      ${ordNote(pid)}
       ${founders ? `<div class="cc7-bm"><span class="lbl">Founders' Era · ${TAG[p.co]}</span><div class="bm up">${abilityIc(p.co, 30)}<div><span class="bm-k">${up(1)} Bonus</span><b>${c.ability}</b></div></div><div class="bm dn"><span class="bm-ic" aria-hidden="true">${up(0)}</span><div><span class="bm-k">${up(0)} Malus</span><b>${c.malus}</b></div></div></div>` : ''}</div>`; };
   /* round 16 (LS08): the card's surface rises from below inside its own frame; it sinks back the same way */
   const rise = (el, open) => A(el, open ? [{ clipPath: 'inset(100% 0 0 0)', transform: 'translateY(28px)' }, { clipPath: 'inset(0 0 0 0)', transform: 'none' }] : [{ clipPath: 'inset(0 0 0 0)', transform: 'none' }, { clipPath: 'inset(100% 0 0 0)', transform: 'translateY(28px)' }], open ? 320 : 200, { easing: open ? F.EZ.out : F.EZ.in });
@@ -290,7 +293,7 @@ export function mountScreen(host, o = {}) {
     T._tk = setInterval(() => { if (!t.isConnected || tickMsg !== msg) { clearInterval(T._tk); return; } t.textContent = msg.slice(0, ++i); if (i >= msg.length) clearInterval(T._tk); }, 22 / sp()); };
   /* round 18 (q35, DEC-084): guided first game. While it is your turn in your first game, a yellow tag with one sentence
      and an arrow stands over the next thing to tap. It follows every redraw; × turns the tips off for good. */
-  const guideOn = () => { if (o.tutorial) return true; try { const g = localStorage.getItem('gm2-18-guide'); if (g === 'off') return false; if (g === 'on') return true; const s = JSON.parse(localStorage.getItem('gm2-14-stats') || '{}'); return !(s.played > 0 || s.shared?.length); } catch { return false; } };
+  const guideOn = () => { try { const g = localStorage.getItem('gm2-18-guide'); if (g === 'off') return false; if (g === 'on') return true; const s = JSON.parse(localStorage.getItem('gm2-14-stats') || '{}'); return !(s.played > 0 || s.shared?.length); } catch { return false; } };
   const GUIDE = {
     auction: () => C.ES.fsm === 'PHASE_2_BIDDING' ? ['.commit .go', 'Someone opened the bidding: raise to stay in, or drop out and keep your money.']
       : ['.commit .go', 'Pick a power plant from the top row, then open the bidding. Plants turn fuel into power for your cities.'],
@@ -842,6 +845,9 @@ export function mountScreen(host, o = {}) {
     const reprice = (ids) => { sel = []; for (const id of ids) { const { all, Tt, p } = optsFor([...built, ...sel].map(x => x.city)); const x = all.find(c => c.city === id); if (x && x.cost <= left()) sel.push({ ...x, route: Q.linkPath(Tt, p, id) }); } };
     const fromOf = (id) => routes[id]?.[0]?.[0];
     const row = (x, i, isSel) => { const can = i >= 0 || isSel || x.cost <= left(); const f = fromOf(x.city);
+    /* user 2026-12-17: a city whose slots are still shut at this stage (Japan, Baden-Württemberg) is listed last with the reason; a tap says it again */
+    const closed = () => Q.activeIds(St()).filter(c => Q.openSlots(St(), c) === 0).map(c => ({ city: c, at: (E.X.cityx?.[c]?.steps || []).findIndex(n => n > 0) + 1 })).filter(x => x.at > St().step);
+    const lockRow = (x) => `<li><button class="op no lk18" data-lk="${x.city}" aria-disabled="true"><b class="op-i num">×</b><span class="op-n">${CITY[x.city].name}</span><span class="op-d">opens in Stage ${x.at}</span></button></li>`;
       return `<li><button class="op${i >= 0 ? ' on' : ''}${isSel ? ' sel14' : ''}${can ? '' : ' no'}${focus === x.city ? ' foc' : ''}" data-c="${x.city}"${can && i < 0 ? '' : ' aria-disabled="true"'} aria-pressed="${!!isSel}"><b class="op-i num">${i >= 0 || isSel ? '✓' : ''}</b><span class="op-n">${CITY[x.city].name}</span><span class="op-d">${i >= 0 ? 'built this turn' : f ? `from ${CITY[f].name} · line ${x.conn} + city ${x.slot}` : `first city · ${x.slot}`}</span><b class="num op-c">${x.cost}</b></button></li>`; };
     const step2Note = () => { const s = St(); if (s.step !== 1) return ''; const lim = Q.rules(s).s2; const top = Math.max(...s.seq.map(pid => s.players[pid].cities.length + (pid === ME ? built.length + sel.length : 0)));
       return top >= lim ? `<p class="s2n14"><b>Step 2 starts after this build phase.</b> A company has ${top} cities, but until every company has built, each city still takes only one company.</p>` : ''; };
@@ -860,8 +866,9 @@ export function mountScreen(host, o = {}) {
       if (!mine) { pins.replaceChildren(); tags.replaceChildren(); setReach(null); nameInfo = {}; drawNames(); dec.innerHTML = `${head(`${nameOf(s.players[a].co)} builds`)}${dossier(a)}`; waiting(a); return; }
       recompute(); const l = left(); const reach = opts.filter(x => x.cost <= l).length; const tot = sel.reduce((a2, x) => a2 + x.cost, 0);
       dec.innerHTML = `${head(built.length ? `${built.length} built · go on or finish` : 'Grow your grid', sel.length ? null : 'Tap cities on the map or in the list. You can choose several.')}${stepInst()}<div class="budget"><span class="lbl">Budget</span><b class="num" data-roll="budget">${eur(l)}</b>${sel.length ? `<span class="tot15" aria-live="polite"><small>${sel.length} ${sel.length === 1 ? 'city' : 'cities'} · total</small><b class="num" data-roll="tot">${eur(tot)}</b></span>` : `<span>${reach} ${reach === 1 ? 'city' : 'cities'} within reach</span>`}</div>${step2Note()}
-        <ol class="opts">${[...sniped18.map(x => `<li class="sn18" style="--c:${CO_BH[x.co].col}"><s>${cityName(x.city)}</s><span>taken by ${nameOf(x.co)}</span></li>`), ...built.map((x, i) => row(x, i)), ...sel.map(x => row(x, -1, true)), ...opts.filter(x => !sel.some(y => y.city === x.city)).map(x => row(x, -1))].join('')}</ol>`;
-      dec.querySelectorAll('.op:not(.on)').forEach(b => b.onclick = () => pick(b.dataset.c));
+        <ol class="opts">${[...sniped18.map(x => `<li class="sn18" style="--c:${CO_BH[x.co].col}"><s>${cityName(x.city)}</s><span>taken by ${nameOf(x.co)}</span></li>`), ...built.map((x, i) => row(x, i)), ...sel.map(x => row(x, -1, true)), ...opts.filter(x => !sel.some(y => y.city === x.city)).map(x => row(x, -1)), ...closed().map(lockRow)].join('')}</ol>`;
+      dec.querySelectorAll('.op:not(.on):not(.lk18)').forEach(b => b.onclick = () => pick(b.dataset.c));
+      dec.querySelectorAll('.lk18').forEach(b => b.onclick = () => flash(`${CITY[b.dataset.lk].name} opens in Stage ${closed().find(x => x.city === b.dataset.lk)?.at}. Until then no company can build there.`));
       { const nw = dec.querySelector('.st16 .new'); if (nw && !D.reduced) A(nw.firstElementChild, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], 420, { delay: 300 }); C._st16 = St().step || 1; }
       const lbl = sel.length === 1 ? `Build ${CITY[sel[0].city].name} · ${eur(tot)}` : sel.length ? `Build ${sel.length} cities · ${eur(tot)}` : 'Choose a city';
       

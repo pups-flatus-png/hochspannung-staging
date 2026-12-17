@@ -2,7 +2,6 @@
    MutationObserver swaps each text node, aria-label and title for its German form as it appears, and keeps the English
    original so switching back restores it. Exact strings first, then patterns for strings with numbers or names.
    shortcut: strings missing from WORDS stay English; add them here when they turn up. */
-import { TUT_WORDS } from './tutorial.js';
 const WORDS = {
   'Powers / cities': 'Strom für / Städte', 'Built this turn': 'In diesem Zug gebaut', 'Choosing where to build': 'Wählt den Bauplatz', 'Builds nothing': 'Baut nichts',
   'The table stopped': 'Der Tisch hängt', 'Your game is saved. Try again, or let the computer make this one move.': 'Dein Spiel ist gespeichert. Versuch es noch einmal oder lass den Computer diesen einen Zug machen.', 'Try again': 'Noch einmal versuchen', 'Make this move for me': 'Diesen Zug für mich machen',
@@ -56,7 +55,7 @@ const WORDS = {
   'Refill next round': 'Nachschub nächste Runde', 'next round': 'nächste Runde', 'in the market': 'im Markt', 'not burned': 'nicht verbrannt', 'burned': 'verbrannt', 'Your plants don’t burn it': 'Deine Kraftwerke verbrennen das nicht', 'No plants yet: nothing to fuel.': 'Noch keine Kraftwerke: nichts zu befüllen.',
   'Fuel complete': 'Brennstoff erledigt', 'Everyone has bought fuel': 'Alle haben Brennstoff gekauft', 'Per unit': 'Pro Einheit', 'Next unit': 'Nächste Einheit', 'Units': 'Einheiten', 'Resource': 'Rohstoff', 'Needs fuel': 'Zu wenig', 'READY': 'BEREIT', 'free': 'frei',
   // build
-  'Where do you build?': 'Wo baust du?', 'Choose a city': 'Wähle eine Stadt', 'Tap cities on the map or in the list. You can choose several.': 'Tippe Städte auf der Karte oder in der Liste an. Du kannst mehrere wählen.', 'Not enough money for that city': 'Nicht genug Geld für diese Stadt',
+  'Where do you build?': 'Wo baust du?', 'Choose a city': 'Wähle eine Stadt', 'Buying and building run backwards: the company with the fewest cities goes first, so the leader chooses last.': 'Kaufen und Bauen laufen rückwärts: Die Firma mit den wenigsten Städten beginnt, der Führende wählt zuletzt.', 'Auction order: the company with the most cities bids first. A tie goes to the one with the biggest plant.': 'Reihenfolge der Auktion: Die Firma mit den meisten Städten bietet zuerst. Bei Gleichstand zählt das größte Kraftwerk.', 'Same order as the auction: the most cities first.': 'Gleiche Reihenfolge wie bei der Auktion: die meisten Städte zuerst.', 'Tap cities on the map or in the list. You can choose several.': 'Tippe Städte auf der Karte oder in der Liste an. Du kannst mehrere wählen.', 'Not enough money for that city': 'Nicht genug Geld für diese Stadt',
   'Everyone has built': 'Alle haben gebaut', 'Your network': 'Dein Netz', 'Network': 'Netz', 'Cities': 'Städte', 'cities': 'Städte', 'CITIES': 'STÄDTE', 'Show map': 'Karte zeigen', 'Hide map': 'Karte verbergen', 'Grow your grid': 'Bau dein Netz aus', 'built this turn': 'in diesem Zug gebaut',
   // power
   'Power your cities': 'Versorge deine Städte', 'Every plant is off. Tap one to charge it up.': 'Alle Kraftwerke sind aus. Tippe eins an, um es hochzufahren.', 'Tap a plant to switch it off again.': 'Tippe ein Kraftwerk an, um es wieder auszuschalten.', 'switched on': 'eingeschaltet', 
@@ -192,6 +191,8 @@ const PAT = [
   [/^(\d+) of (\d+) cities powered, income (\d+)$/, (m, a, b, c) => `${a} von ${b} Städten versorgt, Einkommen ${c}`],
   [/^(\d+) cit(?:y|ies) within reach$/, (m, a) => `${a} ${+a === 1 ? 'Stadt' : 'Städte'} in Reichweite`],
   [/^from (.+) · line (\d+) \+ city (\d+)$/, (m, c, a, b) => `von ${c} · Leitung ${a} + Stadt ${b}`],
+  [/^opens in Stage (\d)$/, (m, a) => `öffnet in Stufe ${a}`],
+  [/^(.+) opens in Stage (\d)\. Until then no company can build there\.$/, (m, c, a) => `${c} öffnet in Stufe ${a}. Bis dahin kann dort keine Firma bauen.`],
   [/^(\d+) cities · first city: (.+)$/, (m, a, c) => `${a} Städte · erste Stadt: ${c}`],
   [/^first city · (\d+)$/, (m, a) => `erste Stadt · ${a}`],
   [/^(\d+) after$/, (m, a) => `${a} danach`],
@@ -330,7 +331,6 @@ Object.assign(WORDS, {
 });
 /* GM-35, GM-36, GM-48 */
 Object.assign(WORDS, { 'Your turn · buy fuel': 'Du bist dran · Brennstoff kaufen', 'No special rules on this map.': 'Keine Sonderregeln auf dieser Karte.', 'Every company has its plants': 'Alle Firmen haben ihre Kraftwerke', 'Everyone has built': 'Alle haben gebaut', 'Everyone is paid': 'Alle sind bezahlt' });
-Object.assign(WORDS, TUT_WORDS, { 'Tutorial': 'Lernspiel', 'Skip lessons': 'Lektionen überspringen', 'Got it': 'Verstanden', 'Next': 'Weiter', 'Back': 'Zurück', 'Learn to play': 'Spielen lernen', 'A real game against two rivals, with a lesson at every new step.': 'Ein echtes Spiel gegen zwei Rivalen, mit einer Lektion bei jedem neuen Schritt.', 'Play the tutorial': 'Lernspiel starten', 'New here? A lesson-by-lesson game teaches every step.': 'Neu hier? Ein Spiel mit Lektionen erklärt jeden Schritt.' }); /* GM-97 */
 export function tr(s) { if (WORDS[s]) return WORDS[s]; for (const [re, f] of PAT) { const m = s.match(re); if (m) return f(...m); } return null; }
 
 const ORIG = new WeakMap(); let lang = 'en', obs = null;

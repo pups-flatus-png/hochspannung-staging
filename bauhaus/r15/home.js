@@ -224,7 +224,6 @@ export function panel(root, kind, o = {}) {
   const head = (t) => `<header class="h9-ph"><h2>${t}</h2><button class="h9-x" aria-label="Close">×</button></header>`;
   if (kind === 'how') { sh.setAttribute('aria-label', 'How to play');
     sh.innerHTML = `${head('How to play')}<p class="h8-lead">Build a power network across the map. Every round has five steps.</p>
-      <div class="h9-tut"><b>Learn to play</b><span>A real game against two rivals, with a lesson at every new step.</span><button class="btn go h18-tut">Play the tutorial</button></div>
       <ol class="h9-how">${HOW.map(([t, d], i) => `<li><span class="h8-hn num">${i + 1}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
       <button class="h19-ex" aria-label="A city in two parts. Tap to put it together and take it apart again">${EXPLODED}<span class="h19-t"><b>The building</b><span>Your colour: the city is on your grid and pays you.</span></span><span class="h19-t"><b>The plinth</b><span>The place itself. It has room for up to three companies.</span></span></button>
       <div class="h9-tut"><b>Guided game</b><span>Your first game shows one sentence and an arrow at each step. Want it again?</span><button class="btn h18-gd">Guide my next game</button></div>`; }
@@ -249,7 +248,7 @@ export function panel(root, kind, o = {}) {
   const E = 'cubic-bezier(.7,0,.2,1)';
   const close = () => (D.reduced ? Promise.resolve() : Promise.all([sh.animate([{ transform: 'none' }, { transform: 'translateX(-100%)' }], { duration: 380, easing: E, fill: 'both' }).finished, scrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'both' }).finished])).then(() => wrap.remove());
   { const x = sh.querySelector('.h19-ex'); if (x) { x.onclick = () => x.classList.toggle('open'); if (D.reduced) x.querySelectorAll('.h19-b, .h19-g').forEach(e => e.style.transition = 'none'); setTimeout(() => x.classList.add('open'), D.reduced ? 0 : 900); } }
-  sh.querySelector('.h18-tut')?.addEventListener('click', () => { close(); o.onTutorial?.(); }); sh.querySelector('.h18-gd')?.addEventListener('click', (e) => { try { localStorage.setItem('gm2-18-guide', 'on'); } catch {} e.currentTarget.textContent = 'Your next game is guided'; e.currentTarget.disabled = true; }); sh.querySelector('.h9-x').onclick = close; scrim.onclick = close; wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  sh.querySelector('.h18-gd')?.addEventListener('click', (e) => { try { localStorage.setItem('gm2-18-guide', 'on'); } catch {} e.currentTarget.textContent = 'Your next game is guided'; e.currentTarget.disabled = true; }); sh.querySelector('.h9-x').onclick = close; scrim.onclick = close; wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   if (!D.reduced) { sh.animate([{ transform: 'translateX(-100%)' }, { transform: 'none' }], { duration: 460, easing: E, fill: 'both' }); scrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 460, fill: 'both' }); }
   setTimeout(() => sh.querySelector('.h9-x').focus({ preventScroll: true }), 30);
   return { el: wrap, close };
