@@ -825,7 +825,7 @@ export function mountScreen(host, o = {}) {
        city you look at, the city it connects from, and what you have built this turn. */
     /* round 14: several cities can be chosen at once (their routes pulse together) and built in one go */
     let built = [], sel = [], focus = null, opts = [], routes = {}; const shown = new Set(); let busyB = false;
-    const simOf = (list) => { const Tt = JSON.parse(JSON.stringify(C.ES)); const p = Tt.players[ME]; for (const c of list) { p.cities.push(c); (Tt.owners[c] ??= []).push(ME); } return Tt; };
+    const simOf = (list) => { const Tt = JSON.parse(JSON.stringify(C.ES)); const p = Tt.players[ME]; for (const c of list) { p.cities.push(c); (Tt.owners[c] ??= []).push(ME); } if (Tt.round === 1 && p.cities.length >= 2) p.jumpUsed = true; return Tt; }; // Japan: round 1 allows two houses, the second is the jump; no third offered
     const adjIn = (Tt, id) => (E.ADJ[id] || []).filter(([to]) => Q.activeIds(Tt).includes(to)).length;
     const left = () => St().players[ME].money - [...built, ...sel].reduce((a, x) => a + x.cost, 0);
     const optsFor = (list) => { const Tt = simOf(list); const p = Tt.players[ME]; let all = Q.buildOptions(Tt, p);

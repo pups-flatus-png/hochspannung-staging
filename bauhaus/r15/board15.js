@@ -532,13 +532,11 @@ function dockSet(tx, tz, slot, I, t) { dock.visible = I > .005; dock.ex[0] = I; 
   dock.m = M4.trs(tx, seatY() + .0016, tz, 0, fw * 1.6, 1, fd * 1.6);
   R.rect = [tx, tz, fw * .5 * r0, fd * .5 * r0]; R.spot = [tx, tz, .2, R.spot[3]]; R.rectL = [seatY() + .012, I * RK, .4 + .8 * tc, 0]; R.invalidate(); }
 const focus = (k) => { const L0 = LIGHT0; LOOK.board = (L0.board ?? 1) * (1 - .06 * k); LOOK.vig = (L0.vig ?? .2) + .1 * k; R.spot[3] = .3 * k; R.invalidate(); }; /* the room light falls away around the site */
-let MERGE = null; /* the selection ring closes onto the lock-on square while the piece is taken in (user, 17 Dec) */
 async function lockOn(pc, tx, tz, slot, t0 = 0, cid = null) { if (D.reduced) return;
   const x0 = pc.x, z0 = pc.z, y0 = pc.y, lx0 = pc.lx || .05, lz0 = pc.lz || -.035, I0 = dock.ex[0], tr = performance.now();
   await tween(lerp(400, 160, t0), k => { const w = (performance.now() - tr) * D.speed, amp = .0017 * k * k * (1 - k) * 4; /* tremble peaks just before the lock */
     pc.x = lerp(x0, tx, k) + Math.sin(w * .23) * amp; pc.z = lerp(z0, tz, k) + Math.cos(w * .29) * amp; pc.lx = lx0 * (1 - k); pc.lz = lz0 * (1 - k);
-    pc.glow = .15 + .35 * k; upd(pc); dockSet(tx, tz, slot, lerp(I0, 1, k), lerp(t0, 1, k)); const g = cl((k - .75) / .25), ge = g * g * (3 - 2 * g); showGuides(tx, tz, pc, .55 + .45 * k, slot, lerp(1.4, 1, lerp(t0, 1, k)), ge, lerp(1.6, 1, ge)); focus(.5 + .5 * k); MERGE = { id: cid, tx, tz, fw: footOf(slot)[0] + .04, fd: footOf(slot)[1] + .04, m: lerp(t0, 1, k), r0: lerp(1.36, 1, lerp(t0, 1, k) ** 2 * (3 - 2 * lerp(t0, 1, k))) }; }, { ease: 'inout', hold: R.hold });
-  MERGE = null; if (cid) HELD = { id: cid, cx: tx, cz: tz, rw: footOf(slot)[0] + .04, rd: footOf(slot)[1] + .04, y: seatY() + .0016, sink: 0 }; /* the brass stays closed on the square until the piece lands */
+    pc.glow = .15 + .35 * k; upd(pc); dockSet(tx, tz, slot, lerp(I0, 1, k), lerp(t0, 1, k)); const g = cl((k - .75) / .25), ge = g * g * (3 - 2 * g); showGuides(tx, tz, pc, .55 + .45 * k, slot, lerp(1.4, 1, lerp(t0, 1, k)), ge, lerp(1.6, 1, ge)); focus(.5 + .5 * k); }, { ease: 'inout', hold: R.hold });
   Object.assign(pc, { x: tx, z: tz, lx: 0, lz: 0 }); upd(pc); cue('city.lock', { player: pc.p });
   tween(280, k => dockSet(tx, tz, slot, 1 + 1.1 * (1 - k) * (1 - k), 1), { hold: R.hold }); /* the contours meet: a flash */
   await tween(120, k => { pc.y = y0 + .02 * Math.sin(k * Math.PI / 2); upd(pc); showGuides(tx, tz, pc, 1, slot); }, { ease: 'out', hold: R.hold }); } /* and it draws breath */
@@ -688,19 +686,15 @@ function block(O, A, B, C, tint, hz, a) { const it = BLK[bi] || (BLK[bi] = R.add
 const SELB = []; let sbi = 0; /* four beams per ringed city, grown on demand: every chosen city gets its own loop */
 const swell = () => { if (D.reduced) return .5; const p = (performance.now() / 2200) % 1, r = (p - .45) / .55; /* 0..1.15: weighty ease-in rise, overshoot, slow release */
   return p < .45 ? 1.15 * (p / .45) ** 2 : 1.15 * (1 - r) ** 3 * (1 + .6 * r); };
-/* DEC-186 (user 17 Dec, brass option 1 with the crosshair and ripple of option 2): the chosen city is framed by a brass inlay, cut as a groove, then raised. On lock the same frame closes onto the lock square (the dock draws the light, crosshair and rings); it dips on the landing and sinks flush. */
-let HELD = null; const BRASS = c4('#E3AE1E', 1), GROOVE = c4('#161616', 1);
-function brass(cx, cz, rw, rd, k, y, sink) { const rise = cl((k - .3) / .7), a = 1 - cl((sink - .55) / .45), bw = .011, bh = .0045 * rise * (1 - .88 * sink) + .0012 * cl(k * 3), gw = .0035;
-  const bar = (x, z, sx, sz, h, tint, al) => block([x, y, z], [sx, 0, 0], [0, h, 0], [0, 0, sz], tint, 0, al);
-  [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(([ax, az], i) => { const ho = i < 2, ex_ = rw / 2 + bw / 2, ez = rd / 2 + bw / 2;
-    bar(cx + ax * ex_, cz + az * ez, ho ? rw + 2 * bw : bw, ho ? bw : rd, bh, BRASS, a);
-    bar(cx + ax * (ex_ + bw / 2 + gw / 2), cz + az * (ez + bw / 2 + gw / 2), ho ? rw + 2 * bw + 2 * gw : gw, ho ? gw : rd + 2 * gw, .0006, GROOVE, cl(k * 2) * a); }); }
-function sinkBrass() { if (!HELD) return; const h = HELD; tween(D.reduced ? 0 : 520, k => { h.sink = k * k * (3 - 2 * k); R.invalidate(); }, { hold: R.hold, delay: 160 }).then(() => { if (HELD === h) HELD = null; R.invalidate(); }); }
-function runDots(x, z, w, d, k, y = .0016) {
-  const sw = swell(), pulse = .45 + .75 * sw, wf = 3 + 1.8 * sw; /* GM-96: the loop swells with weight in brightness AND width (beam .009 to .014) */
-  [[-1, -1, 1, 0, w], [1, -1, 0, 1, d], [1, 1, -1, 0, w], [-1, 1, 0, -1, d]].forEach(([sx, sz, dx, dz, len]) => { const r = SELB[sbi] || (SELB[sbi] = Object.assign(R.add(M_RAY, M4.id(), [1, 1, 1, 0], ex(MODE.beam, .99, 0)), { visible: false })); sbi++; r.visible = true;
-    r.m = [-dz * wf, 0, dx * wf, 0, dx * len, 0, dz * len, 0, 0, wf, 0, 0, x + sx * w / 2, y, z + sz * d / 2, 1]; r.ex[0] = .9 * k * pulse; r.ex[2] = len; });
-  if (!D.reduced) R.invalidate(); }
+/* DEC-187 (user 17 Dec, brass dropped as cheap): back to the light-beam square of the plumb strings, with ONE pulse of light running round it once when the city is chosen. It is gone the moment the placement starts (GONE). */
+const GONE = new Set(), SELT = {};
+function runDots(id, x, z, w, d, k, y = .0016) {
+  const wf = 3.6, P = 2 * (w + d), now = performance.now(), p = D.reduced ? 1 : cl((now - (SELT[id] ??= now)) * D.speed / 950), s0 = (p * p * (3 - 2 * p)) * (P + .3 * P) - .3 * P, Lp = .3 * P; /* the pulse enters behind the start corner and runs once round */
+  const seg = (sx, sz, dx, dz, a, len, g) => { if (len <= 0) return; const r = SELB[sbi] || (SELB[sbi] = Object.assign(R.add(M_RAY, M4.id(), [1, 1, 1, 0], ex(MODE.beam, .99, 0)), { visible: false })); sbi++; r.visible = true;
+    r.m = [-dz * wf, 0, dx * wf, 0, dx * len, 0, dz * len, 0, 0, wf, 0, 0, x + sx * w / 2 + dx * a, y, z + sz * d / 2 + dz * a, 1]; r.ex[0] = g * k; r.ex[2] = len; };
+  let c = 0; [[-1, -1, 1, 0, w], [1, -1, 0, 1, d], [1, 1, -1, 0, w], [-1, 1, 0, -1, d]].forEach(([sx, sz, dx, dz, len]) => { seg(sx, sz, dx, dz, 0, len, .5);
+    if (p < 1 && !D.reduced) for (const o of [0, -P]) { const a = Math.max(0, s0 + o - c), b = Math.min(len, s0 + o + Lp - c); if (b > a) seg(sx, sz, dx, dz, a, b - a, 2.4); } c += len; });
+  if (!D.reduced && p < 1) R.invalidate(); }
 const TH = {}, SHOWN = new Set(); let TLM = {}; /* per-city eased inclination; labels up last frame (hysteresis); live screen measurements */
 function letterL({ sel, busy, lock, z, kv, ppw, bbox, free, taken, onPath, mine, c }) {
   const now = performance.now(), dk = 1 - Math.exp(-Math.min(.25, (now - (letterL.t || now)) / 1000) * 9); letterL.t = now; bi = 0; sbi = 0; SELB.forEach(r => r.visible = false);
@@ -710,9 +704,7 @@ function letterL({ sel, busy, lock, z, kv, ppw, bbox, free, taken, onPath, mine,
   const rank = (id) => id === sel ? 0 : AV[id]?.ok ? 1 : mine.has(id) ? 2 : S.occ[id].length ? 3 : 4;
   for (const id of DE.cities.map(q => q.id).sort((p, q) => rank(p) - rank(q) || SHOWN.has(q) - SHOWN.has(p))) {
     const av = AV[id], f = F[id], o = S.occ[id], isSel = id === sel, open = av.slot != null, ok = av.ok, buy = ok || av.why === 'money';
-    const x = P[id][0] + f.sx, z0 = P[id][1], zf = z0 + f.d / 2; const on = isSel || MARK.has(id), ring = on && !(RIVAL && id === PLACE_ID); f.frame.visible = false; f.pool.visible = ok && !on; if (!regOk(id)) { ease1('L' + id, 0); continue; } if (HELD && HELD.id === id) brass(HELD.cx, HELD.cz, HELD.rw, HELD.rd, 1, HELD.y, HELD.sink); else { const k = Math.max(ease1('C' + id, ring ? 1 : 0), MERGE && MERGE.id === id ? 1 : 0); if (k > .01) { let cx = x, cz = z0 + f.sd / 2, rw = f.w * 1.4 + .02, rd = (f.d + f.sd) * 1.4 + .02, kk = k, y = .0016;
-      if (MERGE && id === MERGE.id) { const m = MERGE.m, e = m * m * (3 - 2 * m), q = cl((m - .7) / .3); cx = lerp(cx, MERGE.tx, e); cz = lerp(cz, MERGE.tz, e); rw = lerp(rw, MERGE.fw * MERGE.r0, e); rd = lerp(rd, MERGE.fd * MERGE.r0, e); y = lerp(y, seatY() + .0016, e); } /* the ring rides the plateau's closing contour and hands its light over as it goes: one square, never two */
-      brass(cx, cz, rw, rd, kk, y, 0); } }
+    const x = P[id][0] + f.sx, z0 = P[id][1], zf = z0 + f.d / 2; const on = isSel || MARK.has(id), ring = on && !(RIVAL && id === PLACE_ID); f.frame.visible = false; f.pool.visible = ok && !on; if (!regOk(id)) { ease1('L' + id, 0); continue; } const gone = GONE.has(id); if (gone) LA['C' + id] = 0; const k = ease1('C' + id, ring && !gone ? 1 : 0); if (k > .01) runDots(id, x, z0 + f.sd / 2, f.w * 1.4 + .02, (f.d + f.sd) * 1.4 + .02, k); else delete SELT[id];
     if (RING.has(id)) { const w = f.w * 1.55, d = (f.d + f.sd) * 1.55, t = .007, ink = c4('#161616', 1), bar = (cx, cz, sx, sz) => block([cx, .001, cz], [sx, 0, 0], [0, .003, 0], [0, 0, sz], ink, 0, 1);
       bar(x, z0 - d / 2, w + t, t); bar(x, z0 + d / 2, w + t, t); bar(x - w / 2, z0, t, d); bar(x + w / 2, z0, t, d); } /* DEC-038: every city in play keeps its name, always, and only on its plate in front of the podium */
     let a = ok || o.length ? 1 : .62; if (busy && !isSel) a *= lock ? .25 : .45; /* lock: all but the target recede; building: the rest dim */
@@ -773,7 +765,7 @@ async function fallOn(pc, tx, tz, slot, s1) {
     if (pc.y <= floor) { pc.y = floor; return true; } upd(pc); showGuides(tx, tz, pc, cl((pc.y - floor) / Math.max(.01, y0 - floor)) * .9, slot); });
   Object.assign(pc, { x: tx, z: tz, lx: 0, lz: 0, s: s1, vx: 0, vz: 0 }); upd(pc);
   return D.reduced ? 0 : -vy; }
-async function snap(pc, id, path, added) {
+async function snap(pc, id, path, added) { GONE.add(id);
   const slot = pc.slot, n = S.occ[id].length, [cx, cz] = P[id];
   const [ox, oz] = slotXY(n, slot), tx = cx + ox, tz = cz + oz, s1 = SCALE[n - 1];
   growFound(id, n, 300); pc.it.mesh = M_TYPE[slot];
@@ -785,7 +777,7 @@ async function snap(pc, id, path, added) {
   await lockOn(pc, tx, tz, slot, dock.visible ? dock.ex[2] : 0, id);
   const v = await fallOn(pc, tx, tz, slot, s1);
   showGuides(0, 0, null, 0); cue('city.snap', { id, player: pc.p, v: +v.toFixed(2) });
-  impact(pc, id, v); sinkBrass(); await connect(path, added, pc.p, id); await energize(pc, id); }
+  impact(pc, id, v); GONE.delete(id); await connect(path, added, pc.p, id); await energize(pc, id); }
 function sim(fn, maxS = 2) { if (D.reduced || D.speed === 0) { for (let i = 0; i < 400 && !fn(1 / 120); i++); return Promise.resolve(); }
   const stop = R.hold(); let last = performance.now(), acc = 0, t = 0;
   return new Promise(res => { const step = (now) => { acc += Math.min(.1, (now - last) / 1000) * D.speed; /* real time down to 10 fps: a slow frame skips ahead instead of slowing the fall */ last = now; let done = false;
