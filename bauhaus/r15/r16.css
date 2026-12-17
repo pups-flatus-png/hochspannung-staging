@@ -649,11 +649,15 @@ rl-i { display: block; text-align: center; height: 1lh; }
 .st13-tabs { margin-bottom: 18px; }
 /* promo picker, tidier: nothing absolute inside a card's top band (figure, kind, sign sit in their own cells), smaller cards, more air between them */
 .pc19-in { width: 900px; } .pc19-g { gap: 20px; padding: 18px 28px; }
-.pc19-c .px16 .px-top { position: static; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; align-content: space-between; height: auto; min-height: 76px; gap: 6px 8px; padding: 10px 12px; }
-.pc19-c .px16 .px-fig, .pc19-c .px16 .px-pl, .pc19-c .px16 .px-y { position: static; }
-.pc19-c .px16 .px-fig { font-size: 32px; } .pc19-c .px16 .px-fig.sm { font-size: 26px; }
-.pc19-c .px16 .px-pl svg { width: 22px; height: 22px; } .pc19-c .px16 .px-y { grid-column: 1 / -1; font-size: 11px; }
-.pc19 .pc19-c .px-n { font-size: 17px; margin: 0 12px; } .pc19 .pc19-c .px-t { font-size: 12.5px; margin: 0 12px; } .pc19-c .px-w { font-size: 12px; margin-top: 4px; }
+.pc19-c { position: relative; }
+.pc19-c .px16 .px-top { position: static; display: flex; align-items: baseline; gap: 10px; height: auto; min-height: 0; padding: 12px 52px 12px 12px; }
+.pc19-c .px16 .px-fig, .pc19-c .px16 .px-y { position: static; }
+.pc19-c .px16 .px-fig, .pc19-c .px16 .px-fig.sm { font-size: 24px; } .pc19-c .px16 .px-y { font-size: 11px; }
+.pc19-c .px16 .px-pl, .pc19-c .px16 .px-w { display: none; } /* calm picker: the sign and the timing sentence stay on the drawn card */
+.pc19 .pc19-c .px-n { font-size: 17px; margin: 4px 12px 0; } .pc19 .pc19-c .px-t { font-size: 13px; margin: 0 12px; }
+/* in or out is one square in the band's corner: ticked or empty */
+.pc19 .pc19-c .pc19-t, .pc19 .pc19-c[aria-pressed="false"] .pc19-t { position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; padding: 0; font-size: 0; background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink); }
+.pc19 .pc19-c[aria-pressed="true"] .pc19-t { background: var(--ink); } .pc19-c[aria-pressed="true"] .pc19-t::after { content: ''; position: absolute; left: 8px; top: 4px; width: 5px; height: 11px; border: solid var(--paper); border-width: 0 3px 3px 0; transform: rotate(45deg); }
 
 /* user 2026-12-17: tap-for-why. The order sentence on a company card, and the shut cities at the end of the build list */
 .cc6-o { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0 0; padding: 8px 10px; background: rgba(22,22,22,.06); font-size: 13px; line-height: 1.35; } .cc6-o b { flex: none; display: grid; place-items: center; width: 24px; height: 24px; background: var(--ink); color: var(--white); font-size: 14px; }
