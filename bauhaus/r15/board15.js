@@ -692,7 +692,7 @@ function runDots(id, x, z, w, d, k, y = .0016) {
   const wf = 3.6, P = 2 * (w + d), now = performance.now(), p = D.reduced ? 1 : cl((now - (SELT[id] ??= now)) * D.speed / 950), s0 = (p * p * (3 - 2 * p)) * (P + .3 * P) - .3 * P, Lp = .3 * P; /* the pulse enters behind the start corner and runs once round */
   const seg = (sx, sz, dx, dz, a, len, g) => { if (len <= 0) return; const r = SELB[sbi] || (SELB[sbi] = Object.assign(R.add(M_RAY, M4.id(), [1, 1, 1, 0], ex(MODE.beam, .99, 0)), { visible: false })); sbi++; r.visible = true;
     r.m = [-dz * wf, 0, dx * wf, 0, dx * len, 0, dz * len, 0, 0, wf, 0, 0, x + sx * w / 2 + dx * a, y, z + sz * d / 2 + dz * a, 1]; r.ex[0] = g * k; r.ex[2] = len; };
-  let c = 0; [[-1, -1, 1, 0, w], [1, -1, 0, 1, d], [1, 1, -1, 0, w], [-1, 1, 0, -1, d]].forEach(([sx, sz, dx, dz, len]) => { seg(sx, sz, dx, dz, 0, len, .5);
+  let c = 0; [[-1, -1, 1, 0, w], [1, -1, 0, 1, d], [1, 1, -1, 0, w], [-1, 1, 0, -1, d]].forEach(([sx, sz, dx, dz, len]) => { const m = dx ? -.0054 : .0054; seg(sx, sz, dx, dz, m, len - 2 * m, .5); /* mitred: w-sides reach the outer corners, d-sides stop at the inner ones, so the translucent beams meet without overlapping: one solid square */
     if (p < 1 && !D.reduced) for (const o of [0, -P]) { const a = Math.max(0, s0 + o - c), b = Math.min(len, s0 + o + Lp - c); if (b > a) seg(sx, sz, dx, dz, a, b - a, 2.4); } c += len; });
   if (!D.reduced && p < 1) R.invalidate(); }
 const TH = {}, SHOWN = new Set(); let TLM = {}; /* per-city eased inclination; labels up last frame (hysteresis); live screen measurements */
