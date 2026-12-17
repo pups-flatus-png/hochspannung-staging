@@ -51,8 +51,8 @@ export function mountPlan(world, W, cam, asp) {
   async function leave() { if (!el) return; const e = el; run++;
     await A(e, [{ opacity: 1 }, { opacity: 0 }], D.reduced ? 0 : 520, 0, 'cubic-bezier(.4,0,.2,1)').finished.catch(() => {});
     el = null; e.remove(); world.classList.remove('pv20on');
-    world.querySelectorAll(':scope > :is(.regs, .names, .tags, .pins, .cam-ov)').forEach(o => o.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, {}], { duration: D.reduced ? 0 : 1200, easing: 'ease-out' }));
+    world.querySelectorAll(':scope > :is(.regs, .names, .tags, .pins, .cam-ov)').forEach(o => o.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, {}], { duration: D.reduced ? 0 : 900, easing: 'ease-out' })); /* user, 17 Dec: ends with the fly (900 ms); a longer fade kept changing after the camera had stopped */
     cam.resetTouched?.();
     await cam.fly(W.frameAll(asp()), 900); }
-  return { show, leave, sync, get on() { return !!el; } };
+  return { enter, show, leave, sync, get on() { return !!el; } };
 }

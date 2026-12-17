@@ -350,7 +350,9 @@ export function mountScreen(host, o = {}) {
   const PX = promoPanel({ root, C, me: () => ME, human: (a) => human(a), poster }); /* DEC-057: extra auction and substation pick over the table */
   /* ---------- the turn loop: rivals act until it is your turn or the phase is over ---------- */
   let alive = true, busy = false; let render = () => {}; const pre = {}, post = {}; const phEv = []; let briefed = false; let gate = null; /* a pause a phase asks for before your turn */
-  async function act(a) { const s0 = D.speed; if (a.pid !== ME && fast()) D.speed = 4; if (a.pid !== ME) T.undo = null;
+  let raises = 0; /* user, 17 Dec: a long chase on an expensive plant took too long; from the 4th raise of one auction the rivals bid fast */
+  const rush = () => St().fsm === ST.BID && raises >= 3;
+  async function act(a) { const s0 = D.speed; if (a.type === 'OPEN') raises = 0; else if (a.type === 'RAISE') raises++; if (a.pid !== ME && (fast() || rush())) D.speed = 4; if (a.pid !== ME) T.undo = null;
     const px = /^(XRAISE|XDROP|SUBPICK)$/.test(a.type); /* promo actions skip the phase's own animations */
     const trig = endgameCheck(E, C.ES, a); /* asked before the move: does it end the game? */
     try { if (!px) await pre[phase]?.(a); if (!alive || !E.validate(C.ES, a).ok) return; const before = C.ES; const r = E.apply(C.ES, a); C.ES = r.state; if (a.pid === ME && T.split) { C.split[ME] = T.split; T.split = null; } C.log.push({ a, ev: r.events, round: before.round }); C.acts?.push(a); phEv.push(...r.events.map(e => ({ ...e, _pid: a.pid }))); if (!alive) return;
@@ -375,7 +377,7 @@ export function mountScreen(host, o = {}) {
         if (pid === ME && gate) { const g = gate; gate = null; g().then(() => { if (alive) loop(); }); return; } /* the pause must not hold `busy`: anything that draws your shop meanwhile would have every key dropped (user, 16 Dec) */
         if (!PX.draw()) render(); autoBar(); if (pid === ME) { if (T._lastA !== ME && started15) F.blink2(commit.querySelector('.go:not(:disabled)')); T._lastA = ME; return; } T._lastA = pid; /* LS17: your turn: only the next action blinks, twice */
         const was = C.ES, thought = think(E, was, pid); /* the rival thinks in a worker while the pause and the turn's animation run */
-        if (prefs.rivals === 'step') { if (!(await stepTap(pid))) return; } else await wait(fast() ? 120 : 1000); await T._turn; const a = await thought; if (!alive) return; if (C.ES !== was) continue; try { await act(a); } catch (e) { console.error(e); if (alive && C.ES === was) { C.ES = E.apply(was, a).state; C.acts?.push(a); } } /* a rival's broken animation never costs the move */ if (alive && C.ES === was) throw new Error('rival move refused: ' + a.type); } } /* DEC-108: no rival buys while the desk is still turning */
+        if (prefs.rivals === 'step') { if (!(await stepTap(pid))) return; } else await wait(fast() ? 120 : rush() ? 220 : 1000); await T._turn; const a = await thought; if (!alive) return; if (C.ES !== was) continue; try { await act(a); } catch (e) { console.error(e); if (alive && C.ES === was) { C.ES = E.apply(was, a).state; C.acts?.push(a); } } /* a rival's broken animation never costs the move */ if (alive && C.ES === was) throw new Error('rival move refused: ' + a.type); } } /* DEC-108: no rival buys while the desk is still turning */
     catch (e) { console.error(e); if (alive) o.onFail?.(); } finally { busy = false; } }
   /* round 18 (q41, DEC-086): hot-seat. A full-screen plate in the next person's colour asks to pass the iPad; their tap takes over the desk */
   const handover = (pid) => new Promise(res => { const co = St().players[pid].co, nm = nameOf(co);
@@ -633,10 +635,7 @@ export function mountScreen(host, o = {}) {
             ${sl ? `<span class="ws13-sl">${sl}</span>` : ''}${wh ? '' : `<span class="ws13-st ${ok ? 'ok' : 'no'}">${ok ? 'Ready' : 'Needs fuel'}</span>`}</div>
           ${fl.length > 1 ? `<span class="ps13 ps17" role="group">${fl.map(r => `<span class="ps17-r" data-r="${r}"><button data-d="-1" aria-label="One ${RES_BH[r].name} less for plant ${n}"${ad[r] ? '' : ' disabled'}>−</button><i aria-hidden="true">${fuel(r, 20)}</i><b class="num" aria-live="polite">${ad[r]}</b><button data-d="1" aria-label="One ${RES_BH[r].name} more for plant ${n}"${fullA}>+</button></span>`).join('')}</span>`
             : fl.length ? `<span class="ps13" role="group"><button data-d="-1" aria-label="One fuel less for plant ${n}"${k ? '' : ' disabled'}>−</button><b class="num" aria-live="polite">${k}</b><button data-d="1" aria-label="One fuel more for plant ${n}"${fullA}>+</button></span>` : ''}</div>`; };
-      /* LS21: two conditions instead of a progress bar */
-      const allOk = P.plants.every(n => { const q = E.PLANTS[n], fl = burnsOf(n); return !q.need || !fl.length || units(fin[n]) >= q.need; });
-      const cond = `<ul class="cd16" aria-label="Before you confirm"><li class="${allOk ? 'on' : ''}"><i aria-hidden="true"></i>Every plant can run</li><li class="${tot <= P.money ? 'on' : ''}"><i aria-hidden="true"></i>Within your cash</li></ul>`;
-      return `<div class="ws13"><svg class="ws13-ln" aria-hidden="true"></svg><div class="ws13-col">${RES.filter(r => capOf(r, side)).map(tile).join('')}${umTile(s)}</div><div class="ws13-col ws13-pc">${P.plants.length ? P.plants.map(card).join('') : '<p class="d-p">No plants yet: nothing to fuel.</p>'}${P.store ? card('w') : ''}${cond}</div></div>`; };
+      return `<div class="ws13"><svg class="ws13-ln" aria-hidden="true"></svg><div class="ws13-col">${RES.filter(r => capOf(r, side)).map(tile).join('')}${umTile(s)}</div><div class="ws13-col ws13-pc">${P.plants.length ? P.plants.map(card).join('') : '<p class="d-p">No plants yet: nothing to fuel.</p>'}${P.store ? card('w') : ''}</div></div>`; };
     /* the supply lines: from a compartment's right edge along a shared trunk to every plant that burns it */
     const lines = () => { const ws = dec.querySelector('.ws13'), svg = ws?.querySelector('.ws13-ln'); if (!svg) return;
       /* layout boxes, not animated ones: the lines used to be measured while the compartments were still flying in from the market */
@@ -770,7 +769,7 @@ export function mountScreen(host, o = {}) {
       A(cash, [{ transform: 'translateX(110%)' }, { transform: 'none' }], 480, { easing: F.EZ.out, fill: 'backwards' });
       await Promise.all([dec.querySelector('.r14-main'), you, commit].filter(e => e.offsetHeight && leftOf(e)).map(e => { const transformOrigin = `50% ${cy - rootLoc(e)[1]}px`; return A(e, [{ transform: `${P}rotateX(${-90 * dir}deg)`, transformOrigin }, { transform: `${P}rotateX(0deg)`, transformOrigin }], 300, { easing: 'cubic-bezier(.5,1,.89,1)', fill: 'none' }); })).catch(() => {}); }
     /* P3 (DEC-103): the receipt inside your cash card: one line per fuel with the price of every unit, and the total */
-    const receipt19 = (s, b, tot) => `<div class="rc19" role="group" aria-label="Receipt"><ul>${RES.filter(r => b[r]).map(r => `<li>${fuel(r, 20)}<b class="num">${b[r]}×</b><span class="num">${Array.from({ length: b[r] }, (_, j) => nP(s, r, j)).join(' + ')}</span><b class="num">${eur(Q.buyCost(s, r, b[r], null, side))}</b></li>`).join('')}</ul><p><span>Total</span><b class="num">${eur(tot)}</b></p></div>`;
+    const receipt19 = (s, b, tot) => `<div class="rc19" role="group" aria-label="Receipt"><ul>${RES.filter(r => b[r]).map(r => `<li>${fuel(r, 20)}<b class="num">${b[r]}×</b><b class="num">${eur(Q.buyCost(s, r, b[r], null, side))}</b></li>`).join('')}</ul><p><span>Total</span><b class="num">${eur(tot)}</b></p></div>`;
     /* DEC-105: your plants are chips in the thin band; a tap opens the full card above it, another tap anywhere closes it */
     let pop19 = null;
     function band19(on, fresh) { you.querySelector('.pop19')?.remove(); if (!on) pop19 = null; you.querySelectorAll('.mine-r .po[data-n]').forEach(po => { const n = po.dataset.n; if (!on) return;
@@ -911,9 +910,11 @@ export function mountScreen(host, o = {}) {
       let n = St().players[a.pid].cities.length - cs.length; bump(a.pid, n);
       /* the money leaves city by city, so the field and the map tell the same story */
       const got = []; let cash = St().players[a.pid].money + cs.reduce((t, c) => t + c.cost, 0); if (a.pid !== ME) showDossier(a.pid, got, cash); if (a.pid !== ME) tick(cs.length ? `Builds ${cs.length} ${cs.length === 1 ? 'city' : 'cities'} · €${cs.reduce((t, c) => t + c.cost, 0)}` : 'Builds nothing');
+      W.rival?.(a.pid !== ME);
       for (const c of cs) { if (a.pid === ME && shown.has(c.city)) { bump(a.pid, ++n); continue; } const path = c.path || []; const ids = path.length ? [...new Set(path.flat())] : [c.city]; void ids; const f = W.frameIds([c.city], asp()); await cam.fly(side(f, .5), fast() ? 500 : 800); /* user, 10 Dec: the camera always closes in on the new city itself, rivals' builds too */ await lay(co, c.city, path); bump(a.pid, ++n);
         if (a.pid !== ME) { got.unshift(c); cash -= c.cost; showDossier(a.pid, got, cash); A(dec.querySelector('.rd-l li'), [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], 400); }
         if (a.pid !== ME && plan18.has(c.city) && !optsFor([]).all.some(x => x.city === c.city)) { plan18.delete(c.city); sniped18.push({ city: c.city, co }); tick(`Takes ${cityName(c.city)}, a city on your way`); await snipe18(c.city, co); } }
+      W.rival?.(false);
       delete liveC[a.pid]; built = a.pid === ME ? [] : built; await wait(fast() ? 150 : 500); nameInfo = {}; drawNames(); drawOrder(); await cam.fly(W.frameAll(asp()), 900); };
     T.enter = async () => { const p = St().players[ME]; if (p.cities.length) { recompute(); await cam.fly(W.frameIds([...p.cities, ...opts.map(x => x.city)], asp()), 1000); } };
     /* the stamp over the city: a red-bordered plate in the rival's colour drops on, holds, then lifts away */
@@ -977,12 +978,6 @@ export function mountScreen(host, o = {}) {
       /* round 10: "power burn too subtle". The plant lifts and flares, a big "−2 coal" rises off it, the units blow up and go */
       A(po, [{ transform: 'none', boxShadow: '0 0 0 0 transparent', filter: 'none' }, { transform: 'translateY(-12px) scale(1.04)', boxShadow: `0 0 0 8px ${PAL.yellow}, 0 14px 0 8px ${PAL.red}`, filter: 'brightness(1.15)', offset: .3 }, { transform: 'none', boxShadow: `0 0 0 5px ${PAL.yellow}`, filter: 'none' }], 900);
       const toks = [...po.querySelectorAll('.pw-st i.on')].slice(0, q.need); const fx = h('div', 'fx'); root.appendChild(fx);
-      /* GM-75 (DEC-164): the breaker. A lever stands open on the plant, falls and slams shut; contact is at ~520 ms, the current leaves at 650 */
-      { const [x, y, w, hh] = rootLoc(po), br = h('div', 'br19', '<i></i><i></i><b></b>'); Object.assign(br.style, { left: (x + w / 2) + 'px', top: (y + hh / 2) + 'px' }); fx.appendChild(br);
-        if (D.reduced) A(br, [{ opacity: 0 }, { opacity: 1 }], 120);
-        else { A(br, [{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], 160);
-          A(br.querySelector('b'), [{ transform: 'rotate(-58deg)' }, { transform: 'rotate(-58deg)', offset: .5, easing: 'cubic-bezier(.6, 0, 1, .6)' }, { transform: 'rotate(0deg)' }], 520, { fill: 'backwards' });
-          A(br, [{ translate: '0 0' }, { translate: '0 3px', offset: .3 }, { translate: '0 0' }], 180, { delay: 520 }); } }
       /* round 12, geometric activation (the user's video 16): four bars draw a frame round the plant one after another, then the frame steps out twice and fades */
       /* round 16 (q33 burst): a point at the plant's heart becomes a square that turns a quarter, breaks into four corner angles
          that fly out to the plant's corners, then everything is still */
@@ -1014,7 +1009,7 @@ export function mountScreen(host, o = {}) {
       const depth = {}; const q = P.cities.length ? [P.cities[0]] : []; if (q.length) depth[q[0]] = 0; while (q.length) { const c = q.shift(); for (const n of adj[c] || []) if (depth[n] == null) { depth[n] = depth[c] + 1; q.push(n); } }
       const burning = Promise.all(plants.map((n, i) => wait(D.reduced ? 0 : i * 140).then(() => burn(n))));
       await wait(D.reduced ? 0 : 650); await W.flow(ids, me().co, depth, (i) => step(i + 1)); await burning;
-      if (f) { W.netSet.add(me().co); await cam.fly({ ...f, yaw: .5, pitch: .68, dist: f.dist * .9 }, 1300); }
+      if (f) W.netSet.add(me().co); /* user, 17 Dec: one camera move fewer; the sweep above is followed by the pull-back below */
       /* LS07 + LS11 (+ q26): back to the cash plate; the income stays readable above the figure while the payout counts faster and faster and stops hard, and the plate sags 3 px as the money lands */
       cash.innerHTML = '+' + eur(income); await wait(D.reduced ? 0 : 500); plate.classList.remove('inc16'); bar.remove(); pl.innerHTML = `+${eur(income)}`; cash.innerHTML = eur(m0);
       await tween(D.reduced ? 0 : 760, k => { cash.innerHTML = eur(Math.round(m0 + income * k * k * k)); }, { ease: 'linear' });
@@ -1027,6 +1022,7 @@ export function mountScreen(host, o = {}) {
       if (a.pid !== ME) tick(`Powers ${e.powered} ${e.powered === 1 ? 'city' : 'cities'} · +€${e.income}`);
       if (a.pid === ME) return;
       /* DEC-170: rivals power on the plan, top-down; the 3D network lights underneath, so it stands lit when the board comes back */
+      await plan20.enter(); /* user, 17 Dec: the rival's grid only starts once the map has gone flat */
       await Promise.all([plan20.show(p, ids, e.income, before.players, fast()), ids.length && W.glowAll(ids, p.co)]);
       await wait(fast() ? 500 : 900);
       const nx = E.actor(C.ES); if (phaseOf(C.ES) !== phase || nx === ME || C.humans?.has(nx)) await plan20.leave(); };

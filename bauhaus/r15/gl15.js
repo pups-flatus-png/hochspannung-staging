@@ -143,7 +143,7 @@ void main(){
     vec3 rad=(HOT*(core*(2.5+2.5*te)+corner*3.+cen)+AMB*(wing*.9+inner*1.1+sight*1.3))*I;
     o=vec4(rad*uGS,1.); return; }
   if(abs(mode-12.)<.5){ /* plumb beam: a dashed vertical guide whose dashes stream down toward the seat, the magnet's pull made visible */
-    float d=step(.4,fract(vW.y*58.+uTime*2.4)), fade=smoothstep(0.,.06,vLocal.y)*smoothstep(1.,.8,vLocal.y), k=vEx.x*(.4+.6*d)*fade;
+    float d=step(.4,fract((vEx.z>0.?vLocal.y*vEx.z:vW.y)*58.+uTime*2.4)), fade=vEx.z>0.?1.:smoothstep(0.,.06,vLocal.y)*smoothstep(1.,.8,vLocal.y), k=vEx.x*(.4+.6*d)*fade;
     o=vec4(mix(AMB,HOT,.6)*k*3.2*vEx.y*uGS,1.); return; }
   if(abs(mode-13.)<.5){ /* glow solid (contours, brackets, the pulse head): emitter colour, intensity e·a·gain */
     vec3 c=pk>.5?mix(pcol,vec3(1.),.25):mix(AMB,vec3(1.),.3); o=vec4(c*vEx.x*vEx.y*vEx.z*uGS,1.); return; }

@@ -527,11 +527,13 @@ function dockSet(tx, tz, slot, I, t) { dock.visible = I > .005; dock.ex[0] = I; 
   dock.m = M4.trs(tx, seatY() + .0016, tz, 0, fw * 1.6, 1, fd * 1.6);
   R.rect = [tx, tz, fw * .5 * r0, fd * .5 * r0]; R.spot = [tx, tz, .2, R.spot[3]]; R.rectL = [seatY() + .012, I * RK, .4 + .8 * tc, 0]; R.invalidate(); }
 const focus = (k) => { const L0 = LIGHT0; LOOK.board = (L0.board ?? 1) * (1 - .06 * k); LOOK.vig = (L0.vig ?? .2) + .1 * k; R.spot[3] = .3 * k; R.invalidate(); }; /* the room light falls away around the site */
+let MERGE = null; /* the selection ring closes onto the lock-on square while the piece is taken in (user, 17 Dec) */
 async function lockOn(pc, tx, tz, slot, t0 = 0) { if (D.reduced) return;
   const x0 = pc.x, z0 = pc.z, y0 = pc.y, lx0 = pc.lx || .05, lz0 = pc.lz || -.035, I0 = dock.ex[0], tr = performance.now();
   await tween(lerp(400, 160, t0), k => { const w = (performance.now() - tr) * D.speed, amp = .0017 * k * k * (1 - k) * 4; /* tremble peaks just before the lock */
     pc.x = lerp(x0, tx, k) + Math.sin(w * .23) * amp; pc.z = lerp(z0, tz, k) + Math.cos(w * .29) * amp; pc.lx = lx0 * (1 - k); pc.lz = lz0 * (1 - k);
-    pc.glow = .15 + .35 * k; upd(pc); dockSet(tx, tz, slot, lerp(I0, 1, k), lerp(t0, 1, k)); showGuides(tx, tz, pc, .55 + .45 * k, slot, lerp(1.4, 1, lerp(t0, 1, k))); focus(.5 + .5 * k); }, { ease: 'inout', hold: R.hold });
+    pc.glow = .15 + .35 * k; upd(pc); dockSet(tx, tz, slot, lerp(I0, 1, k), lerp(t0, 1, k)); showGuides(tx, tz, pc, .55 + .45 * k, slot, lerp(1.4, 1, lerp(t0, 1, k))); focus(.5 + .5 * k); MERGE = { tx, tz, fw: footOf(slot)[0] + .04, fd: footOf(slot)[1] + .04, m: lerp(t0, 1, k) }; }, { ease: 'inout', hold: R.hold });
+  MERGE = null;
   Object.assign(pc, { x: tx, z: tz, lx: 0, lz: 0 }); upd(pc); cue('city.lock', { player: pc.p });
   tween(280, k => dockSet(tx, tz, slot, 1 + 1.1 * (1 - k) * (1 - k), 1), { hold: R.hold }); /* the contours meet: a flash */
   await tween(120, k => { pc.y = y0 + .02 * Math.sin(k * Math.PI / 2); upd(pc); showGuides(tx, tz, pc, 1, slot); }, { ease: 'out', hold: R.hold }); } /* and it draws breath */
@@ -633,7 +635,7 @@ function preview() { const want = new Set(); if (!S.powered) for (const k of PRE
     for (const id of [E.a, E.b]) { const st = TERM[k + '>' + id]; st.ex[0] = .3 + .35 * b; PRE_ST.add(st); } }
   if (SEL) F[SEL].it.ex[2] = Math.max(baseHi(SEL), .1 + .16 * b);
   if (!D.reduced) R.invalidate(); }
-let ZOOM = '', SEL = null, PLACE_ID = null; /* PLACE_ID: the city being placed, selected until the piece commits */
+let ZOOM = '', SEL = null, PLACE_ID = null, RIVAL = false; /* RIVAL: a rival's piece is landing, so no selection ring */ /* PLACE_ID: the city being placed, selected until the piece commits */
 const segD = (px, pz, a, b) => { const ux = b[0] - a[0], uz = b[1] - a[1], t = cl(((px - a[0]) * ux + (pz - a[1]) * uz) / (ux * ux + uz * uz || 1)); return Math.hypot(px - a[0] - ux * t, pz - a[1] - uz * t); };
 function spot(id, O, U, V, w, d) { const es = Object.values(EDGE).filter(E => E.a === id || E.b === id);
   const hit = (o) => { for (let i = 0; i <= 4; i++) for (let j = 0; j <= 2; j++) { const u = (i / 4 - .5) * w, v = j / 2 * d, x = o[0] + U[0] * u + V[0] * v, z = o[2] + U[2] * u + V[2] * v;
@@ -677,23 +679,24 @@ const M_BLOCK = mk(box(1, 1, 1, [1, 1, 1, 1])), BLK = []; let bi = 0;
 /* a solid block: unit box (x ±.5, y 0..1, z ±.5) spanned by A, B, C from O; plates, pips and leaders */
 function block(O, A, B, C, tint, hz, a) { const it = BLK[bi] || (BLK[bi] = R.add(M_BLOCK, M4.id(), tint, ex(MODE.ceramic))); bi++; it.visible = true;
   it.m = [...A, 0, ...B, 0, ...C, 0, ...O, 1]; it.tint = tint; it.ex = [0, a > .995 ? 1 : a, hz, MODE.ceramic]; }
-/* DEC-176: the chosen city is circled by a dotted line that runs around it; yellow dots on an ink edge read on every region colour */
-function runDots(x, z, w, d, k) { const per = 2 * (w + d), n = Math.round(per / .03), step = per / n, off = D.reduced ? 0 : performance.now() * 4e-5 % step,
-  dot = (px, pz, sz, y, col, hz) => block([px, .0008, pz], [sz * k, 0, 0], [0, y, 0], [0, 0, sz * k], c4(col, 1), hz, 1);
-  for (let i = 0; i < n; i++) { let t = i * step + off, px, pz;
-    if (t < w) [px, pz] = [t - w / 2, -d / 2]; else if ((t -= w) < d) [px, pz] = [w / 2, t - d / 2]; else if ((t -= d) < w) [px, pz] = [w / 2 - t, d / 2]; else [px, pz] = [-w / 2, d / 2 - (t - w)];
-    dot(x + px, z + pz, .016, .0014, '#161616', 0); dot(x + px, z + pz, .0115, .0024, '#F1BE00', .35); }
+/* DEC-176 (rev., user 17 Dec): the chosen city is circled by the same light as the plumb strings: four thin beams, dashes flowing round the loop (beam shader, ex[2] = length) */
+const SELB = [0, 1, 2, 3].map(() => Object.assign(R.add(M_RAY, M4.id(), [1, 1, 1, 0], ex(MODE.beam, .99, 0)), { visible: false }));
+function runDots(x, z, w, d, k, y = .0016) {
+  [[-1, -1, 1, 0, w], [1, -1, 0, 1, d], [1, 1, -1, 0, w], [-1, 1, 0, -1, d]].forEach(([sx, sz, dx, dz, len], i) => { const r = SELB[i]; r.visible = true;
+    r.m = [-dz, 0, dx, 0, dx * len, 0, dz * len, 0, 0, 1, 0, 0, x + sx * w / 2, y, z + sz * d / 2, 1]; r.ex[0] = .9 * k; r.ex[2] = len; });
   if (!D.reduced) R.invalidate(); }
 const TH = {}, SHOWN = new Set(); let TLM = {}; /* per-city eased inclination; labels up last frame (hysteresis); live screen measurements */
 function letterL({ sel, busy, lock, z, kv, ppw, bbox, free, taken, onPath, mine, c }) {
-  const now = performance.now(), dk = 1 - Math.exp(-Math.min(.25, (now - (letterL.t || now)) / 1000) * 9); letterL.t = now; bi = 0;
+  const now = performance.now(), dk = 1 - Math.exp(-Math.min(.25, (now - (letterL.t || now)) / 1000) * 9); letterL.t = now; bi = 0; SELB.forEach(r => r.visible = false);
   const scr = TL.face === 'screen', U = scr ? [Math.cos(c.yaw), 0, -Math.sin(c.yaw)] : [1, 0, 0], Vg = scr ? [Math.sin(c.yaw), 0, Math.cos(c.yaw)] : [0, 0, 1];
   const pitchD = c.pitch * 180 / Math.PI, b = breath(), gr = TL.plate === 'graphite', meas = { name: [], price: [], sel: 0 }, shown = new Set();
   const add = (A, B, k) => [A[0] + B[0] * k, A[1] + B[1] * k, A[2] + B[2] * k], sc = (A, k) => A.map(v => v * k);
   const rank = (id) => id === sel ? 0 : AV[id]?.ok ? 1 : mine.has(id) ? 2 : S.occ[id].length ? 3 : 4;
   for (const id of DE.cities.map(q => q.id).sort((p, q) => rank(p) - rank(q) || SHOWN.has(q) - SHOWN.has(p))) {
     const av = AV[id], f = F[id], o = S.occ[id], isSel = id === sel, open = av.slot != null, ok = av.ok, buy = ok || av.why === 'money';
-    const x = P[id][0] + f.sx, z0 = P[id][1], zf = z0 + f.d / 2; const on = isSel || MARK.has(id); f.frame.visible = false; f.pool.visible = ok && !on; if (!regOk(id)) { ease1('L' + id, 0); continue; } { const k = ease1('C' + id, on ? 1 : 0); if (k > .01) runDots(x, z0 + f.sd / 2, f.w * 1.4 + .02, (f.d + f.sd) * 1.4 + .02, k); }
+    const x = P[id][0] + f.sx, z0 = P[id][1], zf = z0 + f.d / 2; const on = isSel || MARK.has(id), ring = on && !(RIVAL && id === PLACE_ID); f.frame.visible = false; f.pool.visible = ok && !on; if (!regOk(id)) { ease1('L' + id, 0); continue; } { const k = ease1('C' + id, ring ? 1 : 0); if (k > .01) { let cx = x, cz = z0 + f.sd / 2, rw = f.w * 1.4 + .02, rd = (f.d + f.sd) * 1.4 + .02, kk = k, y = .0016;
+      if (MERGE && id === PLACE_ID) { const m = MERGE.m, e = m * m * (3 - 2 * m), q = cl((m - .7) / .3); cx = lerp(cx, MERGE.tx, e); cz = lerp(cz, MERGE.tz, e); rw = lerp(rw, MERGE.fw * 1.36, e); rd = lerp(rd, MERGE.fd * 1.36, e); y = lerp(y, seatY() + .0016, e); kk *= 1 - q * q * (3 - 2 * q); }
+      runDots(cx, cz, rw, rd, kk, y); } }
     if (RING.has(id)) { const w = f.w * 1.55, d = (f.d + f.sd) * 1.55, t = .007, ink = c4('#161616', 1), bar = (cx, cz, sx, sz) => block([cx, .001, cz], [sx, 0, 0], [0, .003, 0], [0, 0, sz], ink, 0, 1);
       bar(x, z0 - d / 2, w + t, t); bar(x, z0 + d / 2, w + t, t); bar(x - w / 2, z0, t, d); bar(x + w / 2, z0, t, d); } /* DEC-038: every city in play keeps its name, always, and only on its plate in front of the podium */
     let a = ok || o.length ? 1 : .62; if (busy && !isSel) a *= lock ? .25 : .45; /* lock: all but the target recede; building: the rest dim */
@@ -931,6 +934,7 @@ const W = { R, K, FOV, onFrame: null, netSet: new Set(), inPlay: regOk,
   setInfo(info) { INFO = info || {}; FOCUS = Object.keys(INFO).filter(id => /\bfoc\b/.test(INFO[id].cls || '')).at(-1) || null; refresh(); },
   preview(pairs) { PREV = new Set(pairs.map(([a, b]) => ekey(a, b)).filter(k => EDGE[k])); R.invalidate(); },
   clearPreview() { PREV = new Set(); R.invalidate(); },
+  rival(v) { RIVAL = !!v; },
   mark(ids = []) { MARK = new Set(ids); R.invalidate(); },
   ring(ids = []) { RING = new Set(ids); R.invalidate(); },
   quiet(cos) { const q = cos ? new Set(cos.map(c => PID[c])) : null; if (String(q && [...q]) === String(QUIET && [...QUIET])) return; QUIET = q; refresh(); R.invalidate(); },
