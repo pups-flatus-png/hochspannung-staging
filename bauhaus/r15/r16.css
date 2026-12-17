@@ -658,3 +658,4 @@ rl-i { display: block; text-align: center; height: 1lh; }
 /* user 2026-12-17: tap-for-why. The order sentence on a company card, and the shut cities at the end of the build list */
 .cc6-o { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0 0; padding: 8px 10px; background: rgba(22,22,22,.06); font-size: 13px; line-height: 1.35; } .cc6-o b { flex: none; display: grid; place-items: center; width: 24px; height: 24px; background: var(--ink); color: var(--white); font-size: 14px; }
 .op.lk18 { opacity: .6; border-style: dashed; } .op.lk18 .op-i { font-size: 16px; }
+.nm7.lk18 { opacity: .7; } .st16[role=button], .budget { cursor: pointer; }
