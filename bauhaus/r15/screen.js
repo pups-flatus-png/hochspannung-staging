@@ -113,7 +113,11 @@ export function mountScreen(host, o = {}) {
   /* round 16 (LS08): the card's surface rises from below inside its own frame; it sinks back the same way */
   const rise = (el, open) => A(el, open ? [{ clipPath: 'inset(100% 0 0 0)', transform: 'translateY(28px)' }, { clipPath: 'inset(0 0 0 0)', transform: 'none' }] : [{ clipPath: 'inset(0 0 0 0)', transform: 'none' }, { clipPath: 'inset(100% 0 0 0)', transform: 'translateY(28px)' }], open ? 320 : 200, { easing: open ? F.EZ.out : F.EZ.in });
   function toggleMine() { const was = desk.querySelector('.co-pop:not(.out14)'); const mb = you.querySelector('.mat-mk'); mb?.setAttribute('aria-expanded', !was); if (was) { was.classList.add('out14'); rise(was, false).then(() => was.remove()); return; }
-    const pop = h('div', 'co-pop co-pop6', coCard(ME)); pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', nameOf(me().co)); desk.appendChild(pop); rise(pop, true); fold(pop); }
+    const pop = h('div', 'co-pop co-pop6', coCard(ME)); pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', nameOf(me().co)); desk.appendChild(pop);
+    /* user, 17 Dec: it opened at a fixed offset, which landed anywhere on the fuel screen; it now stands directly above the logo that opened it */
+    if (mb) { const op = pop.offsetParent || desk, or = op.getBoundingClientRect(), sc = or.width / op.offsetWidth || 1, br = mb.getBoundingClientRect(), pw = pop.offsetWidth;
+      pop.style.left = Math.max(12, Math.min(op.offsetWidth - pw - 12, (br.left - or.left) / sc)) + 'px'; pop.style.right = 'auto'; pop.style.bottom = (op.offsetHeight - (br.top - or.top) / sc + 12) + 'px'; }
+    rise(pop, true); fold(pop); }
   /* fuel between your own plants: only where it lies changes (C.split); pool, cash, market and order of play stay as they are */
   const xf = mountTransfer(root, { PL: E.PLANTS, fuel, name: (r) => RES_BH[r].name, player: () => St().players[ME],
     held: () => { const p = me(); return { ...Object.fromEntries(p.plants.map(pl => [pl.n, pl.store])), ...(p.wh ? { w: p.wh } : {}) }; },

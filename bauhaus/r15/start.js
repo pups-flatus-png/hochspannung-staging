@@ -216,7 +216,7 @@ export function mountStart(host, o = {}) {
     /* round 18 (q20, DEC-074): with the switch on, each of the nine is its own key; switching the last one off turns the switch off */
     + `<button class="su19-pc"${setup.promos?.length ? '' : ' hidden'}><span>Choose the cards</span><b class="num">${setup.promos?.length || 0} of ${Object.keys(PROMOS).length}</b><i aria-hidden="true">›</i></button>`;
   /* round 19: the promo cards as a stack of real cards over the setup, each saying what it does; a tap takes it in or out */
-  const promoSheet = (onDone) => { const all = Object.keys(PROMOS); let pick = new Set(setup.promos || all);
+  const promoSheet = (onDone) => { const all = Object.keys(PROMOS); let pick = new Set(setup.promos || []);
     const w = document.createElement('div'); w.className = 'pc19'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Promo cards');
     const draw = () => { w.innerHTML = `<div class="pc19-in"><header><div><h2>Promo cards</h2><p>Tap a card to take it in or out of the deck.</p></div><span class="pc19-ab"><button data-all="1">All</button><button data-all="0">None</button></span></header>`
       + `<div class="pc19-g">${all.map(k => `<button class="pc19-c" data-pk="${k}" aria-pressed="${pick.has(k)}">${promoCard(k)}<span class="pc19-t">${pick.has(k) ? 'In the deck' : 'Left out'}</span></button>`).join('')}</div>`
@@ -354,7 +354,7 @@ export function mountStart(host, o = {}) {
       sh.querySelectorAll('[data-hs]').forEach(b => b.onclick = () => { setup.humans = +b.dataset.hs; draw(); });
       { const pr = sh.querySelector('.su16-pr'), pc = sh.querySelector('.su19-pc'); /* DEC-057, DEC-074; round 19: the cards open as a sheet */
         const paint = () => { const on = !!setup.promos?.length; pr.setAttribute('aria-pressed', on); pr.querySelector('.su16-st').textContent = on ? 'On' : 'Off'; pc.hidden = !on; pc.querySelector('b').textContent = `${setup.promos?.length || 0} of ${Object.keys(PROMOS).length}`; };
-        pr?.addEventListener('click', () => { setup.promos = setup.promos?.length ? false : Object.keys(PROMOS); paint(); });
+        pr?.addEventListener('click', () => { if (setup.promos?.length) { setup.promos = false; paint(); } else promoSheet(paint); });
         pc?.addEventListener('click', () => promoSheet(paint)); }
       const toggle = (key) => { const nx = new Set(regs); if (nx.has(key)) nx.delete(key); else { if (nx.size >= need()) { const first = [...nx][0]; nx.delete(first); } nx.add(key); } regs = nx; chosen.add('regions'); draw(); };
       sh.querySelectorAll('.su11-rb').forEach(b => b.onclick = () => toggle(b.dataset.reg));

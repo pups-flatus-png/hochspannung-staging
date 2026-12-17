@@ -60,14 +60,14 @@ export function promoNote(e, S) { const who = (pid) => CO_BH[S.players[pid].co].
 const KEY_OF = { TaxPaid: () => 'tax', SpyGiven: () => 'spy', SubstationAttached: () => 'sub' };
 const factsOf = (evs, S) => { const out = []; let tax = null;
   for (const e of evs) { const k = KEY_OF[e.type]?.() || (/^Promo/.test(e.type) ? e.promo : null); if (!k) continue;
-    if (e.type === 'TaxPaid') { if (!tax) out.push(tax = { k, rows: [] }); tax.rows.push(e); } else { const line = promoNote(e, S); if (line) out.push({ k, line, open: e.type === 'PromoRevealed' }); } } /* bids and passes have no line: no row (GM-82) */
+    if (e.type === 'TaxPaid') { if (!tax) out.push(tax = { k, rows: [] }); tax.rows.push(e); } else { const line = promoNote(e, S); if (line) out.push({ k, line, open: e.type === 'PromoRevealed', drawn: e.type === 'PromoRevealed' || e.type === 'PromoEvent' }); } } /* bids and passes have no line: no row (GM-82) */
   return out; };
-const factHTML = (f, S) => `<li class="pn19-f"${f.open ? ` data-open="${f.k}"` : ''}>${sign(f.k, 44)}<div><b>${PROMOS[f.k].name}</b>${f.line ? `<span>${f.line}</span>` : ''}${f.rows ? `<ul>${f.rows.map(e => `<li>${coMark(S.players[e.pid].co, 18)}<span>${CO_BH[S.players[e.pid].co].name}</span><b class="num">−€${e.tax}</b></li>`).join('')}</ul>` : ''}</div></li>`;
+const factHTML = (f, S, big) => big && f.drawn ? `<li class="pn19-d"${f.open ? ` data-open="${f.k}"` : ''}><span class="lbl">Drawn from the plant deck</span>${promoCard(f.k)}<p>${f.line}</p></li>` : `<li class="pn19-f"${f.open ? ` data-open="${f.k}"` : ''}>${sign(f.k, 44)}<div><b>${PROMOS[f.k].name}</b>${f.line ? `<span>${f.line}</span>` : ''}${f.rows ? `<ul>${f.rows.map(e => `<li>${coMark(S.players[e.pid].co, 18)}<span>${CO_BH[S.players[e.pid].co].name}</span><b class="num">−€${e.tax}</b></li>`).join('')}</ul>` : ''}</div></li>`;
 export function promoNotice(host, evs, S) { const facts = factsOf(evs, S); if (!facts.length) return;
   let el = host.querySelector('.pn19'); if (!el) { el = document.createElement('div'); el.className = 'pn19'; el.setAttribute('role', 'status'); el.innerHTML = '<ul></ul><button class="pn19-x">Got it</button>'; host.appendChild(el);
     el.querySelector('.pn19-x').onclick = () => el.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 100% 0)' }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 200, easing: 'cubic-bezier(.4,0,1,1)', fill: 'both' }).finished.then(() => el.remove()); }
   if (evs.some(e => e.type === 'PromoWon' || e.type === 'PromoGone')) for (const e of evs) if (e.type === 'PromoWon' || e.type === 'PromoGone') el.querySelector(`[data-open="${e.promo}"]`)?.remove(); /* the result replaces "revealed" */
-  el.querySelector('ul').insertAdjacentHTML('beforeend', facts.map(f => factHTML(f, S)).join(''));
+  el.querySelector('ul').insertAdjacentHTML('beforeend', facts.map(f => factHTML(f, S, true)).join(''));
   el.lastElementChild.previousElementSibling.lastElementChild.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 320, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }); }
 /* this round and the one before, newest first */
 export function promoHistory(log, S) { const rows = log.filter(x => x.round >= S.round - 1).flatMap(x => factsOf(x.ev, S).map(f => ({ ...f, round: x.round })));

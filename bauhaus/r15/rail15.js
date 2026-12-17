@@ -62,15 +62,21 @@ export function mount(host, api) {
       R.draw(g, x - R.W * sc / 2, y - ph / 2 + S * .175 * sc, { scale: sc, h0: 3 + 5 * near, lift, paint, shadow: .9 });
       if (a > .5) { g.fillStyle = 'rgba(22,22,22,' + clamp(1.2 - a * .25) + ')'; g.font = `700 ${Math.max(12, Math.round(17 * sc / .5))}px Futura, 'Century Gothic', sans-serif`; g.textAlign = 'center'; g.fillText(MAPS[j].name, x, y - ph / 2 - 10, Math.max(pw, G.sp * .48)); /* the neighbours' names hover above their sheets, clear of the map */ } }
     g.globalAlpha = 1;
-    /* the drawer front, over the sheets' feet: oak-grey body, a lit top lip, index notches and one steel pull */
-    const dy = ry - 30, dh = h - dy;
-    g.save(); g.shadowColor = 'rgba(40,32,20,.35)'; g.shadowBlur = 16; g.shadowOffsetY = -3; g.fillStyle = '#D9D3C3'; g.fillRect(0, dy, w, dh); g.restore();
-    g.fillStyle = '#F4F1E8'; g.fillRect(0, dy, w, 3); g.fillStyle = 'rgba(22,22,22,.55)'; g.fillRect(0, dy + 3, w, 1);
-    for (let j = 0; j < N; j++) { const x = xOf(j - P.x, G); if (x < -20 || x > w + 20) continue; const on = j === det; g.fillStyle = on ? '#D7301F' : 'rgba(22,22,22,.4)'; g.fillRect(x - (on ? 2 : 1), dy + 4, on ? 4 : 2, on ? 12 : 7); }
-    const hw = Math.min(150, w * .3), hy = dy + Math.min(30, dh * .5);
-    g.fillStyle = 'rgba(22,22,22,.18)'; g.fillRect(G.cx - hw / 2 + 3, hy + 4, hw, 12);
-    g.fillStyle = '#8B9299'; g.fillRect(G.cx - hw / 2, hy, hw, 12); g.fillStyle = '#C3C9CF'; g.fillRect(G.cx - hw / 2, hy, hw, 4);
-    g.strokeStyle = '#161616'; g.lineWidth = 1.5; g.strokeRect(G.cx - hw / 2, hy, hw, 12);
+    /* the drawer front (GM-94, user 17 Dec: "looks poor craftsmanship"): where the sheets enter the drawer they fall into shadow; a lit chamfer, a faint
+       grain, a recessed index channel with a red lock notch, and a turned steel bar pull on two mounts that gives a hair when a map clicks in */
+    const dy = ry - 30, dh = h - dy, rr = (x, y, ww, hh, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + ww, y, x + ww, y + hh, r); g.arcTo(x + ww, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + ww, y, r); g.closePath(); };
+    { const sh = g.createLinearGradient(0, dy - 16, 0, dy); sh.addColorStop(0, 'rgba(40,32,20,0)'); sh.addColorStop(1, 'rgba(40,32,20,.34)'); g.fillStyle = sh; g.fillRect(0, dy - 16, w, 16); }
+    { const fc = g.createLinearGradient(0, dy, 0, h); fc.addColorStop(0, '#E6E0D1'); fc.addColorStop(.5, '#D8D2C1'); fc.addColorStop(1, '#C9C2B0'); g.fillStyle = fc; g.fillRect(0, dy, w, dh); }
+    for (let y = dy + 6, k = 0; y < h; y += 3, k++) { g.fillStyle = `rgba(22,22,22,${.012 + .02 * ((k * 7) % 5) / 4})`; g.fillRect(0, y, w, 1); } /* grain */
+    g.fillStyle = '#FBF9F2'; g.fillRect(0, dy, w, 2); g.fillStyle = 'rgba(22,22,22,.6)'; g.fillRect(0, dy + 2, w, 1); g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(0, dy + 3, w, 1);
+    const cy = dy + 8, ch = 15; /* index channel: recessed, so the ticks sit in the drawer rather than on it */
+    g.fillStyle = 'rgba(22,22,22,.13)'; g.fillRect(14, cy, w - 28, ch); g.fillStyle = 'rgba(22,22,22,.4)'; g.fillRect(14, cy, w - 28, 1); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(14, cy + ch, w - 28, 1);
+    for (let j = 0; j < N; j++) { const x = xOf(j - P.x, G); if (x < 16 || x > w - 16) continue; const on = j === det; g.fillStyle = on ? '#D7301F' : 'rgba(22,22,22,.42)'; g.fillRect(Math.round(x) - (on ? 2 : 0), cy + 2, on ? 4 : 1, on ? 11 : 6); }
+    const hw = Math.min(170, w * .3), hh = 12, hy = Math.round(dy + Math.min(28, dh * .5) + thunk * 1.5), hx = G.cx - hw / 2;
+    g.fillStyle = 'rgba(40,32,20,.3)'; rr(hx + 2, hy + 5, hw, hh, 6); g.fill(); /* contact shadow */
+    [hx - 5, hx + hw - 1].forEach(mx => { g.fillStyle = '#3B4046'; g.fillRect(mx, hy - 2, 6, hh + 4); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(mx, hy - 2, 6, 1); });
+    { const bar = g.createLinearGradient(0, hy, 0, hy + hh); bar.addColorStop(0, '#6C737A'); bar.addColorStop(.22, '#E9EDF0'); bar.addColorStop(.5, '#AEB5BC'); bar.addColorStop(.85, '#6B7278'); bar.addColorStop(1, '#4A5057'); g.fillStyle = bar; rr(hx, hy, hw, hh, 6); g.fill();
+      g.strokeStyle = 'rgba(22,22,22,.7)'; g.lineWidth = 1; rr(hx + .5, hy + .5, hw - 1, hh - 1, 6); g.stroke(); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(hx + 8, hy + 3, hw - 16, 1); } /* turned steel: a bright line along the crown */
     g.globalAlpha = 1;
   });
   return () => { stop(); off(); removeEventListener('keydown', key); };
