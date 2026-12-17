@@ -504,15 +504,15 @@ let lit = null;
 function frameGlow(id, a) { if (lit && lit !== id) F[lit].frame.ex[0] = .12; lit = a > .01 ? id : null; if (id) F[id].frame.ex[0] = .12 * (1 - a); } /* the target's marker gives way to the plateau's own light */
 /* what the Lock is seating on: a city's plinth, or (seat(), the opening's symbol) a given footprint and surface */
 let SITE = null; const seatY = () => SITE ? SITE.y : FY, footOf = (slot) => SITE ? SITE.fp : FP[slot];
-function showGuides(tx, tz, pc, a, slot = 0, sp = 1) { const on = a > .01, [fw, fd] = footOf(slot).map(v => v + .04), al = cl((1.45 - sp) / .45, .15, 1); /* corner light and corner beams come with the alignment */
-  { const r = guides.ray[4]; r.visible = on && !!pc; if (r.visible) { r.m = M4.trs(tx, seatY(), tz, 0, .55, Math.max(.001, pc.y - seatY()), .55); r.ex[0] = a * 1.1; } }
+function showGuides(tx, tz, pc, a, slot = 0, sp = 1, ra = 1, rs = 1) { const on = a > .01, [fw, fd] = footOf(slot).map(v => v + .04), al = cl((1.45 - sp) / .45, .15, 1); /* corner light and corner beams come with the alignment */
+  { const r = guides.ray[4]; r.visible = on && !!pc; if (r.visible) { r.m = M4.trs(tx, seatY(), tz, 0, .55, Math.max(.001, pc.y - seatY()), .55); r.ex[0] = a * 1.1 * ra; } }
   let near = null, nd = SITE ? 0 : .3; for (const c of SEC) { const d = Math.hypot(P[c.id][0] - tx, P[c.id][1] - tz); if (d < nd) { nd = d; near = c.id; } } frameGlow(on ? near : lit, on ? a : 0);
   [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sz], i) => { const b = guides.br[i], r = guides.ray[i]; b.visible = r.visible = on; if (!on) return;
     /* each L's arms run inwards along the plinth from its corner */
     const ry = sx < 0 ? (sz < 0 ? 0 : Math.PI / 2) : (sz < 0 ? -Math.PI / 2 : Math.PI);
     b.m = M4.trs(tx + sx * (fw / 2 * sp - .02), seatY() + .0019, tz + sz * (fd / 2 * sp - .02), ry); b.ex[1] = a * .95 * al;
     const len = Math.max(.001, (pc ? pc.y : seatY()) - seatY());
-    r.m = M4.trs(pc ? pc.x + sx * footOf(slot)[0] / 2 * pc.s : tx, seatY(), pc ? pc.z + sz * footOf(slot)[1] / 2 * pc.s : tz, 0, .65, len, .65); r.ex[0] = a * .9 * al; });
+    r.m = M4.trs(pc ? pc.x + sx * footOf(slot)[0] / 2 * pc.s * rs : tx, seatY(), pc ? pc.z + sz * footOf(slot)[1] / 2 * pc.s * rs : tz, 0, .65, len, .65); r.ex[0] = a * .9 * al * ra; });
   R.invalidate(); }
 
 /* ---------- the Magnetic Lock ----------
@@ -532,7 +532,7 @@ async function lockOn(pc, tx, tz, slot, t0 = 0) { if (D.reduced) return;
   const x0 = pc.x, z0 = pc.z, y0 = pc.y, lx0 = pc.lx || .05, lz0 = pc.lz || -.035, I0 = dock.ex[0], tr = performance.now();
   await tween(lerp(400, 160, t0), k => { const w = (performance.now() - tr) * D.speed, amp = .0017 * k * k * (1 - k) * 4; /* tremble peaks just before the lock */
     pc.x = lerp(x0, tx, k) + Math.sin(w * .23) * amp; pc.z = lerp(z0, tz, k) + Math.cos(w * .29) * amp; pc.lx = lx0 * (1 - k); pc.lz = lz0 * (1 - k);
-    pc.glow = .15 + .35 * k; upd(pc); dockSet(tx, tz, slot, lerp(I0, 1, k), lerp(t0, 1, k)); showGuides(tx, tz, pc, .55 + .45 * k, slot, lerp(1.4, 1, lerp(t0, 1, k))); focus(.5 + .5 * k); MERGE = { tx, tz, fw: footOf(slot)[0] + .04, fd: footOf(slot)[1] + .04, m: lerp(t0, 1, k), r0: lerp(1.36, 1, lerp(t0, 1, k) ** 2 * (3 - 2 * lerp(t0, 1, k))) }; }, { ease: 'inout', hold: R.hold });
+    pc.glow = .15 + .35 * k; upd(pc); dockSet(tx, tz, slot, lerp(I0, 1, k), lerp(t0, 1, k)); const g = cl((k - .75) / .25), ge = g * g * (3 - 2 * g); showGuides(tx, tz, pc, .55 + .45 * k, slot, lerp(1.4, 1, lerp(t0, 1, k)), ge, lerp(1.6, 1, ge)); focus(.5 + .5 * k); MERGE = { tx, tz, fw: footOf(slot)[0] + .04, fd: footOf(slot)[1] + .04, m: lerp(t0, 1, k), r0: lerp(1.36, 1, lerp(t0, 1, k) ** 2 * (3 - 2 * lerp(t0, 1, k))) }; }, { ease: 'inout', hold: R.hold });
   MERGE = null;
   Object.assign(pc, { x: tx, z: tz, lx: 0, lz: 0 }); upd(pc); cue('city.lock', { player: pc.p });
   tween(280, k => dockSet(tx, tz, slot, 1 + 1.1 * (1 - k) * (1 - k), 1), { hold: R.hold }); /* the contours meet: a flash */
@@ -903,7 +903,7 @@ async function land(p, id, path, added) { PLACE_ID = id; const n = S.occ[id].len
   const pc = newPiece(p); pc.it.mesh = M_TYPE[slot]; Object.assign(pc, { x: cx + ox, z: cz + oz, y: FY + .06, s: .01 }); upd(pc);
   { let vy = 0, vs = 0; await sim(dt => { vy += (-170 * (pc.y - HOV) - 2 * Math.sqrt(170) * .72 * vy) * dt; pc.y += vy * dt;
       vs += (-600 * (pc.s - 1) - 2 * Math.sqrt(600) * .8 * vs) * dt; pc.s += vs * dt; upd(pc);
-      const r = cl((pc.y - FY - .06) / (HOV - FY - .06)); dockSet(cx + ox, cz + oz, slot, r * .7, 0); showGuides(cx + ox, cz + oz, pc, r * .55, slot, 1.4); focus(r * .5);
+      const r = cl((pc.y - FY - .06) / (HOV - FY - .06)); dockSet(cx + ox, cz + oz, slot, r * .7, 0); showGuides(cx + ox, cz + oz, pc, r * .55, slot, 1.4, 0); focus(r * .5);
       return Math.abs(pc.y - HOV) < .002 && Math.abs(vy) < .03 && Math.abs(pc.s - 1) < .003; }, .7); }
   S.occ[id].push(p); Object.assign(pc, { city: id, slot }); PLACE_ID = null; refresh();
   await snap(pc, id, path, added); }
