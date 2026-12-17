@@ -21,6 +21,7 @@ import { mountTransfer } from './transfer15.js';
 import { watchRoll } from './roll15.js';
 import { endgameCheck, endNotice } from './ending.js'; /* DEC-136: the warning before your move ends the game, the notice when a rival ends it */
 import { promoPanel, promoChips, promoNotice, promoHistory, pn, promoList, promoInfo, sign as promoSign } from './promo15.js'; /* DEC-057: promo cards */ /* DEC-051: the active map's special rules for the Rules banner */
+let HELD = null; /* promo events drawn at the end of Power, shown once the next phase's screen exists */
 
 export const GROUP = { [ST.SELECT]: 'auction', [ST.BID]: 'auction', [ST.DISCARD]: 'auction', [ST.BUY]: 'resources', [ST.BUILD]: 'build', [ST.BUREAU]: 'power', [ST.OVER]: 'over' };
 export const phaseOf = (S) => GROUP[S.fsm] || 'over';
@@ -351,7 +352,7 @@ export function mountScreen(host, o = {}) {
     const b = commit.querySelector('.brief13'); const go = async () => { if (!T.brief) return; T.brief = null; await lid(dec.querySelector('.sm13'), false); desk.classList.remove('sum13'); res(); }; b.onclick = go; T.brief = go; setTimeout(() => b.focus({ preventScroll: true }), 40); });
   const flash = (msg) => { desk.querySelector('.flash6')?.remove(); const f = h('div', 'flash6', msg); f.setAttribute('role', 'alert'); desk.appendChild(f); eye(f, true); setTimeout(() => eye(f, false).then(() => f.remove()), 2200); };
 
-  const PX = promoPanel({ root, C, me: () => ME, human: (a) => human(a), poster }); /* DEC-057: extra auction and substation pick over the table */
+  const PX = promoPanel({ root, C, me: () => ME, human: (a) => human(a), poster }); if (HELD) { if (HELD.C === C) promoNotice(root, HELD.evs, C.ES); HELD = null; } /* DEC-057: extra auction and substation pick over the table */
   /* ---------- the turn loop: rivals act until it is your turn or the phase is over ---------- */
   let alive = true, busy = false; let render = () => {}; const pre = {}, post = {}; const phEv = []; let briefed = false; let gate = null; /* a pause a phase asks for before your turn */
   let raises = 0; /* user, 17 Dec: a long chase on an expensive plant took too long; from the 4th raise of one auction the rivals bid fast */
@@ -360,7 +361,8 @@ export function mountScreen(host, o = {}) {
     const px = /^(XRAISE|XDROP|SUBPICK)$/.test(a.type); /* promo actions skip the phase's own animations */
     const trig = endgameCheck(E, C.ES, a); /* asked before the move: does it end the game? */
     try { if (!px) await pre[phase]?.(a); if (!alive || !E.validate(C.ES, a).ok) return; const before = C.ES; const r = E.apply(C.ES, a); C.ES = r.state; if (a.pid === ME && T.split) { C.split[ME] = T.split; T.split = null; } C.log.push({ a, ev: r.events, round: before.round }); C.acts?.push(a); phEv.push(...r.events.map(e => ({ ...e, _pid: a.pid }))); if (!alive) return;
-      promoNotice(root, r.events, C.ES); /* GM-46 */
+      if (phase === 'power' && phaseOf(C.ES) !== 'power' && r.events.some(e => /^Promo/.test(e.type))) HELD = { C, evs: r.events }; /* the refill that ends Power drew a card: show it when the next phase opens, not over "Power done" */
+      else promoNotice(root, r.events, C.ES); /* GM-46 */
       if (!px) await post[phase]?.(a, r.events, before); if (!alive) return; drawOrder(); drawYou(); if (trig && !C.humans?.has(a.pid)) await endNotice(root, C, trig); }
     finally { D.speed = s0; } }
   /* "Bid up to": you name a maximum once and the game raises by 1 for you until it is passed. The auction rules do not change */

@@ -147,14 +147,27 @@ export function drawPoster(g, M) {
   M.ranking.forEach((p, i) => { const y = 1310 + i * 40; g.fillStyle = p.col; g.fillRect(75, y - 22, 24, 24); text(g, `${L(ORD[i], `${i + 1}.`)}  ${p.name}`, 118, y, { size: 28 }); text(g, `${p.powered} ${L('powered', 'versorgt')}`, 700, y, { size: 24, font: FT, weight: 500, align: 'right' }); text(g, `€${p.money}`, 860, y, { size: 22, font: FN, weight: 500, align: 'right' }); });
   text(g, 'GRID MASTER', 1125, 1560, { size: 30, align: 'right', track: 8 });
 }
-export async function poster(M, btn) {
-  const was = btn.textContent; btn.disabled = true;
-  try { const cv = document.createElement('canvas'); cv.width = 1200; cv.height = 1600; drawPoster(cv.getContext('2d'), M);
-    const blob = await new Promise(r => cv.toBlob(r, 'image/png')), name = `grid-master-${M.map}-${M.round}-rounds.png`, file = new File([blob], name, { type: 'image/png' });
-    if (navigator.maxTouchPoints > 1 && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'Grid Master' }).catch(() => {});
-    else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
-    btn.textContent = L('Poster saved', 'Plakat gespeichert'); } catch { btn.textContent = L('Could not save', 'Speichern fehlgeschlagen'); }
-  setTimeout(() => { btn.textContent = was; btn.disabled = false; }, 2200);
+/* GM-91: the key opens the poster large; nothing is saved or shared until Save is tapped. */
+export function poster(M, btn) {
+  const cv = document.createElement('canvas'); cv.width = 1200; cv.height = 1600; drawPoster(cv.getContext('2d'), M);
+  cv.style.cssText = 'height:100%;max-width:100%;aspect-ratio:3/4;box-shadow:0 18px 50px rgba(0,0,0,.45);background:#fff';
+  const ov = document.createElement('div'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px;background:rgba(20,20,20,.82)';
+  const box = document.createElement('div'); box.style.cssText = 'flex:1;min-height:0;display:flex;justify-content:center;width:100%'; box.append(cv);
+  const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:12px';
+  const mk = (t, c) => { const k = document.createElement('button'); k.textContent = t; k.className = c; return k; };
+  const save = mk(L('Save', 'Speichern'), 'go'), close = mk(L('Close', 'Schließen'), '');
+  const done = () => { ov.remove(); btn?.focus?.(); };
+  close.onclick = done; ov.addEventListener('keydown', e => { if (e.key === 'Escape') done(); });
+  save.onclick = async () => {
+    save.disabled = true;
+    try { const blob = await new Promise(r => cv.toBlob(r, 'image/png')), name = `grid-master-${M.map}-${M.round}-rounds.png`, file = new File([blob], name, { type: 'image/png' });
+      if (navigator.maxTouchPoints > 1 && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'Grid Master' }).catch(() => {});
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+      save.textContent = L('Poster saved', 'Plakat gespeichert'); } catch { save.textContent = L('Could not save', 'Speichern fehlgeschlagen'); }
+    setTimeout(() => { save.textContent = L('Save', 'Speichern'); save.disabled = false; }, 2200);
+  };
+  row.append(save, close); ov.append(box, row); document.body.append(ov); save.focus();
 }
 
 
