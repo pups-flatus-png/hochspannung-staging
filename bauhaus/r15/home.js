@@ -167,13 +167,12 @@ export function mountMenu(root, o = {}) {
           <button class="h18-daily"><b>Daily challenge</b><small>${o.daily.label}</small>${o.daily.today ? `<small>${o.daily.today}</small>` : ''}</button>
           ${SCEN.map(x => `<button data-sc="${x.id}"><b>${x.name}</b>${done[x.id]?.ok ? '<em>Done</em>' : ''}<small>${x.text}</small></button>`).join('')}</div></div>
     </nav>
-    ${readStats()?.tutDone || (readStats()?.played || 0) > 2 ? '' : `<button class="h9-tut m20-tu"><b>Learn to play</b><span>A real game against two rivals, with a lesson at every new step.</span></button>`}
     ${rs ? `<div class="m20-r"><button class="m20-go" style="--c:${CO_BH[rs.co].col}">${coMark(rs.co, 40)}<b><span>Continue</span> · <span>Round ${rs.round}</span></b><small>${rs.map ? `<span>${rs.map}</span> · ` : ''}<span>${rs.cities} ${rs.cities === 1 ? 'city' : 'cities'}</span> · <span class="num">€${rs.cash}</span></small><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M3 12H20M14 5.5L20.5 12L14 18.5" fill="none" stroke="currentColor" stroke-width="3"/></svg></button>
       <button class="h9-quit">Abandon this game</button></div>` : ''}`;
   root.appendChild(el);
   const $ = (s) => el.querySelector(s), $$ = (s) => [...el.querySelectorAll(s)];
   $$('[data-go]').forEach(b => b.onclick = () => o.onGo?.(b.dataset.go)); $$('[data-sc]').forEach(b => b.onclick = () => o.onScen?.(b.dataset.sc));
-  $('.m20-tu')?.addEventListener('click', () => o.onTutorial?.()); $('.m20-new').onclick = () => o.onNew?.(); $('.h18-quick').onclick = () => o.onQuick?.(); $('.h18-daily').onclick = () => o.onDaily?.();
+  $('.m20-new').onclick = () => o.onNew?.(); $('.h18-quick').onclick = () => o.onQuick?.(); $('.h18-daily').onclick = () => o.onDaily?.();
   if (rs) { $('.m20-go').onclick = () => o.onResume?.(); confirm2($('.h9-quit'), 'Tap again to abandon it', () => o.onQuit?.()); }
   /* the third door opens upward and shows its four games; the other two stay where they are */
   const ch = $('.m20-ch'), sh = $('.m20-s'), E = 'cubic-bezier(.7,0,.2,1)';
@@ -227,8 +226,7 @@ export function panel(root, kind, o = {}) {
     sh.innerHTML = `${head('How to play')}<p class="h8-lead">Build a power network across the map. Every round has five steps.</p>
       <ol class="h9-how">${HOW.map(([t, d], i) => `<li><span class="h8-hn num">${i + 1}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
       <button class="h19-ex" aria-label="A city in two parts. Tap to put it together and take it apart again">${EXPLODED}<span class="h19-t"><b>The building</b><span>Your colour: the city is on your grid and pays you.</span></span><span class="h19-t"><b>The plinth</b><span>The place itself. It has room for up to three companies.</span></span></button>
-      <div class="h9-tut"><b>Guided game</b><span>Your first game shows one sentence and an arrow at each step. Want it again?</span><button class="btn h18-gd">Guide my next game</button></div>
-      <div class="h9-tut"><b>Tutorial</b><span>A real game against two rivals, with a lesson at every new step.</span><button class="btn go h18-tut">Play the tutorial</button></div>`; }
+      <div class="h9-tut"><b>Guided game</b><span>Your first game shows one sentence and an arrow at each step. Want it again?</span><button class="btn h18-gd">Guide my next game</button></div>`; }
   else if (kind === 'stats') { sh.setAttribute('aria-label', 'Statistics'); const s = readStats();
     /* round 13: the full statistics (stats13.js), with filters that redraw the sheet */
     const f = {}; let tab = o.game ? 'game' : 'all'; const draw = () => { sh.innerHTML = `${head('Statistics')}${o.game ? `<div class="su-seg su-seg6 st13-tabs" role="radiogroup" aria-label="Statistics">${[['game', 'This game'], ['all', 'All games']].map(([v, t]) => `<button role="radio" aria-checked="${tab === v}" data-tab="${v}">${t}</button>`).join('')}</div>` : ''}<div class="st13">${tab === 'game' ? statsHTML([o.game], {}, true) : `${s && s.played ? statsHTML(s.hist || [], f) : `<p class="h8-lead">${s?.shared?.length ? 'No finished solo games yet. Your records start with your first one.' : 'No finished games yet. Your records start with your first game.'}</p>`}${sharedHTML(s?.shared)}`}</div>`;
@@ -250,7 +248,7 @@ export function panel(root, kind, o = {}) {
   const E = 'cubic-bezier(.7,0,.2,1)';
   const close = () => (D.reduced ? Promise.resolve() : Promise.all([sh.animate([{ transform: 'none' }, { transform: 'translateX(-100%)' }], { duration: 380, easing: E, fill: 'both' }).finished, scrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'both' }).finished])).then(() => wrap.remove());
   { const x = sh.querySelector('.h19-ex'); if (x) { x.onclick = () => x.classList.toggle('open'); if (D.reduced) x.querySelectorAll('.h19-b, .h19-g').forEach(e => e.style.transition = 'none'); setTimeout(() => x.classList.add('open'), D.reduced ? 0 : 900); } }
-  sh.querySelector('.h18-tut')?.addEventListener('click', () => { close(); o.onTutorial?.(); }); sh.querySelector('.h18-gd')?.addEventListener('click', (e) => { try { localStorage.setItem('gm2-18-guide', 'on'); } catch {} e.currentTarget.textContent = 'Your next game is guided'; e.currentTarget.disabled = true; }); sh.querySelector('.h9-x').onclick = close; scrim.onclick = close; wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  sh.querySelector('.h18-gd')?.addEventListener('click', (e) => { try { localStorage.setItem('gm2-18-guide', 'on'); } catch {} e.currentTarget.textContent = 'Your next game is guided'; e.currentTarget.disabled = true; }); sh.querySelector('.h9-x').onclick = close; scrim.onclick = close; wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   if (!D.reduced) { sh.animate([{ transform: 'translateX(-100%)' }, { transform: 'none' }], { duration: 460, easing: E, fill: 'both' }); scrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 460, fill: 'both' }); }
   setTimeout(() => sh.querySelector('.h9-x').focus({ preventScroll: true }), 30);
   return { el: wrap, close };

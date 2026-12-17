@@ -384,6 +384,10 @@
 .screen.ph-auction .mk .disc7 { top: 3px; right: 3px; padding: 2px 4px; } .screen.ph-auction .mk .disc7 > b { font-size: 9px; letter-spacing: 0; } .screen.ph-auction .mk .disc7 > span { font-size: 9px; } .screen.ph-auction .mk .disc7 > span b { font-size: 13px; }
 .screen.ph-auction .mk-dk-s { width: 32px; height: 40px; }
 .screen.ph-auction .mine-r .po.sm { height: 106px; } .screen.ph-auction .mine-r .po-n { font-size: 30px; top: 3px; }
+/* GM-46: the left column of the auction stays put. The banner and your plant row have fixed heights (an empty slot is as tall as a plant),
+   so buying a plant or a new bidder never moves the cards on sale */
+.screen.ph-auction .dec > .d-h { flex: none; min-height: 48px; box-sizing: border-box; }
+.screen.ph-auction .mine-r { height: 106px; } .screen.ph-auction .mine-r .po.empty { height: 106px; }
 .any20 { display: inline-grid; grid-template-columns: repeat(2, 12px); gap: 1px; } .screen .any20 .fuel { width: 12px !important; height: 12px !important; }
 /* the Market sign is square */
 .fuel11:not(.race16):not(.rules17) .f11-art { width: 44px; }
@@ -643,9 +647,6 @@ rl-i { display: block; text-align: center; height: 1lh; }
 .eg15-stats.eg15-stats > * { pointer-events: auto; }
 .eg15-stats.eg15-stats { pointer-events: none; position: absolute; inset: 0; width: auto !important; height: auto !important; z-index: 20; background: none; text-align: left; }
 .st13-tabs { margin-bottom: 18px; }
-/* GM-97: the tutorial strip on the menu, for players who have not finished it */
-#frame .m20 > button.m20-tu { width: 100%; display: grid; gap: 4px; text-align: left; min-height: 64px; padding: 12px 20px; cursor: pointer; background: var(--yellow); color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--ink), 4px 4px 0 var(--ink); } #frame .m20-tu b { font: 700 20px/1.1 var(--f-d, inherit); } #frame .m20-tu span { font: 500 15px/1.3 var(--f-t, inherit); }
-.h9-tut .h18-tut { justify-self: start; margin-top: 8px; min-height: 44px; padding: 0 16px; }
 /* promo picker, tidier: nothing absolute inside a card's top band (figure, kind, sign sit in their own cells), smaller cards, more air between them */
 .pc19-in { width: 900px; } .pc19-g { gap: 20px; padding: 18px 28px; }
 .pc19-c .px16 .px-top { position: static; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; align-content: space-between; height: auto; min-height: 76px; gap: 6px 8px; padding: 10px 12px; }
