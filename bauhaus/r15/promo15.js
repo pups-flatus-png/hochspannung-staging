@@ -23,9 +23,18 @@ export const KIND = { plant: 'Power plant', auc: 'Auctioned, yours to keep', ev:
 export const pn = (n) => n === FLUX ? '33⅓' : n; /* the flux generator's number */
 export const sign = (k, s) => `<svg class="px-sg" viewBox="0 0 100 100" width="${s}" height="${s}" aria-hidden="true">${SIGN[k]}</svg>`;
 /* the certificate: same frame and type as the plant poster (.po), paper ground */
-export function promoCard(k, o = {}) { const P = PROMOS[k];
-  return `<div class="px16 ${o.size || 'md'}" data-k="${k}"><div class="px-top">${sign(k, o.size === 'sm' ? 34 : 56)}<span class="px-y lbl">${KIND[P.kind]}</span></div>
+export const GROUND = { plant: [PAL.ink2, PAL.white], auc: [PAL.yellow, PAL.ink], ev: [PAL.red, PAL.white], perm: [PAL.blue, PAL.white] }; /* ground colour per kind, as a plant poster's per fuel */
+/* DEC-175 (Look C): the poster's big number slot carries the card's own figure, as a plant carries its number; [text, small] */
+const FIG = { flux: ['33⅓'], sub: ['+1'], park: ['+1'], contract: ['−1'], store: ['+3'], tax: ['20 %', 1], short: ['−3'], surplus: ['+3'], spy: ['2nd', 1] };
+export function promoCard(k, o = {}) { const P = PROMOS[k], [bg, ink] = GROUND[P.kind], [f, sm] = FIG[k];
+  return `<div class="px16 ${o.size || 'md'}" data-k="${k}" style="--bg:${bg};--k:${ink}"><div class="px-top"><b class="px-fig num${sm ? ' sm' : ''}">${f}</b><span class="px-pl">${sign(k, o.size === 'sm' ? 34 : 56)}</span><span class="px-y">${KIND[P.kind]}</span></div>
     <b class="px-n">${P.name}</b><p class="px-t">${P.text}</p></div>`; }
+/* a drawn card arrives at half the studio's speed (user, 17.12.): out of the deck, the band unrolls, the sign stamps in */
+const SLOW = 2, rm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function arrive(c) { if (!c?.animate) return; const d = (ms) => rm() ? 1 : ms * SLOW, EO = 'cubic-bezier(.16,1,.3,1)', top = c.querySelector('.px-top'), pl = c.querySelector('.px-pl');
+  c.animate([{ transform: 'translate(-60px,-40px) rotate(-5deg) scale(.55)', opacity: 0 }, { opacity: 1, offset: .25 }, { transform: 'none', opacity: 1 }], { duration: d(520), easing: EO, fill: 'backwards' });
+  top.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 100% 0)', offset: .55 }, { clipPath: 'inset(0 0 0 0)' }], { duration: d(640), easing: EO, fill: 'backwards' });
+  pl.animate([{ transform: 'scale(1)' }, { transform: 'scale(1)', offset: .7 }, { transform: 'scale(1.25)', offset: .85 }, { transform: 'scale(1)' }], { duration: d(760), easing: EO }); }
 /* what a company owns: one small chip each */
 export function promoChips(S, p, E, wh) { const c = [];
   if (p.sub != null) c.push(['sub', `Substation on ${pn(p.sub)}`]); else if (p.subPend) c.push(['sub', 'Substation, next plant']);
@@ -68,7 +77,7 @@ export function promoNotice(host, evs, S) { const facts = factsOf(evs, S); if (!
     el.querySelector('.pn19-x').onclick = () => el.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 100% 0)' }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 200, easing: 'cubic-bezier(.4,0,1,1)', fill: 'both' }).finished.then(() => el.remove()); }
   if (evs.some(e => e.type === 'PromoWon' || e.type === 'PromoGone')) for (const e of evs) if (e.type === 'PromoWon' || e.type === 'PromoGone') el.querySelector(`[data-open="${e.promo}"]`)?.remove(); /* the result replaces "revealed" */
   el.querySelector('ul').insertAdjacentHTML('beforeend', facts.map(f => factHTML(f, S, true)).join(''));
-  el.lastElementChild.previousElementSibling.lastElementChild.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 320, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }); }
+  const li = el.lastElementChild.previousElementSibling.lastElementChild; arrive(li.querySelector('.px16')); li.animate([{ opacity: 0 }, { opacity: 1 }], { duration: rm() ? 1 : 240, fill: 'backwards' }); }
 /* this round and the one before, newest first */
 export function promoHistory(log, S) { const rows = log.filter(x => x.round >= S.round - 1).flatMap(x => factsOf(x.ev, S).map(f => ({ ...f, round: x.round })));
   return rows.length ? `<div class="rl19-pc pn19-h"><b>What the cards did</b><ul>${rows.reverse().map(f => `<li class="pn19-r"><span class="lbl">Round ${f.round}</span></li>${factHTML(f, S)}`).join('')}</ul></div>` : ''; }

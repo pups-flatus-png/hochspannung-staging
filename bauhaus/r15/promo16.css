@@ -1,11 +1,15 @@
 /* DEC-057: promo cards. A paper certificate in the plant poster's ink frame; the extra auction is a panel over the table
    with a scrim, so the board stays visible beneath it. Colours only from the palette tokens (r9.css). */
-.px16 { background: var(--paper); color: var(--ink); border: 3px solid var(--ink); display: grid; grid-template-rows: auto auto 1fr; gap: 8px; padding: 14px 16px 16px; box-shadow: 0 2px 0 var(--ink), 0 10px 22px -14px rgba(22,22,22,.55); }
+.px16 { background: var(--white); color: var(--ink); display: grid; grid-template-rows: auto auto 1fr; gap: 8px; padding: 0 0 16px; box-shadow: inset 0 0 0 1.5px var(--paper3), 0 10px 22px -14px rgba(22,22,22,.55); } /* the plant poster's frame: coloured top, white foot */
 .px16.md { width: 250px; min-height: 250px; }
-.px16 .px-top { display: flex; justify-content: space-between; align-items: flex-start; }
-.px16 .px-y { font-size: 11px; }
+.px16 .px-top { position: relative; display: flex; justify-content: space-between; align-items: flex-start; height: 96px; padding: 10px; background: var(--bg); color: var(--k); }
+.px16 .px-pl { position: absolute; right: 10px; top: 10px; display: grid; place-items: center; padding: 4px; background: var(--paper); } .px16 .px-pl svg { width: 30px; height: 30px; }
+.px16 .px-fig { position: absolute; left: 12px; top: 6px; font-size: 54px; line-height: 1; letter-spacing: -.05em; }
+.px16 .px-fig.sm { font-size: 40px; top: 14px; }
+.px16 .px-y { position: absolute; left: 11px; bottom: 7px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.px16 .px-n, .px16 .px-t { margin: 0 16px; }
 .px16 .px-n { font-family: var(--f-d); font-weight: 700; font-size: 24px; line-height: 1.05; }
-.px16 .px-t { margin: 0; font-size: 15px; line-height: 1.35; color: var(--ink2); }
+.px16 .px-t { font-size: 15px; line-height: 1.35; color: var(--ink2); }
 .xa16 { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(22,22,22,.42); }
 .xa16 .xa-card { display: grid; grid-template-columns: auto 300px; gap: 28px; background: var(--paper2); border: 3px solid var(--ink); padding: 26px; box-shadow: 0 24px 60px -24px rgba(0,0,0,.6); }
 .xa16 .xa-r { display: flex; flex-direction: column; gap: 16px; }
@@ -56,4 +60,4 @@
 .xa16 .xa-bar { grid-column: 1 / -1; display: block; height: 6px; background: rgba(22,22,22,.18); } .xa16 .xa-bar i { display: block; height: 100%; background: var(--ink); transition: width .24s cubic-bezier(.7,0,.2,1); }
 .xa16 .xa-cash small { grid-column: 1 / -1; font-size: 13px; font-weight: 600; }
 
-.pn19-d { display: grid; justify-items: center; gap: 10px; padding: 14px 16px 16px; } .pn19-d + li { border-top: 3px solid var(--ink); } .pn19-d > .lbl { justify-self: start; } .pn19-d > p { margin: 0; justify-self: start; font: 700 16px/1.3 var(--f-d); } .pn19-d .px16 { transform-origin: top; animation: pn19-flip .5s cubic-bezier(.16,1,.3,1) backwards; } @keyframes pn19-flip { from { transform: rotateY(90deg) translateY(-8px); opacity: 0; } } @media (prefers-reduced-motion: reduce) { .pn19-d .px16 { animation: none; } }
+.pn19-d { display: grid; justify-items: center; gap: 10px; padding: 14px 16px 16px; } .pn19-d + li { border-top: 3px solid var(--ink); } .pn19-d > .lbl { justify-self: start; } .pn19-d > p { margin: 0; justify-self: start; font: 700 16px/1.3 var(--f-d); } .pn19-d .px16 { transform-origin: top; } 
