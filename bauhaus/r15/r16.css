@@ -375,7 +375,7 @@
    plants keep their full height. The chosen card is marked by frame and lift, not by size, so it never covers the title */
 .screen.ph-auction .dec { gap: 10px; padding-top: 2px; }
 .screen.ph-auction .dec > .mk-fut { flex: none; overflow: visible; }
-.screen.ph-auction .dec > .mk-now { flex: 1 1 156px; min-height: 104px; max-height: 160px; align-items: stretch; padding-top: 8px; box-sizing: border-box; }
+.screen.ph-auction .dec > .mk-now { flex: 1 1 156px; min-height: 104px; max-height: 270px; /* GM-45: spare height goes into the plant cards */ align-items: stretch; padding-top: 8px; box-sizing: border-box; }
 .screen.ph-auction .dec > .mk-now .mk { height: 100%; min-height: 0; }
 .screen.ph-auction .dec > .mk-now .mk .po.md, .screen.ph-auction .dec > .mk-now .mk.sel .po.md { height: 100% !important; grid-template-rows: minmax(0, 1fr) 36px; }
 .screen.ph-auction .mk .po-n, .screen.ph-auction .mk.sel .po-n { font-size: 42px; top: 4px; }

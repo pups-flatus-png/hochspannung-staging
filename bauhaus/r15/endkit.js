@@ -137,15 +137,42 @@ export function gridMap(g, M, box, k, wide = 1) {
   g.restore();
 }
 export const statCell = (g, s, x, y, w, k) => { if (k <= 0) return; clip(g, x, y, w, 112, () => { const dy = (1 - MECH(k)) * 112; g.fillStyle = C.white; g.fillRect(x, y + dy, w - 10, 112); g.fillStyle = s.col; g.fillRect(x, y + dy, w - 10, 6); text(g, s.label, x + 12, y + 30 + dy, { size: 14, font: FT, weight: 600, col: C.grey }); text(g, s.value, x + 12, y + 76 + dy, { size: Math.min(40, fitSize(g, s.value, w - 34, 40)) }); text(g, s.note, x + 12, y + 99 + dy, { size: 14, font: FT, weight: 500, col: C.ink2 }); }); };
-/* ---------- the poster: the end screen's drawing on a tall sheet ---------- */
+/* ---------- the poster (GM-92): a drawing sheet. The winner's colour is the slab, the count of powered cities is the hero,
+   the grid sits on a raised map plate, the standings are counted in squares, one per city. ---------- */
 export function drawPoster(g, M) {
-  const w = M.winner; g.fillStyle = C.paper; g.fillRect(0, 0, 1200, 1600); g.fillStyle = w.col; g.fillRect(0, 0, 1200, 430);
-  const words = M.headline.join(' ').toUpperCase(); text(g, words, 70, 250, { size: fitSize(g, words, 1060, 220), col: w.ink });
-  text(g, `${w.powered} ${L('cities powered', 'Städte versorgt')} · ${M.mapName} · ${M.round} ${L('rounds', 'Runden')}`, 74, 350, { size: 38, font: FT, weight: 600, col: w.ink });
-  gridMap(g, M, [90, 480, 1020, 640], 1, 1.6);
-  highlights(M).forEach((s, i) => statCell(g, s, 75 + i * 265, 1160, 265, 1));
-  M.ranking.forEach((p, i) => { const y = 1310 + i * 40; g.fillStyle = p.col; g.fillRect(75, y - 22, 24, 24); text(g, `${L(ORD[i], `${i + 1}.`)}  ${p.name}`, 118, y, { size: 28 }); text(g, `${p.powered} ${L('powered', 'versorgt')}`, 700, y, { size: 24, font: FT, weight: 500, align: 'right' }); text(g, `€${p.money}`, 860, y, { size: 22, font: FN, weight: 500, align: 'right' }); });
-  text(g, 'GRID MASTER', 1125, 1560, { size: 30, align: 'right', track: 8 });
+  const w = M.winner, SW = 1200, SH = 1600, X0 = 70, ruleY = (y, a = .9) => { g.fillStyle = alpha(INK, a); g.fillRect(X0, y, SW - 2 * X0, 2); };
+  g.fillStyle = C.paper; g.fillRect(0, 0, SW, SH);
+  /* slab */
+  g.fillStyle = w.col; g.fillRect(0, 0, SW, 920); g.fillStyle = alpha('#000000', .16); g.fillRect(0, 920, SW, 6);
+  text(g, 'GRID MASTER', X0, 96, { size: 26, col: w.ink, track: 9 }); text(g, `${M.mapName.toUpperCase()}  ·  ${M.round} ${L('ROUNDS', 'RUNDEN')}`, SW - X0, 96, { size: 20, font: FT, weight: 600, col: w.ink, align: 'right', track: 3 });
+  g.fillStyle = alpha(w.ink, .9); g.fillRect(X0, 118, 120, 6);
+  /* headline, stacked */
+  const words = M.headline.map(s => s.toUpperCase()), hs = Math.min(104, ...words.map(s => fitSize(g, s, 470, 104)));
+  words.forEach((s, i) => text(g, s, X0 - 4, 240 + i * hs * .92, { size: hs, col: w.ink }));
+  /* the hero number */
+  const n = String(w.powered), ns = Math.min(560, fitSize(g, n, 440, 560)), base = 790;
+  text(g, n, X0 - 12, base, { size: ns, col: w.ink }); text(g, L('CITIES POWERED', 'STÄDTE VERSORGT'), X0, base + 52, { size: 26, font: FT, weight: 700, col: w.ink, track: 5 });
+  if (M.tie) text(g, L(`Level on ${M.tie.level}: most cash wins`, `Gleichstand bei ${M.tie.level}: Geld entscheidet`), X0, base + 86, { size: 20, font: FT, weight: 600, col: w.ink });
+  /* the map plate: raised, hard offset shadow, ruled frame */
+  const px = 560, py = 170, pw = 580, ph = 800; g.fillStyle = alpha('#000000', .28); g.fillRect(px + 16, py + 16, pw, ph);
+  g.fillStyle = C.paper; g.fillRect(px, py, pw, ph); g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(px, py, pw, ph);
+  g.lineWidth = 1; g.strokeStyle = alpha(INK, .25); for (let i = 1; i < 8; i++) { g.beginPath(); g.moveTo(px + i * pw / 8, py + 14); g.lineTo(px + i * pw / 8, py + 28); g.moveTo(px + i * pw / 8, py + ph - 14); g.lineTo(px + i * pw / 8, py + ph - 28); g.stroke(); }
+  gridMap(g, M, [px + 30, py + 60, pw - 60, ph - 150], 1, 1.4);
+  text(g, L('THE GRID', 'DAS NETZ'), px + 24, py + ph - 26, { size: 18, font: FT, weight: 700, col: INK, track: 4 }); text(g, `${w.cities.length} ${L('CITIES BUILT', 'STÄDTE GEBAUT')}`, px + pw - 24, py + ph - 26, { size: 18, font: FT, weight: 700, col: INK, align: 'right', track: 4 });
+  /* standings: one square per city, filled when powered */
+  text(g, L('STANDINGS', 'RANGLISTE'), X0, 1052, { size: 22, font: FT, weight: 700, track: 6 }); ruleY(1068);
+  const rh = Math.min(54, 318 / M.n), most = Math.max(...M.ranking.map(p => p.built), 1), st = Math.min(26, 470 / most);
+  M.ranking.forEach((p, i) => { const y = 1068 + (i + 1) * rh, cy = y - rh / 2;
+    text(g, L(ORD[i], `${i + 1}.`), X0, cy + 11, { size: 30 }); g.fillStyle = p.col; g.fillRect(168, cy - 14, 28, 28); text(g, p.name, 212, cy + 9, { size: 26, font: FT, weight: 700 });
+    for (let c = 0; c < p.built; c++) { const x = 440 + c * st, z = st - 5; if (c < p.powered) { g.fillStyle = p.col; g.fillRect(x, cy - z / 2, z, z); } else { g.strokeStyle = p.col; g.lineWidth = 2; g.strokeRect(x + 1, cy - z / 2 + 1, z - 2, z - 2); } }
+    text(g, `€${p.money}`, SW - X0, cy + 8, { size: 24, font: FN, weight: 500, align: 'right' }); g.fillStyle = alpha(INK, .18); g.fillRect(X0, y, SW - 2 * X0, 1); });
+  /* highlights, four columns between rules */
+  const hy = 1068 + M.n * rh + 46; ruleY(hy - 18, .9);
+  const cw = (SW - 2 * X0) / 4; highlights(M).forEach((s, i) => { const x = X0 + i * cw + (i ? 22 : 0), cwid = cw - (i ? 22 : 0) - 16; if (i) { g.fillStyle = alpha(INK, .25); g.fillRect(X0 + i * cw, hy - 6, 1, 130); }
+    g.fillStyle = s.col; g.fillRect(x, hy - 2, 36, 6); text(g, s.label.toUpperCase(), x, hy + 28, { size: 15, font: FT, weight: 700, col: C.grey, track: 2 });
+    text(g, s.value, x, hy + 80, { size: Math.min(54, fitSize(g, s.value, cwid, 54)) }); text(g, s.note, x, hy + 108, { size: Math.min(17, fitSize(g, s.note, cwid, 17, { font: FT, weight: 500 })), font: FT, weight: 500, col: C.ink2 }); });
+  /* footer */
+  g.fillStyle = INK; g.fillRect(0, SH - 54, SW, 54); text(g, L('A GAME OF CURRENT AND CONTRACT', 'EIN SPIEL UM STROM UND VERTRAG'), X0, SH - 20, { size: 16, font: FT, weight: 600, col: C.paper, track: 5 }); text(g, `${M.n} ${L('PLAYERS', 'SPIELER')}`, SW - X0, SH - 20, { size: 16, font: FT, weight: 600, col: C.paper, align: 'right', track: 5 });
 }
 /* GM-91: the key opens the poster large; nothing is saved or shared until Save is tapped. */
 export function poster(M, btn) {
