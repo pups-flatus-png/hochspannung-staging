@@ -130,3 +130,7 @@
 /* your city count beside your cash: it decides how much fuel is worth buying (user, 16 Dec) */
 .rf14-cash .rf14-cit { margin-left: auto; display: grid; justify-items: end; align-content: center; gap: 2px; padding-left: 12px; box-shadow: -2px 0 0 currentColor; }
 .rs14 .rf14-cash .rf14-cit b { font-size: 34px; line-height: 1; }
+
+/* audit 17 Dec: the fuel keys were about 35 × 31 px; the finger now gets 44 px, the drawing is unchanged */
+.ps13 button { position: relative; }
+.ps13 button::after { content: ""; position: absolute; inset: -7px -5px; }

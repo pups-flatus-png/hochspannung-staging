@@ -196,7 +196,7 @@ export function createEngine(MAP, H = {}) {
       case 'RAISE': if (S.fsm !== ST.BID) return no('no auction running'); if (!Number.isInteger(a.bid) || a.bid <= S.auc.bid) return no('raise must beat the bid'); if (a.bid > p.money) return no('raise above cash');
         if (!canOwn(S, p, S.auc.plant)) return no('nuclear power needs one of your cities outside the nuclear-free regions'); return yes();
       case 'DROP': if (S.fsm !== ST.BID) return no('no auction running'); return yes();
-      case 'DISCARD': if (S.fsm !== ST.DISCARD) return no('nothing to discard'); if (!p.plants.includes(a.plant)) return no('you do not own that plant'); if (PLANTS[a.plant].mine) return no('mines do not count toward the limit'); return yes();
+      case 'DISCARD': if (S.fsm !== ST.DISCARD) return no('nothing to discard'); if (!p.plants.includes(a.plant)) return no('you do not own that plant'); if (a.plant === S.auc.newPlant) return no('keep the plant you just bought: give up an older one'); if (PLANTS[a.plant].mine) return no('mines do not count toward the limit'); return yes();
       case 'BUY': { if (S.fsm !== ST.BUY) return no('not the resource phase'); const cart = a.cart || {}; const pool = { ...p.pool }; let cost = 0;
         if (a.side && a.side !== 'south' && !(a.side === 'north' && S.resNorth)) return no('no such market'); const side = sideFor(S, cart, p, a.side);
         if (X.india && RES.reduce((t, r) => t + (cart[r] || 0), 0) > 1) return no('India: one unit per turn');
@@ -287,6 +287,7 @@ export function createEngine(MAP, H = {}) {
     if (PROMO_BY_ID[c] && c !== FLUX) { promoEvent(S, E, c); return drawToMarket(S, E); } // a promo card is replaced at once
     if (c === FLUX) { S.market.push(c); S.market.sort((a, b) => a - b); const x = S.market.shift(); if (x === S.discount) S.discount = null; E('PromoEvent', { promo: 'flux', removed: x }); return drawToMarket(S, E); }
     if (c === STEP3) { if (S.phase === 'auction') { S.step3Pending = true; S.deck = shuffle(S, S.deck.filter(x => x !== STEP3)); E('Step3Drawn', { pending: true }); } else startStep3(S, E); return; }
+    if (S.phase === 'auction' && S.discount != null && c < S.discount) { E('PlantRemoved', { plant: c, why: 'below discount' }); S.discount = null; S.discGone = true; return drawToMarket(S, E); }
     S.market.push(c); S.market.sort((a, b) => a - b); E('PlantDrawn', { plant: c });
   }
   function startStep3(S, E) { S.step = 3; S.step3Pending = false; if (X.australia) S.co2 = true; S.deck = shuffle(S, S.deck.filter(x => x !== STEP3)); const low = S.market.shift(); const removed = low != null ? [low] : [];
@@ -326,14 +327,17 @@ export function createEngine(MAP, H = {}) {
     if (S.phase === 'resources') { S.phase = 'build'; go(S, ST.BUILD); S.seq = [...S.order].reverse(); S.seqIdx = 0; S.builtRound = 0; E('PhaseChanged', { phase: 'build', seq: S.seq.slice() }); }
     else endBuild(S, E);
   }
+  /* Not a rule of the box game: a safety net against a table that can no longer finish. It ends only when nobody has a legal
+     city left in Step 3, or after twelve build phases in a row without one. */
+  const idleEnd = (S, idle) => S.round >= 12 && (idle >= 12 || (idle >= 3 && S.step === 3 && S.players.every(p => !buildOptions(S, p).length)));
   function endBuild(S, E) {
     const m = maxCities(S);
-    if (S.step === 1 && m >= rules(S).s2) { S.step = 2; if (X.hold) S.deck.unshift(...X.hold.filter(k => PLANTS[k])); // Spain: the held eco plants go on top
+    if (S.step === 1 && (m >= rules(S).s2 || (X.islands && activeIds(S).every(c => S.owners[c]?.length)))) { S.step = 2; if (X.hold) S.deck.unshift(...X.hold.filter(k => PLANTS[k])); // Spain: the held eco plants go on top
       const x = S.market.shift(); E('StepChanged', { step: 2, removed: x != null ? [x] : [] }); if (!X.step2NoReplace) drawToMarket(S, E); }
     removeLowCities(S, E);
     if (m >= rules(S).end && !S.endTriggered) { S.endTriggered = true; E('EndTriggered', { cities: m }); }
     const tot = S.players.reduce((x, p) => x + p.cities.length, 0); S.idle = tot === S.lastTot ? S.idle + 1 : 0; S.lastTot = tot;
-    if (!S.endTriggered && S.idle >= 3 && S.round >= 12) { S.endTriggered = true; E('EndTriggered', { idle: true }); }
+    if (!S.endTriggered && idleEnd(S, S.idle)) { S.endTriggered = true; E('EndTriggered', { idle: true }); }
     if (S.endTriggered) { finalCount(S, E); return endGame(S, E); }
     S.outage = !!(X.india && S.builtRound > 2 * S.n); if (S.outage) E('PowerOutage', { built: S.builtRound }); // India: everyone pays 3 € per city
     if (S.taxAt != null && S.round >= S.taxAt) { S.taxAt = null; S.players.forEach(p => { const t = Math.floor(p.money / 5); p.money -= t; E('TaxPaid', { pid: p.id, tax: t }); }); }
@@ -381,9 +385,24 @@ export function createEngine(MAP, H = {}) {
         if (X.regionsAny) fr = keys.filter(r => !set.includes(r)); // Australia: regions need not touch
         else if (X.islands) { const own = new Set(set.map(ISLREG)); fr = [...new Set([...fr, ...keys.filter(r => !set.includes(r) && !own.has(ISLREG(r)))])]; } // UK: one island may join the other
         fr.sort(); if (!fr.length) break; set.push(fr[rnd(S, fr.length)]); }
-      if (set.length === k) return set; }
+      if (set.length === k && regionsOK(set, S.n)) return set; }
     return keys.slice(0, k);
   }
+  /* a playing area must let someone reach the end count, and every city must be reachable from every other (UK: per island;
+     Australia: the general connection reaches everything) */
+  function regionsOK(set, n) {
+    const act = new Set(MAP.cities.filter(c => set.includes(c.reg)).map(c => c.id));
+    if (act.size < (RULES_N[n] || RULES_N[4]).end) return false;
+    if (X.australia) return true;
+    const seen = new Set(), isl = new Set();
+    for (const s of act) { if (seen.has(s)) continue; if (isl.has(ISL[s])) return false; isl.add(ISL[s]); const q = [s]; seen.add(s);
+      while (q.length) for (const [v] of ADJ[q.pop()] || []) if (act.has(v) && !seen.has(v)) { seen.add(v); q.push(v); } }
+    return true;
+  }
+  /* the plant cards this game's deck can have been built from: public knowledge (map and player count), never the deck itself */
+  const chinaOut = (n) => n <= 3 ? [3, 4, 9, 11, 16, 18, 20, 24, 30, 33, 46] : n === 4 ? [3, 4, 11, 18, 24, 33, 46] : [3, 4, 33];
+  function deckCards(S) { const out = new Set([...(X.removed || []), ...(S.step === 1 ? X.hold || [] : []), ...(X.deck === 'china' ? chinaOut(S.n) : []), ...(X.deck === 'russia' ? [6, 14] : [])]);
+    return Object.keys(BASE).map(Number).filter(k => k !== FLUX && !out.has(k)); }
   function newGame(cfg) {
     const n = cfg.players.length; if (n < 2 || n > 6) throw new Error('2–6 players');
     const S = { v: 1, seed: cfg.seed >>> 0, rng: cfg.seed >>> 0, n, map: MAP.id || 'de', round: 1, step: 1, phase: null, fsm: null,
@@ -393,7 +412,7 @@ export function createEngine(MAP, H = {}) {
     const R = rules(S); setupDeck(S, R);
     S.promos = (cfg.promos || []).filter(k => PROMOS[k]);
     for (const k of S.promos) { const id = PROMOS[k].id; if (id == null) continue; const hi = Math.max(1, S.deck.length - (S.deck[S.deck.length - 1] === STEP3 ? 1 : 0)); S.deck.splice(1 + rnd(S, hi), 0, id); } // never on top, never under a last Step 3 card
-    const okRegs = cfg.regions && cfg.regions.length === R.regions && (!X.mustRegion || cfg.regions.includes(X.mustRegion));
+    const okRegs = cfg.regions && cfg.regions.length === R.regions && (!X.mustRegion || cfg.regions.includes(X.mustRegion)) && regionsOK(cfg.regions, n);
     S.regions = okRegs ? cfg.regions.slice() : pickRegions(S, R.regions); sync(S);
     if (X.north) S.resNorth = { coal: 0, oil: 0, garbage: 0, uranium: 0, ...X.north.start };
     if (X.australia) S.umk = [2, 2, 2, 2, 2, 2];
@@ -407,7 +426,7 @@ export function createEngine(MAP, H = {}) {
     const n = S.n, asc = (a, b) => a - b, all = Object.keys(BASE).map(Number).filter(k => k !== FLUX).sort(asc), eco = (k) => BASE[k].type === 'eco';
     let pool = all.filter(k => !(X.removed || []).includes(k) && !(X.hold || []).includes(k));
     let market, deck;
-    if (X.deck === 'china') { const rm = n <= 3 ? [3, 4, 9, 11, 16, 18, 20, 24, 30, 33, 46] : n === 4 ? [3, 4, 11, 18, 24, 33, 46] : [3, 4, 33]; pool = all.filter(k => !rm.includes(k));
+    if (X.deck === 'china') { const rm = chinaOut(n); pool = all.filter(k => !rm.includes(k));
       const low = pool.filter(k => k <= 30); market = low.splice(0, n); deck = [...low, ...shuffle(S, [...pool.filter(k => k >= 31 && k <= 35), STEP3]), ...shuffle(S, pool.filter(k => k >= 36))]; }
     else if (X.deck === 'russia') { pool = pool.filter(k => k !== 6 && k !== 14); market = pool.slice(0, 6); const main = shuffle(S, pool.slice(6).filter(k => ![10, 11, 13].includes(k))); main.splice(0, R.remove);
       deck = [13, ...shuffle(S, [...main.splice(0, 3), 10, 11]), ...main, STEP3]; }
@@ -433,5 +452,5 @@ export function createEngine(MAP, H = {}) {
     if (S.step < 3 && S.market.length > Math.max(8, X.mktSize || 0)) throw new Error('market too large'); for (let i = 1; i < S.market.length; i++) if (S.market[i - 1] > S.market[i]) throw new Error('market unsorted');
   }
 
-  return { PLANTS, CAP, PRICES, CITY, ADJ, X, newGame, validate, apply, actor, queries: { fluxU, buyable, buyN, minBid, buyCost, nextPrice, caps, canHold, supply, buildOptions, powerOptions, bestPower, capacity, cityCount, maxCities, activeIds, rankPlayers, linkPath, mustBuyR1, rules, canOwn, held, resupply, openSlots, sideFor, mineOffer } };
+  return { PLANTS, CAP, PRICES, CITY, ADJ, X, newGame, validate, apply, actor, queries: { regionsOK, deckCards, idleEnd, fluxU, buyable, buyN, minBid, buyCost, nextPrice, caps, canHold, supply, buildOptions, powerOptions, bestPower, capacity, cityCount, maxCities, activeIds, rankPlayers, linkPath, mustBuyR1, rules, canOwn, held, resupply, openSlots, sideFor, mineOffer } };
 }

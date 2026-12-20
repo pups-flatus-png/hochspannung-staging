@@ -11,13 +11,14 @@ import { PAL, CO_BH, coMark, MODE } from './tokens.js';
 import { MAPS, LANDS } from './maps.js';
 import { abilityIc, TAG } from './screen.js';
 import { mountMenu, panel, readStats } from './home.js';
-import { PROMOS } from '../../engine/engine.js';
+import { PROMOS, RULES_N } from '../../engine/engine.js';
 import { SCEN, scenOf } from './scen18.js';
+import { TUTORIAL } from './tutorial.js';
 import { promoCard } from './promo15.js';
 import { mountPrint, morphPrint } from './print.js';
 import { mountDraft, morphDraft } from './draft15.js';
-import { MAP_ID } from './mapdata.js';
 import { mountIntro, morphIntro } from './intro17.js';
+import { MAP_ID } from './mapdata.js';
 import { mount as mountRail } from './rail15.js';
 const HOME = { seen: false };
 
@@ -243,12 +244,13 @@ export function mountStart(host, o = {}) {
   const dRivals = others(setup.me).map((k, i) => [k, (dSeed >>> (i * 3)) % 97 + i / 10]).sort((a, b) => a[1] - b[1]).map(x => x[0]).slice(0, 3);
   /* round 18 (q43, DEC-086): a scenario sets the table itself; the rest of your setup (colour) carries over */
   const scen = (id) => { const x = scenOf(id); if (x) o.onPlay?.({ ...setup, mode: 'classic', players: x.players, level: x.level, map: x.map, regions: undefined, promos: false, humans: 1, rivals: others(setup.me).sort(() => Math.random() - .5).slice(0, x.players - 1), scenario: x.id }); };
+  const tut = () => o.onPlay?.({ ...setup, ...TUTORIAL, mode: 'classic', map: TUTORIAL.map, regions: undefined, promos: false, humans: 1, rivals: others(setup.me).slice(0, 2), tutorial: true }); /* GM-63: the taught game */
   const daily = () => o.onPlay?.({ ...setup, mode: 'classic', players: 4, level: 'expert', map: dMap.id, regions: undefined, promos: false, humans: 1, rivals: dRivals, seed: dSeed, daily: dKey });
   const dRes = (r) => r ? (r.win ? `won in round ${r.round}` : `${r.rank}. place, ${r.cities} cities`) : null;
   const dInfo = () => { const D0 = readStats()?.daily || {}, ks = Object.keys(D0).filter(k => k !== dKey).sort(), prev = ks.length ? D0[ks[ks.length - 1]] : null;
     return { label: `${day.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} · ${dMap.name} · 3 Expert rivals`, today: D0[dKey] ? `Today: ${dRes(D0[dKey])}${prev ? ` · last time: ${dRes(prev)}` : ''}` : prev ? `Last time: ${dRes(prev)}` : '' }; };
-  const makeMenu = (delay = 0) => { menu = mountMenu(root, { still: o.still, delay, logo, resume: rs, daily: dInfo(), onQuick: quick, onDaily: daily, onScen: scen, onNew: () => openSetup(), onResume: () => o.onResume?.(), onQuit: () => o.onQuit?.(),
-    onGo: (k) => { T.panel = panel(root, k, { prefs: o.prefs, onChange: (k2, v) => { if (k2 === 'level') setup.level = v; o.onPrefs?.(k2, v); } }); } }); T.menu = menu; return menu; };
+  const makeMenu = (delay = 0) => { menu = mountMenu(root, { still: o.still, delay, logo, resume: rs, daily: dInfo(), onQuick: quick, onDaily: daily, onScen: scen, onTutorial: tut, onNew: () => openSetup(), onResume: () => o.onResume?.(), onQuit: () => o.onQuit?.(),
+    onGo: (k) => { T.panel = panel(root, k, { onTutorial: tut, prefs: o.prefs, onChange: (k2, v) => { if (k2 === 'level') setup.level = v; o.onPrefs?.(k2, v); } }); } }); T.menu = menu; return menu; };
   if (o.poster || (!HOME.seen && !o.menu)) { HOME.seen = true;
     const [mount, morph] = o.prefs?.opening === 6 ? [mountIntro, morphIntro] : [mountPrint, morphPrint]; /* DEC-119 */
     poster = mount(root, { still: o.still, variant: o.prefs?.opening, onPlay: async () => { if (T.going) return; T.going = true; await morph(root, poster, makeMenu); poster = null; } }); T.poster = poster; }
@@ -305,16 +307,18 @@ export function mountStart(host, o = {}) {
   const adjFrom = (d) => { const reg = Object.fromEntries(d.cities.map(c => [c.id, c.reg])); const A = {}; d.edges.forEach(([a, b]) => { const x = reg[a], y = reg[b]; if (x !== y) { (A[x] ??= new Set()).add(y); (A[y] ??= new Set()).add(x); } }); return A; };
   const ADJ = { [DE.id]: adjFrom(DE) };
   const adjLoad = (id) => ADJ[id] ? Promise.resolve(false) : fetch(new URL(`./maps/${id}.json`, import.meta.url)).then(r => r.json()).then(j => { ADJ[id] = adjFrom(j); return true; }).catch(() => false);
+  /* enough cities to reach the end count (UK: three small regions can fall short) */
+  const roomy = (set) => MAPS[mapI].c.filter(c => set.has(c[2])).length >= RULES_N[setup.players].end;
   const linked = (set) => { const a = [...set], R = ADJ[MAPS[mapI].id]; if (a.length < 2 || !R) return true; const seen = new Set([a[0]]), q = [a[0]]; while (q.length) { const r = q.shift(); for (const n of R[r] || []) if (set.has(n) && !seen.has(n)) { seen.add(n); q.push(n); } } return seen.size === a.length; };
   const randRegions = (m, n) => { const keys = Object.keys(m.regs), R = ADJ[m.id] || {}; for (let t = 0; t < 60; t++) { const out = [keys[Math.floor(Math.random() * keys.length)]];
       while (out.length < n) { const fr = [...new Set(out.flatMap(r => [...(R[r] || keys)]))].filter(r => !out.includes(r) && keys.includes(r)); if (!fr.length) break; out.push(fr[Math.floor(Math.random() * fr.length)]); }
-      if (out.length === n) return new Set(out); } return regionsFor(m, setup.players); };
+      if (out.length === n && roomy(new Set(out))) return new Set(out); } return regionsFor(m, setup.players); };
   function openSetup() { const sh = h('div', 'setup su10 su11'); sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'New game');
     /* round 12: Game → Colour → Players → Map → Regions → Difficulty (the user's order) */
     const STEPS = [['mode', 'Game'], ['me', 'Colour'], ['players', 'Players'], ['map', 'Map'], ['regions', 'Regions'], ['level', 'Difficulty']]; const LAST = STEPS.length - 1;
     const chosen = new Set(o.setup?.mode ? STEPS.map(x => x[0]) : []); if (!o.setup?.mode) setup.mode = null; let st = chosen.size ? LAST : 0, dir = 1;
     const need = () => IN_PLAY[setup.players] || 4; let regs = setup.regions?.length ? new Set(setup.regions) : regionsFor(MAPS[mapI], setup.players);
-    const fixRegs = () => { const n = need(); if (regs.size !== n || !linked(regs)) regs = randRegions(MAPS[mapI], n); };
+    const fixRegs = () => { const n = need(); if (regs.size !== n || !linked(regs) || !roomy(regs)) regs = randRegions(MAPS[mapI], n); };
     setup.rivals = KEYS.filter(x => x !== setup.me).sort(() => Math.random() - .5);
     const tick = (k) => { const m = MAPS[mapI]; const has = chosen.has(k); MODE.classic = setup.mode === 'classic';
       const v = !has ? '' : k === 'map' ? m.name : k === 'mode' ? MODES[setup.mode][0] : k === 'me' ? `${coMark(setup.me, 26)}${CO_BH[setup.me].name}` : k === 'players' ? `<b class="num">${setup.players}</b> companies` : k === 'level' ? LVD[setup.level][0]
@@ -329,8 +333,8 @@ export function mountStart(host, o = {}) {
       if (k === 'players') return ['How many companies at the table?', `<div class="su10-big" role="radiogroup" aria-label="Players">${[2, 3, 4, 5, 6].map(n => `<button role="radio" aria-checked="${chosen.has('players') && setup.players === n}" data-pl="${n}"><b class="num">${n}</b><span class="su10-dots">${Array.from({ length: n }, (_, j) => `<i style="background:${j ? CO_BH[setup.rivals[j - 1]]?.col : CO_BH[setup.me].col}"></i>`).join('')}</span><strong>${PLN[n][0]}</strong><small>${PLN[n][1]}</small></button>`).join('')}</div>`];
       if (k === 'level') return ['How hard should the rivals play?', `<div class="su10-big su10-lv su11-lv" role="radiogroup" aria-label="Difficulty">${LEVELS.map(([v], j) => `<button role="radio" aria-checked="${chosen.has('level') && setup.level === v}" data-lv="${v}" style="--n:${j + 1}"><svg class="su14-lv" viewBox="0 0 120 120" aria-hidden="true">${[`<circle cx="60" cy="60" r="44"/><circle class="k" cx="60" cy="60" r="14"/>`, `<rect x="18" y="18" width="84" height="84"/><rect class="k" x="18" y="18" width="42" height="42"/>`, `<path d="M60 10L112 106H8z"/><path class="k" d="M60 58L78 92H42z"/>`][j]}</svg><strong>${LVD[v][0]}</strong><small>${LVD[v][1]}</small><em>${LVD[v][2]}</em></button>`).join('')}</div>${hotSeat()}${promoSwitch()}`];
       /* 10 Dec (user: "still looks shit … be more bold"): the map is the hero. Tap a region on it: in play it shows full pigment, out of play it sinks grey (DEC-034). One big count, one state tile, one shuffle block. */
-      const n = need(), stt = regs.size < n ? 'short' : linked(regs) ? 'ok' : 'split';
-      const sTxt = { ok: ['Linked', 'Ready to play'], short: [`Pick ${n - regs.size} more`, 'Tap regions on the map'], split: ['Not linked', 'Regions must touch'] }[stt];
+      const n = need(), stt = regs.size < n ? 'short' : !linked(regs) ? 'split' : roomy(regs) ? 'ok' : 'small';
+      const sTxt = { ok: ['Linked', 'Ready to play'], short: [`Pick ${n - regs.size} more`, 'Tap regions on the map'], split: ['Not linked', 'Regions must touch'], small: ['Too few cities', 'Pick a larger region'] }[stt];
       const sIco = stt === 'ok' ? '<rect x="3" y="7" width="14" height="14"/><rect x="11" y="3" width="14" height="14"/>' : stt === 'split' ? '<rect x="1" y="9" width="11" height="11"/><rect x="16" y="2" width="11" height="11"/>' : '<rect x="7" y="7" width="14" height="14" stroke-dasharray="4 3"/>';
       return ['Which regions are in play?', `<div class="rg17" data-st="${stt}"><div class="rg17-map">${silhouette(m, 500, 500, { size: 10, pad: 18, stroke: 2.4, border: 2.4, play: regs, tap: true, sink: true, pale: 0, off: '#BCB6A9', cities: false })}</div>
         <div class="rg17-side"><p class="rg17-n" aria-live="polite"><b class="num">${regs.size}</b><span class="num">/${n}</span><small class="lbl">regions · ${setup.players} companies</small></p>

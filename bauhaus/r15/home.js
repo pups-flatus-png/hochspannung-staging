@@ -5,6 +5,7 @@
    Menu: Continue only for a saved game (round, company, cities, cash, rank), New game, How to play, Statistics,
    Settings, as panels over the menu; on the right the real German grid with many pulses — tap a city for a big one.
    Everything drawn in code. Reduced motion shows finished states and never loops. */
+import { saveDiag } from './diag15.js';
 import { D } from '../../studio/director.js';
 import { GERMANY as DE } from './mapdata.js';
 import { CO_BH, coMark, MAP } from './tokens.js';
@@ -224,6 +225,7 @@ export function panel(root, kind, o = {}) {
   const head = (t) => `<header class="h9-ph"><h2>${t}</h2><button class="h9-x" aria-label="Close">×</button></header>`;
   if (kind === 'how') { sh.setAttribute('aria-label', 'How to play');
     sh.innerHTML = `${head('How to play')}<p class="h8-lead">Build a power network across the map. Every round has five steps.</p>
+      <div class="h9-tut"><b>Learn to play</b><span>A real game against two rivals, with a lesson at every new step.</span><button class="btn go h18-tut">Play the tutorial</button></div>
       <ol class="h9-how">${HOW.map(([t, d], i) => `<li><span class="h8-hn num">${i + 1}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
       <button class="h19-ex" aria-label="A city in two parts. Tap to put it together and take it apart again">${EXPLODED}<span class="h19-t"><b>The building</b><span>Your colour: the city is on your grid and pays you.</span></span><span class="h19-t"><b>The plinth</b><span>The place itself. It has room for up to three companies.</span></span></button>
       <div class="h9-tut"><b>Guided game</b><span>Your first game shows one sentence and an arrow at each step. Want it again?</span><button class="btn h18-gd">Guide my next game</button></div>`; }
@@ -240,7 +242,8 @@ export function panel(root, kind, o = {}) {
       ${seg('auto', [['false', 'On tap'], ['true', 'Automatic']], 'Next phase', 'On tap waits for Continue when a phase is done.')}
       ${seg('level', [['normal', 'Normal'], ['hard', 'Hard'], ['expert', 'Expert']], 'Default difficulty', 'Used when you start a new game.')}
       ${seg('chroma', [['A', 'Bauhaus'], ['B', 'Mineral'], ['C', 'Porcelain']], 'Board edition', 'The pigments of the regions: Architectural Bauhaus, Mineral Modernism or Pigmented Porcelain. Applies to the next screen you open.')}
-      ${seg('motion', [['full', 'Full'], ['reduced', 'Reduced']], 'Motion', 'Reduced shows every finished picture at once.')}</div>`;
+      ${seg('motion', [['full', 'Full'], ['reduced', 'Reduced']], 'Motion', 'Reduced shows every finished picture at once.')}<button class="btn ghost h20-diag">Export diagnostics</button></div>`;
+    sh.querySelector('.h20-diag').onclick = () => saveDiag();
     sh.querySelectorAll('.su-seg').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => { const k = g.dataset.k, v = b.dataset.v;
       p[k] = k === 'auto' ? v === 'true' : v; if (k === 'motion') D.reduced = v === 'reduced'; if (k === 'map') MAP.style = v; if (k === 'lang') setLang(v); o.onChange?.(k, p[k]);
       g.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x === b)); })); }
@@ -248,7 +251,7 @@ export function panel(root, kind, o = {}) {
   const E = 'cubic-bezier(.7,0,.2,1)';
   const close = () => (D.reduced ? Promise.resolve() : Promise.all([sh.animate([{ transform: 'none' }, { transform: 'translateX(-100%)' }], { duration: 380, easing: E, fill: 'both' }).finished, scrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'both' }).finished])).then(() => wrap.remove());
   { const x = sh.querySelector('.h19-ex'); if (x) { x.onclick = () => x.classList.toggle('open'); if (D.reduced) x.querySelectorAll('.h19-b, .h19-g').forEach(e => e.style.transition = 'none'); setTimeout(() => x.classList.add('open'), D.reduced ? 0 : 900); } }
-  sh.querySelector('.h18-gd')?.addEventListener('click', (e) => { try { localStorage.setItem('gm2-18-guide', 'on'); } catch {} e.currentTarget.textContent = 'Your next game is guided'; e.currentTarget.disabled = true; }); sh.querySelector('.h9-x').onclick = close; scrim.onclick = close; wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  sh.querySelector('.h18-tut')?.addEventListener('click', () => { close(); o.onTutorial?.(); }); sh.querySelector('.h18-gd')?.addEventListener('click', (e) => { try { localStorage.setItem('gm2-18-guide', 'on'); } catch {} e.currentTarget.textContent = 'Your next game is guided'; e.currentTarget.disabled = true; }); sh.querySelector('.h9-x').onclick = close; scrim.onclick = close; wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   if (!D.reduced) { sh.animate([{ transform: 'translateX(-100%)' }, { transform: 'none' }], { duration: 460, easing: E, fill: 'both' }); scrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 460, fill: 'both' }); }
   setTimeout(() => sh.querySelector('.h9-x').focus({ preventScroll: true }), 30);
   return { el: wrap, close };

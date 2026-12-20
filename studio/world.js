@@ -243,6 +243,7 @@ export function createWorld(R, look, S, opt = {}) {
 
 /* ---------- camera: player-owned orbit with soft limits ---------- */
 export function attachCamera(R, el, o = {}) {
+  const on = (t, f, x) => el.addEventListener(t, f, { ...x, signal: R.signal }); /* die with the renderer: a kept canvas must not keep old boards */
   const cam = R.cam, tgt = { ...cam }; const lim = { dist: [4.5, 24], pitch: [.45, 1.32], x: [-7, 8], z: [-8.5, 8.5], ...(o.lim || {}) };
   /* free camera on every map: any heading, tilt from near-level to straight down, never from below */
   lim.pitch = [Math.min(lim.pitch[0], .22), Math.max(lim.pitch[1], 1.48)]; lim.dist = lim.dist.slice();
@@ -262,8 +263,8 @@ export function attachCamera(R, el, o = {}) {
     enabled: true, gesture: null };
   const panBy = (dx, dy) => { const r = el.getBoundingClientRect(); const s = cam.dist * .0016 * (900 / Math.max(500, r.height)); const c = Math.cos(cam.yaw), sn = Math.sin(cam.yaw);
     tgt.tx = soft(tgt.tx - (dx * c + dy * sn) * s, lim.x); tgt.tz = soft(tgt.tz - (dy * c - dx * sn) * s, lim.z); };
-  el.addEventListener('pointerdown', e => { if (!C.enabled) return; if (o.claim && o.claim(e)) return; el.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button }); last = null; touched = true; kick(); });
-  el.addEventListener('pointermove', e => { const p = ptrs.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  on('pointerdown', e => { if (!C.enabled) return; if (o.claim && o.claim(e)) return; el.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button }); last = null; touched = true; kick(); });
+  on('pointermove', e => { const p = ptrs.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
     if (ptrs.size === 1) { if (p.b === 2 || e.shiftKey || e.altKey || e.ctrlKey) { /* right, two-finger-click, Ctrl-, Option- or Shift-drag orbits */ tgt.yaw -= dx * .006; tgt.pitch = soft(tgt.pitch + dy * .004, lim.pitch); } else panBy(dx, dy); }
     else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y), ang = Math.atan2(b.y - a.y, b.x - a.x), my = (a.y + b.y) / 2;
       if (last) { tgt.dist = soft(tgt.dist * last.d / d, lim.dist); let da = ang - last.ang; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; tgt.yaw -= da; tgt.pitch = soft(tgt.pitch + (my - last.my) * .003, lim.pitch); panBy(dx / 2, dy / 2); }
@@ -288,19 +289,19 @@ export function attachCamera(R, el, o = {}) {
     const paint = () => { const on = ovBtn.getAttribute('aria-pressed') === 'true'; ovBtn.style.background = on ? '#2B261F' : 'rgba(250,246,238,.94)'; ovBtn.style.color = on ? '#FAF6EE' : '#2B261F'; };
     new MutationObserver(paint).observe(ovBtn, { attributes: true, attributeFilter: ['aria-pressed'] });
     ovBtn.addEventListener('click', () => C.overview()); host.appendChild(ovBtn); C.overviewBtn = ovBtn; }
-  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-  el.addEventListener('contextmenu', e => e.preventDefault());
+  on('pointerup', up); on('pointercancel', up);
+  on('contextmenu', e => e.preventDefault());
   /* trackpad: two-finger scroll pans, pinch zooms (ctrlKey), Option- or Shift-scroll turns and tilts. A notched mouse wheel zooms.
      shortcut: wheelDeltaY in steps of 120 marks a mouse wheel; a smooth-scrolling mouse is read as a trackpad, upgrade if that confuses */
-  el.addEventListener('wheel', e => { e.preventDefault(); touched = true; const notched = !e.deltaX && e.wheelDeltaY && e.wheelDeltaY % 120 === 0;
+  on('wheel', e => { e.preventDefault(); touched = true; const notched = !e.deltaX && e.wheelDeltaY && e.wheelDeltaY % 120 === 0;
     if (e.ctrlKey) tgt.dist = clamp(tgt.dist * Math.exp(e.deltaY * .01), lim.dist);
     else if (e.altKey || e.shiftKey) { tgt.yaw -= e.deltaX * .005; tgt.pitch = clamp(tgt.pitch - e.deltaY * .004, lim.pitch); }
     else if (notched) tgt.dist = clamp(tgt.dist * Math.exp(e.deltaY * .0016), lim.dist);
     else panBy(-e.deltaX, -e.deltaY); kick(); }, { passive: false });
   /* Safari on a Mac trackpad reports pinch and twist as gesture events: twist turns, pinch zooms (iPad touches go through pointers) */
-  let g0 = null; el.addEventListener('gesturestart', e => { if (ptrs.size) return; e.preventDefault(); g0 = { yaw: tgt.yaw, dist: tgt.dist }; });
-  el.addEventListener('gesturechange', e => { if (!g0 || ptrs.size) return; e.preventDefault(); touched = true; tgt.yaw = g0.yaw - e.rotation * Math.PI / 180; tgt.dist = clamp(g0.dist / e.scale, lim.dist); kick(); });
-  el.addEventListener('gestureend', () => { g0 = null; C.settle(); });
+  let g0 = null; on('gesturestart', e => { if (ptrs.size) return; e.preventDefault(); g0 = { yaw: tgt.yaw, dist: tgt.dist }; });
+  on('gesturechange', e => { if (!g0 || ptrs.size) return; e.preventDefault(); touched = true; tgt.yaw = g0.yaw - e.rotation * Math.PI / 180; tgt.dist = clamp(g0.dist / e.scale, lim.dist); kick(); });
+  on('gestureend', () => { g0 = null; C.settle(); });
   return C;
 }
 export { cue };

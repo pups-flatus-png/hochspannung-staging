@@ -168,7 +168,7 @@ export function createAI(E) {
     let next = au.bid + 1; if (sm && cap - au.bid >= 4 && rnd(S, p, 'jump' + au.bid) < sm.jump) next = Math.min(cap, au.bid + 2 + Math.floor(rnd(S, p, 'ji' + au.bid) * 3));
     return next <= cap ? { type: 'RAISE', pid: p.id, bid: next } : { type: 'DROP', pid: p.id };
   }
-  function discard(S, p) { const keep = p.plants.map(n => E.PLANTS[n]).filter(q => !q.mine).sort((a, b) => a.cities - b.cities || a.n - b.n); return { type: 'DISCARD', pid: p.id, plant: keep[0].n }; }
+  function discard(S, p) { const keep = p.plants.map(n => E.PLANTS[n]).filter(q => !q.mine && q.n !== S.auc.newPlant).sort((a, b) => a.cities - b.cities || a.n - b.n); return { type: 'DISCARD', pid: p.id, plant: keep[0].n }; }
   /* buy enough fuel to fire everything once (cheapest mix for hybrids); hard AI stocks up when cheap */
   function buy(S, p) {
     const lv = L(p, S); const cart = { coal: 0, oil: 0, garbage: 0, uranium: 0 }; const pool = { ...p.pool };
@@ -262,7 +262,7 @@ export function createAI(E) {
       case ST.BID: return auctionBid(S, p);
       case ST.DISCARD: return discard(S, p);
       case ST.BUY: { const a = buy(S, p); return S.resNorth ? { ...a, side: Q.sideFor(S, a.cart, p) } : a; } // Korea: the AI names its market (DEC-056)
-      case ST.BUILD: return build(S, p);
+      case ST.BUILD: { const a = build(S, p); if (!a.cities.length && S.idle >= 2) { const o = Q.buildOptions(S, p)[0]; if (o && o.cost <= p.money && p.cities.length + 1 < Q.rules(S).end) a.cities.push(o.city); } return a; }
       case ST.BUREAU: return power(S, p);
     }
     return null;
@@ -292,11 +292,14 @@ export function createSearch(E, cfg = SEARCH) {
     const T = JSON.parse(JSON.stringify(S)); delete T.startEvents;
     T.seed = T.rng = h32(S.round, pid, S.fsm, S.market.join(), k);
     const r = rng(T.seed), seen = new Set([...S.market, ...S.players.flatMap(p => p.plants)]), top = Q.maxCities(S);
-    const pool = Object.keys(E.PLANTS).map(Number).filter(n => Number.isInteger(n) && n < 99 && !seen.has(n) && !PROMO_BY_ID[n] && n > top);
+    const pool = Q.deckCards(S).filter(n => !seen.has(n) && n > top);
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     const special = S.deck.filter(c => !Number.isInteger(c) || c === 99 || PROMO_BY_ID[c]), last = S.deck[S.deck.length - 1] === 99;
     const d = pool.slice(0, S.deck.length - special.length);
-    for (const c of special) if (!(c === 99 && last)) d.splice(Math.floor(r() * (d.length + 1)), 0, c);
+    /* China's deck is stacked by the rules: up to 30 in rising order, then 31–35 with Step 3, then the rest */
+    const cn = E.X.deck === 'china';
+    if (cn) d.sort((a, b) => Math.min(Math.max(a, 30), 36) - Math.min(Math.max(b, 30), 36) || (a <= 30 ? a - b : 0));
+    for (const c of special) if (!(c === 99 && last)) { const lo = cn && c === 99 ? d.filter(n => n <= 30).length : 0, hi = cn && c === 99 ? d.filter(n => n <= 35).length : d.length; d.splice(lo + Math.floor(r() * (hi - lo + 1)), 0, c); }
     if (last) d.push(99);
     T.deck = d; for (const p of T.players) p.ai = model;
     return T;

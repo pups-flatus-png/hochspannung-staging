@@ -1,4 +1,5 @@
 /* GM2 Bauhaus round 7 — concept page: a whole playable game, the big moments on their own, plant cards and marks. */
+import './diag15.js'; /* first: it listens for errors from here on */
 import './geo11.js';
 import { poster } from './screen.js';
 import { mountGame } from './game.js';

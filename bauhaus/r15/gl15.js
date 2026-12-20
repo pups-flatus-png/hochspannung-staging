@@ -300,6 +300,13 @@ function prog(gl, { p, sh }) {
 }
 
 let learned = 2;
+/* Persistent table: one canvas and context serve every phase screen. Shaders compile once; every other GL object a screen made is
+   deleted when it goes. `?persist=0` brings back a context per screen (the comparison in tools/gm-renderbench.mjs). Not yet measured on the iPad. */
+let parked = null;
+export function tableCanvas() { const c = parked; parked = null; if (!c || c.gm2gl.isContextLost()) return null; c.getAnimations().forEach(a => a.cancel()); c.removeAttribute('style'); return c; }
+const OWNED = ['Texture', 'Buffer', 'Framebuffer', 'Renderbuffer', 'VertexArray', 'Sampler'];
+function track(gl) { if (gl.gm2own) return; gl.gm2own = []; for (const k of OWNED) { const make = gl['create' + k].bind(gl); gl['create' + k] = () => { const o = make(); gl.gm2own.push([k, o]); return o; }; } }
+function release(gl) { for (const [k, o] of gl.gm2own.splice(0)) gl['delete' + k](o); gl.bindVertexArray(null); gl.useProgram(null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindRenderbuffer(gl.RENDERBUFFER, null); }
 export function createRenderer(canvas, opt = {}) {
   if (!opt.none) try { return renderer(canvas, opt, canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opt.preserve })); } catch (e) { console.warn('no 3D board:', e.message); }
   return renderer(canvas, opt, NOGL); }
@@ -311,10 +318,12 @@ function renderer(canvas, opt, gl) {
   if (!gl) throw new Error('WebGL2 not available');
   /* round 18 (q33): iPad Safari drops a WebGL context under memory pressure and the board went blank but for its HTML;
      the game remounts the screen on this event (game.js) */
-  let gone = false; canvas.addEventListener('webglcontextlost', (e) => { if (gone) return; e.preventDefault(); dispatchEvent(new CustomEvent('gm2-gl-lost')); });
+  let gone = false; const off = new AbortController(); canvas.addEventListener('webglcontextlost', (e) => { if (gone) return; e.preventDefault(); dispatchEvent(new CustomEvent('gm2-gl-lost')); }, { signal: off.signal });
   const HDR = !!gl.getExtension('EXT_color_buffer_float'); gl.getExtension('OES_texture_float_linear');
   const CF = HDR ? gl.RGBA16F : gl.RGBA8;
-  const [P, PS, comp, down, blur] = progs(gl, [[VS, FS], [VS_SH, FS_SH], [VS_FS, FS_COMP], [VS_FS, FS_DOWN], [VS_FS, FS_BLUR]]);
+  const keep = opt.persist && gl !== NOGL; if (keep) track(gl);
+  const [P, PS, comp, down, blur] = (keep && canvas.gm2progs) || progs(gl, [[VS, FS], [VS_SH, FS_SH], [VS_FS, FS_COMP], [VS_FS, FS_DOWN], [VS_FS, FS_BLUR]]);
+  if (keep) { canvas.gm2progs = [P, PS, comp, down, blur]; canvas.gm2gl = gl; }
   const SHN = Math.min(opt.shadowSize || 4096, gl.getParameter(gl.MAX_TEXTURE_SIZE));
   const shTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, shTex);
   gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHN, SHN);
@@ -389,11 +398,13 @@ function renderer(canvas, opt, gl) {
       const w = Math.max(1, Math.round(canvas.clientWidth * sc * dpr)), h = Math.max(1, Math.round(canvas.clientHeight * sc * dpr));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } R.invalidate(); },
   };
-  R.vp = M4.id();
+  R.vp = M4.id(); R.signal = off.signal;
   let cw = 0, ch = 0; /* the canvas' size as of the last resize: read per projected point it forced a layout hundreds of times a frame */
   if ('ResizeObserver' in window) { const ro = new ResizeObserver(() => R.resize()); ro.observe(canvas); R._ro = ro; }
   /* round 15: a phase screen is thrown away after use; losing the context frees every buffer, texture and framebuffer at once */
-  R.destroy = () => { gone = true; cancelAnimationFrame(raf); raf = 0; R.animating = 0; R.invalidate = R.resize = () => {}; R._ro?.disconnect(); gl.getExtension('WEBGL_lose_context')?.loseContext(); canvas.width = canvas.height = 1; }; /* 1 px: Safari keeps the drawing buffer until then */
+  R.destroy = () => { gone = true; cancelAnimationFrame(raf); raf = 0; R.animating = 0; R.invalidate = R.resize = () => {}; R._ro?.disconnect(); off.abort(); /* a kept canvas must not hold on to a finished board */
+    if (keep && !gl.isContextLost()) { release(gl); if (parked && parked !== canvas) parked.gm2gl.getExtension('WEBGL_lose_context')?.loseContext(); /* only one is ever kept */ parked = canvas; } else gl.getExtension('WEBGL_lose_context')?.loseContext();
+    canvas.width = canvas.height = 1; }; /* 1 px: Safari keeps the drawing buffer until then */
   /* the last picture as a plain 2D canvas in the board's place, and the context with its ~150 MB given back */
   R.still = () => { if (gone || gl.none) return; R.onFrame = null; render(performance.now()); const c = canvas.cloneNode(); c.width = canvas.width; c.height = canvas.height; c.getContext('2d').drawImage(canvas, 0, 0); canvas.replaceWith(c); R.destroy(); };
 

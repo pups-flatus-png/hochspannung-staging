@@ -7,7 +7,7 @@ import { createController } from '../../studio/play.js';
 import { mountScreen, phaseOf } from './screen.js';
 import { warmBoard } from './board15.js';
 import { place } from './stores15.js';
-import { SAVE_V, BACKUP, migrate } from './saves15.js';
+import { SAVE_V, BACKUP, migrate, sane } from './saves15.js';
 import { createAI } from './ai15.js';
 import { mountStart, LEVELS } from './start.js';
 import { mountMoment } from './moments.js';
@@ -18,6 +18,7 @@ import { D } from '../../studio/director.js';
 import { MAP_ID } from './mapdata.js';
 import { PROMOS } from '../../engine/engine.js';
 import { scenOf } from './scen18.js';
+import { tutorialReset } from './tutorial.js';
 import { setLang } from './i18n.js';
 /* round 15 (user): on the deluxe maps garbage is natural gas, so every label says so */
 if (MAPS.find(m => m.id === MAP_ID)?.rules?.some(r => /natural gas/i.test(r.t))) { RES_BH.garbage.name = 'Natural gas'; PLANT_BH.garbage.label = 'Gas'; }
@@ -37,14 +38,15 @@ export function mountGame(host, o = {}) {
   if (prefs.motion === 'reduced') D.reduced = true;
   setLang(prefs.lang);
   if (['cream', 'tone', 'color'].includes(prefs.map)) MAP.style = prefs.map; /* round 13 (q06): map style lives in Settings */
-  const save = () => { if (C && cfg && phaseOf(C.ES) !== 'over') LS.set('gm2-14-save', { v: SAVE_V, cfg, ES: C.ES, split: C.split, log: tally(), init: C.init, acts: C.acts /* GM-58: a game is its first state plus its moves */ }); };
+  const save = () => { if (/[?&]nosave\b/.test(location.search)) return; /* a look from the review studio must not overwrite your game */ if (C && cfg && phaseOf(C.ES) !== 'over') LS.set('gm2-14-save', { v: SAVE_V, cfg, ES: C.ES, split: C.split, log: tally(), init: C.init, acts: C.acts /* GM-58: a game is its first state plus its moves */ }); };
   /* the game's record for the ending (DEC-136): only what it counts, so it survives a reload without growing the save much */
   const tally = () => C.log.map(L => ({ round: L.round, ev: (L.ev || []).filter(e => /^(IncomePaid|ResourcesBought|CityConnected|PlantWon)$/.test(e.type)).map(({ type, pid, income, powered, got, price, plant, discount, cost, slot, conn }) => ({ type, pid, income, powered, got, price, plant, discount, cost, slot, conn })) })).filter(L => L.ev.length);
   const load = () => { let s = LS.get('gm2-14-save'); if (!s?.ES || !s.cfg) return false;
+    if (s.v === SAVE_V && !sane(s)) { LS.set(BACKUP, s); LS.del('gm2-14-save'); return false; } /* damaged file: kept as a backup, never opened */
     if (s.v !== SAVE_V) { LS.set(BACKUP, s); s = migrate(s); if (!s) return false; LS.set('gm2-14-save', s); } /* GM-59 */
     try { cfg = s.cfg; C = createController({ players: s.ES.players.length, humans: s.ES.players.filter(p => !p.ai).map(p => p.id), seed: s.ES.seed, level: cfg.level }); C.ES = s.ES; C.log = s.log || []; C.init = s.init || null; C.acts = s.init && s.acts || null; /* older saves cannot be replayed */ storeView(C, s.split || {}); C.lastSeen = { ...C.ES.resMarket }; T.mode = cfg.mode; MODE.classic = cfg.mode !== 'founders'; return phaseOf(C.ES) !== 'over'; }
     catch { C = null; LS.set(BACKUP, s); LS.del('gm2-14-save'); return false; } };
-  const resumeInfo = () => { let ES = C && phaseOf(C.ES) !== 'over' ? C.ES : LS.get('gm2-14-save')?.ES; if (!ES) return null;
+  const resumeInfo = () => { let ES = C && phaseOf(C.ES) !== 'over' ? C.ES : null; if (!ES) { const s = LS.get('gm2-14-save'); if (s?.v === SAVE_V && !sane(s)) return null; ES = s?.ES; } if (!ES?.players) return null;
     const me = ES.players[0], rk = C ? C.E.queries.rankPlayers(ES) : ES.players.map(p => p.id).sort((a, b) => ES.players[b].cities.length - ES.players[a].cities.length || ES.players[b].money - ES.players[a].money);
     return { co: me.co, map: MAPS.find(m => m.id === ((C ? cfg : LS.get('gm2-14-save')?.cfg)?.map || 'de'))?.name, round: ES.round, cities: me.cities.length, cash: me.money, rank: rk.indexOf(me.id) + 1, of: ES.players.length }; };
   const record = () => { const ES = C.ES, me = ES.players[0], rk = ES.ranking || C.E.queries.rankPlayers(ES), rank = rk.indexOf(me.id) + 1;
@@ -54,7 +56,7 @@ export function mountGame(host, o = {}) {
       try { if (localStorage.getItem('gm2-18-guide') === 'on') localStorage.removeItem('gm2-18-guide'); } catch {}
       LS.set('gm2-14-stats', s); LS.del('gm2-14-save'); return; }
     s.played++; if (rank === 1) s.wins++; s.bestCities = Math.max(s.bestCities, me.cities.length); s.bestCash = Math.max(s.bestCash, me.money); s.bestRank = s.bestRank ? Math.min(s.bestRank, rank) : rank;
-    s.last = { win: rank === 1, rank, co: me.co, cities: me.cities.length, round: ES.round }; if (cfg?.daily) { s.daily = s.daily || {}; const was = s.daily[cfg.daily]; if (!was || rank < was.rank || (rank === was.rank && ES.round < was.round)) s.daily[cfg.daily] = { win: rank === 1, rank, round: ES.round, cities: me.cities.length }; } /* q38: your best result of each day */ if (cfg?.scenario) { const x = scenOf(cfg.scenario), r = x?.check(ES, C); if (r) { s.scen = s.scen || {}; if (!s.scen[x.id]?.ok) s.scen[x.id] = { ok: r.ok, why: r.why || '', round: ES.round }; T.scenRes = { name: x.name, ...r }; } } s.hist = [...(s.hist || []), { ...s.last, ...gameRecord(C, cfg) }].slice(-150); try { if (localStorage.getItem('gm2-18-guide') === 'on') localStorage.removeItem('gm2-18-guide'); } catch {} /* DEC-084: a guided game asked for in How to play guides once */ LS.set('gm2-14-stats', s); LS.del('gm2-14-save'); };
+    if (cfg?.tutorial) s.tutDone = true; s.last = { win: rank === 1, rank, co: me.co, cities: me.cities.length, round: ES.round }; if (cfg?.daily) { s.daily = s.daily || {}; const was = s.daily[cfg.daily]; if (!was || rank < was.rank || (rank === was.rank && ES.round < was.round)) s.daily[cfg.daily] = { win: rank === 1, rank, round: ES.round, cities: me.cities.length }; } /* q38: your best result of each day */ if (cfg?.scenario) { const x = scenOf(cfg.scenario), r = x?.check(ES, C); if (r) { s.scen = s.scen || {}; if (!s.scen[x.id]?.ok) s.scen[x.id] = { ok: r.ok, why: r.why || '', round: ES.round }; T.scenRes = { name: x.name, ...r }; } } s.hist = [...(s.hist || []), { ...s.last, ...gameRecord(C, cfg) }].slice(-150); try { if (localStorage.getItem('gm2-18-guide') === 'on') localStorage.removeItem('gm2-18-guide'); } catch {} /* DEC-084: a guided game asked for in How to play guides once */ LS.set('gm2-14-stats', s); LS.del('gm2-14-save'); };
   const T = { host, prefs, get cur() { return cur; }, get C() { return C; }, get root() { return cur?.root; }, get R() { return cur?.R || { resize() {} }; }, kind: null };
   /* GM-71 (DEC-159): the round poster drops in from the top and, after Start, leaves through the bottom; phase posters move left to right */
   /* round 14: the next phase screen is built ahead (behind the poster or the finished phase), so a tap on Start or
@@ -74,7 +76,7 @@ export function mountGame(host, o = {}) {
     cur.begin?.(); return cur; };
   /* a fuel move between plants is kept at once; the rest of the save stays as the phase left it */
   const onSplit = () => { const s = LS.get('gm2-14-save'); if (s) LS.set('gm2-14-save', { ...s, split: C.split }); };
-  const screenOpts = (r0, hold, gate) => ({ C, onSplit, prefs, mode: cfg.mode, preserve: o.preserve, gate: gate === false ? false : o.gate, hold,
+  const screenOpts = (r0, hold, gate) => ({ C, onSplit, prefs, mode: cfg.mode, tutorial: cfg.tutorial, preserve: o.preserve, gate: gate === false ? false : o.gate, hold,
       onLeave: () => start(), onQuit: () => quit(), onUndo: () => phase(true), onFail: fail, onReady: () => prebuild(), onDone: (nx) => { if (nx === 'over') win(); else if (C.ES.round !== r0) round(); else phase(); } });
   /* build the coming phase's screen hidden behind what is on screen; the round poster already names the phase, so the screen after it has no gate */
   function prebuild(afterPoster) { if (o.preserve || !C || T.pre || phaseOf(C.ES) === 'over') return; if (!afterPoster && C.ES.round !== T.r0) return;
@@ -87,7 +89,7 @@ export function mountGame(host, o = {}) {
   /* Continue goes through the round poster, as a new round does: it answers the tap at once and the table is built behind it */
   function resume() { if (phaseOf(C.ES) === 'over') win(); else round(phaseOf(C.ES)); }
   function newGame(s) { if (s.map && s.map !== MAP_ID) { LS.set('gm2-15-next', s); location.reload(); return; } /* round 15: another map needs its data loaded first */
-    cfg = s; MODE.classic = s.mode !== 'founders'; const cos = [s.me, ...s.rivals].slice(0, s.players); const seed = s.seed ?? o.seed ?? (Date.now() >>> 0);
+    cfg = s; if (s.tutorial) tutorialReset(); MODE.classic = s.mode !== 'founders'; const cos = [s.me, ...s.rivals].slice(0, s.players); const seed = s.seed ?? o.seed ?? (Date.now() >>> 0);
     const H = Math.max(1, Math.min(cos.length, s.humans || 1)); /* DEC-086 hot-seat: the first H seats are people */
     C = storeView(createController({ players: cos.length, humans: Array.from({ length: H }, (_, i) => i), seed, level: s.level })); T.recorded = false;
     C.ES = C.E.newGame({ seed, promos: Array.isArray(s.promos) ? s.promos : s.promos ? Object.keys(PROMOS) : undefined /* DEC-074: a chosen subset; true from older saves means all */, regions: s.regions?.length ? s.regions.slice() : undefined, players: cos.map((co, i) => ({ name: CO_BH[co].name, co, ai: i >= H ? s.level : null })) });

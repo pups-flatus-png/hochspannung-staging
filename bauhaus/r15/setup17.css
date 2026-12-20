@@ -20,7 +20,7 @@
 .rg17-st b { font-family: var(--f-d); font-size: 24px; font-weight: 700; }
 .rg17-st small { font-size: 13px; font-weight: 600; opacity: .85; }
 .rg17[data-st="ok"] .rg17-st { background: var(--blue); color: var(--white); }
-.rg17[data-st="split"] .rg17-st { background: var(--red); color: var(--white); }
+.rg17[data-st="split"] .rg17-st, .rg17[data-st="small"] .rg17-st { background: var(--red); color: var(--white); }
 .rg17[data-st="short"] .rg17-st { background: var(--white); color: var(--ink); }
 .rg17[data-st="short"] .rg17-st svg { fill: none; }
 
