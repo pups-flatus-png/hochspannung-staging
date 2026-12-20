@@ -291,7 +291,11 @@ const STABILITY = [
   ['Fixed', 'The plant just bought could be discarded; a plant below the discount stayed in the market.'],
   ['Fixed', 'Search AI imagined plant cards that the map does not contain.'],
   ['Changed', 'One 3D context for all screens: phase rebuild 114 → 66 ms on the Mac.'],
-  ['Open', 'Rule claims that need your rulebooks: starting garbage price (DE, BR), opening market shuffle, China, Russia, Baden-Württemberg details.'],
+  ['Fixed', 'The shared 3D context, added last time, could leave the next board blank (grey or black): a screen was torn down twice and deleted the next screen’s 3D objects.'],
+  ['Fixed', 'Australia: uranium mines were offered for discard and their cards claimed to power cities.'],
+  ['Fixed', 'Rules now follow the 2F booklets: random opening market, German phase-out, starting fuel (DE, BR, India), Russia and Brazil decks, Québec green plants, Baden-Württemberg old plants, promo card draws.'],
+  ['Changed', 'Expert computer player retuned by self-play.'],
+  ['Open', 'No booklet for the India garbage board, the Deluxe start tables and the Italian and German phase-out wording; France follows the Recharged setup, not the 2005 booklet.'],
   ['Open', 'Nothing here is verified on a physical iPad.'],
 ];
 function auditSection() {
@@ -299,6 +303,7 @@ function auditSection() {
     const f = frame(); f.firstElementChild.append(h(`<img class="shot" src="shots/${a.shot}.jpg" alt="Current game screen, ${a.title}">`), ...a.pins.map(([x, y], i) => h(`<span class="pin" style="left:${x}px;top:${y}px">${i + 1}</span>`)));
     card.append(f, h(`<ol class="pins-l">${a.pins.map(([, , pri, t]) => `<li><span class="tag ${pri.toLowerCase()}">${pri}</span>${t}</li>`).join('')}</ol>`)); return card; });
   out.push(h(`<section class="card"><header><h3>Stability and rules, from the three external audits</h3></header><table>${STABILITY.map(([s, t]) => `<tr><th style="width:90px">${s}</th><td>${t}</td></tr>`).join('')}</table></section>`));
+  out.splice(0, 0, h(`<section class="card"><header><h3>Fixed since the last review: the board after buying fuel</h3></header><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${[['before', 'Before: no land, no cities'], ['after', 'After']].map(([k, t]) => `<figure style="margin:0"><img src="shots/fixboard${k}.jpg" alt="${t}" style="width:100%;display:block"><figcaption>${t}</figcaption></figure>`).join('')}</div></section>`));
   return out;
 }
 

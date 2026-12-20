@@ -30,8 +30,9 @@ export const LEVELS = {
   normal: { valMul: .78,  reserve: 10, noise: .05, stock: false, buildGreed: .7,  endAware: true,  passChance: 0 },
   /* round 18 (q27, DEC-080): Expert is stronger: tighter cash reserve, plans for the end two rounds sooner and fears scarce fuel more
      (head-to-head vs the previous Expert, 1200 mirrored games on six maps: win share 1.13 vs 0.87) */
-  expert: { valMul: .70,  reserve: 3,  noise: 0,   stock: false, buildGreed: .8,  endAware: true,  passChance: 0, look: .5, premMul: .3, contW: .8, lookW: .25,
-            smart: { g: .2, b: .5, e: 1, f: .5, d: .3, lo: .3, hi: 1.4, jump: .15, open: .12 }, plan: { asset: .6, inc: .15, end: 3, slack: .3, mul: .85, scar: 9 } },
+  /* Dec 2026: valuation retuned by self-play on all 19 maps (AI-BENCH.md); `closer` takes the end count at once when it wins */
+  expert: { valMul: .44,  reserve: 3,  noise: 0,   stock: false, buildGreed: .8,  endAware: true,  passChance: 0, look: .5, premMul: .68, contW: .8, lookW: .4, closer: 1,
+            smart: { g: 0, b: .96, e: 1.72, f: .5, d: .3, lo: .3, hi: 1.4, jump: .15, open: .3 }, plan: { asset: 1, inc: .15, end: 1.08, slack: .39, mul: .85, scar: 9 } },
 };
 /* Dec 2026: Hard plays the Expert heuristics and searches only its building (Expert searches everything, see createSearch) */
 LEVELS.hard = { ...LEVELS.expert };
@@ -61,7 +62,7 @@ export function createAI(E) {
     const lv = L(p, S); if (lv.eco && q.need === 0) v += lv.eco; if (lv.late && S.step >= 2) v *= 1.05;
     return Math.max(0, Math.round(v * L(p, S).valMul * noise(S, p, 'v' + n)));
   }
-  const reserve = (S, p) => { const lv = L(p, S); const fuel = p.plants.reduce((a, n) => a + fuelPrice(S, E.PLANTS[n]), 0); return Math.round(lv.reserve + fuel * .6 + (S.step >= 2 ? 6 : 0)); };
+  const reserve = (S, p) => { const lv = L(p, S); const fuel = p.plants.reduce((a, n) => a + fuelPrice(S, E.PLANTS[n]), 0); return Math.max(0, Math.round(lv.reserve + fuel * .6 + (S.step >= 2 ? 6 : 0))); }; // never negative: a style can lower a small reserve below zero, and a bid above cash is illegal
 
   /* ---- round 16 (DEC-055): Hard and Expert plan. A plant is worth what it adds to income in the next rounds plus the
      capacity it brings to the final count; cash that can no longer buy cities flows into capacity; building stops at
@@ -218,6 +219,11 @@ export function createAI(E) {
     }
     return { type: 'BUILD', pid: p.id, cities: list };
   }
+  /* the cheapest way to the end count this phase, if the cash is there, and what it would power */
+  function closing(S, p) { const R = Q.rules(S), T = JSON.parse(JSON.stringify(S)), q = T.players[p.id], list = []; let money = p.money;
+    if (q.cities.length + (q.park || 0) < R.end - 5) return null;
+    while (q.cities.length + (q.park || 0) < R.end) { const o = Q.buildOptions(T, q)[0]; if (!o || o.cost > money) return null; money -= o.cost; list.push(o.city); q.cities.push(o.city); (T.owners[o.city] ??= []).push(p.id); if (o.jump) q.jumpUsed = true; }
+    return { list, money, pow: Math.min(fueled(S, p), q.cities.length) }; }
   /* round 16: build to capacity (one more on cheap step-1 ground), keep cash for the next plant when capacity is short,
      and end the game only if the final count is ours */
   function buildPlan(S, p, lv) {
@@ -227,7 +233,8 @@ export function createAI(E) {
     const final = rivals.some(x => x.cities.length >= R.end); // someone already ended it: only powered cities count now
     const potential = (x) => { const fc = fueled(S, x); if (!after.has(x.id)) return Math.min(fc, x.cities.length);
       return Math.min(fc, x.cities.length + Math.max(0, Math.floor(x.money / cityPrice(S, x)))); };
-    const rivalBest = Math.max(...rivals.map(potential));
+    const rivalBest = Math.max(...rivals.map(potential)), rivalCash = Math.max(...rivals.map(x => x.money));
+    if (lv.closer && !final) { const c = closing(S, p); if (c && (c.pow > rivalBest || (c.pow === rivalBest && c.money >= rivalCash))) return { type: 'BUILD', pid: p.id, cities: c.list }; }
     for (let g = 0; g < 20; g++) {
       const opts = Q.buildOptions(T, q); if (!opts.length) break; const n = q.cities.length;
       const o = n ? smartPick(T, q, opts, lv) : startCity(T, { ...q, money }, opts, lv) || opts[0]; if (o.cost > money) break;

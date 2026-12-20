@@ -402,7 +402,7 @@ function renderer(canvas, opt, gl) {
   let cw = 0, ch = 0; /* the canvas' size as of the last resize: read per projected point it forced a layout hundreds of times a frame */
   if ('ResizeObserver' in window) { const ro = new ResizeObserver(() => R.resize()); ro.observe(canvas); R._ro = ro; }
   /* round 15: a phase screen is thrown away after use; losing the context frees every buffer, texture and framebuffer at once */
-  R.destroy = () => { gone = true; cancelAnimationFrame(raf); raf = 0; R.animating = 0; R.invalidate = R.resize = () => {}; R._ro?.disconnect(); off.abort(); /* a kept canvas must not hold on to a finished board */
+  R.destroy = () => { if (gone) return; /* once only: the canvas may already belong to the next screen, and releasing again deletes its objects */ gone = true; cancelAnimationFrame(raf); raf = 0; R.animating = 0; R.invalidate = R.resize = () => {}; R._ro?.disconnect(); off.abort(); /* a kept canvas must not hold on to a finished board */
     if (keep && !gl.isContextLost()) { release(gl); if (parked && parked !== canvas) parked.gm2gl.getExtension('WEBGL_lose_context')?.loseContext(); /* only one is ever kept */ parked = canvas; } else gl.getExtension('WEBGL_lose_context')?.loseContext();
     canvas.width = canvas.height = 1; }; /* 1 px: Safari keeps the drawing buffer until then */
   /* the last picture as a plain 2D canvas in the board's place, and the context with its ~150 MB given back */

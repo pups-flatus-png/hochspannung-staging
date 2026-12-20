@@ -80,11 +80,11 @@ export function poster(E, n, o = {}) {
   const fz = o.size === 'sm' ? 20 : 26;
   return `<div class="po ${o.size || 'md'}${o.sel ? ' sel' : ''}" data-n="${n}" style="--bg:${t.bg};--k:${t.ink}">
     <div class="po-top">${motif(q.type)}<b class="po-n num">${pn(n)}</b><span class="po-t">${t.label}</span></div>
-    <div class="po-foot"><span class="po-in" aria-label="burns ${q.need} ${t.label}">${q.need ? `<b class="num">${q.need}</b>${fl.length > 2 ? '<span class="any20">' : ''}${fl.map(r => fuel(r, fl.length > 2 ? 12 : fz)).join(fl.length > 2 ? '' : '<i>or</i>')}${fl.length > 2 ? '</span>' : ''}` : '<em>free</em>'}</span><span class="po-ar" aria-hidden="true"></span><span class="po-out" aria-label="powers ${q.cities} cities"><b class="num">${q.cities + (o.sub ? 1 : 0)}</b><i class="city-ic" aria-hidden="true"></i></span></div>${slots}</div>`;
+    <div class="po-foot">${q.mine ? `<span class="po-in"><em>Mine</em></span><span class="po-ar" aria-hidden="true"></span><span class="po-out" aria-label="earns ${q.cities} times the uranium price"><b class="num">×${q.cities}</b>${fuel('uranium', fz * .8)}</span>` : `<span class="po-in" aria-label="burns ${q.need} ${t.label}">${q.need ? `<b class="num">${q.need}</b>${fl.length > 2 ? '<span class="any20">' : ''}${fl.map(r => fuel(r, fl.length > 2 ? 12 : fz)).join(fl.length > 2 ? '' : '<i>or</i>')}${fl.length > 2 ? '</span>' : ''}` : '<em>free</em>'}</span><span class="po-ar" aria-hidden="true"></span><span class="po-out" aria-label="powers ${q.cities} cities"><b class="num">${q.cities + (o.sub ? 1 : 0)}</b><i class="city-ic" aria-hidden="true"></i></span>`}</div>${slots}</div>`;
 }
 /* one plant as a row: number | fuel it holds (aligned slots) | cities it powers */
 export function plantRow(E, pl, sub) { const q = E.PLANTS[pl.n], t = PLANT_BH[q.type]; const st = RES.flatMap(r => Array(pl.store?.[r] || 0).fill(r)); const cap = (q.store ?? q.need * 2);
-  return `<li class="pr" data-n="${pl.n}"><span class="pr-n num" style="--bg:${t.bg};--k:${t.ink}">${pn(pl.n)}</span><span class="pr-f">${q.type === 'hybrid' ? `<span class="pr-hy" title="Burns coal or oil" aria-label="Coal or oil">${fuel('coal', 11)}${fuel('oil', 11)}</span>` : ''}${cap ? Array.from({ length: cap }, (_, i) => st[i] ? `<i class="on">${fuel(st[i], 18)}</i>` : '<i></i>').join('') : '<em>free</em>'}</span><span class="pr-o num">${q.cities + (sub === pl.n ? 1 : 0)}<i class="city-ic" aria-hidden="true"></i></span></li>`; }
+  return `<li class="pr" data-n="${pl.n}"><span class="pr-n num" style="--bg:${t.bg};--k:${t.ink}">${pn(pl.n)}</span><span class="pr-f">${q.type === 'hybrid' ? `<span class="pr-hy" title="Burns coal or oil" aria-label="Coal or oil">${fuel('coal', 11)}${fuel('oil', 11)}</span>` : ''}${cap ? Array.from({ length: cap }, (_, i) => st[i] ? `<i class="on">${fuel(st[i], 18)}</i>` : '<i></i>').join('') : '<em>free</em>'}</span><span class="pr-o num">${q.mine ? `×${q.cities}${fuel('uranium', 16)}` : `${q.cities + (sub === pl.n ? 1 : 0)}<i class="city-ic" aria-hidden="true"></i>`}</span></li>`; }
 
 /* a destructive button that asks for a second tap within 3 s */
 export function confirm2(b, ask, go) { const t0 = b.textContent; let armed = 0;
@@ -266,6 +266,7 @@ export function mountScreen(host, o = {}) {
   const liveC = {}; /* round 14: city counts shown while builds are still being drawn */ const W = createBoard(cv, view(), { owners: St().owners, me: ME, preserve: !!o.preserve, names: () => prefs.names, net: () => prefs.grid, chroma: () => prefs.chroma }), R = W.R; const asp = () => world.clientWidth / Math.max(1, world.clientHeight);
   let placed = false; const cam = attachCamera(R, cv, { home: () => W.frameAll(asp()), onMove: () => { if (!placed) place(); placed = false; }, lim: W.lim, /* onFrame has usually placed the labels already */ claim: (e) => W.claim(e) });
   cam.set(W.frameAll(asp()), true); R.resize(); W.onFrame = () => { placed = true; place(); };
+  const reframe = () => { R.resize(); cam.set(W.frameAll(asp()), true); }; // the board sized while hidden (Resources) has no aspect to frame
   /* the board letters names, prices and link costs itself: the DOM names stay as the accessible city buttons, visually hidden; the DOM cost tags go */
   names.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)'; tags.hidden = true;
   regs.innerHTML = W.regionLabels.map((r, i) => r.on ? `<span class="reg" data-i="${i}">${r.name}</span>` : '').join('');
@@ -302,7 +303,7 @@ export function mountScreen(host, o = {}) {
       : ['.commit .go', 'Pick a power plant from the top row, then open the bidding. Plants turn fuel into power for your cities.'],
     resources: () => desk.querySelector('.commit .go:disabled') ? ['.rf10:not([disabled])', E.X.india ? 'Buy fuel for your plants, one unit per turn. This key puts the cheapest unit you need in the cart.' : 'Buy fuel for your plants. This key fills them for one round, cheapest units first.'] : ['.commit .go', 'Pay for the fuel and end your turn.'],
     build: () => desk.querySelector('.op.foc') ? ['.commit .go', 'Build it. More connected cities mean more income, and the first to the target wins.'] : !desk.querySelector('.op:not(.no):not(.on)') ? ['.commit .ghost', 'No new city is within reach: pass and save for the next round.'] : ['.op:not(.no):not(.on)', 'Pick a city to connect: you pay the line to it and the city itself.'],
-    power: () => /^Power nothing/.test(commit.querySelector('.go')?.textContent || '') && desk.querySelector('.pw14-all') ? ['.pw14-all', 'Switch your plants on: they burn their fuel and power your cities.'] : ['.commit .go', 'Collect your income: every powered city pays.'],
+    power: () => /^Power (nothing|as many)/.test(commit.querySelector('.go')?.textContent || '') && desk.querySelector('.pw14-all') ? ['.pw14-all', 'Switch your plants on: they burn their fuel and power your cities.'] : ['.commit .go', 'Collect your income: every powered city pays.'],
   };
   const guide = () => { root.querySelector('.gd18')?.remove(); if (!alive || !started15 /* behind the poster nothing can be tapped yet (GM-15) */ || !guideOn() || E.actor(C.ES) !== ME || phaseOf(C.ES) !== phase || desk.classList.contains('sum13') || root.querySelector('.hs18')) return;
     const [sel, say] = GUIDE[phase]?.() || []; const t = sel && root.querySelector(sel); if (!t) return;
@@ -420,10 +421,10 @@ export function mountScreen(host, o = {}) {
       if (st && !D.reduced) { st.innerHTML = `<span class="lbl">Next</span><b>${nx === 'over' ? 'Final count' : nextName[0].toUpperCase() + nextName.slice(1)}</b>`; F.relabel(st); setTimeout(() => o.onDone?.(nx), 200); } else o.onDone?.(nx); };
     const sum = gate ? null : SUM[phase]?.(nx); if (sum) showCard(sum);
     /* user, 15 Dec: four rows on a full-width desk is too empty; in Resources the summary becomes a side panel and the map slides in beside it */
-    if (sum && phase === 'resources') { root.classList.add('fsum', 'map15'); root.style.setProperty('--desk', '580px'); setTimeout(() => R.resize(), D.reduced ? 0 : 520); }
+    if (sum && phase === 'resources') { root.classList.add('fsum', 'map15'); root.style.setProperty('--desk', '580px'); setTimeout(reframe, D.reduced ? 0 : 520); }
     /* Continue shows first and the next screen is built after it has painted: built first, your old key stood greyed out for
        seconds on the iPad and read as "I can't confirm" (user, 16 Dec). A tap during the build is handled when it ends */
-    setTimeout(() => { if (!gone) o.onReady?.(); }, D.reduced ? 50 : 600);
+    setTimeout(() => { if (gone) return; if (root.classList.contains('fsum')) reframe(); /* building ahead freezes this board: frame it first, at its final size */ o.onReady?.(); }, root.classList.contains('fsum') && !D.reduced ? 1200 : D.reduced ? 50 : 600);
     commit.className = 'commit endc'; commit.innerHTML = `<div class="endph" role="status"><span class="lbl">${PHASES[ph].name} done</span><b>${DONE[phase]}</b></div><button class="btn go endph-go" aria-label="Continue to ${nextName}">${prefs.auto ? '<i class="g-tm"></i>' : ''}<span>${nx === 'over' ? 'Final count' : nextName[0].toUpperCase() + nextName.slice(1)}</span>${arrow}</button>`;
     A(commit, [{ transform: 'translateY(16px)', opacity: .35 }, { transform: 'none', opacity: 1 }], 240);
     /* round 18 (q23, DEC-077): when your move ended the phase, no rival has moved since: it can still be taken back */
@@ -463,7 +464,7 @@ export function mountScreen(host, o = {}) {
       if (nb === bid) { A(vv, [{ transform: 'translateX(0)' }, { transform: `translateX(${dir > 0 ? 6 : -6}px)` }, { transform: 'none' }], 200); return; }
       setBar(bid, nb); bid = nb; goLabel(au); upTo(au, min); vv.firstElementChild.innerHTML = eur(bid); }
     const wonBy = (pid) => phEv.filter(e => e.type === 'PlantWon' && e.pid === pid).at(-1)?.plant; /* the plant just bought: the one that moves in */
-    const dscHTML = (pid, sel) => `<div class="dsc" style="grid-template-columns:repeat(${Math.max(4, St().players[pid].plants.length)}, minmax(0, 1fr))">${St().players[pid].plants.map(n => `<button class="dsc-b${n === sel ? ' on14' : ''}${n === wonBy(pid) ? ' new14' : ''}" data-n="${n}" aria-pressed="${n === sel}" aria-label="Give up plant ${n}"${pid === ME && n !== St().auc?.newPlant ? '' : ' disabled'}>${poster(E, n, { slots: false })}${n === wonBy(pid) ? '<span class="nw14">New</span>' : ''}${n === sel ? '<span class="dsc14">Give up</span>' : ''}</button>`).join('')}</div>`;
+    const dscHTML = (pid, sel) => `<div class="dsc" style="grid-template-columns:repeat(${Math.max(4, St().players[pid].plants.length)}, minmax(0, 1fr))">${St().players[pid].plants.map(n => `<button class="dsc-b${n === sel ? ' on14' : ''}${n === wonBy(pid) ? ' new14' : ''}" data-n="${n}" aria-pressed="${n === sel}" aria-label="Give up plant ${n}"${pid === ME && n !== St().auc?.newPlant && !E.PLANTS[n].mine ? '' : ' disabled'}>${poster(E, n, { slots: false })}${n === wonBy(pid) ? '<span class="nw14">New</span>' : ''}${n === sel ? '<span class="dsc14">Give up</span>' : ''}</button>`).join('')}</div>`;
     /* giving up a plant, in three beats: the one that goes is stamped and lifts, then drops off the desk; the new plant
        travels across into the place it leaves, and the row closes up behind it (FLIP, so every card moves from where it was) */
     async function outIn(pid, n) { const row = dec.querySelector('.dsc'); const out = row?.querySelector(`.dsc-b[data-n="${n}"]`); if (!out || D.reduced) return;
@@ -486,7 +487,7 @@ export function mountScreen(host, o = {}) {
     function drawDiscard(mine) { const s = St(); const pid = E.actor(s);
       if (!mine) { dec.innerHTML = `${head(`${nameOf(s.players[pid].co)} keeps three`, 'One plant has to go.')}${dscHTML(pid, null)}`; waiting(pid); return; }
       /* round 14: tap the plant to give up, then confirm (nothing is thrown away on the first tap) */
-      dec.innerHTML = `${head('Keep three plants', 'Tap the plant you give up, then confirm. Its fuel moves to your other plants if they have room.')}${dscHTML(ME, dropSel)}${carryHTML(s.players[ME], dropSel)}`;
+      dec.innerHTML = `${head(s.n === 2 ? 'Keep four plants' : 'Keep three plants', 'Tap the plant you give up, then confirm. Its fuel moves to your other plants if they have room.')}${dscHTML(ME, dropSel)}${carryHTML(s.players[ME], dropSel)}`;
       dec.querySelectorAll('.dsc-b').forEach(b => b.onclick = () => { dropSel = +b.dataset.n === dropSel ? null : +b.dataset.n; drawDiscard(true); });
       setCommit(null, dropSel != null ? `Confirm · give up plant ${pn(dropSel)}` : 'Choose a plant to give up', null, () => { const n = dropSel; dropSel = null; human({ type: 'DISCARD', plant: n }); }, { go: dropSel == null }); }
     /* round 19 (DEC-097): the deck lies face down at the end of the future row and says how many plants are left. A new plant is
@@ -509,7 +510,7 @@ export function mountScreen(host, o = {}) {
     render = () => { const s = St(), V = view(), a = E.actor(s), mine = a === ME; const money = s.players[ME].money;
       if (s.fsm === ST.DISCARD) { drawDiscard(mine); return; }
       const cur = V.plantMarket.current, fut = V.plantMarket.future; const au = s.fsm === ST.BID ? s.auc : null;
-      if (au) sel = au.plant; else if (mine) { if (!cur.includes(sel)) sel = cur.find(n => Q.minBid(s, n) <= money) ?? cur[0]; } else sel = rivalSel;
+      if (au) sel = au.plant; else if (mine) { if (!cur.includes(sel)) sel = cur.find(n => Q.minBid(s, n) <= money && Q.canOwn(s, s.players[ME], n)) ?? cur[0]; } else sel = rivalSel;
       const min = sel == null ? 0 : au ? au.bid + 1 : Q.minBid(s, sel);
       if (sel !== lastSel || min !== lastMin) { bid = min; lastSel = sel; lastMin = min; } bid = Math.max(min, Math.min(bid, money));
       const title = au ? `Plant ${pn(au.plant)} at auction` : mine ? 'Choose a plant' : `${nameOf(s.players[a].co)} chooses`;
@@ -547,7 +548,7 @@ export function mountScreen(host, o = {}) {
       dec.querySelectorAll('.pm18 .b-st').forEach(b => { const d = b.dataset.d; b.onclick = () => setBid(bid + +d, +d, au, min); });
       if (!mine) { waiting(a); return; }
       if (au) setCommit('Drop out', `Raise to ${eur(bid)}`, () => human({ type: 'DROP' }), () => human({ type: 'RAISE', bid }), { go: min > money, arm: 'Tap again' });
-      else setCommit('Pass', `Open at ${eur(bid)}`, () => human({ type: 'PASS' }), () => human({ type: 'OPEN', plant: sel, bid }), { ghost: Q.mustBuyR1(s, ME), go: sel == null || min > money, arm: 'Tap again' });
+      else setCommit('Pass', `Open at ${eur(bid)}`, () => human({ type: 'PASS' }), () => human({ type: 'OPEN', plant: sel, bid }), { ghost: Q.mustBuyR1(s, ME), go: sel == null || min > money || !Q.canOwn(s, s.players[ME], sel), arm: 'Tap again' });
       upTo(au, min);
       if (mine && !au && sel != null && sel !== T._grow) { const ch = dec.querySelector('.bid9 .b6-pl'), cd = dec.querySelector('.mk.sel'); if (T._grow !== undefined) F.grow(ch, cd); } /* P-M16: the chosen card's number grows into the bid panel (not on the first draw: the deal plays then) */
       T._grow = mine && !au ? sel : undefined;
@@ -752,7 +753,7 @@ export function mountScreen(host, o = {}) {
       fx.remove(); basket = null; picks = {}; pickT = null; const sd = side; if (NPR) side = null; if (!(await human({ type: 'BUY', cart, ...(NPR ? { side: sd } : {}) }, split)) && alive) render(); /* refused: the keys come back */ }
     T.snapAll = snapAll;
     T.enter = async () => { if (!root.querySelector('.map15b')) { const mb = h('button', 'map15b', '<i aria-hidden="true"></i><span>Show map</span>'); mb.setAttribute('aria-expanded', 'false');
-        mb.onclick = () => { const on = root.classList.toggle('map15'); mb.setAttribute('aria-expanded', String(on)); mb.querySelector('span').textContent = on ? 'Hide map' : 'Show map'; if (on) requestAnimationFrame(() => R.resize()); }; root.appendChild(mb); }
+        mb.onclick = () => { const on = root.classList.toggle('map15'); mb.setAttribute('aria-expanded', String(on)); mb.querySelector('span').textContent = on ? 'Hide map' : 'Show map'; if (on) requestAnimationFrame(reframe); }; root.appendChild(mb); }
       if (R19 && !D.reduced) { R.resize(); requestAnimationFrame(lines); return deliver19(); }
       if (D.reduced || window.GM2_RSM?.enter) { dec.classList.remove('pre18'); root.style.setProperty('--desk', DESK_RES + 'px'); R.resize(); requestAnimationFrame(lines); if (!D.reduced) return window.GM2_RSM.enter({ root, dec, desk, strip, you, commit }); return; } /* resource studio only (DEC-102) */
       await A(root, [{ gridTemplateColumns: `${DESK.resources}px minmax(0, 1fr)` }, { gridTemplateColumns: `${DESK_RES}px minmax(0, 1fr)` }], 900, { fill: 'none' }); root.style.setProperty('--desk', DESK_RES + 'px'); R.resize(); requestAnimationFrame(lines); fall18(); };
@@ -986,6 +987,7 @@ export function mountScreen(host, o = {}) {
           const ib = dec.querySelector('.pw15-i b'); if (ib && wasPay !== pay) { tween(D.reduced ? 0 : 420, k => { ib.innerHTML = eur(Math.round(wasPay + (pay - wasPay) * k)); }, { ease: 'out' }); A(ib, [{ transform: 'scale(1.18)' }, { transform: 'none' }], 420); } }
         if (on) { const nb = dec.querySelector(`.pw-r[data-n="${n}"]`); if (nb) A(nb, [{ boxShadow: `0 0 0 6px ${PAL.yellow}` }, { boxShadow: '0 0 0 0 transparent' }], 500); const go = commit.querySelector('.go'); if (go) A(go, [{ transform: 'scale(1.04)' }, { transform: 'none' }], 300); } W.focusPlant(n); clearTimeout(T._fp); T._fp = setTimeout(() => W.focusPlant(null), 1400); });
       const um = Q.mineOffer(s, P); if (um && sellU == null) { setCommit(null, 'Sell or hold uranium first', null, null, { go: true }); return; }
+      if (E.X.india && o2.powered < (Q.powerOptions(s, P, Q.bestPower(s, P))?.powered || 0)) { setCommit(null, 'Power as many cities as you can', null, null, { go: true }); return; } // India: the engine refuses less
       setCommit(null, use.size ? `Power ${o2.powered} for ${eur(pay)}` : `Power nothing · ${eur(pay)}`, null, () => human({ type: 'POWER', plants: P.plants.filter(n => use.has(n)), ...(plan ? { use: plan.use } : {}), ...(um ? { sell: sellU } : {}) }, plan?.after)); };
     /* Australia: your mines' uranium offer and the two answers; nothing is chosen for you */
     const umRow = (s, P) => { const o = Q.mineOffer(s, P); if (!o) return '';

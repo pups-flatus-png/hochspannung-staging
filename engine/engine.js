@@ -276,7 +276,8 @@ export function createEngine(MAP, H = {}) {
       return; }
     (S.xq ??= []).push(c); E('PromoRevealed', { promo: k }); startXAuc(S, E); }
   function startXAuc(S, E) { while (!S.xauc && S.xq?.length && S.fsm !== ST.OVER) { const c = S.xq.shift(); const bidders = clockwise(S, S.order[0]).filter(id => P(S, id).money >= 10);
-      if (!bidders.length) { E('PromoGone', { promo: PROMO_BY_ID[c], why: 'no cash' }); continue; } S.xauc = { card: c, bid: 9, high: null, bidders, turn: 0 }; E('PromoAuction', { promo: PROMO_BY_ID[c], bidders: bidders.slice() }); } }
+      if (!bidders.length) { E('PromoGone', { promo: PROMO_BY_ID[c], why: 'no cash' }); continue; } S.xauc = { card: c, bid: 9, high: null, bidders, turn: 0 }; E('PromoAuction', { promo: PROMO_BY_ID[c], bidders: bidders.slice() }); }
+    while (!S.xauc && !S.xq?.length && S.xowed > 0 && S.fsm !== ST.OVER) { S.xowed--; drawToMarket(S, E); } }
   function xAward(S, E) { const x = S.xauc, p = P(S, x.high), k = PROMO_BY_ID[x.card]; p.money -= x.bid; S.xauc = null; E('PromoWon', { pid: p.id, promo: k, price: x.bid });
     if (k === 'sub') { const hp = p.plants.filter(n => !PLANTS[n].mine); if (!hp.length) p.subPend = true; else if (hp.length === 1) attachSub(p, hp[0], E); else { S.subPick = p.id; return; } } // with a choice the owner picks (SUBPICK)
     else if (k === 'park') p.park = 1; else if (k === 'contract') { p.contract = true; contractShift(S); } else if (k === 'store') p.store = 3;
@@ -284,15 +285,17 @@ export function createEngine(MAP, H = {}) {
   function attachSub(p, n, E) { p.sub = n; p.subPend = false; E('SubstationAttached', { pid: p.id, plant: n }); }
   function drawToMarket(S, E) {
     if (!S.deck.length) return; const c = S.deck.shift();
-    if (PROMO_BY_ID[c] && c !== FLUX) { promoEvent(S, E, c); return drawToMarket(S, E); } // a promo card is replaced at once
+    if (PROMO_BY_ID[c] && c !== FLUX) { promoEvent(S, E, c); if (S.xauc?.card === c || S.xq?.includes(c)) { S.xowed = (S.xowed || 0) + 1; return; } return drawToMarket(S, E); } // events are replaced at once, auction cards after their auction
     if (c === FLUX) { S.market.push(c); S.market.sort((a, b) => a - b); const x = S.market.shift(); if (x === S.discount) S.discount = null; E('PromoEvent', { promo: 'flux', removed: x }); return drawToMarket(S, E); }
     if (c === STEP3) { if (S.phase === 'auction') { S.step3Pending = true; S.deck = shuffle(S, S.deck.filter(x => x !== STEP3)); E('Step3Drawn', { pending: true }); } else startStep3(S, E); return; }
+    if (S.phase === 'auction' && S.discount != null && c < S.discount && X.mktSize) { S.discount = null; S.discGone = true; } // deluxe: the plant stays, the discount goes
     if (S.phase === 'auction' && S.discount != null && c < S.discount) { E('PlantRemoved', { plant: c, why: 'below discount' }); S.discount = null; S.discGone = true; return drawToMarket(S, E); }
     S.market.push(c); S.market.sort((a, b) => a - b); E('PlantDrawn', { plant: c });
   }
   function startStep3(S, E) { S.step = 3; S.step3Pending = false; if (X.australia) S.co2 = true; S.deck = shuffle(S, S.deck.filter(x => x !== STEP3)); const low = S.market.shift(); const removed = low != null ? [low] : [];
-    const tgt = mktSize(S); while (S.market.length > tgt) removed.push(S.market.shift()); E('StepChanged', { step: 3, removed }); let g = 0; while (S.market.length < tgt && S.deck.length && g++ < 10) drawToMarket(S, E); }
-  function removeLowCities(S, E) { if (X.china) return; let g = 0; while (S.market.length && S.market[0] <= maxCities(S) && g++ < 40) { const x = S.market.shift(); if (x === S.discount) S.discount = null; E('PlantRemoved', { plant: x, why: 'obsolete' }); drawToMarket(S, E); } }
+    const tgt = mktSize(S); while (S.market.length > tgt) removed.push(S.market.shift()); E('StepChanged', { step: 3, removed }); let g = 0; while (S.market.length + (S.xowed || 0) < tgt && S.deck.length && g++ < 10) drawToMarket(S, E); }
+  function removeLowCities(S, E) { if (X.china || X.russia || X.keepLow) return; // these maps (keepLow: Baden-Württemberg) never scrap outdated plants
+    let g = 0; while (S.market.length && S.market[0] <= maxCities(S) && g++ < 40) { const x = S.market.shift(); if (x === S.discount) S.discount = null; E('PlantRemoved', { plant: x, why: 'obsolete' }); drawToMarket(S, E); } }
   function startAuction(S, E) { S.phase = 'auction'; go(S, ST.SELECT); S.players.forEach(p => p.done = false); S.boughtAny = false; S.discount = X.noDiscount ? null : S.market[0] ?? null; S.discGone = false; S.passedOnce = false;
     E('PhaseChanged', { phase: 'auction', discount: S.discount });
     if (S.promos?.includes('spy') && S.round === 2 && S.spy == null) { S.spy = S.order[S.order.length - 1]; E('SpyGiven', { pid: S.spy }); } nextChooser(S, E); }
@@ -314,7 +317,7 @@ export function createEngine(MAP, H = {}) {
   function endAuction(S, E) {
     if (S.discount != null && S.market.includes(S.discount)) { const x = S.discount; S.discGone = true; S.market = S.market.filter(y => y !== x); E('PlantRemoved', { plant: x, why: 'discount unsold' }); drawToMarket(S, E); removeLowCities(S, E); }
     S.discount = null;
-    if (!S.boughtAny && S.round > 1 && !S.discGone && S.market.length) for (let k = X.allPassTwo ? 2 : 1; k > 0 && S.market.length; k--) { const x = S.market.shift(); E('PlantRemoved', { plant: x, why: 'nobody bought' }); drawToMarket(S, E); removeLowCities(S, E); }
+    if (!S.boughtAny && S.round > 1 && !S.discGone && S.market.length && !X.china && !(X.mktSize && !X.allPassRemove)) for (let k = X.allPassTwo ? 2 : 1; k > 0 && S.market.length; k--) { const i = X.ecoSafe ? S.market.findIndex(q => !isEco(q)) : 0; if (i < 0) break; const [x] = S.market.splice(i, 1); E('PlantRemoved', { plant: x, why: 'nobody bought' }); /* Québec: green plants stay */ drawToMarket(S, E); removeLowCities(S, E); }
     if (S.step3Pending) startStep3(S, E);
     if (X.orderAfterAuction || (S.round === 1 && !X.keepR1Order)) determineOrder(S, E);
     S.phase = 'resources'; go(S, ST.BUY); S.seq = [...S.order].reverse(); S.seqIdx = 0; S.auc = null; if (X.india) S.rpass = []; E('PhaseChanged', { phase: 'resources', seq: S.seq.slice() });
@@ -400,6 +403,7 @@ export function createEngine(MAP, H = {}) {
     return true;
   }
   /* the plant cards this game's deck can have been built from: public knowledge (map and player count), never the deck itself */
+  const OUT = { 2: [2, 6], 3: [2, 6], 4: [1, 3] };
   const chinaOut = (n) => n <= 3 ? [3, 4, 9, 11, 16, 18, 20, 24, 30, 33, 46] : n === 4 ? [3, 4, 11, 18, 24, 33, 46] : [3, 4, 33];
   function deckCards(S) { const out = new Set([...(X.removed || []), ...(S.step === 1 ? X.hold || [] : []), ...(X.deck === 'china' ? chinaOut(S.n) : []), ...(X.deck === 'russia' ? [6, 14] : [])]);
     return Object.keys(BASE).map(Number).filter(k => k !== FLUX && !out.has(k)); }
@@ -428,10 +432,11 @@ export function createEngine(MAP, H = {}) {
     let market, deck;
     if (X.deck === 'china') { const rm = chinaOut(n); pool = all.filter(k => !rm.includes(k));
       const low = pool.filter(k => k <= 30); market = low.splice(0, n); deck = [...low, ...shuffle(S, [...pool.filter(k => k >= 31 && k <= 35), STEP3]), ...shuffle(S, pool.filter(k => k >= 36))]; }
-    else if (X.deck === 'russia') { pool = pool.filter(k => k !== 6 && k !== 14); market = pool.slice(0, 6); const main = shuffle(S, pool.slice(6).filter(k => ![10, 11, 13].includes(k))); main.splice(0, R.remove);
-      deck = [13, ...shuffle(S, [...main.splice(0, 3), 10, 11]), ...main, STEP3]; }
-    else if (X.deck === 'brazil') { market = pool.slice(0, 8); const rest = pool.slice(8).filter(k => k !== 13 && k !== 14); const main = shuffle(S, rest.filter(k => BASE[k].type !== 'garbage')); main.splice(0, R.remove);
-      deck = [13, 14, ...shuffle(S, [...main, ...rest.filter(k => BASE[k].type === 'garbage')]), STEP3]; }
+    else if (X.deck === 'russia') { const main = pool.filter(k => k !== 6 && k !== 14), plugs = shuffle(S, main.filter(k => k <= 15)), socks = shuffle(S, main.filter(k => k > 15));
+      socks.splice(0, { 2: 8, 3: 6, 4: 4 }[n] || 0); deck = [...plugs, ...socks]; market = deck.splice(0, 6); deck.push(STEP3); } // official: six off the top, plug plants first
+    else if (X.deck === 'brazil') { const bio = pool.filter(k => BASE[k].type === 'garbage'), rest = pool.filter(k => BASE[k].type !== 'garbage'); // every biogas plant stays in; 6 and 14 open
+      const plugs = shuffle(S, rest.filter(k => k <= 15)), socks = shuffle(S, rest.filter(k => k > 15)); market = [6, 14, ...plugs.splice(0, 6)];
+      const top = plugs.shift(), [a, b] = OUT[n] || [0, 0]; plugs.splice(0, a); socks.splice(0, b); deck = [top, ...shuffle(S, [...plugs, ...socks, ...bio.filter(k => k !== 6 && k !== 14)]), STEP3]; }
     else if (X.deck === 'quebec') { const non = pool.filter(k => !eco(k)), top = [13, 18, 22].filter(k => pool.includes(k)); market = non.slice(0, 8); const main = shuffle(S, non.slice(8)); main.splice(0, R.remove);
       deck = [...top, ...shuffle(S, [...main, ...pool.filter(k => eco(k) && !top.includes(k))]), STEP3]; }
     else if (X.mktSize) { const dark = shuffle(S, pool.filter(k => k <= 15)), light = shuffle(S, pool.filter(k => k > 15)); market = dark.splice(0, X.mktSize).sort(asc); // deluxe boards
@@ -439,8 +444,9 @@ export function createEngine(MAP, H = {}) {
       deck = shuffle(S, [...dark, ...light]); if (aside != null) deck.unshift(aside); deck.push(STEP3); }
     else if (X.paris) { const plugs = shuffle(S, pool.filter(k => k <= 15 && k !== 13 && k !== 11)); market = [11, ...plugs.splice(0, 7)].sort(asc); plugs.splice(0, n === 3 ? 1 : 0); // France: plant 11 in the market, 13 out
       const sock = shuffle(S, pool.filter(k => k > 15)); sock.splice(0, { 3: 6, 4: 3 }[n] || 0); const top = plugs.shift(); deck = [top, ...shuffle(S, [...plugs, ...sock]), STEP3]; }
-    else { market = pool.slice(0, 8); const main = shuffle(S, pool.slice(8).filter(k => k !== 13)); main.splice(0, R.remove); deck = [...(pool.includes(13) ? [13] : []), ...main];
-      const fb = X.step3FromBottom || 0; deck.splice(deck.length - fb, 0, STEP3); } // UK: the Step 3 card third from the bottom
+    else { const plugs = shuffle(S, pool.filter(k => k <= 15)), socks = shuffle(S, pool.filter(k => k > 15)); // Recharged: a shuffled opening market, one plug plant face down on top
+      market = plugs.splice(0, 8); const top = plugs.shift(), [a, b] = OUT[n] || [0, 0]; plugs.splice(0, a); socks.splice(0, b);
+      deck = [...(top != null ? [top] : []), ...shuffle(S, [...plugs, ...socks])]; deck.splice(deck.length - (X.step3FromBottom || 0), 0, STEP3); } // UK: the Step 3 card third from the bottom
     S.market = market.sort(asc); S.deck = deck;
   }
   /* invariants: thrown as errors so tests and simulations catch rule bugs immediately */
