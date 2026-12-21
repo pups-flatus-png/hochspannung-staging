@@ -675,7 +675,10 @@ rl-i { display: block; text-align: center; height: 1lh; }
 /* DEC-199 (S4): the switch pill grows with the houses it lights, in every row density */
 .screen.ph-power .pw15-sw { width: auto !important; font-size: 20px; } .screen.ph-power .dec:has(.pw-r:nth-child(3)) .pw15-sw, .screen.ph-power .dec:has(.um17) .pw15-sw { font-size: 15px; padding: 0 10px; gap: 3px; }
 
-/* DEC-204: in the auction your mat is a tray sunk below the desk (Mat Studio, option A): darker mineral ground, inner shadow, a lip in your company colour; the plants rest in a recessed row. Other phases keep their own mat. */
-.screen.ph-auction .you { margin-top: 10px; padding: 12px; border-top: 6px solid var(--mc, var(--ink)); background: var(--paper3, #D5D1C6); box-shadow: inset 0 5px 10px rgba(0, 0, 0, .22), inset 0 0 0 1px rgba(0, 0, 0, .12); }
-.screen.ph-auction .you .mine-r { box-sizing: border-box; height: 116px; padding: 5px; gap: 6px; background: var(--paper2, #E3E0D7); box-shadow: inset 0 2px 5px rgba(0, 0, 0, .28); }
-.screen.ph-auction .you .mine-r .po.empty { height: 106px; }
+/* DEC-204: your mat is a tray in every phase sunk below the desk (Mat Studio, option A): darker mineral ground, inner shadow, a lip in your company colour; the plants rest in a recessed row. The Resources band (m19) keeps its thin height: lip and padding shrink, the plant chips are not recessed. */
+.screen .you { margin-top: 10px; padding: 12px; border-top: 6px solid var(--mc, var(--ink)); background: var(--paper3, #D5D1C6); box-shadow: inset 0 5px 10px rgba(0, 0, 0, .22), inset 0 0 0 1px rgba(0, 0, 0, .12); }
+.screen .you .mine-r { box-sizing: border-box; padding: 5px; gap: 6px; background: var(--paper2, #E3E0D7); box-shadow: inset 0 2px 5px rgba(0, 0, 0, .28); }
+.screen.ph-auction .you .mine-r { height: 116px; } .screen.ph-auction .you .mine-r .po.empty { height: 106px; }
+
+.screen .m19 .you { margin-top: 4px; padding: 6px 8px; border-top-width: 4px; }
+.screen .m19 .you > .mine-r:not(.pop19) { padding: 0; background: none; box-shadow: none; }
