@@ -670,3 +670,6 @@ rl-i { display: block; text-align: center; height: 1lh; }
 .mk-fr > .po { overflow: hidden; } .mk-fr > .po.tw16 { overflow: visible; }
 .mk-fr .po-foot { overflow: hidden; grid-template-columns: auto minmax(4px, 1fr) auto; gap: 2px; padding-left: 4px; padding-right: 4px; }
 .mk-fr .po-in, .mk-fr .po-out { gap: 2px; min-width: 0; } .mk-fr .po-in i { font-size: 9px; } .mk-fr .po-foot .fuel { width: 13px; height: 13px; flex: none; } .mk-fr .po-ar { min-width: 4px; flex-shrink: 1; }
+
+/* DEC-199 (S4): the switch pill grows with the houses it lights, in every row density */
+.screen.ph-power .pw15-sw { width: auto !important; font-size: 20px; } .screen.ph-power .dec:has(.pw-r:nth-child(3)) .pw15-sw, .screen.ph-power .dec:has(.um17) .pw15-sw { font-size: 15px; padding: 0 10px; gap: 3px; }
