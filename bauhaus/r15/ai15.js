@@ -353,12 +353,14 @@ export function createSearch(E, cfg = SEARCH) {
     }
     return out;
   }
-  function decide(S, pid) {
+  /* trace (optional, Audit Mode): filled with the heuristic move, every candidate's mean simulated value, and the pick */
+  function decide(S, pid, trace) {
     const p = S.players[pid], base = AI.decide(S, pid), c = cfg[p.ai];
-    if (!c || (c.only && !c.only.includes(S.fsm))) return base;
+    if (trace) Object.assign(trace, { level: p.ai, pid, round: S.round, fsm: S.fsm, base });
+    if (!c || (c.only && !c.only.includes(S.fsm))) { if (trace) trace.note = 'heuristic move (this level does not search this phase)'; return base; }
     const style = personaOf(S, pid), taste = (x) => (style ? TASTE[style](x.a, S, E) : 0);
     let live = candidates(S, p, base).map(a => ({ a, sum: 0, n: 0, v: [] }));
-    if (live.length < 2) return base;
+    if (live.length < 2) { if (trace) trace.note = 'single candidate'; return base; }
     const all = live.slice();
     let k = 0;
     for (const stop of [c.k >> 2, c.k >> 1, c.k]) {
@@ -370,6 +372,8 @@ export function createSearch(E, cfg = SEARCH) {
     const lead = p.cities.length - Math.max(...S.players.filter(x => x.id !== pid).map(x => x.cities.length)), margin = c.margin * (lead <= -3 ? .3 : lead >= 2 ? 1.7 : 1);
     let best = all[0], bm = best.sum / best.n + taste(best) + margin;
     for (const x of live) if (x !== all[0] && x.sum / x.n + taste(x) > bm) { best = x; bm = x.sum / x.n + taste(x); }
+    if (trace) Object.assign(trace, { style, worlds: c.k, margin: +margin.toFixed(4), lead, chosen: best.a, changedFromHeuristic: best !== all[0],
+      candidates: all.map(x => ({ a: x.a, mean: x.n ? +(x.sum / x.n).toFixed(4) : null, worlds: x.n, taste: +taste(x).toFixed(4), keptToEnd: live.includes(x) })) });
     return best.a;
   }
   return { decide, candidates, imagine };

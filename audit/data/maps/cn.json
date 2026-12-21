@@ -1,0 +1,533 @@
+{
+ "map": "cn",
+ "name": "China",
+ "humanReadableRules": [
+  {
+   "t": "Ordered plant deck",
+   "d": "The deck is not shuffled: plants 5 to 30 come in order, then 31 to 35 shuffled with the Step 3 card, then 36 to 50. Depending on the player count, fixed plants are removed beforehand.",
+   "ic": "deck"
+  },
+  {
+   "t": "A single market",
+   "d": "There is no future market. In round 1 there are as many plants as players, afterwards one fewer than players (at least 2).",
+   "ic": "plant"
+  },
+  {
+   "t": "Refills only at round end",
+   "d": "Bought plants are not replaced right away. Only in bureaucracy are 1 to 3 new plants added, depending on the player count. From Step 3 there are always 4 plants.",
+   "ic": "cycle"
+  },
+  {
+   "t": "No discount, nothing outdated",
+   "d": "The smallest plant is not available from 1 €, and small plants are not removed because of city counts.",
+   "ic": "nodisc"
+  }
+ ],
+ "specialRules": {
+  "china": 1,
+  "noDiscount": true,
+  "step3Size": 4,
+  "resupply": {
+   "3": {
+    "coal": [
+     5,
+     5,
+     3
+    ],
+    "oil": [
+     3,
+     3,
+     4
+    ],
+    "garbage": [
+     2,
+     2,
+     1
+    ],
+    "uranium": [
+     1,
+     1,
+     1
+    ]
+   },
+   "4": {
+    "coal": [
+     6,
+     6,
+     4
+    ],
+    "oil": [
+     4,
+     4,
+     5
+    ],
+    "garbage": [
+     3,
+     3,
+     2
+    ],
+    "uranium": [
+     2,
+     2,
+     2
+    ]
+   },
+   "5": {
+    "coal": [
+     7,
+     7,
+     5
+    ],
+    "oil": [
+     5,
+     5,
+     6
+    ],
+    "garbage": [
+     3,
+     3,
+     3
+    ],
+    "uranium": [
+     3,
+     3,
+     2
+    ]
+   },
+   "6": {
+    "coal": [
+     9,
+     9,
+     6
+    ],
+    "oil": [
+     6,
+     6,
+     7
+    ],
+    "garbage": [
+     5,
+     5,
+     3
+    ],
+    "uranium": [
+     3,
+     3,
+     3
+    ]
+   }
+  },
+  "deck": "china"
+ },
+ "plants": {
+  "3": {
+   "n": 3,
+   "type": "oil",
+   "need": 2,
+   "cities": 1
+  },
+  "4": {
+   "n": 4,
+   "type": "coal",
+   "need": 2,
+   "cities": 1
+  },
+  "5": {
+   "n": 5,
+   "type": "hybrid",
+   "need": 2,
+   "cities": 1
+  },
+  "6": {
+   "n": 6,
+   "type": "garbage",
+   "need": 1,
+   "cities": 1
+  },
+  "7": {
+   "n": 7,
+   "type": "oil",
+   "need": 3,
+   "cities": 2
+  },
+  "8": {
+   "n": 8,
+   "type": "coal",
+   "need": 3,
+   "cities": 2
+  },
+  "9": {
+   "n": 9,
+   "type": "oil",
+   "need": 1,
+   "cities": 1
+  },
+  "10": {
+   "n": 10,
+   "type": "coal",
+   "need": 2,
+   "cities": 2
+  },
+  "11": {
+   "n": 11,
+   "type": "uranium",
+   "need": 1,
+   "cities": 2
+  },
+  "12": {
+   "n": 12,
+   "type": "hybrid",
+   "need": 2,
+   "cities": 2
+  },
+  "13": {
+   "n": 13,
+   "type": "eco",
+   "need": 0,
+   "cities": 1
+  },
+  "14": {
+   "n": 14,
+   "type": "garbage",
+   "need": 2,
+   "cities": 2
+  },
+  "15": {
+   "n": 15,
+   "type": "coal",
+   "need": 2,
+   "cities": 3
+  },
+  "16": {
+   "n": 16,
+   "type": "oil",
+   "need": 2,
+   "cities": 3
+  },
+  "17": {
+   "n": 17,
+   "type": "uranium",
+   "need": 1,
+   "cities": 2
+  },
+  "18": {
+   "n": 18,
+   "type": "eco",
+   "need": 0,
+   "cities": 2
+  },
+  "19": {
+   "n": 19,
+   "type": "garbage",
+   "need": 2,
+   "cities": 3
+  },
+  "20": {
+   "n": 20,
+   "type": "coal",
+   "need": 3,
+   "cities": 5
+  },
+  "21": {
+   "n": 21,
+   "type": "hybrid",
+   "need": 2,
+   "cities": 4
+  },
+  "22": {
+   "n": 22,
+   "type": "eco",
+   "need": 0,
+   "cities": 2
+  },
+  "23": {
+   "n": 23,
+   "type": "uranium",
+   "need": 1,
+   "cities": 3
+  },
+  "24": {
+   "n": 24,
+   "type": "garbage",
+   "need": 2,
+   "cities": 4
+  },
+  "25": {
+   "n": 25,
+   "type": "coal",
+   "need": 2,
+   "cities": 5
+  },
+  "26": {
+   "n": 26,
+   "type": "oil",
+   "need": 2,
+   "cities": 5
+  },
+  "27": {
+   "n": 27,
+   "type": "eco",
+   "need": 0,
+   "cities": 3
+  },
+  "28": {
+   "n": 28,
+   "type": "uranium",
+   "need": 1,
+   "cities": 4
+  },
+  "29": {
+   "n": 29,
+   "type": "hybrid",
+   "need": 1,
+   "cities": 4
+  },
+  "30": {
+   "n": 30,
+   "type": "garbage",
+   "need": 3,
+   "cities": 6
+  },
+  "31": {
+   "n": 31,
+   "type": "coal",
+   "need": 3,
+   "cities": 6
+  },
+  "32": {
+   "n": 32,
+   "type": "oil",
+   "need": 3,
+   "cities": 6
+  },
+  "33": {
+   "n": 33,
+   "type": "eco",
+   "need": 0,
+   "cities": 4
+  },
+  "34": {
+   "n": 34,
+   "type": "uranium",
+   "need": 1,
+   "cities": 5
+  },
+  "35": {
+   "n": 35,
+   "type": "oil",
+   "need": 1,
+   "cities": 5
+  },
+  "36": {
+   "n": 36,
+   "type": "coal",
+   "need": 3,
+   "cities": 7
+  },
+  "37": {
+   "n": 37,
+   "type": "eco",
+   "need": 0,
+   "cities": 4
+  },
+  "38": {
+   "n": 38,
+   "type": "garbage",
+   "need": 3,
+   "cities": 7
+  },
+  "39": {
+   "n": 39,
+   "type": "uranium",
+   "need": 1,
+   "cities": 6
+  },
+  "40": {
+   "n": 40,
+   "type": "oil",
+   "need": 2,
+   "cities": 6
+  },
+  "42": {
+   "n": 42,
+   "type": "coal",
+   "need": 2,
+   "cities": 6
+  },
+  "44": {
+   "n": 44,
+   "type": "eco",
+   "need": 0,
+   "cities": 5
+  },
+  "46": {
+   "n": 46,
+   "type": "hybrid",
+   "need": 3,
+   "cities": 7
+  },
+  "50": {
+   "n": 50,
+   "type": "fusion",
+   "need": 0,
+   "cities": 6
+  },
+  "33.34": {
+   "n": 33.34,
+   "type": "flux",
+   "need": 3,
+   "cities": 6
+  }
+ },
+ "fuelMarket": {
+  "capacity": {
+   "coal": 24,
+   "oil": 24,
+   "garbage": 24,
+   "uranium": 12
+  },
+  "prices": {
+   "coal": [
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    5,
+    5,
+    5,
+    6,
+    6,
+    6,
+    7,
+    7,
+    7,
+    8,
+    8,
+    8
+   ],
+   "oil": [
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    5,
+    5,
+    5,
+    6,
+    6,
+    6,
+    7,
+    7,
+    7,
+    8,
+    8,
+    8
+   ],
+   "garbage": [
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    5,
+    5,
+    5,
+    6,
+    6,
+    6,
+    7,
+    7,
+    7,
+    8,
+    8,
+    8
+   ],
+   "uranium": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10,
+    12,
+    14,
+    16
+   ]
+  },
+  "start": {
+   "coal": 12,
+   "oil": 12,
+   "garbage": 6,
+   "uranium": 0
+  }
+ },
+ "cities": 42,
+ "links": 83,
+ "regions": [
+  "pink",
+  "green",
+  "red",
+  "brown",
+  "purple",
+  "yellow"
+ ],
+ "playerRules": {
+  "2": {
+   "s2": 10,
+   "end": 21,
+   "regions": 3,
+   "remove": 8
+  },
+  "3": {
+   "s2": 7,
+   "end": 17,
+   "regions": 3,
+   "remove": 8
+  },
+  "4": {
+   "s2": 7,
+   "end": 17,
+   "regions": 4,
+   "remove": 4
+  },
+  "5": {
+   "s2": 7,
+   "end": 15,
+   "regions": 5,
+   "remove": 0
+  },
+  "6": {
+   "s2": 6,
+   "end": 14,
+   "regions": 5,
+   "remove": 0
+  }
+ },
+ "source": "engine/maprules.js + bauhaus/r15/maps/cn.json"
+}

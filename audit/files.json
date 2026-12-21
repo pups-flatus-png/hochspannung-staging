@@ -1,0 +1,426 @@
+{
+ "build": "1797836533a",
+ "note": "every runtime file of this staging build with the first 16 hex of its SHA-256 (the source bundle zip holds the same files)",
+ "files": {
+  ".nojekyll": {
+   "bytes": 0,
+   "sha256_16": "e3b0c44298fc1c14"
+  },
+  "README.md": {
+   "bytes": 73,
+   "sha256_16": "bbaabbe38d2104ea"
+  },
+  "audit/ai/ai-0847035.js": {
+   "bytes": 37200,
+   "sha256_16": "8a88f2824a11c40f"
+  },
+  "audit/audit.js": {
+   "bytes": 16067,
+   "sha256_16": "a6d35daa0a46b7c4"
+  },
+  "audit/boot.js": {
+   "bytes": 648,
+   "sha256_16": "21aab6db00f6afad"
+  },
+  "audit/core.js": {
+   "bytes": 20274,
+   "sha256_16": "71eae29d0b6ac146"
+  },
+  "audit/index.html": {
+   "bytes": 9034,
+   "sha256_16": "9da8bbfb408f47fd"
+  },
+  "audit/simworker.js": {
+   "bytes": 606,
+   "sha256_16": "c9aed9fac4ed3339"
+  },
+  "audit-probe.js": {
+   "bytes": 12782,
+   "sha256_16": "68d6b9c6e0b865ca"
+  },
+  "bauhaus/r15/ai15.js": {
+   "bytes": 39003,
+   "sha256_16": "db9ec57789e90d54"
+  },
+  "bauhaus/r15/aiworker15.js": {
+   "bytes": 634,
+   "sha256_16": "0f764a354b9807c4"
+  },
+  "bauhaus/r15/board15.js": {
+   "bytes": 121509,
+   "sha256_16": "42cdf96f56bdcd95"
+  },
+  "bauhaus/r15/diag15.js": {
+   "bytes": 1780,
+   "sha256_16": "7f0d2c3569a669b9"
+  },
+  "bauhaus/r15/draft15.js": {
+   "bytes": 8186,
+   "sha256_16": "b00f2b3084914f52"
+  },
+  "bauhaus/r15/ending.js": {
+   "bytes": 14321,
+   "sha256_16": "971ba20b3e5e2817"
+  },
+  "bauhaus/r15/endkit.js": {
+   "bytes": 27591,
+   "sha256_16": "c513bad3108b8126"
+  },
+  "bauhaus/r15/feel15.css": {
+   "bytes": 2136,
+   "sha256_16": "eba83e47e8d50241"
+  },
+  "bauhaus/r15/feel15.js": {
+   "bytes": 9882,
+   "sha256_16": "ad0548b4d2b4a693"
+  },
+  "bauhaus/r15/game.js": {
+   "bytes": 18142,
+   "sha256_16": "2a98f0f05d00208c"
+  },
+  "bauhaus/r15/geo11.js": {
+   "bytes": 2738,
+   "sha256_16": "40df5650f86f97ca"
+  },
+  "bauhaus/r15/gl.js": {
+   "bytes": 25709,
+   "sha256_16": "9088ff37b5dde1dc"
+  },
+  "bauhaus/r15/gl15.js": {
+   "bytes": 58167,
+   "sha256_16": "71a96ee841e8c4c3"
+  },
+  "bauhaus/r15/home.js": {
+   "bytes": 31704,
+   "sha256_16": "e395f7d01d9a9b2a"
+  },
+  "bauhaus/r15/i18n.js": {
+   "bytes": 63951,
+   "sha256_16": "48874af1c54f8965"
+  },
+  "bauhaus/r15/intro17.js": {
+   "bytes": 16672,
+   "sha256_16": "80cb1bd76e41160a"
+  },
+  "bauhaus/r15/mapdata.js": {
+   "bytes": 1036,
+   "sha256_16": "6dac69ca95e810ef"
+  },
+  "bauhaus/r15/maps/au.json": {
+   "bytes": 22031,
+   "sha256_16": "cb910f15b8af7db6"
+  },
+  "bauhaus/r15/maps/br.json": {
+   "bytes": 17729,
+   "sha256_16": "1284f57357a0f425"
+  },
+  "bauhaus/r15/maps/bw.json": {
+   "bytes": 13196,
+   "sha256_16": "62375813f2ff902d"
+  },
+  "bauhaus/r15/maps/bx.json": {
+   "bytes": 14909,
+   "sha256_16": "82dc0a7c4699001b"
+  },
+  "bauhaus/r15/maps/ce.json": {
+   "bytes": 18556,
+   "sha256_16": "9024b401e09e7071"
+  },
+  "bauhaus/r15/maps/cn.json": {
+   "bytes": 19091,
+   "sha256_16": "86a8f2af33fccddf"
+  },
+  "bauhaus/r15/maps/de.json": {
+   "bytes": 16188,
+   "sha256_16": "f2a078cdae41a640"
+  },
+  "bauhaus/r15/maps/es.json": {
+   "bytes": 14574,
+   "sha256_16": "fa9fbeb205c8dd69"
+  },
+  "bauhaus/r15/maps/eu.json": {
+   "bytes": 47841,
+   "sha256_16": "4f6f9144344a8f3e"
+  },
+  "bauhaus/r15/maps/fr.json": {
+   "bytes": 16560,
+   "sha256_16": "c5ec2d9614bb0bbd"
+  },
+  "bauhaus/r15/maps/ind.json": {
+   "bytes": 18736,
+   "sha256_16": "9e287fc15c429ed2"
+  },
+  "bauhaus/r15/maps/it.json": {
+   "bytes": 19606,
+   "sha256_16": "72a7e26ebc30a436"
+  },
+  "bauhaus/r15/maps/jp.json": {
+   "bytes": 20801,
+   "sha256_16": "80808085d94b58ea"
+  },
+  "bauhaus/r15/maps/kr.json": {
+   "bytes": 15425,
+   "sha256_16": "12560b44cb7cf481"
+  },
+  "bauhaus/r15/maps/na.json": {
+   "bytes": 28813,
+   "sha256_16": "534fd51de869be33"
+  },
+  "bauhaus/r15/maps/ne.json": {
+   "bytes": 32918,
+   "sha256_16": "d70294c9b5732f26"
+  },
+  "bauhaus/r15/maps/qc.json": {
+   "bytes": 19261,
+   "sha256_16": "824f35aa77489102"
+  },
+  "bauhaus/r15/maps/ru.json": {
+   "bytes": 23071,
+   "sha256_16": "e62c073fd8a27a14"
+  },
+  "bauhaus/r15/maps/uk.json": {
+   "bytes": 26622,
+   "sha256_16": "683ee225ce938974"
+  },
+  "bauhaus/r15/maps.js": {
+   "bytes": 122439,
+   "sha256_16": "c877a25aa1fbf28b"
+  },
+  "bauhaus/r15/moments.js": {
+   "bytes": 13335,
+   "sha256_16": "daaeedf40ea465f1"
+  },
+  "bauhaus/r15/page.css": {
+   "bytes": 3219,
+   "sha256_16": "a258758a4d89e09b"
+  },
+  "bauhaus/r15/page.js": {
+   "bytes": 9090,
+   "sha256_16": "95a24a7f2aff8358"
+  },
+  "bauhaus/r15/plan15.js": {
+   "bytes": 6477,
+   "sha256_16": "3f88f7a710e81bb0"
+  },
+  "bauhaus/r15/print.js": {
+   "bytes": 28523,
+   "sha256_16": "e4d14b6fb297dc1c"
+  },
+  "bauhaus/r15/promo15.js": {
+   "bytes": 18643,
+   "sha256_16": "2d690748c1968250"
+  },
+  "bauhaus/r15/promo16.css": {
+   "bytes": 7419,
+   "sha256_16": "1fa43974f4699e31"
+  },
+  "bauhaus/r15/r11.css": {
+   "bytes": 12290,
+   "sha256_16": "543577e8d1ab98ff"
+  },
+  "bauhaus/r15/r12.css": {
+   "bytes": 6989,
+   "sha256_16": "29d9acebaa4f1cb3"
+  },
+  "bauhaus/r15/r13.css": {
+   "bytes": 17408,
+   "sha256_16": "28c63c04326ce297"
+  },
+  "bauhaus/r15/r14.css": {
+   "bytes": 20456,
+   "sha256_16": "032de76486ba34f7"
+  },
+  "bauhaus/r15/r15.css": {
+   "bytes": 23512,
+   "sha256_16": "a1ed53bd48f83f1d"
+  },
+  "bauhaus/r15/r16.css": {
+   "bytes": 76118,
+   "sha256_16": "7a8a84c39d1bb347"
+  },
+  "bauhaus/r15/r9.css": {
+   "bytes": 130391,
+   "sha256_16": "0972ac06ba5de166"
+  },
+  "bauhaus/r15/rail15.js": {
+   "bytes": 11061,
+   "sha256_16": "dafc20af3c87a036"
+  },
+  "bauhaus/r15/relief15.js": {
+   "bytes": 17868,
+   "sha256_16": "48e1aac2c36ecd90"
+  },
+  "bauhaus/r15/res19.css": {
+   "bytes": 15432,
+   "sha256_16": "fc0aa89fa6f05f02"
+  },
+  "bauhaus/r15/roll15.js": {
+   "bytes": 3423,
+   "sha256_16": "98d6ba64e3bf9610"
+  },
+  "bauhaus/r15/saves15.js": {
+   "bytes": 1091,
+   "sha256_16": "90814ab54516efe5"
+  },
+  "bauhaus/r15/scen18.js": {
+   "bytes": 1954,
+   "sha256_16": "9198bf39a3ac36d0"
+  },
+  "bauhaus/r15/screen.js": {
+   "bytes": 191845,
+   "sha256_16": "852d4bd8601dbbe5"
+  },
+  "bauhaus/r15/setup17.css": {
+   "bytes": 3334,
+   "sha256_16": "ca69e9a61804a86c"
+  },
+  "bauhaus/r15/stage.js": {
+   "bytes": 70153,
+   "sha256_16": "933595236f19d3fa"
+  },
+  "bauhaus/r15/start.js": {
+   "bytes": 68039,
+   "sha256_16": "f07f0250f7b8f4a9"
+  },
+  "bauhaus/r15/stats13.js": {
+   "bytes": 21253,
+   "sha256_16": "5d59b89347f21ca1"
+  },
+  "bauhaus/r15/stores15.js": {
+   "bytes": 5314,
+   "sha256_16": "53a9cd80c2f20bf6"
+  },
+  "bauhaus/r15/tokens.js": {
+   "bytes": 10217,
+   "sha256_16": "58da51d5fff0eac1"
+  },
+  "bauhaus/r15/transfer15.js": {
+   "bytes": 5886,
+   "sha256_16": "6e4734283e8fbeba"
+  },
+  "bauhaus/r15/tutorial.js": {
+   "bytes": 13125,
+   "sha256_16": "53d39e7e78bb7a00"
+  },
+  "bauhaus/r15/warm15.js": {
+   "bytes": 835,
+   "sha256_16": "2fdf024725279032"
+  },
+  "bauhaus/r15/world.js": {
+   "bytes": 18418,
+   "sha256_16": "af7d05604d80031f"
+  },
+  "bauhaus/tiles.js": {
+   "bytes": 14504,
+   "sha256_16": "83550e76f5073b4e"
+  },
+  "bauhaus/tokens.js": {
+   "bytes": 4131,
+   "sha256_16": "7bb6073f7057c6ba"
+  },
+  "bauhaus/world.js": {
+   "bytes": 14130,
+   "sha256_16": "b7b8e0ed4bec411f"
+  },
+  "bauhaus15.html": {
+   "bytes": 5107,
+   "sha256_16": "31f58ef2fdae01cc"
+  },
+  "engine/ai.js": {
+   "bytes": 8346,
+   "sha256_16": "3143bfd0b3e998f6"
+  },
+  "engine/engine.js": {
+   "bytes": 52187,
+   "sha256_16": "4c2cd47578484f40"
+  },
+  "engine/maprules.js": {
+   "bytes": 7756,
+   "sha256_16": "802bc9aa762448a3"
+  },
+  "fonts/barlow-latin-500-normal.woff2": {
+   "bytes": 20960,
+   "sha256_16": "7c0597b1b0c77113"
+  },
+  "fonts/barlow-latin-600-normal.woff2": {
+   "bytes": 21796,
+   "sha256_16": "2b14e8397d552f35"
+  },
+  "fonts/barlow-latin-700-normal.woff2": {
+   "bytes": 21724,
+   "sha256_16": "65a47caa5183b035"
+  },
+  "fonts/ibm-plex-mono-latin-600-normal.woff2": {
+   "bytes": 15704,
+   "sha256_16": "c4d3deb734a27e6d"
+  },
+  "game15.html": {
+   "bytes": 2201,
+   "sha256_16": "9b1ed640534dec0a"
+  },
+  "icons/g-180.png": {
+   "bytes": 2897,
+   "sha256_16": "594b41ace7cababa"
+  },
+  "icons/g-192.png": {
+   "bytes": 3101,
+   "sha256_16": "05c1f07af018feea"
+  },
+  "icons/g-512.png": {
+   "bytes": 7472,
+   "sha256_16": "7740f06983e29b96"
+  },
+  "manifest15.webmanifest": {
+   "bytes": 730,
+   "sha256_16": "30c5fc97b487152c"
+  },
+  "perf-probe.js": {
+   "bytes": 4961,
+   "sha256_16": "8c24ee4fcf8f0d02"
+  },
+  "staging-info.json": {
+   "bytes": 177,
+   "sha256_16": "53109e4854f50f64"
+  },
+  "studio/data-de.js": {
+   "bytes": 16561,
+   "sha256_16": "c760aebff3efaf97"
+  },
+  "studio/director.js": {
+   "bytes": 3825,
+   "sha256_16": "557b262b96e8c399"
+  },
+  "studio/geo.js": {
+   "bytes": 21633,
+   "sha256_16": "52b83c160e7a6a49"
+  },
+  "studio/gl.js": {
+   "bytes": 22885,
+   "sha256_16": "629a8e94daf6335d"
+  },
+  "studio/play.js": {
+   "bytes": 7127,
+   "sha256_16": "bdeecb916916e04e"
+  },
+  "studio/state.js": {
+   "bytes": 8407,
+   "sha256_16": "f1a486486d663b62"
+  },
+  "studio/world.js": {
+   "bytes": 30007,
+   "sha256_16": "d6d62d71155e356c"
+  },
+  "sw-manifest15.js": {
+   "bytes": 2419,
+   "sha256_16": "84e8601bb6c66cd9"
+  },
+  "sw15.js": {
+   "bytes": 1558,
+   "sha256_16": "fbade9eee3f12e7c"
+  },
+  "version15.js": {
+   "bytes": 350,
+   "sha256_16": "799cdc26bba0c381"
+  }
+ }
+}

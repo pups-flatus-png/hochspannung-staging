@@ -1,0 +1,515 @@
+{
+ "map": "br",
+ "name": "Brazil",
+ "humanReadableRules": [
+  {
+   "t": "All garbage plants stay in",
+   "d": "Garbage plants are never removed by player count. Plants 6 and 14 start in the market.",
+   "ic": "deck"
+  }
+ ],
+ "specialRules": {
+  "resupply": {
+   "3": {
+    "coal": [
+     1,
+     2,
+     3
+    ],
+    "oil": [
+     4,
+     5,
+     3
+    ],
+    "garbage": [
+     2,
+     3,
+     4
+    ],
+    "uranium": [
+     1,
+     1,
+     1
+    ]
+   },
+   "4": {
+    "coal": [
+     2,
+     3,
+     4
+    ],
+    "oil": [
+     5,
+     6,
+     4
+    ],
+    "garbage": [
+     3,
+     4,
+     5
+    ],
+    "uranium": [
+     1,
+     2,
+     2
+    ]
+   },
+   "5": {
+    "coal": [
+     3,
+     3,
+     5
+    ],
+    "oil": [
+     5,
+     7,
+     5
+    ],
+    "garbage": [
+     4,
+     5,
+     6
+    ],
+    "uranium": [
+     2,
+     3,
+     2
+    ]
+   },
+   "6": {
+    "coal": [
+     3,
+     5,
+     6
+    ],
+    "oil": [
+     7,
+     9,
+     6
+    ],
+    "garbage": [
+     5,
+     6,
+     7
+    ],
+    "uranium": [
+     2,
+     3,
+     3
+    ]
+   }
+  },
+  "deck": "brazil"
+ },
+ "plants": {
+  "3": {
+   "n": 3,
+   "type": "oil",
+   "need": 2,
+   "cities": 1
+  },
+  "4": {
+   "n": 4,
+   "type": "coal",
+   "need": 2,
+   "cities": 1
+  },
+  "5": {
+   "n": 5,
+   "type": "hybrid",
+   "need": 2,
+   "cities": 1
+  },
+  "6": {
+   "n": 6,
+   "type": "garbage",
+   "need": 1,
+   "cities": 1
+  },
+  "7": {
+   "n": 7,
+   "type": "oil",
+   "need": 3,
+   "cities": 2
+  },
+  "8": {
+   "n": 8,
+   "type": "coal",
+   "need": 3,
+   "cities": 2
+  },
+  "9": {
+   "n": 9,
+   "type": "oil",
+   "need": 1,
+   "cities": 1
+  },
+  "10": {
+   "n": 10,
+   "type": "coal",
+   "need": 2,
+   "cities": 2
+  },
+  "11": {
+   "n": 11,
+   "type": "uranium",
+   "need": 1,
+   "cities": 2
+  },
+  "12": {
+   "n": 12,
+   "type": "hybrid",
+   "need": 2,
+   "cities": 2
+  },
+  "13": {
+   "n": 13,
+   "type": "eco",
+   "need": 0,
+   "cities": 1
+  },
+  "14": {
+   "n": 14,
+   "type": "garbage",
+   "need": 2,
+   "cities": 2
+  },
+  "15": {
+   "n": 15,
+   "type": "coal",
+   "need": 2,
+   "cities": 3
+  },
+  "16": {
+   "n": 16,
+   "type": "oil",
+   "need": 2,
+   "cities": 3
+  },
+  "17": {
+   "n": 17,
+   "type": "uranium",
+   "need": 1,
+   "cities": 2
+  },
+  "18": {
+   "n": 18,
+   "type": "eco",
+   "need": 0,
+   "cities": 2
+  },
+  "19": {
+   "n": 19,
+   "type": "garbage",
+   "need": 2,
+   "cities": 3
+  },
+  "20": {
+   "n": 20,
+   "type": "coal",
+   "need": 3,
+   "cities": 5
+  },
+  "21": {
+   "n": 21,
+   "type": "hybrid",
+   "need": 2,
+   "cities": 4
+  },
+  "22": {
+   "n": 22,
+   "type": "eco",
+   "need": 0,
+   "cities": 2
+  },
+  "23": {
+   "n": 23,
+   "type": "uranium",
+   "need": 1,
+   "cities": 3
+  },
+  "24": {
+   "n": 24,
+   "type": "garbage",
+   "need": 2,
+   "cities": 4
+  },
+  "25": {
+   "n": 25,
+   "type": "coal",
+   "need": 2,
+   "cities": 5
+  },
+  "26": {
+   "n": 26,
+   "type": "oil",
+   "need": 2,
+   "cities": 5
+  },
+  "27": {
+   "n": 27,
+   "type": "eco",
+   "need": 0,
+   "cities": 3
+  },
+  "28": {
+   "n": 28,
+   "type": "uranium",
+   "need": 1,
+   "cities": 4
+  },
+  "29": {
+   "n": 29,
+   "type": "hybrid",
+   "need": 1,
+   "cities": 4
+  },
+  "30": {
+   "n": 30,
+   "type": "garbage",
+   "need": 3,
+   "cities": 6
+  },
+  "31": {
+   "n": 31,
+   "type": "coal",
+   "need": 3,
+   "cities": 6
+  },
+  "32": {
+   "n": 32,
+   "type": "oil",
+   "need": 3,
+   "cities": 6
+  },
+  "33": {
+   "n": 33,
+   "type": "eco",
+   "need": 0,
+   "cities": 4
+  },
+  "34": {
+   "n": 34,
+   "type": "uranium",
+   "need": 1,
+   "cities": 5
+  },
+  "35": {
+   "n": 35,
+   "type": "oil",
+   "need": 1,
+   "cities": 5
+  },
+  "36": {
+   "n": 36,
+   "type": "coal",
+   "need": 3,
+   "cities": 7
+  },
+  "37": {
+   "n": 37,
+   "type": "eco",
+   "need": 0,
+   "cities": 4
+  },
+  "38": {
+   "n": 38,
+   "type": "garbage",
+   "need": 3,
+   "cities": 7
+  },
+  "39": {
+   "n": 39,
+   "type": "uranium",
+   "need": 1,
+   "cities": 6
+  },
+  "40": {
+   "n": 40,
+   "type": "oil",
+   "need": 2,
+   "cities": 6
+  },
+  "42": {
+   "n": 42,
+   "type": "coal",
+   "need": 2,
+   "cities": 6
+  },
+  "44": {
+   "n": 44,
+   "type": "eco",
+   "need": 0,
+   "cities": 5
+  },
+  "46": {
+   "n": 46,
+   "type": "hybrid",
+   "need": 3,
+   "cities": 7
+  },
+  "50": {
+   "n": 50,
+   "type": "fusion",
+   "need": 0,
+   "cities": 6
+  },
+  "33.34": {
+   "n": 33.34,
+   "type": "flux",
+   "need": 3,
+   "cities": 6
+  }
+ },
+ "fuelMarket": {
+  "capacity": {
+   "coal": 24,
+   "oil": 24,
+   "garbage": 24,
+   "uranium": 12
+  },
+  "prices": {
+   "coal": [
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    5,
+    5,
+    5,
+    6,
+    6,
+    6,
+    7,
+    7,
+    7,
+    8,
+    8,
+    8
+   ],
+   "oil": [
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    5,
+    5,
+    5,
+    6,
+    6,
+    6,
+    7,
+    7,
+    7,
+    8,
+    8,
+    8
+   ],
+   "garbage": [
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    5,
+    5,
+    5,
+    6,
+    6,
+    6,
+    7,
+    7,
+    7,
+    8,
+    8,
+    8
+   ],
+   "uranium": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10,
+    12,
+    14,
+    16
+   ]
+  },
+  "start": {
+   "coal": 24,
+   "oil": 18,
+   "garbage": 9,
+   "uranium": 2
+  }
+ },
+ "cities": 42,
+ "links": 89,
+ "regions": [
+  "red",
+  "pink",
+  "purple",
+  "green",
+  "brown",
+  "yellow"
+ ],
+ "playerRules": {
+  "2": {
+   "s2": 10,
+   "end": 21,
+   "regions": 3,
+   "remove": 8
+  },
+  "3": {
+   "s2": 7,
+   "end": 17,
+   "regions": 3,
+   "remove": 8
+  },
+  "4": {
+   "s2": 7,
+   "end": 17,
+   "regions": 4,
+   "remove": 4
+  },
+  "5": {
+   "s2": 7,
+   "end": 15,
+   "regions": 5,
+   "remove": 0
+  },
+  "6": {
+   "s2": 6,
+   "end": 14,
+   "regions": 5,
+   "remove": 0
+  }
+ },
+ "source": "engine/maprules.js + bauhaus/r15/maps/br.json"
+}

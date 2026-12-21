@@ -1,0 +1,124 @@
+{
+ "build": "1797836533a",
+ "level": "normal",
+ "note": "generated when this staging build was made: all 19 maps, 2-6 players, 2 seeds each (a third with every promo card). Re-run any row with GMAudit.sim.playGame(cfg).",
+ "summary": {
+  "games": 190,
+  "finished": 190,
+  "errors": [],
+  "rounds": {
+   "min": 7,
+   "median": 10,
+   "p90": 12,
+   "max": 16
+  },
+  "idleEndings": 0,
+  "aiMsPerMove": 0,
+  "worstMoveMs": 34,
+  "winnerSeatCounts": {
+   "0": 53,
+   "1": 52,
+   "2": 35,
+   "3": 28,
+   "4": 13,
+   "5": 9
+  },
+  "byMap": {
+   "au": {
+    "games": 10,
+    "errors": 0,
+    "medianRounds": 10
+   },
+   "br": {
+    "games": 10,
+    "errors": 0,
+    "medianRounds": 10
+   },
+   "bw": {
+    "games": 10,
+    "errors": 0,
+    "medianRounds": 11
+   },
+   "bx": {
+    "games": 10,
+    "errors": 0,
+    "medianRounds": 9
+   },
+   "ce": {
+    "games": 10,
+    "errors": 0,
+    "medianRounds": 10
+   },
+   "cn": {
+    "games": 10,
+    "errors": 0,
+    "medianRounds": 13
+   },
+   "de": {
+    "games": 10,
+    "errors": 0,
+    "medianRounds": 10
+   },
+   "es": {
+    "games": 10,
+    "errors": 0,
+    "medianRounds": 10
+   },
+   "eu": {
+    "games": 10,
+    "errors": 0,
+    "medianRounds": 11
+   },
+   "fr": {
+    "games": 10,
+    "errors": 0,
+    "medianRounds": 10
+   },
+   "ind": {
+    "games": 10,
+    "errors": 0,
+    "medianRounds": 10
+   },
+   "it": {
+    "games": 10,
+    "errors": 0,
+    "medianRounds": 11
+   },
+   "jp": {
+    "games": 10,
+    "errors": 0,
+    "medianRounds": 10
+   },
+   "kr": {
+    "games": 10,
+    "errors": 0,
+    "medianRounds": 9
+   },
+   "na": {
+    "games": 10,
+    "errors": 0,
+    "medianRounds": 11
+   },
+   "ne": {
+    "games": 10,
+    "errors": 0,
+    "medianRounds": 10
+   },
+   "qc": {
+    "games": 10,
+    "errors": 0,
+    "medianRounds": 10
+   },
+   "ru": {
+    "games": 10,
+    "errors": 0,
+    "medianRounds": 10
+   },
+   "uk": {
+    "games": 10,
+    "errors": 0,
+    "medianRounds": 11
+   }
+  }
+ }
+}

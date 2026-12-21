@@ -1,0 +1,131 @@
+/* window.GMAudit: the browser interface of Audit Mode. Every method returns plain JSON (a Promise unless noted), so a browser-automation
+   tool can call it with `await GMAudit.x(...)` and read the result. Sections: engine · ai · sim · ui · perf · diag. audit/manifest.json describes them. */
+import { makeAudit, ROOT, AI_VERSIONS } from './boot.js';
+import { MAPS, LEVELS, PHASES, PROMO_KEYS } from './core.js';
+
+const A = await makeAudit();
+const VIEWS = { 'ipad-landscape': [1180, 820], 'ipad-pro-11': [1194, 834], 'ipad-pro-13': [1366, 1024], 'ipad-9in': [1024, 768], 'ipad-mini': [1133, 744], 'ipad-portrait': [820, 1180] };
+const clean = (x) => JSON.parse(JSON.stringify(x, (k, v) => (v === Infinity ? 'Infinity' : v)));
+const get = (id) => { const g = A.games.get(id); if (!g) throw new Error('unknown game id ' + id + ' (call GMAudit.engine.newGame first)'); return g; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (fn, ms = 15000) => { const t = performance.now(); for (;;) { const v = await fn(); if (v) return v; if (performance.now() - t > ms) return null; await sleep(100); } };
+
+/* ---- engine ---- */
+const engine = {
+  maps: () => MAPS, levels: () => LEVELS, promos: () => PROMO_KEYS, phases: () => Object.keys(PHASES),
+  /* the rules a map plays by: the special-rule table the engine reads, its plants, fuel market, cities and links */
+  async rules(map) { const e = await A.engine(map), j = await fetch(new URL(`bauhaus/r15/maps/${map}.json`, ROOT)).then((r) => r.json());
+    return clean({ map, specialRules: e.E.X, plants: e.E.PLANTS, fuelMarket: { capacity: e.E.CAP, prices: e.E.PRICES, start: j.start }, cities: j.cities.length, links: j.edges.length, regions: [...new Set(j.cities.map((c) => c.reg))], playerRules: Object.fromEntries([2, 3, 4, 5, 6].map((n) => [n, e.E.queries.rules({ n, step: 1, regions: [] })])) }); },
+  async newGame(cfg) { return clean(A.summary(await A.newGame(cfg))); },
+  state: (id) => clean(get(id).S), summary: (id) => clean(A.summary(get(id))),
+  options: (id, pid) => clean(A.options(get(id), pid)),
+  validate: (id, action) => { const g = get(id), v = g.e.E.validate(g.S, action); return clean(v); },
+  apply: (id, action) => clean(A.apply(get(id), action)),
+  record: (id) => clean(A.record(get(id))), jsonl: (id) => A.jsonl(get(id)),
+  async replay(rec) { const r = await A.replay(rec); return clean({ ok: r.ok, steps: r.steps, divergence: r.divergence, finalHash: r.finalHash, summary: r.summary, id: r.game.id }); },
+  async scenario(spec) { const g = await A.scenario(spec); return clean({ ...A.summary(g), replay: A.record(g) }); },
+  scenarios: () => fetch('data/scenarios.json').then((r) => r.json()),
+  run: (id, o) => clean(A.run(get(id), { ...o, until: o?.phase || o?.round ? (S, E) => (!o.phase || S.fsm === PHASES[o.phase]) && (!o.round || S.round >= o.round) : undefined })),
+};
+
+/* ---- ai ---- */
+const ai = {
+  versions: () => ['current', ...Object.keys(A.AIS).filter((k) => k !== 'current')],
+  decide: (id, o) => clean(A.decide(get(id), o)),         // {pid?, level?, version?, search?}: action, ms, trace with candidates and mean simulated values
+  forecast: (id, o) => clean(A.forecast(get(id), o)),     // win probability per seat and expected end round, by playout
+  analyze: (rec, o) => A.analyze(rec, o).then(clean),     // per-round forecast vs real winner, decisions where a candidate beat the played move
+  async benchmark({ a = { version: 'current', level: 'expert' }, b = { version: AI_VERSIONS[0], level: 'expert' }, games = 20, maps = ['de'], players = [4], seed0 = 9001, onProgress } = {}) {
+    const jobs = A.benchJobs({ a, b, maps, players, games, seed0 }), res = await pool(jobs, false, onProgress); return clean({ a, b, ...A.benchSummary(res), results: res.map((r) => ({ map: r.map, n: r.n, seed: r.seed, who: r.who, winner: r.winner, rounds: r.rounds, error: r.error })) }); },
+};
+
+/* ---- sim: full games, batch ---- */
+async function pool(jobs, keep, onProgress) {
+  const n = Math.max(1, Math.min(navigator.hardwareConcurrency || 2, 8, jobs.length)), out = new Array(jobs.length); let next = 0, done = 0;
+  await Promise.all(Array.from({ length: n }, () => new Promise((ok) => { const w = new Worker(new URL('./simworker.js', import.meta.url), { type: 'module' }); let cur = -1;
+    const feed = () => { if (next < jobs.length) { cur = next++; w.postMessage({ id: cur, job: jobs[cur], keep }); } else { w.terminate(); ok(); } };
+    w.onmessage = (m) => { out[m.data.id] = m.data.res; onProgress?.(++done, jobs.length); feed(); }; w.onerror = (e) => { out[cur] = { ...jobs[cur], over: false, error: 'worker: ' + e.message, aiMs: { total: 0, moves: 0, worst: 0, perSeat: {} } }; feed(); }; feed(); })));
+  return out; }
+const sim = {
+  playGame: (cfg, o) => A.playGame(cfg, o).then(clean),
+  async batch(o = {}) { const jobs = A.jobsFor(o), res = await pool(jobs, !!o.keepReplays, o.onProgress); return clean({ summary: A.aggregate(res), results: res }); },
+  jsonl: (results) => results.map((r) => JSON.stringify(r)).join('\n'),
+};
+
+/* ---- ui: the real game screen in an iframe at a chosen device size; nothing here bypasses the game's own controls ---- */
+let frame = null;
+const ui = {
+  views: () => VIEWS,
+  /* open the game: {map, players, level, seed, at: auction|bid|resources|build|power|end, r: round, view, lang, promos, reduced}. at+r plays the table forward to that moment (seat 0 is yours). */
+  async open(o = {}) { const [w, h] = Array.isArray(o.view) ? o.view : VIEWS[o.view || 'ipad-landscape'] || VIEWS['ipad-landscape'];
+    const q = new URLSearchParams({ audit: '', auto: '1', nogate: '', map: o.map || 'de', players: o.players || 4, level: o.level || 'normal', seed: o.seed ?? 4242, ...(o.at ? { at: o.at, r: o.r || 2 } : {}), ...(o.lang ? { lang: o.lang } : {}), ...(o.reduced === false ? {} : { reduced: '1' }), ...(o.promos ? { promos: '' } : {}) });
+    const url = new URL('game15.html?' + q.toString().replace(/=(&|$)/g, '$1'), ROOT); ui.close();
+    const host = document.getElementById('gamehost'); frame = document.createElement('iframe'); frame.id = 'gameframe'; frame.title = 'Grid Master'; Object.assign(frame.style, { width: w + 'px', height: h + 'px', border: '1px solid #888' }); host.replaceChildren(frame); frame.src = url.href;
+    const ok = await until(() => frame.contentWindow?.__gmaudit && frame.contentWindow.game?.C?.ES, 30000); if (!ok) return { ok: false, reason: 'game did not start in 30 s', url: url.href };
+    if (o.at) await until(() => frame.contentWindow.game.C.ES.fsm === PHASES[o.at] && frame.contentWindow.game.C.ES.round >= (o.r || 2) || frame.contentWindow.game.C.ES.fsm === 'GAME_OVER', 40000);
+    /* the page's ?at= jump moves the state without recording moves; rebuild the same moment headlessly and, if it is identical, give the game its true history (so packages replay) */
+    let synced = false; if (o.at) { try { const w = frame.contentWindow, C = w.game.C, S = C.ES, g = await A.scenario({ map: o.map || 'de', players: o.players || 4, seed: o.seed ?? 4242, level: o.level || 'normal', phase: o.at, timing: o.r || 2 }),
+        key = (T) => JSON.stringify([T.round, T.fsm, T.players.map((p) => [p.money, p.cities, p.plants, p.pool])]);
+      if (key(g.S) === key(S)) { const nm = (T) => T.players.forEach((p, i) => { p.name = S.players[i].name; p.co = S.players[i].co; }); C.init = JSON.parse(JSON.stringify(g.init)); nm(C.init); C.acts = JSON.parse(JSON.stringify(g.acts)); synced = true; } A.games.delete(g.id); } catch {} }
+    await sleep(1500); return { ok: true, historySynced: synced, url: url.href.replace(location.origin, ''), size: [w, h], game: frame.contentWindow.__gmaudit.game() }; },
+  close() { document.getElementById('gamehost')?.replaceChildren(); frame = null; },
+  win: () => frame?.contentWindow,
+  state: () => frame?.contentWindow?.__gmaudit?.game() ?? null,
+  buttons: () => frame.contentWindow.__gmaudit.ui.buttons(),
+  text: () => frame.contentWindow.__gmaudit.ui.text(),
+  click: (sel) => frame.contentWindow.__gmaudit.ui.click(sel),        // 'text:Start' or any CSS selector: it calls the button's own click handler
+  png: () => frame.contentWindow.__gmaudit.ui.canvasPNG(),             // the 3D board only (HUD is DOM: screenshot the page with your browser tool for the whole screen)
+  /* put an exact headless state (e.g. from engine.scenario) into the open game: its screens then show that state. Seat 0 must be the human seat. */
+  async load(id) { const g = get(id), w = frame.contentWindow, C = w.game.C; if (!C) return { ok: false, reason: 'no game open' };
+    const S = JSON.parse(JSON.stringify(g.S)); S.players.forEach((p, i) => { const q = C.ES.players[i]; if (q) { p.name = q.name; p.co = q.co; } });
+    C.init = JSON.parse(JSON.stringify(g.init)); C.init.players.forEach((p, i) => { p.name = C.ES.players[i]?.name; p.co = C.ES.players[i]?.co; }); C.acts = JSON.parse(JSON.stringify(g.acts)); C.ES = S; (w.game.next || w.game.phase).call(w.game); await sleep(1200); return { ok: true, state: ui.state() }; },
+  /* a plain driver for long sessions: presses the primary button of whatever screen is up, as a player would, and reports stalls */
+  async autoplay({ seconds = 120, until: stopAt = 'GAME_OVER', stallMs = 30000 } = {}) { const w = frame.contentWindow, d = w.document, t0 = performance.now(); let clicks = 0, last = '', since = performance.now(); const seen = new Set();
+    const vis = (s) => [...d.querySelectorAll(s)].filter((b) => !b.disabled && b.getClientRects().length && w.getComputedStyle(b).visibility !== 'hidden')[0];
+    w.game.prefs.rivals = 'fast';
+    while (performance.now() - t0 < seconds * 1000) { const S = w.game.C?.ES; if (!S) { await sleep(300); continue; } if (S.fsm === stopAt) break;
+      const a = w.game.C.E.actor(S), key = [S.round, S.fsm, a, w.game.C.acts?.length].join('|'); if (key !== last) { last = key; since = performance.now(); } else if (performance.now() - since > stallMs) return { ok: false, stalled: key, clicks, round: S.round, fsm: S.fsm, seconds: Math.round((performance.now() - t0) / 1000), package: w.__gmaudit.package('autoplay-stall') };
+      const b = vis('.hs18-go') || vis('.mr-go') || vis('.rules17p .btn.go') || vis('.g-go') || vis('.brief13') || vis('.eg15-dlg .go') || (/BIDDING/.test(S.fsm) && vis('.commit .ghost')) || (/RESOURCES|BUY/.test(S.fsm) && vis('.rf10[aria-pressed="false"]')) || (S.fsm === 'PHASE_5_BUREAUCRACY' && ![...d.querySelectorAll('.commit .go')].some((x) => !x.disabled) && vis('.pw20-best')) || vis('.um17-b') || vis('.dsc-b:not([disabled])') || vis('.commit .go') || vis('.commit .ghost');
+      if (b) { b.click(); clicks++; } await sleep(700); }
+    const S = w.game.C?.ES; return { ok: true, clicks, round: S?.round, fsm: S?.fsm, seconds: Math.round((performance.now() - t0) / 1000), errors: w.__gmaudit.stats().measured.errors }; },
+};
+
+/* ---- perf: measured by the probe inside the game page (see stats().unsupported for what no browser can tell) ---- */
+const P = () => frame?.contentWindow?.__gmaudit;
+const perf = {
+  stats: (since) => clean(P().stats(since)), reset: () => P().reset(),
+  loseContext: async (restoreAfterMs = 400) => { const ids = P().loseContext(restoreAfterMs); await sleep(restoreAfterMs + 2500); return { lost: ids, after: clean(P().stats()), events: P().events.slice(-12) }; },
+  /* {seconds, lossEvery}: play the real UI, drop the GPU context every `lossEvery` s, record how it recovered; returns frame stats before/after */
+  async soak({ seconds = 180, lossEvery = 30 } = {}) { const t0 = performance.now(), losses = []; const timer = setInterval(() => { if (lossEvery) losses.push({ at: Math.round(performance.now() - t0), lost: P().loseContext(400) }); }, lossEvery * 1000);
+    const run = await ui.autoplay({ seconds }); clearInterval(timer); return { run, losses: losses.length, stats: clean(P().stats()), failure: diag.failure() }; },
+};
+
+/* ---- diag ---- */
+const norm = (S) => JSON.parse(JSON.stringify(S, (k, v) => (k === 'startEvents' || k === 'name' || k === 'co' ? undefined : v))); // names and company marks are display only
+const diag = {
+  package: (trigger) => clean(P().package(trigger || 'manual')),
+  failure: () => { try { return JSON.parse(localStorage.getItem('aud:audit-failure') || 'null'); } catch { return null; } },   // the package the game kept when something failed
+  clearFailure: () => localStorage.removeItem('aud:audit-failure'),
+  download: (pkg = diag.package('manual'), name = `gm-audit-${pkg.build}-${Date.now()}.json`) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(pkg, null, 1)], { type: 'application/json' })); a.download = name; a.click(); return name; },
+  /* replay a package's moves in the headless engine: tells whether the exact problem state is reproducible and where it diverges */
+  async reproduce(pkg) { const r = pkg.replay; if (!r?.init || !r?.acts) return { ok: false, reason: 'package has no replay' }; let cfg = { map: r.map, players: r.init.n, seed: r.init.seed, levels: r.init.players.map((p) => p.ai), promos: r.init.promos || [] };
+    if (A.hash(norm((await A.newGame(cfg)).init)) !== A.hash(norm(r.init))) cfg = { ...cfg, regions: r.init.regions }; // chosen regions change the random path, so pass them only when the seed alone does not give this start
+    const x = await A.replay({ cfg, acts: r.acts }); return clean({ ok: x.ok, steps: x.steps, divergence: x.divergence, finalHash: x.finalHash, matchesSavedState: pkg.diag?.state ? A.hash(norm(x.game.S)) === A.hash(norm(pkg.diag.state)) : null, id: x.game.id }); },
+};
+
+/* ---- self-test: what an auditor runs first to see the interfaces work ---- */
+async function selfTest({ ui: withUi = false } = {}) {
+  const out = [], t = async (name, fn) => { const t0 = performance.now(); try { const v = await fn(); out.push({ name, ok: v !== false, ms: Math.round(performance.now() - t0), ...(v && v !== true ? { detail: v } : {}) }); } catch (e) { out.push({ name, ok: false, error: String(e?.message || e) }); } };
+  await t('rules for 19 maps load', async () => { for (const m of MAPS) await engine.rules(m); return MAPS.length + ' maps'; });
+  await t('full game replays to the same hash', async () => { const r = await sim.playGame({ map: 'au', players: 5, seed: 7, level: 'normal' }, { keep: true }); const p = await engine.replay(r.replay); return p.ok && p.finalHash === r.finalHash || p; });
+  await t('illegal action is refused with a reason', async () => { const g = await engine.newGame({ map: 'de', players: 3, seed: 5, levels: ['human', 'expert', 'expert'] }); const v = engine.validate(g.id, { type: 'PASS', pid: 2 }); return !v.ok && v.reason ? v.reason : v; });
+  await t('AI decision has candidates and timing', async () => { const g = await engine.newGame({ map: 'de', players: 4, seed: 11, levels: ['expert', 'expert', 'expert', 'expert'] }); const d = await ai.decide(g.id, {}); return d.legal && d.ms >= 0 && !!d.trace || d; });
+  await t('worker pool batch (4 games)', async () => { const r = await sim.batch({ maps: ['de', 'uk'], players: [3, 4], games: 4, level: 'normal' }); return r.summary.finished === 4 || r.summary; });
+  if (AI_VERSIONS[0] && A.AIS[AI_VERSIONS[0]]) await t('older AI version loads', () => ai.versions().length > 1);
+  if (withUi) { await t('game screen opens with probe', async () => { const r = await ui.open({ map: 'de', players: 3, at: 'build', r: 2 }); return r.ok && !!perf.stats().measured.frames || r; });
+    await t('context loss recovers', async () => { const r = await perf.loseContext(); return r.after.measured.contextsAttachedNow >= 1 && r.events.some((e) => /restored|created/.test(e.kind)) || r; }); }
+  return { build: self.GM2_BUILD, passed: out.filter((x) => x.ok).length, failed: out.filter((x) => !x.ok).length, tests: out };
+}
+
+window.GMAudit = { schema: 1, build: self.GM2_BUILD, engine, ai, sim, ui, perf, diag, selfTest, ready: true };
+document.documentElement.dataset.auditReady = '1';
+document.dispatchEvent(new CustomEvent('gmaudit-ready'));

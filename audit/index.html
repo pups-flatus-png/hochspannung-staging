@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grid Master STAGING · Audit Mode</title>
+<meta name="robots" content="noindex">
+<link rel="alternate" type="application/json" href="manifest.json" title="Audit manifest">
+<style>
+body{font:15px/1.5 Helvetica,Arial,sans-serif;margin:0;background:#f2efe7;color:#161616}
+main{max-width:980px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:18px;margin:32px 0 8px;border-top:3px solid #161616;padding-top:10px}h3{font-size:15px;margin:18px 0 4px}
+code,pre{font:13px/1.45 ui-monospace,Menlo,monospace}pre{background:#161616;color:#f2efe7;padding:12px 14px;overflow:auto;white-space:pre-wrap}
+code{background:#e4e0d4;padding:1px 4px}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #bbb;padding:5px 8px;text-align:left;vertical-align:top}th{background:#e4e0d4}
+.tag{display:inline-block;padding:0 6px;font-size:12px;font-weight:700;border:1px solid #161616}.m{background:#2d6a3e;color:#fff;border-color:#2d6a3e}.e{background:#d9a21b;border-color:#d9a21b}.u{background:#b83227;color:#fff;border-color:#b83227}
+button{font:inherit;padding:8px 14px;border:2px solid #161616;background:#161616;color:#f2efe7;cursor:pointer;margin:2px 4px 2px 0}button.o{background:none;color:#161616}
+#out{min-height:60px;max-height:360px}#gamehost{margin-top:12px;overflow:auto}
+</style></head><body><main>
+<h1>Grid Master · Audit Mode</h1>
+<p><b>Staging only.</b> Build <b id="build">…</b>. Not production, no player data, no accounts. Everything runs in your browser from static files; there is no server API. Machine-readable description: <a href="manifest.json"><code>manifest.json</code></a> (start there if you are an automated agent).</p>
+<p id="ready">Loading the audit interface…</p>
+
+<h2>Try it</h2>
+<p><button id="t1">Run self-test (headless)</button><button id="t2" class="o">Self-test with game screen + GPU context loss</button><button id="t3" class="o">Open Australia, 5 players, build phase</button><button id="t4" class="o">Download diagnostic package</button></p>
+<pre id="out"><code>Results appear here as JSON.</code></pre>
+<div id="gamehost"></div>
+
+<h2>For an AI auditor: 60-second start</h2>
+<ol>
+<li>Fetch <code>manifest.json</code>: build, capabilities, scenario list, data files, source bundle.</li>
+<li>No JavaScript? Read the static data: <code>data/</code> (rules per map, replays, AI decision traces, regression and AI benchmark results, scenarios). All JSON/JSONL, URLs in the manifest.</li>
+<li>With a browser that runs JavaScript: open this page, wait for <code>document.documentElement.dataset.auditReady === '1'</code> (or the <code>gmaudit-ready</code> event), then call <code>await GMAudit.selfTest()</code>.</li>
+<li>Game screens at an exact moment, for visual or interaction checks: <code>await GMAudit.ui.open({map:'au', players:5, at:'build', r:5, view:'ipad-landscape'})</code>, or open the link <code>../game15.html?audit&amp;auto=1&amp;nogate&amp;map=au&amp;players=5&amp;level=expert&amp;seed=4242&amp;at=build&amp;r=5</code> directly (it plays the table forward to that moment; seat 0 is you).</li>
+</ol>
+
+<h2>Interface (<code>window.GMAudit</code>, all JSON)</h2>
+<table>
+<tr><th>Area</th><th>Calls</th></tr>
+<tr><td>Engine and rules</td><td><code>engine.maps() levels() promos() phases()</code> · <code>engine.rules(map)</code> special rules, plants, fuel market, cities · <code>engine.newGame({map, players, levels, seed, promos, regions})</code> → id · <code>engine.state(id)</code> <code>summary(id)</code> <code>options(id, pid?)</code> legal option tables and candidate moves · <code>engine.validate(id, action)</code> → ok/reason · <code>engine.apply(id, action)</code> · <code>engine.run(id, {phase, round, auto})</code> lets the AI seats play · <code>engine.record(id)</code> <code>jsonl(id)</code> · <code>engine.replay(record)</code> (same config + actions ⇒ same hashes) · <code>engine.scenario({map, players, seed, level, phase, timing})</code> · <code>engine.scenarios()</code></td></tr>
+<tr><td>Opponent intelligence</td><td><code>ai.decide(id, {pid?, level?, version?})</code> → action, ms, trace (heuristic move, every candidate's mean simulated value, worlds played, margin, persona, whether the search overruled the heuristic) · <code>ai.forecast(id, {worlds})</code> win probability per seat and end round · <code>ai.analyze(record)</code> per-round forecast vs the real winner and decisions where an alternative beat the played move · <code>ai.benchmark({a:{version,level}, b:{version,level}, maps, players, games})</code> mirrored head-to-head under identical seeds · <code>ai.versions()</code></td></tr>
+<tr><td>Simulation</td><td><code>sim.playGame(cfg, {keep})</code> · <code>sim.batch({maps, players, games, level, seed0, promos, keepReplays})</code> in a worker pool · <code>sim.jsonl(results)</code></td></tr>
+<tr><td>Real screens</td><td><code>ui.open({map, players, level, seed, at, r, view, lang, promos})</code> views: <code>ipad-landscape</code> 1180×820, <code>ipad-pro-11</code>, <code>ipad-pro-13</code>, <code>ipad-9in</code>, <code>ipad-mini</code>, <code>ipad-portrait</code> · <code>ui.state() buttons() text() click(sel) png()</code> · <code>ui.load(gameId)</code> puts an exact headless state on screen · <code>ui.autoplay({seconds})</code> plays like a player and reports stalls</td></tr>
+<tr><td>WebGL and performance</td><td><code>perf.stats()</code> frame-time percentiles, draw calls, input-to-next-frame, long tasks, GL contexts and objects · <code>perf.loseContext(ms)</code> · <code>perf.soak({seconds, lossEvery})</code> · <code>perf.reset()</code></td></tr>
+<tr><td>Diagnostics</td><td><code>diag.package()</code> state, replay, errors, events, stats · <code>diag.failure()</code> the package the game kept itself when something failed · <code>diag.download(pkg)</code> · <code>diag.reproduce(pkg)</code> replays it headlessly and says where it diverges</td></tr>
+</table>
+<p>Actions are the engine's own: <code>{type:'OPEN',pid,plant,bid}</code>, <code>RAISE</code>, <code>DROP</code>, <code>PASS</code>, <code>DISCARD</code>, <code>BUY {cart:{coal,oil,garbage,uranium}}</code>, <code>BUILD {cities:[ids]}</code>, <code>POWER {plants:[numbers]}</code>. <code>engine.options()</code> shows exactly which are legal.</p>
+
+<h2>How much to trust a number</h2>
+<p><span class="tag m">measured</span> frame times, draw calls, event counts, long tasks (Chromium), JS heap (Chromium), AI milliseconds, game outcomes. <span class="tag e">estimate</span> GL byte counts (computed from call arguments), forecasts and decision regrets (Monte-Carlo, noisy), input latency (event to next frame, not to the screen). <span class="tag u">unsupported</span> real GPU memory, GPU time, photon latency, heap/long tasks outside Chromium. <code>perf.stats().unsupported</code> lists what the current browser cannot say.</p>
+<h2>Limits to state in a report</h2>
+<ul><li>Everything here is desktop or emulated-browser testing unless <code>navigator.userAgent</code> shows real iPad Safari. A real iPad can open this page and run <code>selfTest({ui:true})</code>; nothing here proves iPad behaviour by itself.</li>
+<li><code>engine.options().candidates</code> are the AI's proposals, each checked legal, plus exact tables for auction, build and power. Fuel purchases and plant selections are parametric (any cart that validates).</li>
+<li>AI forecasts only use public information (the deck order is redrawn); the AI never reads hidden cards.</li>
+<li>The game screen's HUD is DOM and the board is WebGL: <code>ui.png()</code> returns the board; take a normal browser screenshot for the whole screen.</li></ul>
+<h2>Isolation</h2>
+<p>Game pages opened with <code>?audit</code> save under their own storage prefix (<code>aud:</code>), never touching staging play (<code>stg:</code>) or production. The probe (<code>audit-probe.js</code>) is inert without <code>?audit</code>. Report a failure by attaching <code>diag.package()</code>; <code>diag.reproduce()</code> proves it replays.</p>
+<script src="../version15.js"></script>
+<script>document.getElementById('build').textContent=self.GM2_BUILD</script>
+<script type="module">
+import './audit.js';
+const out=document.getElementById('out'),show=(x)=>{out.textContent=typeof x==='string'?x:JSON.stringify(x,null,1)};
+const run=(id,fn)=>document.getElementById(id).onclick=async(e)=>{e.target.disabled=true;show('running…');try{show(await fn())}catch(x){show(String(x))}e.target.disabled=false};
+document.addEventListener('gmaudit-ready',()=>{document.getElementById('ready').textContent='Ready: window.GMAudit is loaded.';
+run('t1',()=>GMAudit.selfTest());run('t2',()=>GMAudit.selfTest({ui:true}));run('t3',()=>GMAudit.ui.open({map:'au',players:5,at:'build',r:3}));run('t4',()=>{GMAudit.diag.download();return 'downloaded'})});
+</script>
+</main></body></html>

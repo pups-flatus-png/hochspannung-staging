@@ -1,0 +1,376 @@
+{
+ "schema": 1,
+ "name": "Grid Master Audit Mode",
+ "channel": "staging",
+ "build": "1797836533a",
+ "builtAt": "2026-12-21T07:02:38.809Z",
+ "sourceCommit": "da76e3a",
+ "base": "https://pups-flatus-png.github.io/hochspannung-staging/",
+ "entry": "https://pups-flatus-png.github.io/hochspannung-staging/audit/",
+ "manifest": "https://pups-flatus-png.github.io/hochspannung-staging/audit/manifest.json",
+ "summary": "Static, browser-run audit interface for an iPad-first digital Power Grid. No server API, no accounts, no personal data. Isolated from production and from staging play saves (aud: storage prefix).",
+ "howToStart": [
+  "Read this manifest.",
+  "No JavaScript: read the static JSON/JSONL in `data` (rules per map, scenarios, replays, AI traces, regression sample, recorded results).",
+  "JavaScript browser: open `entry`, wait for document.documentElement.dataset.auditReady===\"1\", call await GMAudit.selfTest().",
+  "Screens: GMAudit.ui.open({map,players,at,r,view}) or the game URLs in data/scenarios.json."
+ ],
+ "pages": {
+  "audit": "https://pups-flatus-png.github.io/hochspannung-staging/audit/",
+  "game": "https://pups-flatus-png.github.io/hochspannung-staging/game15.html",
+  "gameWithProbe": "https://pups-flatus-png.github.io/hochspannung-staging/game15.html?audit&auto=1&nogate&reduced=1&map=de&players=4&level=expert&seed=4242&at=build&r=3",
+  "reviewStudio": "https://pups-flatus-png.github.io/hochspannung-staging/review/"
+ },
+ "gameUrlParameters": {
+  "audit": "turns on the probe and isolated storage (aud:)",
+  "auto": "1 starts a game at once (seat 0 human)",
+  "map": [
+   "au",
+   "br",
+   "bw",
+   "bx",
+   "ce",
+   "cn",
+   "de",
+   "es",
+   "eu",
+   "fr",
+   "ind",
+   "it",
+   "jp",
+   "kr",
+   "na",
+   "ne",
+   "qc",
+   "ru",
+   "uk"
+  ],
+  "players": "2-6",
+  "level": [
+   "easy",
+   "normal",
+   "hard",
+   "expert"
+  ],
+  "seed": "integer",
+  "at": "auction|bid|resources|build|power|end plays the table to that phase",
+  "r": "round to reach",
+  "promos": "flag: all promo cards",
+  "lang": "en|de",
+  "reduced": "1 reduces motion",
+  "nogate": "skip the opening gate",
+  "nosave": "do not write a save"
+ },
+ "javascriptInterface": {
+  "global": "window.GMAudit",
+  "ready": "document.documentElement.dataset.auditReady === \"1\" and event \"gmaudit-ready\" on document",
+  "returns": "plain JSON (Promise unless noted)",
+  "api": [
+   {
+    "call": "engine.maps() / levels() / promos() / phases()",
+    "returns": "string[]",
+    "note": "valid values for configs"
+   },
+   {
+    "call": "engine.rules(map)",
+    "returns": "{specialRules, plants, fuelMarket, cities, links, regions, playerRules}",
+    "note": "what the map plays by"
+   },
+   {
+    "call": "engine.newGame({map,players,levels,seed,promos,regions})",
+    "returns": "summary with id",
+    "note": "levels: one level or an array per seat; 'human' = external seat you drive"
+   },
+   {
+    "call": "engine.state(id) / summary(id)",
+    "returns": "full state / compact table summary"
+   },
+   {
+    "call": "engine.options(id,pid?)",
+    "returns": "legal option tables + heuristicMove + candidates",
+    "note": "exact tables for auction, build, power"
+   },
+   {
+    "call": "engine.validate(id,action)",
+    "returns": "{ok,reason}"
+   },
+   {
+    "call": "engine.apply(id,action)",
+    "returns": "{ok,events,summary} or {ok:false,reason}"
+   },
+   {
+    "call": "engine.run(id,{phase?,round?,auto?,max?})",
+    "returns": "{played,summary}",
+    "note": "AI seats play; auto also plays external seats"
+   },
+   {
+    "call": "engine.record(id) / jsonl(id)",
+    "returns": "replay record / JSONL string"
+   },
+   {
+    "call": "engine.replay({cfg,acts,hashes?})",
+    "returns": "{ok,steps,divergence,finalHash,summary}",
+    "note": "determinism proof"
+   },
+   {
+    "call": "engine.scenario({map,players,seed,level,phase,timing})",
+    "returns": "summary + replay record at that moment"
+   },
+   {
+    "call": "engine.scenarios()",
+    "returns": "catalog with state hashes and game URLs"
+   },
+   {
+    "call": "ai.decide(id,{pid?,level?,version?,search?})",
+    "returns": "{action,legal,ms,search,depth,trace}",
+    "note": "trace: heuristic move, candidates with mean simulated value and worlds, margin, persona, changedFromHeuristic"
+   },
+   {
+    "call": "ai.forecast(id,{worlds?,pid?})",
+    "returns": "{winProbability[],expectedCities[],endRound}"
+   },
+   {
+    "call": "ai.analyze({cfg,acts},{worlds?,regretWorlds?,flagAbove?,maxDecisions?})",
+    "returns": "{forecasts,decisions(missed opportunities),forecastCalibration,final,winner}"
+   },
+   {
+    "call": "ai.benchmark({a:{version,level},b:{version,level},maps,players,games,seed0})",
+    "returns": "{winRateA,ci95,citiesPerSeat,meanMsPerMove,worstMoveMs,results}",
+    "note": "mirrored seats, identical seeds, worker pool"
+   },
+   {
+    "call": "ai.versions()",
+    "returns": "['current','0847035']"
+   },
+   {
+    "call": "sim.playGame(cfg,{keep?})",
+    "returns": "result with rounds, winner, cities, aiMs, finalHash (+replay)"
+   },
+   {
+    "call": "sim.batch({maps,players,games,level,seed0,promos,keepReplays})",
+    "returns": "{summary,results[]}",
+    "note": "worker pool; summary has finished, errors, rounds, idleEndings, ms per move"
+   },
+   {
+    "call": "sim.jsonl(results)",
+    "returns": "JSONL string"
+   },
+   {
+    "call": "ui.open({map,players,level,seed,at,r,view,lang,promos})",
+    "returns": "{ok,url,size,game}",
+    "note": "real game in an iframe at an iPad size: ipad-landscape|ipad-pro-11|ipad-pro-13|ipad-9in|ipad-mini|ipad-portrait"
+   },
+   {
+    "call": "ui.state() / buttons() / text() / click(sel) / png()",
+    "returns": "game state / visible buttons / screen text / bool / board PNG data URL",
+    "note": "click calls the real button handler"
+   },
+   {
+    "call": "ui.load(gameId)",
+    "returns": "{ok,state}",
+    "note": "shows an exact headless state in the open game"
+   },
+   {
+    "call": "ui.autoplay({seconds,until?,stallMs?})",
+    "returns": "{ok,clicks,round,fsm} or {ok:false,stalled,package}"
+   },
+   {
+    "call": "perf.stats(since?) / reset()",
+    "returns": "measured/estimate/unsupported sections"
+   },
+   {
+    "call": "perf.loseContext(restoreAfterMs?)",
+    "returns": "{lost,after,events}",
+    "note": "WEBGL_lose_context on every live context"
+   },
+   {
+    "call": "perf.soak({seconds,lossEvery})",
+    "returns": "{run,losses,stats,failure}"
+   },
+   {
+    "call": "diag.package() / failure() / clearFailure() / download(pkg?) / reproduce(pkg)",
+    "returns": "diagnostic package (state, replay, errors, events, stats) / last kept failure / replay verdict"
+   },
+   {
+    "call": "selfTest({ui?})",
+    "returns": "{passed,failed,tests[]}"
+   }
+  ],
+  "probe": {
+   "global": "window.__gmaudit (inside the game page opened with ?audit)",
+   "note": "GMAudit.perf/diag/ui wrap it; call it directly from the iframe or a game tab if you prefer"
+  }
+ },
+ "maps": [
+  "au",
+  "br",
+  "bw",
+  "bx",
+  "ce",
+  "cn",
+  "de",
+  "es",
+  "eu",
+  "fr",
+  "ind",
+  "it",
+  "jp",
+  "kr",
+  "na",
+  "ne",
+  "qc",
+  "ru",
+  "uk"
+ ],
+ "levels": [
+  "easy",
+  "normal",
+  "hard",
+  "expert"
+ ],
+ "phases": [
+  "auction",
+  "bid",
+  "resources",
+  "build",
+  "power",
+  "end"
+ ],
+ "promoCards": [
+  "flux",
+  "sub",
+  "park",
+  "contract",
+  "store",
+  "tax",
+  "short",
+  "surplus",
+  "spy"
+ ],
+ "aiVersions": [
+  "current",
+  "0847035"
+ ],
+ "actionFormat": {
+  "OPEN": "{type,pid,plant,bid}",
+  "RAISE": "{type,pid,bid}",
+  "DROP": "{type,pid}",
+  "PASS": "{type,pid}",
+  "DISCARD": "{type,pid,plant}",
+  "BUY": "{type,pid,cart:{coal,oil,garbage,uranium},side?}",
+  "BUILD": "{type,pid,cities:[id]}",
+  "POWER": "{type,pid,plants:[n],sell?}",
+  "XRAISE": "{type,pid,bid}",
+  "XDROP": "{type,pid}",
+  "SUBPICK": "{type,pid,plant}"
+ },
+ "data": {
+  "data/maps/au.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/maps/au.json",
+  "data/maps/br.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/maps/br.json",
+  "data/maps/bw.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/maps/bw.json",
+  "data/maps/bx.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/maps/bx.json",
+  "data/maps/ce.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/maps/ce.json",
+  "data/maps/cn.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/maps/cn.json",
+  "data/maps/de.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/maps/de.json",
+  "data/maps/es.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/maps/es.json",
+  "data/maps/eu.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/maps/eu.json",
+  "data/maps/fr.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/maps/fr.json",
+  "data/maps/ind.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/maps/ind.json",
+  "data/maps/it.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/maps/it.json",
+  "data/maps/jp.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/maps/jp.json",
+  "data/maps/kr.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/maps/kr.json",
+  "data/maps/na.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/maps/na.json",
+  "data/maps/ne.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/maps/ne.json",
+  "data/maps/qc.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/maps/qc.json",
+  "data/maps/ru.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/maps/ru.json",
+  "data/maps/uk.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/maps/uk.json",
+  "data/regression-sample.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/regression-sample.json",
+  "data/regression-sample.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/regression-sample.jsonl",
+  "data/replays/replay-au-2p-normal.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-au-2p-normal.json",
+  "data/replays/replay-au-2p-normal.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-au-2p-normal.jsonl",
+  "data/replays/replay-br-3p-normal.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-br-3p-normal.json",
+  "data/replays/replay-br-3p-normal.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-br-3p-normal.jsonl",
+  "data/replays/replay-bw-4p-normal.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-bw-4p-normal.json",
+  "data/replays/replay-bw-4p-normal.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-bw-4p-normal.jsonl",
+  "data/replays/replay-bx-5p-normal.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-bx-5p-normal.json",
+  "data/replays/replay-bx-5p-normal.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-bx-5p-normal.jsonl",
+  "data/replays/replay-ce-6p-normal.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-ce-6p-normal.json",
+  "data/replays/replay-ce-6p-normal.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-ce-6p-normal.jsonl",
+  "data/replays/replay-cn-2p-normal.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-cn-2p-normal.json",
+  "data/replays/replay-cn-2p-normal.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-cn-2p-normal.jsonl",
+  "data/replays/replay-de-3p-normal.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-de-3p-normal.json",
+  "data/replays/replay-de-3p-normal.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-de-3p-normal.jsonl",
+  "data/replays/replay-es-4p-normal.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-es-4p-normal.json",
+  "data/replays/replay-es-4p-normal.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-es-4p-normal.jsonl",
+  "data/replays/replay-eu-5p-normal.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-eu-5p-normal.json",
+  "data/replays/replay-eu-5p-normal.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-eu-5p-normal.jsonl",
+  "data/replays/replay-fr-6p-normal.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-fr-6p-normal.json",
+  "data/replays/replay-fr-6p-normal.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-fr-6p-normal.jsonl",
+  "data/replays/replay-ind-2p-normal.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-ind-2p-normal.json",
+  "data/replays/replay-ind-2p-normal.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-ind-2p-normal.jsonl",
+  "data/replays/replay-it-3p-normal.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-it-3p-normal.json",
+  "data/replays/replay-it-3p-normal.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-it-3p-normal.jsonl",
+  "data/replays/replay-jp-4p-normal.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-jp-4p-normal.json",
+  "data/replays/replay-jp-4p-normal.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-jp-4p-normal.jsonl",
+  "data/replays/replay-kr-5p-normal.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-kr-5p-normal.json",
+  "data/replays/replay-kr-5p-normal.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-kr-5p-normal.jsonl",
+  "data/replays/replay-na-6p-normal.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-na-6p-normal.json",
+  "data/replays/replay-na-6p-normal.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-na-6p-normal.jsonl",
+  "data/replays/replay-ne-2p-normal.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-ne-2p-normal.json",
+  "data/replays/replay-ne-2p-normal.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-ne-2p-normal.jsonl",
+  "data/replays/replay-qc-3p-normal.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-qc-3p-normal.json",
+  "data/replays/replay-qc-3p-normal.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-qc-3p-normal.jsonl",
+  "data/replays/replay-ru-4p-normal.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-ru-4p-normal.json",
+  "data/replays/replay-ru-4p-normal.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-ru-4p-normal.jsonl",
+  "data/replays/replay-uk-5p-normal.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-uk-5p-normal.json",
+  "data/replays/replay-uk-5p-normal.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/replays/replay-uk-5p-normal.jsonl",
+  "data/results.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/results.json",
+  "data/scenarios.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/scenarios.json",
+  "data/traces/trace-au-5p-hard.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/traces/trace-au-5p-hard.json",
+  "data/traces/trace-au-5p-hard.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/traces/trace-au-5p-hard.jsonl",
+  "data/traces/trace-au-5p-hard.trace.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/traces/trace-au-5p-hard.trace.jsonl",
+  "data/traces/trace-de-3p-expert.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/traces/trace-de-3p-expert.json",
+  "data/traces/trace-de-3p-expert.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/traces/trace-de-3p-expert.jsonl",
+  "data/traces/trace-de-3p-expert.trace.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/traces/trace-de-3p-expert.trace.jsonl",
+  "data/traces/trace-uk-4p-hard.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/traces/trace-uk-4p-hard.json",
+  "data/traces/trace-uk-4p-hard.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/traces/trace-uk-4p-hard.jsonl",
+  "data/traces/trace-uk-4p-hard.trace.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/traces/trace-uk-4p-hard.trace.jsonl"
+ },
+ "downloads": {
+  "sourceAndTestHarness": "https://pups-flatus-png.github.io/hochspannung-staging/audit/bundle/gm2-audit-source-1797836533a.zip",
+  "fileHashes": "https://pups-flatus-png.github.io/hochspannung-staging/audit/files.json",
+  "stagingInfo": "https://pups-flatus-png.github.io/hochspannung-staging/staging-info.json"
+ },
+ "metricQuality": {
+  "measured": [
+   "frame times",
+   "draw calls",
+   "WebGL object counts and lifecycle events",
+   "event counts",
+   "long tasks (Chromium)",
+   "JS heap (Chromium)",
+   "AI ms per move",
+   "game outcomes"
+  ],
+  "estimate": [
+   "GL bytes (from call arguments)",
+   "win forecasts",
+   "decision regret",
+   "input latency (event to next animation frame)"
+  ],
+  "unsupported": [
+   "real GPU memory",
+   "GPU time",
+   "photon latency",
+   "heap and long tasks outside Chromium"
+  ]
+ },
+ "limits": [
+  "Desktop or emulated browsers unless navigator.userAgent shows real iPad Safari; a real iPad can run GMAudit.selfTest({ui:true}).",
+  "engine.options() candidates are AI proposals that validate; auction, build and power are exact tables; fuel and plant choice are parametric.",
+  "Forecasts never read the hidden deck.",
+  "ui.png() is the WebGL board only; take a browser screenshot for the DOM HUD.",
+  "Staging is public static hosting: anything here is world-readable."
+ ],
+ "isolation": "Staging channel only (never main). Pages opened with ?audit store under aud:; production and ordinary staging saves are untouched. No credentials or personal data are published."
+}
