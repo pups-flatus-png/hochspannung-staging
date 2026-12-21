@@ -1,6 +1,6 @@
 /* The one place the round-15 build is named. The game shows it in its menu; sw15.js names its offline store after it.
    Ship a change: set BUILD to the current time (date +%s) and a letter, and say in NOTE what changed. */
-self.GM2_BUILD = '1797886229a';
-self.GM2_NOTE = 'Rivals\' fuel flights land with the same squash and give as your own (DEC-196 M3)';
+self.GM2_BUILD = '1797889537a';
+self.GM2_NOTE = 'Reliability audit: rival worker failures always fall back, stalled endgames finish, Audit Mode reports real outcomes';
 
 self.GM2_CHANNEL = 'stg';

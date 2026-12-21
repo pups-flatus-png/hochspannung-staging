@@ -158,6 +158,8 @@ export function createAudit({ loadMap, ai = {} }) {
     const want = PHASES[phase]; let n = 0;
     while (g.S.fsm !== ST.OVER && n++ < 30000 && !(when(g.S, E) && g.S.fsm === want && (!human || E.actor(g.S) === 0))) { const pid = E.actor(g.S), p = g.S.players[pid];
       const a = brain(g.e, 'current', false).decide(g.S, pid); if (!E.validate(g.S, a).ok) throw new Error('AI illegal in scenario'); g.S = E.apply(g.S, a).state; g.acts.push(a); g.hashes.push(hash(g.S)); }
+    /* reached, or why not: the game ended first (unreachable) or the move cap ran out (timeout); never a silent stand-in state */
+    g.outcome = when(g.S, E) && g.S.fsm === want && (!human || E.actor(g.S) === 0) ? 'reached' : g.S.fsm === ST.OVER && want !== ST.OVER ? 'unreachable' : g.S.fsm === ST.OVER ? 'reached' : 'timeout';
     return g; }
 
   return { engine, newGame, summary, options, apply, decide, run, replay, record, jsonl, forecast, analyze, playGame, jobsFor, aggregate, benchJobs, benchSummary, scenario, games, hash, brain, AIS };

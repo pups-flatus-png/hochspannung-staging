@@ -23,7 +23,7 @@ const engine = {
   apply: (id, action) => clean(A.apply(get(id), action)),
   record: (id) => clean(A.record(get(id))), jsonl: (id) => A.jsonl(get(id)),
   async replay(rec) { const r = await A.replay(rec); return clean({ ok: r.ok, steps: r.steps, divergence: r.divergence, finalHash: r.finalHash, summary: r.summary, id: r.game.id }); },
-  async scenario(spec) { const g = await A.scenario(spec); return clean({ ...A.summary(g), replay: A.record(g) }); },
+  async scenario(spec) { const g = await A.scenario(spec); return clean({ ok: g.outcome === 'reached', outcome: g.outcome, ...A.summary(g), replay: A.record(g) }); }, // outcome: reached | unreachable | timeout
   scenarios: () => fetch('data/scenarios.json').then((r) => r.json()),
   run: (id, o) => clean(A.run(get(id), { ...o, until: o?.phase || o?.round ? (S, E) => (!o.phase || S.fsm === PHASES[o.phase]) && (!o.round || S.round >= o.round) : undefined })),
 };
@@ -60,13 +60,15 @@ const ui = {
     const q = new URLSearchParams({ audit: '', auto: '1', nogate: '', map: o.map || 'de', players: o.players || 4, level: o.level || 'normal', seed: o.seed ?? 4242, ...(o.at ? { at: o.at, r: o.r || 2 } : {}), ...(o.lang ? { lang: o.lang } : {}), ...(o.reduced === false ? {} : { reduced: '1' }), ...(o.promos ? { promos: '' } : {}) });
     const url = new URL('game15.html?' + q.toString().replace(/=(&|$)/g, '$1'), ROOT); ui.close();
     const host = document.getElementById('gamehost'); frame = document.createElement('iframe'); frame.id = 'gameframe'; frame.title = 'Grid Master'; Object.assign(frame.style, { width: w + 'px', height: h + 'px', border: '1px solid #888' }); host.replaceChildren(frame); frame.src = url.href;
-    const ok = await until(() => frame.contentWindow?.__gmaudit && frame.contentWindow.game?.C?.ES, 30000); if (!ok) return { ok: false, reason: 'game did not start in 30 s', url: url.href };
-    if (o.at) await until(() => frame.contentWindow.game.C.ES.fsm === PHASES[o.at] && frame.contentWindow.game.C.ES.round >= (o.r || 2) || frame.contentWindow.game.C.ES.fsm === 'GAME_OVER', 40000);
+    const ok = await until(() => frame.contentWindow?.__gmaudit && frame.contentWindow.game?.C?.ES, 30000); if (!ok) return { ok: false, outcome: 'timeout', reason: 'game did not start in 30 s', url: url.href };
+    if (o.at) { const at = () => { const S = frame.contentWindow.game.C.ES; return S.fsm === PHASES[o.at] && S.round >= (o.r || 2); };
+      await until(() => at() || frame.contentWindow.game.C.ES.fsm === 'GAME_OVER', 40000); /* a wait that runs out or ends at game over is reported as such, never as an open screen */
+      if (!at()) { const S = frame.contentWindow.game.C.ES; return { ok: false, outcome: S.fsm === 'GAME_OVER' ? 'unreachable' : 'timeout', want: { fsm: PHASES[o.at], round: o.r || 2 }, got: { fsm: S.fsm, round: S.round }, url: url.href.replace(location.origin, '') }; } }
     /* the page's ?at= jump moves the state without recording moves; rebuild the same moment headlessly and, if it is identical, give the game its true history (so packages replay) */
     let synced = false; if (o.at) { try { const w = frame.contentWindow, C = w.game.C, S = C.ES, g = await A.scenario({ map: o.map || 'de', players: o.players || 4, seed: o.seed ?? 4242, level: o.level || 'normal', phase: o.at, timing: o.r || 2 }),
         key = (T) => JSON.stringify([T.round, T.fsm, T.players.map((p) => [p.money, p.cities, p.plants, p.pool])]);
       if (key(g.S) === key(S)) { const nm = (T) => T.players.forEach((p, i) => { p.name = S.players[i].name; p.co = S.players[i].co; }); C.init = JSON.parse(JSON.stringify(g.init)); nm(C.init); C.acts = JSON.parse(JSON.stringify(g.acts)); synced = true; } A.games.delete(g.id); } catch {} }
-    await sleep(1500); return { ok: true, historySynced: synced, url: url.href.replace(location.origin, ''), size: [w, h], game: frame.contentWindow.__gmaudit.game() }; },
+    await sleep(1500); return { ok: true, outcome: 'reached', historySynced: synced, url: url.href.replace(location.origin, ''), size: [w, h], game: frame.contentWindow.__gmaudit.game() }; },
   close() { document.getElementById('gamehost')?.replaceChildren(); frame = null; },
   win: () => frame?.contentWindow,
   state: () => frame?.contentWindow?.__gmaudit?.game() ?? null,
@@ -83,10 +85,12 @@ const ui = {
     const vis = (s) => [...d.querySelectorAll(s)].filter((b) => !b.disabled && b.getClientRects().length && w.getComputedStyle(b).visibility !== 'hidden')[0];
     w.game.prefs.rivals = 'fast';
     while (performance.now() - t0 < seconds * 1000) { const S = w.game.C?.ES; if (!S) { await sleep(300); continue; } if (S.fsm === stopAt) break;
-      const a = w.game.C.E.actor(S), key = [S.round, S.fsm, a, w.game.C.acts?.length].join('|'); if (key !== last) { last = key; since = performance.now(); } else if (performance.now() - since > stallMs) return { ok: false, stalled: key, clicks, round: S.round, fsm: S.fsm, seconds: Math.round((performance.now() - t0) / 1000), package: w.__gmaudit.package('autoplay-stall') };
+      const a = w.game.C.E.actor(S), key = [S.round, S.fsm, a, w.game.C.acts?.length].join('|'); if (key !== last) { last = key; since = performance.now(); } else if (performance.now() - since > stallMs) return { ok: false, outcome: 'stalled', stalled: key, clicks, round: S.round, fsm: S.fsm, seconds: Math.round((performance.now() - t0) / 1000), package: w.__gmaudit.package('autoplay-stall') };
       const b = vis('.hs18-go') || vis('.mr-go') || vis('.rules17p .btn.go') || vis('.g-go') || vis('.brief13') || vis('.eg15-dlg .go') || (/BIDDING/.test(S.fsm) && vis('.commit .ghost')) || (/RESOURCES|BUY/.test(S.fsm) && vis('.rf10[aria-pressed="false"]')) || (S.fsm === 'PHASE_5_BUREAUCRACY' && ![...d.querySelectorAll('.commit .go')].some((x) => !x.disabled) && vis('.pw20-best')) || vis('.um17-b') || vis('.dsc-b:not([disabled])') || vis('.commit .go') || vis('.commit .ghost');
       if (b) { b.click(); clicks++; } await sleep(700); }
-    const S = w.game.C?.ES; return { ok: true, clicks, round: S?.round, fsm: S?.fsm, seconds: Math.round((performance.now() - t0) / 1000), errors: w.__gmaudit.stats().measured.errors }; },
+    /* completed only if the requested state was reached with no page error; otherwise timeout (time ran out first) or failed (errors) */
+    const S = w.game.C?.ES, errors = w.__gmaudit.stats().measured.errors, reached = S?.fsm === stopAt, outcome = errors ? 'failed' : reached ? 'completed' : 'timeout';
+    return { ok: outcome === 'completed', outcome, until: stopAt, clicks, round: S?.round, fsm: S?.fsm, seconds: Math.round((performance.now() - t0) / 1000), errors }; },
 };
 
 /* ---- perf: measured by the probe inside the game page (see stats().unsupported for what no browser can tell) ---- */
@@ -96,7 +100,8 @@ const perf = {
   loseContext: async (restoreAfterMs = 400) => { const ids = P().loseContext(restoreAfterMs); await sleep(restoreAfterMs + 2500); return { lost: ids, after: clean(P().stats()), events: P().events.slice(-12) }; },
   /* {seconds, lossEvery}: play the real UI, drop the GPU context every `lossEvery` s, record how it recovered; returns frame stats before/after */
   async soak({ seconds = 180, lossEvery = 30 } = {}) { const t0 = performance.now(), losses = []; const timer = setInterval(() => { if (lossEvery) losses.push({ at: Math.round(performance.now() - t0), lost: P().loseContext(400) }); }, lossEvery * 1000);
-    const run = await ui.autoplay({ seconds }); clearInterval(timer); return { run, losses: losses.length, stats: clean(P().stats()), failure: diag.failure() }; },
+    const run = await ui.autoplay({ seconds }); clearInterval(timer); const failure = diag.failure(); /* a soak is meant to run out its time: only a stall, a page error or a kept failure fails it */
+    return { ok: run.outcome !== 'stalled' && run.outcome !== 'failed' && !failure, outcome: run.outcome === 'timeout' ? 'completed' : run.outcome, run, losses: losses.length, stats: clean(P().stats()), failure }; },
 };
 
 /* ---- diag ---- */
@@ -114,16 +119,17 @@ const diag = {
 
 /* ---- self-test: what an auditor runs first to see the interfaces work ---- */
 async function selfTest({ ui: withUi = false } = {}) {
-  const out = [], t = async (name, fn) => { const t0 = performance.now(); try { const v = await fn(); out.push({ name, ok: v !== false, ms: Math.round(performance.now() - t0), ...(v && v !== true ? { detail: v } : {}) }); } catch (e) { out.push({ name, ok: false, error: String(e?.message || e) }); } };
-  await t('rules for 19 maps load', async () => { for (const m of MAPS) await engine.rules(m); return MAPS.length + ' maps'; });
-  await t('full game replays to the same hash', async () => { const r = await sim.playGame({ map: 'au', players: 5, seed: 7, level: 'normal' }, { keep: true }); const p = await engine.replay(r.replay); return p.ok && p.finalHash === r.finalHash || p; });
-  await t('illegal action is refused with a reason', async () => { const g = await engine.newGame({ map: 'de', players: 3, seed: 5, levels: ['human', 'expert', 'expert'] }); const v = engine.validate(g.id, { type: 'PASS', pid: 2 }); return !v.ok && v.reason ? v.reason : v; });
-  await t('AI decision has candidates and timing', async () => { const g = await engine.newGame({ map: 'de', players: 4, seed: 11, levels: ['expert', 'expert', 'expert', 'expert'] }); const d = await ai.decide(g.id, {}); return d.legal && d.ms >= 0 && !!d.trace || d; });
-  await t('worker pool batch (4 games)', async () => { const r = await sim.batch({ maps: ['de', 'uk'], players: [3, 4], games: 4, level: 'normal' }); return r.summary.finished === 4 || r.summary; });
-  if (AI_VERSIONS[0] && A.AIS[AI_VERSIONS[0]]) await t('older AI version loads', () => ai.versions().length > 1);
-  if (withUi) { await t('game screen opens with probe', async () => { const r = await ui.open({ map: 'de', players: 3, at: 'build', r: 2 }); return r.ok && !!perf.stats().measured.frames || r; });
-    await t('context loss recovers', async () => { const r = await perf.loseContext(); return r.after.measured.contextsAttachedNow >= 1 && r.events.some((e) => /restored|created/.test(e.kind)) || r; }); }
-  return { build: self.GM2_BUILD, passed: out.filter((x) => x.ok).length, failed: out.filter((x) => !x.ok).length, tests: out };
+  /* each check returns [pass, detail]; it passes only when pass === true (audit 21 Dec: any returned object used to count as a pass) */
+  const out = [], t = async (name, fn) => { const t0 = performance.now(); try { const [pass, detail] = await fn(); out.push({ name, ok: pass === true, ms: Math.round(performance.now() - t0), ...(detail !== undefined ? { detail } : {}) }); } catch (e) { out.push({ name, ok: false, error: String(e?.message || e) }); } };
+  await t('rules for 19 maps load', async () => { let n = 0; for (const m of MAPS) if ((await engine.rules(m)).cities > 0) n++; return [n === MAPS.length && n === 19, n + ' maps']; });
+  await t('full game replays to the same hash', async () => { const r = await sim.playGame({ map: 'au', players: 5, seed: 7, level: 'normal' }, { keep: true }); const p = await engine.replay(r.replay); return [p.ok === true && p.finalHash === r.finalHash, { finalHash: p.finalHash, want: r.finalHash }]; });
+  await t('illegal action is refused with a reason', async () => { const g = await engine.newGame({ map: 'de', players: 3, seed: 5, levels: ['human', 'expert', 'expert'] }); const v = engine.validate(g.id, { type: 'PASS', pid: 2 }); return [v.ok === false && !!v.reason, v.reason ?? v]; });
+  await t('AI decision has candidates and timing', async () => { const g = await engine.newGame({ map: 'de', players: 4, seed: 11, levels: ['expert', 'expert', 'expert', 'expert'] }); const d = await ai.decide(g.id, {}); return [d.legal === true && d.ms >= 0 && !!d.trace, { legal: d.legal, ms: d.ms }]; });
+  await t('worker pool batch (4 games)', async () => { const r = await sim.batch({ maps: ['de', 'uk'], players: [3, 4], games: 4, level: 'normal' }); return [r.summary.finished === 4, r.summary]; });
+  if (AI_VERSIONS[0] && A.AIS[AI_VERSIONS[0]]) await t('older AI version loads', () => [ai.versions().length > 1, ai.versions().length]);
+  if (withUi) { await t('game screen opens with probe', async () => { const r = await ui.open({ map: 'de', players: 3, at: 'build', r: 2 }); return [r.ok === true && !!perf.stats().measured.frames, { outcome: r.outcome }]; });
+    await t('context loss recovers', async () => { const r = await perf.loseContext(); return [r.after.measured.contextsAttachedNow >= 1 && r.events.some((e) => /restored|created/.test(e.kind)), { attached: r.after.measured.contextsAttachedNow }]; }); }
+  const failed = out.filter((x) => !x.ok).length; return { build: self.GM2_BUILD, ok: failed === 0 && out.length > 0, outcome: failed ? 'failed' : 'passed', passed: out.length - failed, failed, tests: out };
 }
 
 window.GMAudit = { schema: 1, build: self.GM2_BUILD, engine, ai, sim, ui, perf, diag, selfTest, ready: true };

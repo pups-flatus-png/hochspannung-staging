@@ -330,9 +330,12 @@ export function createEngine(MAP, H = {}) {
     if (S.phase === 'resources') { S.phase = 'build'; go(S, ST.BUILD); S.seq = [...S.order].reverse(); S.seqIdx = 0; S.builtRound = 0; E('PhaseChanged', { phase: 'build', seq: S.seq.slice() }); }
     else endBuild(S, E);
   }
-  /* Not a rule of the box game: a safety net against a table that can no longer finish. It ends only when nobody has a legal
-     city left in Step 3, or after twelve build phases in a row without one. */
-  const idleEnd = (S, idle) => S.round >= 12 && (idle >= 12 || (idle >= 3 && S.step === 3 && S.players.every(p => !buildOptions(S, p).length)));
+  /* Not a rule of the box game: a safety net against a table that can no longer finish. It ends when nobody has a legal
+     city left in Step 3, when in Step 3 nobody can reach the end count any more (Step 3 options only shrink; a second
+     network on the other island can open more, so a `flat` option keeps the game going), or after twelve build phases
+     in a row without a city. Audit 21 Dec: saturated UK boards ran to round 28 while one trailing player inched along. */
+  const unreachable = (S) => S.players.every(p => { const o = buildOptions(S, p); return !o.some(x => x.flat) && cityCount(p) + o.length < rules(S).end; });
+  const idleEnd = (S, idle) => S.round >= 12 && (idle >= 12 || (S.step === 3 && ((idle >= 3 && S.players.every(p => !buildOptions(S, p).length)) || unreachable(S))));
   function endBuild(S, E) {
     const m = maxCities(S);
     if (S.step === 1 && (m >= rules(S).s2 || (X.islands && activeIds(S).every(c => S.owners[c]?.length)))) { S.step = 2; if (X.hold) S.deck.unshift(...X.hold.filter(k => PLANTS[k])); // Spain: the held eco plants go on top

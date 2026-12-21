@@ -171,7 +171,7 @@ export function createAI(E) {
   }
   function discard(S, p) { const keep = p.plants.map(n => E.PLANTS[n]).filter(q => !q.mine && q.n !== S.auc.newPlant).sort((a, b) => a.cities - b.cities || a.n - b.n); return { type: 'DISCARD', pid: p.id, plant: keep[0].n }; }
   /* buy enough fuel to fire everything once (cheapest mix for hybrids); hard AI stocks up when cheap */
-  function buy(S, p) {
+  function buy(S, p, fill = false) {
     const lv = L(p, S); const cart = { coal: 0, oil: 0, garbage: 0, uranium: 0 }; const pool = { ...p.pool };
     const want = []; p.plants.map(n => E.PLANTS[n]).sort((a, b) => b.cities - a.cities).forEach(q => { if (q.need) want.push(q); });
     const room = lv.plan ? Math.max(1, Math.min(Q.capacity(p), reach(S, p) + 1)) - 1 : Math.max(1, Math.min(p.cities.length || 1, 99)); // plan: fuel for the cities this round's build will add
@@ -182,6 +182,7 @@ export function createAI(E) {
       for (let i = 0; i < missing; i++) { const r = fs.slice().sort((a, b) => (Q.buyCost(S, a, cart[a] + 1) - Q.buyCost(S, a, cart[a])) - (Q.buyCost(S, b, cart[b] + 1) - Q.buyCost(S, b, cart[b])))[0]; if (!tryAdd(r, 1)) break; }
       if (!multi) pool[q.type] -= Math.min(pool[q.type], q.need); else { let k = q.need; for (const r of fs) { const t = Math.min(pool[r], k); pool[r] -= t; k -= t; } }
       poweredPlan += q.cities; }
+    if (fill) for (const q of want) for (const r of fuelOf(q)) tryAdd(r, 2 * q.need); /* stalled endgame: stores to the brim, the legal limit stops it */
     if (lv.stock) for (const r of RES) { const pr = Q.nextPrice({ ...S, resMarket: { ...S.resMarket, [r]: S.resMarket[r] - cart[r] } }, r); if (pr != null && pr <= 3) tryAdd(r, 2); }
     if (lv.deny) for (const r of RES) { const left = S.resMarket[r] - cart[r]; if (left <= 0) continue;
       const rivalNeed = S.players.filter(x => x.id !== p.id).reduce((a, x) => a + x.plants.map(n => E.PLANTS[n]).filter(q => q.type === r).reduce((s, q) => s + q.need, 0) - x.pool[r], 0);
@@ -204,7 +205,7 @@ export function createAI(E) {
       const opts = Q.buildOptions(T, q); if (!opts.length) break; const o = lv.smart ? (q.cities.length ? smartPick(T, q, opts, lv) : startCity(T, { ...q, money }, opts, lv) || opts[0]) : lv.look || lv.block ? pickCity(T, q, opts, { look: .5, ...lv }) : opts[0]; const n = q.cities.length;
       const endgame = n + 1 >= R.end; const triggers = endgame && lv.endAware;
       const myPow = Math.min(cap, n + 1); const rivalPow = Math.max(...S.players.filter(x => x.id !== p.id).map(x => Math.min(Q.capacity(x), x.cities.length)));
-      if (triggers && myPow < rivalPow) break; // only end the game if we would win
+      if (triggers && Math.min(fueled(S, p), n + 1) < rivalPow) break; // only end the game if we would win, counting the fuel in store, not bare capacity (audit 21 Dec: Normal ended games it then lost; +0.9 % mirrored, AI-BENCH.md)
       const race = S.step === 3 && lv.endAware && myPow >= rivalPow && n + 1 <= R.end; // leading late: race to the end threshold
       // territory: early cheap connections are worth taking even beyond capacity; later, build to capacity and keep up
       const pays = n < cap + (S.step === 1 ? 2 : 1);
@@ -224,6 +225,19 @@ export function createAI(E) {
     if (q.cities.length + (q.park || 0) < R.end - 5) return null;
     while (q.cities.length + (q.park || 0) < R.end) { const o = Q.buildOptions(T, q)[0]; if (!o || o.cost > money) return null; money -= o.cost; list.push(o.city); q.cities.push(o.city); (T.owners[o.city] ??= []).push(p.id); if (o.jump) q.jumpUsed = true; }
     return { list, money, pow: Math.min(fueled(S, p), q.cities.length) }; }
+  /* what a rival can power at the final count: what it stands on, plus what its cash builds if it still builds this phase */
+  const potentialOf = (S, x) => { const fc = fueled(S, x); return S.phase === 'build' && S.seq.slice(S.seqIdx + 1).includes(x.id) ? Math.min(fc, x.cities.length + Math.max(0, Math.floor(x.money / cityPrice(S, x)))) : Math.min(fc, x.cities.length); };
+  const winsCount = (S, p, pow, cash) => { const rv = S.players.filter(x => x.id !== p.id), rb = Math.max(...rv.map(x => potentialOf(S, x))); return pow > rb || (pow === rb && cash >= Math.max(...rv.map(x => x.money))); };
+  /* a stalled table (audit 21 Dec: UK seeds 2003237 and 3901867 ran 49 and 41 rounds, an AI with 2000 € and a city to spare
+     waited for a win its fuel could never give): in Step 3, after two build phases without a city or from round 15, a player who
+     can end the game now ends it if that wins; stockpiles fuel (buys to full stores, burns none) while fuller stores would win;
+     and ends it anyway once waiting cannot change the result, so the table always finishes */
+  function stalled(S, p) {
+    if (S.step !== 3 || S.endTriggered || !(S.idle >= 2 || S.round >= 15)) return null;
+    const c = closing(S, p); if (!c || !c.list.length) return null;
+    if (winsCount(S, p, c.pow, c.money)) return { close: c.list };
+    if (winsCount(S, p, Math.min(Q.capacity(p), p.cities.length + c.list.length), c.money) && c.money >= 40 && S.idle < 8 && S.round < 25) return { stock: true };
+    return S.idle >= 4 || S.round >= 18 ? { close: c.list } : null; }
   /* round 16: build to capacity (one more on cheap step-1 ground), keep cash for the next plant when capacity is short,
      and end the game only if the final count is ours */
   /* island maps: when the home island has at most one city left to take, jump to the other island while it still has empty ground,
@@ -231,12 +245,9 @@ export function createAI(E) {
   function escapeIsland(opts, q, o) { if (!q.cities.length || o.flat) return o; const home = opts.filter(x => !x.flat); if (home.length > 1) return o; const away = opts.filter(x => x.flat); return away[0] || o; }
   function buildPlan(S, p, lv) {
     const R = Q.rules(S), T = JSON.parse(JSON.stringify(S)), q = T.players[p.id], cap = Q.capacity(p), fuelCap = fueled(S, p); const list = []; let money = p.money;
-    const after = new Set(S.seq.slice(S.seqIdx + 1)); // rivals still to build this phase
     const rivals = S.players.filter(x => x.id !== p.id);
     const final = rivals.some(x => x.cities.length >= R.end); // someone already ended it: only powered cities count now
-    const potential = (x) => { const fc = fueled(S, x); if (!after.has(x.id)) return Math.min(fc, x.cities.length);
-      return Math.min(fc, x.cities.length + Math.max(0, Math.floor(x.money / cityPrice(S, x)))); };
-    const rivalBest = Math.max(...rivals.map(potential)), rivalCash = Math.max(...rivals.map(x => x.money));
+    const rivalBest = Math.max(...rivals.map(x => potentialOf(S, x))), rivalCash = Math.max(...rivals.map(x => x.money));
     if (lv.closer && !final) { const c = closing(S, p); if (c && (c.pow > rivalBest || (c.pow === rivalBest && c.money >= rivalCash))) return { type: 'BUILD', pid: p.id, cities: c.list }; }
     for (let g = 0; g < 20; g++) {
       const opts = Q.buildOptions(T, q); if (!opts.length) break; const n = q.cities.length;
@@ -272,9 +283,9 @@ export function createAI(E) {
       case ST.SELECT: return auctionChoose(S, p);
       case ST.BID: return auctionBid(S, p);
       case ST.DISCARD: return discard(S, p);
-      case ST.BUY: { const a = buy(S, p); return S.resNorth ? { ...a, side: Q.sideFor(S, a.cart, p) } : a; } // Korea: the AI names its market (DEC-056)
-      case ST.BUILD: { const a = build(S, p); if (!a.cities.length && S.idle >= 2) { const o = Q.buildOptions(S, p)[0]; if (o && o.cost <= p.money && p.cities.length + 1 < Q.rules(S).end) a.cities.push(o.city); } return a; }
-      case ST.BUREAU: return power(S, p);
+      case ST.BUY: { const a = buy(S, p, !!stalled(S, p)?.stock); return S.resNorth ? { ...a, side: Q.sideFor(S, a.cart, p) } : a; } // Korea: the AI names its market (DEC-056)
+      case ST.BUILD: { const st = stalled(S, p); if (st?.close) return { type: 'BUILD', pid: p.id, cities: st.close }; const a = build(S, p); if (!a.cities.length && S.idle >= 2) { const o = Q.buildOptions(S, p)[0]; if (o && o.cost <= p.money && p.cities.length + 1 < Q.rules(S).end) a.cities.push(o.city); } return a; }
+      case ST.BUREAU: { const a = power(S, p); if (stalled(S, p)?.stock) { const k = { ...a, plants: a.plants.filter(n => !E.PLANTS[n].need) }; if (E.validate(S, k).ok) return k; } return a; } // stockpiling: burn no fuel, where the map allows it (India: power all you can)
     }
     return null;
   }
@@ -393,14 +404,19 @@ export function createSearch(E, cfg = SEARCH) {
 let worker = null, asked = 0, late = 0; const waiting = new Map();
 const drop = (why) => { late++; console.warn('AI worker:', why); worker?.terminate(); worker = null; const w = [...waiting.values()]; waiting.clear(); w.forEach(f => f(null)); };
 export function think(E, S, pid, limit = 8000) {
-  const p = S.players[pid], c = SEARCH[p.ai];
-  if (typeof Worker === 'undefined' || !c || S.xauc || S.subPick != null || late >= 2 || (c.only && !c.only.includes(S.fsm))) return Promise.resolve(createAI(E).decide(S, pid)); /* two timeouts: this device cannot search, the instant heuristic plays on */
-  if (!worker) { worker = new Worker(new URL('./aiworker15.js', import.meta.url), { type: 'module' });
-    worker.onerror = (e) => drop(e.message || 'failed to start');
-    worker.onmessage = ({ data }) => { if (data.a) late = 0; if (data.error) console.warn('AI worker:', data.error); const f = waiting.get(data.id); waiting.delete(data.id); f?.(data.a ?? null); }; }
-  return new Promise((done) => {
-    const id = ++asked, t = setTimeout(() => drop('no answer in ' + limit + ' ms'), limit);
-    waiting.set(id, (a) => { clearTimeout(t); let m = null; try { if (a && E.validate(S, a).ok) m = a; } catch {} /* a reply that throws must still end the turn */ done(m || createAI(E).decide(S, pid)); });
-    worker.postMessage({ id, S, pid, budget: Math.round(limit * .4) });
+  const p = S.players[pid], c = SEARCH[p.ai], own = () => createAI(E).decide(S, pid);
+  if (typeof Worker === 'undefined' || !c || S.xauc || S.subPick != null || late >= 2 || (c.only && !c.only.includes(S.fsm))) return new Promise(r => r(own())); /* two timeouts: this device cannot search, the instant heuristic plays on */
+  return new Promise((done, fail) => {
+    const id = ++asked; let t = 0, over = false;
+    /* every path (reply, timeout, failed start or send) ends here exactly once: one validation, then the heuristic if the reply is unusable */
+    const end = (a) => { if (over) return; over = true; clearTimeout(t); waiting.delete(id); let m = null; try { if (a && E.validate(S, a).ok) m = a; } catch {} try { done(m || own()); } catch (e) { fail(e); } }; /* a heuristic that throws rejects: the table stops with the game saved, it never hangs */
+    waiting.set(id, end);
+    try {
+      if (!worker) { worker = new Worker(new URL('./aiworker15.js', import.meta.url), { type: 'module' });
+        worker.onerror = (e) => drop(e.message || 'failed to start'); worker.onmessageerror = () => drop('unreadable reply');
+        worker.onmessage = ({ data }) => { if (data?.a) late = 0; if (data?.error) console.warn('AI worker:', data.error); waiting.get(data?.id)?.(data?.a ?? null); }; }
+      t = setTimeout(() => drop('no answer in ' + limit + ' ms'), limit);
+      worker.postMessage({ id, S, pid, budget: Math.round(limit * .4) });
+    } catch (e) { drop(String(e)); } /* a worker that cannot be built or sent to (Safari, CSP, a state that will not clone) never costs the turn */
   });
 }
