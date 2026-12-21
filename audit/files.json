@@ -1,5 +1,5 @@
 {
- "build": "1797870699d",
+ "build": "1797871786a",
  "note": "every runtime file of this staging build with the first 16 hex of its SHA-256 (the source bundle zip holds the same files)",
  "files": {
   ".nojekyll": {
@@ -47,8 +47,8 @@
    "sha256_16": "cbfb8a3c4fcff189"
   },
   "bauhaus/r15/board15.js": {
-   "bytes": 122974,
-   "sha256_16": "fbbea42f30f09948"
+   "bytes": 122470,
+   "sha256_16": "09ed4032d30ab2ca"
   },
   "bauhaus/r15/diag15.js": {
    "bytes": 1780,
@@ -87,16 +87,16 @@
    "sha256_16": "9088ff37b5dde1dc"
   },
   "bauhaus/r15/gl15.js": {
-   "bytes": 62530,
-   "sha256_16": "3131c262f82663ab"
+   "bytes": 62746,
+   "sha256_16": "7ca726625612048b"
   },
   "bauhaus/r15/home.js": {
    "bytes": 33902,
    "sha256_16": "ffb5257677981b75"
   },
   "bauhaus/r15/i18n.js": {
-   "bytes": 63951,
-   "sha256_16": "48874af1c54f8965"
+   "bytes": 64028,
+   "sha256_16": "8516f97ed2655bee"
   },
   "bauhaus/r15/intro17.js": {
    "bytes": 21689,
@@ -231,12 +231,12 @@
    "sha256_16": "032de76486ba34f7"
   },
   "bauhaus/r15/r15.css": {
-   "bytes": 26599,
-   "sha256_16": "3ae1f4591583059f"
+   "bytes": 24752,
+   "sha256_16": "207b3d3a11c6a934"
   },
   "bauhaus/r15/r16.css": {
-   "bytes": 76979,
-   "sha256_16": "c361db36827334c7"
+   "bytes": 77002,
+   "sha256_16": "594f0ad37e0c334e"
   },
   "bauhaus/r15/r9.css": {
    "bytes": 131134,
@@ -263,8 +263,8 @@
    "sha256_16": "9198bf39a3ac36d0"
   },
   "bauhaus/r15/screen.js": {
-   "bytes": 192455,
-   "sha256_16": "7c12f6b4362fd6ad"
+   "bytes": 192338,
+   "sha256_16": "5bd1f4c73a873d65"
   },
   "bauhaus/r15/setup17.css": {
    "bytes": 3334,
@@ -380,7 +380,7 @@
   },
   "staging-info.json": {
    "bytes": 177,
-   "sha256_16": "37161842af82d43e"
+   "sha256_16": "5dd54884b0d7f503"
   },
   "studio/data-de.js": {
    "bytes": 16561,
@@ -419,8 +419,8 @@
    "sha256_16": "fbade9eee3f12e7c"
   },
   "version15.js": {
-   "bytes": 346,
-   "sha256_16": "f100a358767a0ae0"
+   "bytes": 390,
+   "sha256_16": "9d9ab9c533a98f9d"
   }
  }
 }

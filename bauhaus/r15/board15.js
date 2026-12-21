@@ -65,6 +65,9 @@ const bb = (g, w, h, d, b, col, x, y, z) => g.put(bevelSlab(rect(w, d), h, h, b,
 function annulus(r0, r1, col, emit = 0, seg = 40, y = 0) { const g = new G();
   for (let i = 0; i < seg; i++) { const a = i / seg * Math.PI * 2, b = (i + 1) / seg * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
     g.quad([ca * r0, y, sa * r0], [ca * r1, y, sa * r1], [cb * r1, y, sb * r1], [cb * r0, y, sb * r0], col, emit); } return g; }
+/* a square ring cut from one sheet: centre line w × d, half-width b, corners turned at radius r; faces up, no joints */
+function frameG(w, d, b, r) { const g = new G(), pts = []; [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([sx, sz], q) => { for (let i = 0; i <= 8; i++) { const a = (q + i / 8) * Math.PI / 2, c = Math.cos(a), s = Math.sin(a), X = sx * (w / 2 - r), Z = sz * (d / 2 - r); pts.push([[X + (r + b) * c, 0, Z + (r + b) * s], [X + (r - b) * c, 0, Z + (r - b) * s]]); } });
+  pts.forEach(([o, i], k) => { const [o2, i2] = pts[(k + 1) % pts.length]; g.quad(o, i, i2, o2, c4(C.gold), 1); }); return g; }
 const disc = (r, col, emit = 0, seg = 28, y = 0) => annulus(0, r, col, emit, seg, y);
 /* an inward-facing wall from 2D point a to b, top at 0, down to -h: its normal is the left normal of a→b */
 /* round 19: a wall is cut into short pieces, so each piece rises or sinks with the region under it; one long quad from a
@@ -438,7 +441,7 @@ for (const k in EDGE) { const E = EDGE[k], [mx, mz] = ctAt(E); E.mid = [mx, mz];
 const M_FOUND = mk(bevelSlab(rect(1, 1), FY, FY + .01, .006, [1, 1, 1, 1], [1, 1, 1, 1], new G(), .004)); /* a machined arris, not a soft chamfer */
 const M_STRIP = mk(bevelSlab(rect(1, 1), FYS, FYS + .01, .004, [1, 1, 1, 1], [1, 1, 1, 1], new G(), .003));
 const M_PIP = mk(disc(.01, [...hex(C.socket).slice(0, 3), 1], 0, 18));
-const M_FRAME = mk((() => { const g = new G(); for (const s of [-1, 1]) { g.put(box(1.02, .001, .02, c4(C.gold), 1), 0, 0, s * .5); g.put(box(.02, .001, 1.02, c4(C.gold), 1), s * .5, 0, 0); } return g; })());
+const M_FRAME = mk(frameG(1, 1, .01, .04));
 const M_BRACKET = mk((() => { const g = new G(), w = .0035; g.put(box(.05, .002, w, c4(C.gold), 1), .025, 0, 0); g.put(box(w, .002, .05, c4(C.gold), 1), 0, 0, .025); return g; })());
 const M_RAY = mk(box(.003, 1, .003, c4(C.gold), 1));
 const M_RING = mk(annulus(.75, 1, c4(C.gold), 1, 128)); /* wide band: the crest sits at r .9 and broadens as it runs */
@@ -682,22 +685,21 @@ const M_BLOCK = mk(box(1, 1, 1, [1, 1, 1, 1])), BLK = []; let bi = 0;
 /* a solid block: unit box (x ±.5, y 0..1, z ±.5) spanned by A, B, C from O; plates, pips and leaders */
 function block(O, A, B, C, tint, hz, a) { const it = BLK[bi] || (BLK[bi] = R.add(M_BLOCK, M4.id(), tint, ex(MODE.ceramic))); bi++; it.visible = true;
   it.m = [...A, 0, ...B, 0, ...C, 0, ...O, 1]; it.tint = tint; it.ex = [0, a > .995 ? 1 : a, hz, MODE.ceramic]; }
-/* DEC-176 (rev., user 17 Dec): the chosen city is circled by the same light as the plumb strings: four thin beams, dashes flowing round the loop (beam shader, ex[2] = length) */
-const SELB = []; let sbi = 0; /* four beams per ringed city, grown on demand: every chosen city gets its own loop */
+const SELB = {}; /* one frame per chosen city, made on demand */
 const swell = () => { if (D.reduced) return .5; const p = (performance.now() / 2200) % 1, r = (p - .45) / .55; /* 0..1.15: weighty ease-in rise, overshoot, slow release */
   return p < .45 ? 1.15 * (p / .45) ** 2 : 1.15 * (1 - r) ** 3 * (1 + .6 * r); };
-/* DEC-187 (user 17 Dec, brass dropped as cheap): back to the light-beam square of the plumb strings, with ONE pulse of light running round it once when the city is chosen. It is gone the moment the placement starts (GONE). */
+/* DEC-187, DEC-202 (user, 21 Dec: "one piece, not four beams"): a square of light round the chosen city, cut as ONE flat mesh with
+   turned corners, so nothing overlaps or butts at a joint. One pulse runs round it when the city is chosen (beam shader, ex[2]);
+   it is gone the moment the placement starts (GONE). */
 const GONE = new Set(), SELT = {};
 function runDots(id, x, z, w, d, k, y = .0016) {
-  const wf = 3.6, P = 2 * (w + d), now = performance.now(), p = D.reduced ? 1 : cl((now - (SELT[id] ??= now)) * D.speed / 950), s0 = (p * p * (3 - 2 * p)) * (P + .3 * P) - .3 * P, Lp = .3 * P; /* the pulse enters behind the start corner and runs once round */
-  const seg = (sx, sz, dx, dz, a, len, g) => { if (len <= 0) return; const r = SELB[sbi] || (SELB[sbi] = Object.assign(R.add(M_RAY, M4.id(), [1, 1, 1, 0], ex(MODE.beam, .99, 0)), { visible: false })); sbi++; r.visible = true;
-    r.m = [-dz * wf, 0, dx * wf, 0, dx * len, 0, dz * len, 0, 0, wf, 0, 0, x + sx * w / 2 + dx * a, y, z + sz * d / 2 + dz * a, 1]; r.ex[0] = g * k; r.ex[2] = len; };
-  let c = 0; [[-1, -1, 1, 0, w], [1, -1, 0, 1, d], [1, 1, -1, 0, w], [-1, 1, 0, -1, d]].forEach(([sx, sz, dx, dz, len]) => { const m = dx ? -.0054 : .0054; seg(sx, sz, dx, dz, m, len - 2 * m, .5); /* mitred: w-sides reach the outer corners, d-sides stop at the inner ones, so the translucent beams meet without overlapping: one solid square */
-    if (p < 1 && !D.reduced) for (const o of [0, -P]) { const a = Math.max(0, s0 + o - c), b = Math.min(len, s0 + o + Lp - c); if (b > a) seg(sx, sz, dx, dz, a, b - a, 2.4); } c += len; });
+  const now = performance.now(), p = D.reduced ? 1 : cl((now - (SELT[id] ??= now)) * D.speed / 950), key = `${id}|${w.toFixed(3)}|${d.toFixed(3)}`;
+  const r = SELB[key] ??= R.add(mk(frameG(w, d, .0054, .016)), M4.id(), [1, 1, 1, 0], ex(MODE.beam, .99, 0)); r.visible = true;
+  r.m = M4.trs(x, y, z, 0, 1); r.ex[0] = .5 * k; r.ex[2] = Math.max(.001, p * p * (3 - 2 * p));
   if (!D.reduced && p < 1) R.invalidate(); }
 const TH = {}, SHOWN = new Set(); let TLM = {}; /* per-city eased inclination; labels up last frame (hysteresis); live screen measurements */
 function letterL({ sel, busy, lock, z, kv, ppw, bbox, free, taken, onPath, mine, c }) {
-  const now = performance.now(), dk = 1 - Math.exp(-Math.min(.25, (now - (letterL.t || now)) / 1000) * 9); letterL.t = now; bi = 0; sbi = 0; SELB.forEach(r => r.visible = false);
+  const now = performance.now(), dk = 1 - Math.exp(-Math.min(.25, (now - (letterL.t || now)) / 1000) * 9); letterL.t = now; bi = 0; for (const q in SELB) SELB[q].visible = false;
   const scr = TL.face === 'screen', U = scr ? [Math.cos(c.yaw), 0, -Math.sin(c.yaw)] : [1, 0, 0], Vg = scr ? [Math.sin(c.yaw), 0, Math.cos(c.yaw)] : [0, 0, 1];
   const pitchD = c.pitch * 180 / Math.PI, b = breath(), gr = TL.plate === 'graphite', meas = { name: [], price: [], sel: 0 }, shown = new Set();
   const add = (A, B, k) => [A[0] + B[0] * k, A[1] + B[1] * k, A[2] + B[2] * k], sc = (A, k) => A.map(v => v * k);

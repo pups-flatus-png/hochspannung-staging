@@ -69,7 +69,7 @@ const WORDS = {
   // statistics
   'No finished games yet. Your records start with your first game.': 'Noch keine beendeten Spiele. Deine Rekorde beginnen mit deinem ersten Spiel.', 'Games': 'Spiele', 'games': 'Spiele', 'Wins': 'Siege', 'Win streak': 'Siegesserie', 'Achievements': 'Erfolge', 'Highlights': 'Höhepunkte', 'Game history': 'Spielverlauf', 'All': 'Alle', 'Rivals': 'Rivalen', 'Rival': 'Rivale',
   // round 15, second pass: statistics, company bonuses, map rules, labels found in German play
-  'All games, newest first.': 'Alle Spiele, neueste zuerst.', 'All plants': 'Alle Kraftwerke', 'Auctions, money & rivals': 'Auktionen, Geld & Rivalen', 'Average cash at the end': 'Durchschnittliches Geld am Ende', 'Average cities': 'Durchschnittliche Städte', 'Average length': 'Durchschnittliche Dauer', 'Average rank': 'Durchschnittlicher Rang',
+  'All games, newest first.': 'Alle Spiele, neueste zuerst.', 'All plants': 'Alle Kraftwerke', 'Income by powered cities': 'Einkommen nach versorgten Städten', 'Auctions, money & rivals': 'Auktionen, Geld & Rivalen', 'Average cash at the end': 'Durchschnittliches Geld am Ende', 'Average cities': 'Durchschnittliche Städte', 'Average length': 'Durchschnittliche Dauer', 'Average rank': 'Durchschnittlicher Rang',
   'Avg goal': 'Ziel im Schnitt', 'Avg goal reached': 'Ziel im Schnitt erreicht', 'Avg markup': 'Aufschlag im Schnitt', 'Avg place': 'Platz im Schnitt', 'Bargain hunter': 'Schnäppchenjäger', 'Best payday': 'Bester Zahltag', 'Best streak': 'Beste Serie', 'Big fuel stores': 'Große Brennstofflager', 'Big network': 'Großes Netz', 'Biggest network': 'Größtes Netz',
   'Bronze': 'Bronze', 'Silver': 'Silber', 'Gold': 'Gold', 'bronze': 'Bronze', 'silver': 'Silber', 'gold': 'Gold', 'Budget': 'Budget', 'Build animation': 'Bauanimation', 'Burn the garbage': 'Verbrenn den Müll', 'By AI difficulty': 'Nach KI-Stärke', 'By difficulty': 'Nach Schwierigkeit', 'Calm': 'Ruhig', 'Cash into cities': 'Geld in Städte',
   'Choose a game first': 'Wähle zuerst ein Spiel', 'Cities powered': 'Versorgte Städte', 'Clear': 'Klar', 'Coal +1 € per purchase': 'Kohle +1 € pro Kauf', 'Coal and hybrid plants store 3× fuel': 'Kohle- und Hybridkraftwerke lagern 3× Brennstoff', 'Earned, all time': 'Verdient, insgesamt', 'Eco plants +2 €': 'Ökokraftwerke +2 €',
@@ -190,7 +190,7 @@ const PAT = [
   [/^Start · (.+)$/, (m, a) => `Start · ${w(a)}`],
   [/^Choose (\d+) regions that touch each other\.$/, (m, a) => `Wähle ${a} Regionen, die sich berühren.`],
   [/^(\d+) cities · (\d+) links · tap a city$/, (m, a, b) => `${a} Städte · ${b} Verbindungen · tippe eine Stadt an`],
-  [/^(\d+) of (\d+) (?:city|cities)( · (\d+) (spare|short))?$/, (m, a, b, x, k, t) => `${a} von ${b} ${+b === 1 ? 'Stadt' : 'Städten'}${x ? ` · ${k} ${t === 'spare' ? 'frei' : 'zu wenig'}` : ''}`],
+  [/^(\d+) of (\d+) (?:city|cities)(?: lit)?( · (\d+) (spare|short))?$/, (m, a, b, x, k, t) => `${a} von ${b} ${+b === 1 ? 'Stadt' : 'Städten'}${x ? ` · ${k} ${t === 'spare' ? 'frei' : 'zu wenig'}` : ''}`],
   [/^(\d+) of (\d+) cities powered, income (\d+)$/, (m, a, b, c) => `${a} von ${b} Städten versorgt, Einkommen ${c}`],
   [/^(\d+) cit(?:y|ies) within reach$/, (m, a) => `${a} ${+a === 1 ? 'Stadt' : 'Städte'} in Reichweite`],
   [/^Stage 1: each city takes one company\. Stage 2 starts when a company reaches (\d+) cities\.$/, (m, a) => `Stufe 1: Jede Stadt nimmt eine Firma auf. Stufe 2 beginnt, wenn eine Firma ${a} Städte erreicht.`],
@@ -209,7 +209,7 @@ const PAT = [
   [/^(needs|burns) (\d+) fuel$/, (m, v, a) => `${v === 'needs' ? 'braucht' : 'verbrennt'} ${a} Brennstoff`],
   [/^(.+), (\d+)$/, (m, c, a) => (/[a-z]/.test(c) ? `${c}, ${a}` : null)],
   [/^(\w+) chooses$/, (m, c) => `${w(c)} wählt`],
-  [/^Power (\d+) for$/, (m, a) => `Versorge ${a} für`],
+  [/^Power (\d+) · \+$/, (m, a) => `Versorge ${a} · +`],
   [/^(\d) (Sun|Network|Fuels|Monument|Market)$/, (m, n, k) => `${n} ${{ Sun: 'Sonne', Network: 'Netz', Fuels: 'Brennstoffe', Monument: 'Monument', Market: 'Markt' }[k]}`],
   [/^Stage (\d) of 3$/, (m, n) => `Stufe ${n} von 3`], [/^Taxes: you pay €(\d+)$/, (m, n) => `Steuern: du zahlst €${n}`],
   [/^Stage (\d) of 3 · (.+)$/, (m, n, r) => `Stufe ${n} von 3 · ${w(r)}`],

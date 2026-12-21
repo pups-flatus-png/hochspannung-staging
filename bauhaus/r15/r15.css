@@ -42,19 +42,18 @@
 /* round 15 (review: "too busy", "the number repeats the sentence", "Idle is not symmetrical", "Power all need not be a banner"):
    each plant is one row with a fixed grid: poster, fuel, and a round switch that holds the city count.
    Off: an ink ring. On: a filled yellow disc. Power all is the master switch at the foot of that same column. */
-.screen .pw { gap: 8px; }
-.screen .pw-r { grid-template-columns: 96px minmax(0, 1fr) 64px !important; gap: 16px; padding: 0 16px 0 0; min-height: 76px; background: var(--paper2); box-shadow: none; opacity: 1; filter: none; }
-.screen .pw-r.on { background: var(--white); box-shadow: inset 0 0 0 3px var(--ink); }
+/* DEC-201: each plant is one key. Up: white, standing on its ink edge. Down: yellow, pressed onto the desk and staying there. */
+.screen .pw { gap: 12px; padding-bottom: 4px; }
+.screen .pw-r { grid-template-columns: 96px minmax(0, 1fr) 64px !important; gap: 16px; padding: 0 10px 0 0; /* the pill stands as far off the right edge as off the top */ min-height: 76px; background: var(--white); box-shadow: inset 0 0 0 3px var(--ink), 0 4px 0 var(--ink); opacity: 1; filter: none; }
+.screen .pw-r.on { background: var(--yellow); box-shadow: inset 0 0 0 3px var(--ink); transform: translateY(4px); }
 .screen .pw-r::after, .screen .pw-r.on::after { display: none; }
-.screen .pw-r:not(.on) .po { filter: grayscale(.9); opacity: .55; }
+.screen .pw-r:not(.on) .po { filter: grayscale(1); }
 .screen .pw-r .pw-st { justify-content: flex-start; }
-.screen .pw-r:not(.on) .pw-st { opacity: .5; }
+.screen .pw-r.on .pw-st em { color: var(--ink); }
 .pw15-sw { width: 56px; height: 56px; justify-self: end; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 3px var(--ink); transition: background .25s, box-shadow .25s; }
 .pw15-sw b { font: 700 26px/1 var(--f-d); color: var(--ink); }
 /* DEC-199 (S4): the switch is a pill of the houses the plant lights; grey off, solid ink on the yellow */
-.pw15-sw { width: auto; min-width: 56px; padding: 0 14px; border-radius: 28px; gap: 5px; grid-auto-flow: column; font-size: 22px; color: #b4afa2; } .pw15-sw .city-ic { margin: 0; transition: color .25s, transform .25s; } .pw-r.on .pw15-sw { color: var(--ink); } .pw-r.on .pw15-sw .city-ic { transform: translateY(-2px); }
-.pw-r.on .pw15-sw { background: var(--yellow); box-shadow: inset 0 0 0 3px var(--ink), 0 0 0 5px var(--yellow); }
-.pw-r:not(.on):hover .pw15-sw { background: var(--white); }
+.pw15-sw { width: auto; min-width: 56px; padding: 0 14px; border-radius: 28px; gap: 5px; grid-auto-flow: column; justify-content: center; font-size: 22px; color: #b4afa2; } .pw15-sw .city-ic { margin: 0; transition: color .25s, transform .25s; } .pw-r.on .pw15-sw { color: var(--ink); } .pw-r.on .pw15-sw .city-ic { transform: translateY(-2px); }
 .pw15-foot { display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin-top: 14px; padding-right: 12px; }
 .pw15-foot > span { font: 700 15px/1 var(--f-d); color: var(--ink2); }
 .screen .pw15-foot .pw14-all { all: unset; box-sizing: border-box; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); cursor: pointer; box-shadow: 4px 4px 0 var(--yellow); }
@@ -65,18 +64,7 @@
 .screen .pw15-foot .pw14-all:disabled { opacity: .4; cursor: default; }
 
 /* round 15: the city meter replaces the squeezed income track */
-.screen .pay.pw15-m { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: row; align-items: stretch; gap: 0; margin-top: auto; background: var(--ink); color: var(--white); }
-.pw15-h { display: flex; flex-wrap: wrap; align-content: center; gap: 5px; padding: 14px 16px; }
-.screen .pw15-m .pc { width: 30px; height: 30px; padding: 0; display: grid; place-items: center; background: transparent; box-shadow: inset 0 0 0 2px #5a5853; }
-.screen .pw15-m .pc { color: #7d7972; } .screen .pw15-m .pc .city-ic { margin: 0; font-size: 18px; }
-.screen .pw15-m .pc.tgt { background: rgba(241,190,0,.22); box-shadow: inset 0 0 0 2px var(--yellow); }
-.screen .pw15-m .pc.tgt { color: var(--yellow); }
-.screen .pw15-m .pc.cur { background: var(--yellow); box-shadow: none; }
-.screen .pw15-m .pc.cur { color: var(--ink); }
-.screen .pw15-m .pc.sp { box-shadow: none; background: repeating-linear-gradient(135deg, transparent 0 4px, rgba(241,190,0,.4) 4px 6px); }
-.pw15-i { display: grid; align-content: center; justify-items: end; gap: 4px; min-width: 150px; padding: 12px 18px; background: var(--yellow); color: var(--ink); }
-.pw15-i .lbl { font: 600 12px/1.2 var(--f-t, inherit); color: var(--ink); opacity: .8; text-align: right; }
-.pw15-i b { font-size: 46px; line-height: .95; }
+.pw15-i b { display: none; } /* the red step and the key both name the sum; the uranium question folds the steps and shows it here */
 .screen .pw-st em { font: italic 500 13px/1 var(--f-t, inherit); color: var(--grey); align-self: center; }
 .screen .pw-st i.need { background: transparent; box-shadow: inset 0 0 0 1.5px var(--paper3); opacity: .55; }
 
@@ -103,27 +91,16 @@
 .commit.endc .endph b { white-space: nowrap; font-size: 18px; }
 .commit.endc .endph-go { min-width: 0; } .commit.endc .endph-go span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
-/* round 15, second pass: the cash-out track is the income table as a staircase. Each step's height is what that many
-   powered cities pay; the step you reach is yellow, the steps before it fill in as you switch plants on. */
-.screen .pay.pw16 { grid-template-columns: minmax(0, 1fr) auto; min-height: 132px; }
-.pw16 .pw15-h { flex-wrap: nowrap; align-items: flex-end; align-content: stretch; gap: 3px; padding: 26px 14px 12px; min-width: 0; }
-.screen .pw16 .pc, .pw16 .pc0 { position: relative; flex: 1 1 0; min-width: 0; max-width: 40px; width: auto; height: var(--h); min-height: 22px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 0 5px; background: #2e2d2a; box-shadow: inset 0 3px 0 #5a5853; color: #8d8981; transition: height .3s; }
-.pw16 .pc0 { max-width: 16px; background: #24231f; box-shadow: inset 0 3px 0 #403f3a; }
-.pw16 .pc em, .pw16 .pc0 em { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -3px); font: 600 10px/1 var(--f-m, monospace); font-style: normal; color: #8d8981; white-space: nowrap; }
-.pw16 .pc0 em { display: none; }
-.pw16 .many .pc em { display: none; } .pw16 .many .pc.tgt:last-of-type em, .pw16 .many .pc.cur em { display: block; }
-.screen .pw16 .pc .city-ic { font-size: 15px; margin: 0; }
-.screen .pw16 .pc.tgt { background: rgba(241,190,0,.28); box-shadow: inset 0 3px 0 var(--yellow); color: var(--yellow); }
-.screen .pw16 .pc.tgt em { color: var(--yellow); }
-.screen .pw16 .pc.cur { background: var(--yellow); box-shadow: inset 0 3px 0 var(--white); color: var(--ink); }
-.screen .pw16 .pc.cur em { color: var(--yellow); }
-.screen .pw16 .pc.sp { background: repeating-linear-gradient(135deg, transparent 0 4px, rgba(241,190,0,.28) 4px 6px); box-shadow: inset 0 0 0 1px rgba(241,190,0,.35); }
-.screen .pw16 .pc.sp em { color: #6a675f; }
-/* the highest step you reach carries the red cap, the one thing the eye lands on */
-.screen .pw16 .pc.tgt:not(:has(+ .pc.tgt)) { background: var(--yellow); color: var(--ink); box-shadow: inset 0 6px 0 var(--red); }
-.screen .pw16 .pc.tgt:not(:has(+ .pc.tgt)) em { font-size: 13px; font-weight: 700; color: var(--white); }
-.pw16 .pw15-i { min-width: 140px; }
-.pw16 .pw15-i b { font-size: 52px; }
+/* DEC-201 (user, after studio S4): the income table as a staircase on the paper. Step i is what i powered cities pay:
+   yellow up to where the chosen plants reach, red where you stand, stone for what is still to earn. */
+.screen .pay.pw16 { display: grid; grid-auto-flow: row; grid-auto-columns: auto; grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px; min-height: 160px; margin-top: auto; padding: 10px 14px; background: var(--white); border-top: 3px solid var(--ink); }
+.pw16 .lbl { font: 600 12px/1.2 var(--f-t, inherit); letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); }
+.pw16 .pw15-h { display: flex; align-items: flex-end; gap: 4px; min-height: 0; padding-top: 6px; }
+.screen .pw16 .pc, .pw16 .pc0 { position: relative; flex: 1 1 0; min-width: 0; height: var(--h); padding: 0; background: #cfccc0; box-shadow: none; transition: height .3s, background .2s; }
+.pw16 .pw15-h em { display: none; position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -4px); font: 700 15px/1 var(--f-m, monospace); color: var(--ink); white-space: nowrap; }
+.screen .pw16 .pc.tgt, .screen .pw16 .pc.cur, .pw16 .pc0 { background: var(--yellow); }
+.screen .pw16 .pc:is(.tgt, .cur):not(:has(+ :is(.tgt, .cur))), .pw16 .pc0:not(:has(+ :is(.tgt, .cur))) { background: var(--red); }
+.pw16 .pc:is(.tgt, .cur):not(:has(+ :is(.tgt, .cur))) em, .pw16 .pc0:not(:has(+ :is(.tgt, .cur))) em { display: block; }
 
 /* round 15, second pass: the power plate over the map */
 .tally.t16 { right: 28px; bottom: 28px; min-width: 330px; padding: 22px 30px 20px 30px; overflow: hidden; background: var(--ink); color: var(--white); box-shadow: 10px 10px 0 var(--yellow); animation: none; isolation: isolate; }

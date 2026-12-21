@@ -407,7 +407,7 @@
 .rf10-t { line-height: 1.1; align-content: center; }
 .screen.ph-auction .mk.sel { box-shadow: 0 8px 0 var(--ink); } .screen.ph-auction .mk.sel::after { content: ''; inset: 0; box-shadow: inset 0 0 0 5px var(--red); }
 .rf10 { padding-top: 7px; padding-bottom: 2px; } .rf10-t { min-width: 0; } .rf10-t span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.desk.pay20 .pw15-i { background: var(--ink); color: transparent; } .desk.pay20 .pw15-i * { color: transparent; } .desk.pay20 .mat-cash { min-width: 150px; } .desk.pay20 .mat-cash .lbl .eur, .desk.pay20 .mat-cash .lbl { font-size: 15px; }
+.desk.pay20 .pw15-i b { color: transparent; } .desk.pay20 .mat-cash { min-width: 150px; } .desk.pay20 .mat-cash .lbl .eur, .desk.pay20 .mat-cash .lbl { font-size: 15px; }
 .bh7 .mine-r .po-foot:has(.po-in i) .po-in { gap: 2px; } .bh7 .mine-r .po-foot:has(.po-in i) .po-in i { font-size: 10px; } .bh7:not(.ph-resources) .mine-r .po-foot:has(.po-in i) svg.fuel { width: 16px; height: 16px; } .bh7 .mine-r .po-foot:has(.po-in i) { gap: 2px; padding-left: 5px; padding-right: 5px; }
 :lang(de) .world:has(.rules17) .fuel11 { gap: 7px; padding-right: 6px !important; } :lang(de) .world:has(.rules17) .fuel11 .f11-t b { font-size: 16px; letter-spacing: 0; }
 .screen.ph-auction .mk .po-foot:has(.po-in i) { padding-left: 4px; padding-right: 4px; } .screen.ph-auction .mk .po-foot:has(.po-in i) .fuel { max-width: 15px; max-height: 15px; } .screen.ph-auction .mk .po-foot:has(.po-in i) .po-in { gap: 2px; } .screen.ph-auction .mk .po-foot:has(.po-in i) .po-in i { font-size: 9px; }
@@ -419,9 +419,9 @@
 .dsc-b .po-foot { padding: 8px 6px; gap: 2px; grid-template-columns: auto minmax(6px, 1fr) auto; } .dsc-b .po-in, .dsc-b .po-out { gap: 3px; } .dsc-b .po-in b, .dsc-b .po-out b { font-size: 22px; } .dsc-b .po-ar { min-width: 0; }
 .dsc-b .po-foot:has(.po-in i) .fuel { width: 15px; height: 15px; } .dsc-b .po-foot:has(.po-in i) .po-in { gap: 2px; } .dsc-b .po-foot:has(.po-in i) .po-in i { font-size: 10px; }
 /* power: three or four plants and the income plate fit without a cut */
-.screen.ph-power .dec:has(.pw-r:nth-child(3)) .pw { gap: 6px; } .screen.ph-power .dec:has(.pw-r:nth-child(3)) .pw-r { min-height: 60px; } .screen.ph-power .dec:has(.pw-r:nth-child(3)) .pw-r .po.sm { height: 60px; } .screen.ph-power .dec:has(.pw-r:nth-child(3)) .pw15-sw { width: 48px; height: 48px; }
-.screen.ph-power .dec:has(.pw-r:nth-child(3)) .pw15-foot { margin-top: 8px; } .screen.ph-power .dec:has(.pw-r:nth-child(3)) .pw14-all { width: 50px; height: 50px; } .screen.ph-power .dec:has(.pw-r:nth-child(3)) .pay.pw16 { min-height: 104px; } .screen.ph-power .dec:has(.pw-r:nth-child(3)) .pw15-i b { font-size: 42px; }
-.screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw { gap: 4px; } .screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw-r, .screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw-r .po.sm { min-height: 0; height: 47px; } .screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw15-sw { width: 40px; height: 40px; } .screen.ph-power .dec:has(.pw-r:nth-child(3)) .po-t { display: none; } /* the fuel stands beside it */
+.screen.ph-power .dec:has(.pw-r:nth-child(3)) .pw { gap: 10px; } .screen.ph-power .dec:has(.pw-r:nth-child(3)) .pw-r { min-height: 60px; } .screen.ph-power .dec:has(.pw-r:nth-child(3)) .pw-r .po.sm { height: 60px; } .screen.ph-power .dec:has(.pw-r:nth-child(3)) .pw15-sw { height: 40px; }
+.screen.ph-power .dec:has(.pw-r:nth-child(3)) .pw15-foot { margin-top: 8px; } .screen.ph-power .dec:has(.pw-r:nth-child(3)) .pw14-all { width: 50px; height: 50px; } .screen.ph-power .dec:has(.pw-r:nth-child(3)) .pay.pw16 { min-height: 144px; } .screen.ph-power .dec:has(.pw-r:nth-child(4)) .pay.pw16 { min-height: 128px; }
+.screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw { gap: 8px; } .screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw-r, .screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw-r .po.sm { min-height: 0; height: 47px; } .screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw15-sw { height: 30px; } .screen.ph-power .dec:has(.pw-r:nth-child(3)) .po-t { display: none; } /* the fuel stands beside it */
 /* shop: two keys share a narrow card without spilling; the lever fits its row */
 .ws13-p .ps13.ps17 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ps17-r { grid-template-columns: minmax(28px, 40px) 22px minmax(14px, 1fr) minmax(28px, 40px); }
 .lv16-s { height: 32px; } .lv16-s i { height: 12px; } .rf10.on .lv16-s i { transform: translateY(-14px); }
@@ -538,11 +538,11 @@ rl-i { display: block; text-align: center; height: 1lh; }
 .um17 .um19-r, .um17 .um19-f { grid-column: 1 / -1; }
 .um17 { row-gap: 8px; position: static; }
 /* while the sale question shows, the power screen tightens so nothing has to scroll: the chart folds to its total */
-.screen.ph-power .dec:has(.um17) .pw15-h { display: none; }
-.screen.ph-power .dec:has(.um17) .pay.pw16 { display: block; min-height: 0 !important; background: none; }
+.screen.ph-power .dec:has(.um17) :is(.pw15-h, .pw21-t) { display: none; }
+.screen.ph-power .dec:has(.um17) .pay.pw16 { display: block; min-height: 0 !important; padding: 0; }
 .screen.ph-power .dec:has(.um17) .pw15-i { display: flex; justify-content: space-between; align-items: center; padding: 4px 14px; }
-.screen.ph-power .dec:has(.um17) .pw15-i b { font-size: 30px; }
-.screen.ph-power .dec:has(.um17) .pw { gap: 4px; } .screen.ph-power .dec:has(.um17) .pw-r, .screen.ph-power .dec:has(.um17) .pw-r .po.sm { min-height: 0 !important; height: 47px !important; } .screen.ph-power .dec:has(.um17) .pw15-sw { width: 40px; height: 40px; } .screen.ph-power .dec:has(.um17) .po-t { display: none; }
+.screen.ph-power .dec:has(.um17) .pw15-i b { display: block; font-size: 30px; }
+.screen.ph-power .dec:has(.um17) .pw { gap: 8px; } .screen.ph-power .dec:has(.um17) .pw-r, .screen.ph-power .dec:has(.um17) .pw-r .po.sm { min-height: 0 !important; height: 47px !important; } .screen.ph-power .dec:has(.um17) .pw15-sw { height: 30px !important; } .screen.ph-power .dec:has(.um17) .po-t { display: none; }
 .screen.ph-power .dec:has(.um17) .d-p { display: none; } .screen.ph-power .dec:has(.um17) .pw15-foot { margin-top: 6px; } .screen.ph-power .dec:has(.um17) .pw14-all { width: 44px; height: 44px; }
 .screen.ph-power .dec:has(.um17) .um17 { margin-top: 6px; padding: 8px 10px; row-gap: 6px; }
 .screen.ph-power .dec:has(.um17) .um19-r i svg { width: 13px; height: 13px; }
@@ -664,6 +664,7 @@ rl-i { display: block; text-align: center; height: 1lh; }
 
 /* user 2026-12-17: tap-for-why. The order sentence on a company card, and the shut cities at the end of the build list */
 .cc6-o { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0 0; padding: 8px 10px; background: rgba(22,22,22,.06); font-size: 13px; line-height: 1.35; } .cc6-o b { flex: none; display: grid; place-items: center; width: 24px; height: 24px; background: var(--ink); color: var(--white); font-size: 14px; }
+.screen .op { padding: 4px 14px 4px 12px; } /* price and box stand clear of the row edge */
 .op.lk18 { opacity: .6; border-style: dashed; } .op.lk18 .op-i { font-size: 16px; }
 .nm7.lk18 { opacity: .7; } .st16[role=button], .budget { cursor: pointer; }
 /* future row: the four cards share ~100px each, a dual-fuel footer (2 coal or oil ▸ 2) was wider and ran into its neighbour */
