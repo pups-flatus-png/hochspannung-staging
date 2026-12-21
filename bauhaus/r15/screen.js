@@ -137,6 +137,7 @@ export function mountScreen(host, o = {}) {
         <dl class="mat-sub"><div><dt class="lbl">Income</dt><dd class="num" data-inc data-roll="inc${ME}">${eur(income())}</dd></div><div><dt class="lbl">Cities</dt><dd class="num" data-cities data-roll="cit${ME}">${liveC[ME] ?? p.cities.length}</dd></div><div><dt class="lbl">Power for</dt><dd class="num">${Q.capacity(P)}</dd></div></dl></div>
       ${founders ? `<div class="mat-bm"><span class="up">${up(1)}${c7(p.co).ability}</span><span class="dn">${up(0)}${c7(p.co).malus}</span></div>` : ''}${promoChips(St(), P, E, p.wh)}<div class="mine-r" style="grid-template-columns:repeat(${Math.max(3, p.plants.length)}, minmax(0, 1fr))">${p.plants.map(pl => poster(E, pl.n, { store: pl.store, size: sm, sub: P.sub === pl.n })).join('')}${Array.from({ length: Math.max(0, 3 - p.plants.length) }, () => '<div class="po empty"><span>Empty slot</span></div>').join('')}</div>`;
     if (T.sweep16 != null) { const n = T.sweep16; T.sweep16 = null; requestAnimationFrame(() => F.sweep(you.querySelector(`.mine-r .po[data-n="${n}"]`))); }
+    you.style.setProperty('--mc', CO_BH[p.co].col);
     you.querySelector('.mat-mk').onclick = toggleMine; xf.prime();
     if (open) { desk.querySelector('.co-pop').innerHTML = coCard(ME); } }
 
