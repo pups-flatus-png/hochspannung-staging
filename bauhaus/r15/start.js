@@ -253,9 +253,7 @@ export function mountStart(host, o = {}) {
     onGo: (k) => { T.panel = panel(root, k, { onTutorial: tut, prefs: o.prefs, onChange: (k2, v) => { if (k2 === 'level') setup.level = v; o.onPrefs?.(k2, v); } }); } }); T.menu = menu; return menu; };
   if (o.poster || (!HOME.seen && !o.menu)) { HOME.seen = true;
     const [mount, morph] = o.prefs?.opening === 6 ? [mountIntro, morphIntro] : [mountPrint, morphPrint]; /* DEC-119 */
-    /* DEC-193: where will the New game door's map stand? A throwaway menu is laid out, measured and removed in one task (nothing paints), so the opening can fly its square there while the slab is still being pulled */
-    const probe = () => { const keep = menu, m = makeMenu(0); try { m.el.getAnimations({ subtree: true }).forEach(a => a.cancel()); const r = m.el.querySelector('.m20-new svg g path')?.getBoundingClientRect(); return r && { left: r.left, top: r.top, width: r.width, height: r.height }; } finally { m.destroy(); menu = keep; T.menu = keep; } };
-    poster = mount(root, { still: o.still, variant: o.prefs?.opening, probe, onPlay: async () => { if (T.going) return; T.going = true; await morph(root, poster, makeMenu); poster = null; } }); T.poster = poster; }
+    poster = mount(root, { still: o.still, variant: o.prefs?.opening, onPlay: async () => { if (T.going) return; T.going = true; await morph(root, poster, makeMenu); poster = null; } }); T.poster = poster; }
   else makeMenu();
 
   /* ---------- second screen: game setup (round 7). First two big blocks: Classic or Founders' Era. Choosing one makes the
