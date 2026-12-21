@@ -19,7 +19,7 @@ import { mountPrint, morphPrint } from './print.js';
 import { mountDraft, morphDraft } from './draft15.js';
 import { mountIntro, morphIntro } from './intro17.js';
 import { MAP_ID } from './mapdata.js';
-import { mount as mountRail } from './rail15.js';
+import { mount as mountRail } from './table15.js';
 const HOME = { seen: false };
 
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };

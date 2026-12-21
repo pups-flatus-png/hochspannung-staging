@@ -1,5 +1,5 @@
 {
- "build": "1797864951a",
+ "build": "1797865134a",
  "note": "every runtime file of this staging build with the first 16 hex of its SHA-256 (the source bundle zip holds the same files)",
  "files": {
   ".nojekyll": {
@@ -231,8 +231,8 @@
    "sha256_16": "032de76486ba34f7"
   },
   "bauhaus/r15/r15.css": {
-   "bytes": 23512,
-   "sha256_16": "a1ed53bd48f83f1d"
+   "bytes": 26170,
+   "sha256_16": "1b15b728fbe56f36"
   },
   "bauhaus/r15/r16.css": {
    "bytes": 76671,
@@ -241,10 +241,6 @@
   "bauhaus/r15/r9.css": {
    "bytes": 131134,
    "sha256_16": "a8a9aad64f16ef50"
-  },
-  "bauhaus/r15/rail15.js": {
-   "bytes": 11325,
-   "sha256_16": "a8a41a8bad716ea1"
   },
   "bauhaus/r15/relief15.js": {
    "bytes": 17868,
@@ -279,8 +275,8 @@
    "sha256_16": "933595236f19d3fa"
   },
   "bauhaus/r15/start.js": {
-   "bytes": 68039,
-   "sha256_16": "f07f0250f7b8f4a9"
+   "bytes": 68040,
+   "sha256_16": "cfda0be1b1ef7cb0"
   },
   "bauhaus/r15/stats13.js": {
    "bytes": 21253,
@@ -289,6 +285,10 @@
   "bauhaus/r15/stores15.js": {
    "bytes": 5314,
    "sha256_16": "53a9cd80c2f20bf6"
+  },
+  "bauhaus/r15/table15.js": {
+   "bytes": 6194,
+   "sha256_16": "b305490341517ed6"
   },
   "bauhaus/r15/tokens.js": {
    "bytes": 10217,
@@ -380,7 +380,7 @@
   },
   "staging-info.json": {
    "bytes": 177,
-   "sha256_16": "2b064d489cba8400"
+   "sha256_16": "b79bae79099a9d70"
   },
   "studio/data-de.js": {
    "bytes": 16561,
@@ -411,16 +411,16 @@
    "sha256_16": "d6d62d71155e356c"
   },
   "sw-manifest15.js": {
-   "bytes": 2419,
-   "sha256_16": "84e8601bb6c66cd9"
+   "bytes": 2420,
+   "sha256_16": "47dd3b6551c99784"
   },
   "sw15.js": {
    "bytes": 1558,
    "sha256_16": "fbade9eee3f12e7c"
   },
   "version15.js": {
-   "bytes": 379,
-   "sha256_16": "3021ea5946230187"
+   "bytes": 385,
+   "sha256_16": "82cf0e3b644dae38"
   }
  }
 }

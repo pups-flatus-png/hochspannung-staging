@@ -224,3 +224,30 @@ body.page.play { padding: 0; height: 100dvh; overflow: hidden; display: grid; pl
 
 /* China shows three plants on sale: keep the four-column card width so a card is never stretched wide */
 .screen.ph-auction .dec > .mk-now:not(:has(.mk:nth-child(4))) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+
+/* DEC-194 · Table pan: the map step. The map lies on the table, rules stand beside it as the game's own chips */
+.su15-rail:has(.tp-cv) { display: block; }
+.tp-cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.tp-cv:active { cursor: grabbing; }
+.tp-info { position: absolute; left: 0; bottom: 4px; width: min(40%, 440px); pointer-events: none; }
+.tp-info .fx-r { display: none; }
+.tp-info .fx-n { margin: 0; font: 700 36px/1 var(--f-d); letter-spacing: -.015em; }
+.tp-info .fx-c { margin: 6px 0 0; font: 400 17px/1.3 var(--f-t); color: var(--grey); } .tp-info .fx-c b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.tp-nav { position: absolute; right: 0; bottom: 8px; display: flex; align-items: center; gap: 10px; font: 600 15px var(--f-t); color: var(--grey); font-variant-numeric: tabular-nums; }
+.tp-nav b { color: var(--ink); font: 700 22px var(--f-d); }
+.tp-a { width: 52px; height: 52px; display: grid; place-items: center; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); transition: transform .12s cubic-bezier(.16,1,.3,1); }
+.tp-a:active { transform: translateY(2px); }
+.tp-pins { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .22s; }
+.tp-pins.on { opacity: 1; }
+.tp-col { position: absolute; width: 220px; pointer-events: none; }
+.tp-pins.on .tp-col { pointer-events: auto; }
+.tp-col .fx-ru { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 10px; font: 600 15px/1.25 var(--f-t); }
+.tp-col .fx-ru li { display: flex; align-items: stretch; }
+.tp-col .fx-ru button { pointer-events: auto; flex: 1; display: flex; gap: 10px; align-items: center; min-height: 50px; padding: 6px 10px; border: 0; border-radius: 0; font: inherit; color: inherit; text-align: left; background: var(--white); box-shadow: inset 0 0 0 1px var(--paper3), inset 0 -3px 0 var(--ink); }
+.tp-col .fx-ru button span { flex: 1; } .tp-col .fx-ru button svg:last-child { color: var(--ink); }
+.tp-col .fx-ru button:active { transform: translateY(1px); }
+.tp-col .fx-ru svg { flex: none; margin-top: -2px; color: var(--red); }
+.tp-col .fx-ru .fx-pl button { display: flex; flex: none; width: 100%; box-sizing: border-box; min-height: var(--kh); background: var(--ink); color: var(--paper); box-shadow: none; }
+.tp-col .fx-ru .fx-pl button svg:last-child { color: var(--paper); rotate: 90deg; }
+.tp-col .fx-ru li.std svg { color: var(--grey); }
+@media (max-height: 560px) { .tp-info { width: 34%; } .tp-a { width: 40px; height: 40px; } .tp-col { width: 170px; } .tp-col .fx-ru { font-size: 13px; } }
