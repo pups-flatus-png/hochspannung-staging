@@ -14,7 +14,7 @@
   },
   "idleEndings": 0,
   "aiMsPerMove": 0.1,
-  "worstMoveMs": 34,
+  "worstMoveMs": 39,
   "winnerSeatCounts": {
    "0": 53,
    "1": 52,
