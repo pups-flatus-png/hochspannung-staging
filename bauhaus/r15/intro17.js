@@ -110,16 +110,20 @@ const flyRed = (g, tt, [x, y, w, h], poly, to) => {
   else { const ww = lerp(w, FLY, s), hh = lerp(h, FLY, s); g.fillRect(px - ww / 2, py - hh / 2, ww, hh); }
 };
 
+/* DEC-193: the slab scrubs the square's flight. s is the slab's travel 0..1: the sheet fades, the square shrinks and slides to the door's Essen, a hairline marks the landing; let go early and it all runs back */
+const scrubRed = (g, s, [dx, dy]) => { const z = MECH(sp(s, 0, .6)), q = MECH(sp(s, .35, 1)), a = sp(s, 0, .08) * (1 - sp(s, .9, 1)), sz = lerp(BOX[2], FLY, z);
+  if (a > 0) { g.strokeStyle = `rgba(22,22,22,${a})`; g.lineWidth = 1.5; g.strokeRect(dx - 9, dy - 9, 18, 18); }
+  g.fillStyle = HC.red; g.fillRect(lerp(BOX[0] + BOX[2] / 2, dx, q) - sz / 2, lerp(BOX[1] + BOX[3] / 2, dy, q) - sz / 2, sz, sz); };
 
 /* DEC-160: PLAY is a throw switch. A paper slab on the yellow bar: it lags the finger, meets a detent a third of the way, slams into the end stop
    (the bar fills ink, the game opens 160 ms later) and falls back if let go early. A tap nudges it; Enter or Space throws it. */
-function throwSwitch(host, onPlay) {
+function throwSwitch(host, onPlay, onMove) {
   const [bx, by, bw, bh] = T2.bar, SW = 132, b = document.createElement('button'); b.setAttribute('aria-label', 'Play'); b.className = 'd17-sw';
   b.style.cssText = `position:absolute;left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px;padding:0;border:0;border-radius:0;background:${HC.yellow};touch-action:none;cursor:grab;overflow:visible;transform-origin:0 0;pointer-events:none;clip-path:inset(0 100% 0 0)`;
   b.innerHTML = `<i style="position:absolute;left:0;top:0;bottom:0;width:0;background:${INK}"></i><svg viewBox="0 0 28 28" width="22" height="22" style="position:absolute;right:14px;top:50%;margin-top:-11px" aria-hidden="true"><path d="M3 4l11 10L3 24M14 4l11 10-11 10" fill="none" stroke="${INK}" stroke-width="3"/></svg><span style="position:absolute;left:4px;top:4px;bottom:4px;width:${SW}px;background:${HC.paper};color:${INK};display:flex;align-items:center;justify-content:center;letter-spacing:.04em;box-shadow:0 5px 0 -1px ${INK},0 9px 12px -6px rgba(0,0,0,.55);will-change:transform">PLAY</span>`;
   host.appendChild(b); const fill = b.children[0], slab = b.children[2], trav = bw - SW - 8; slab.style.font = FONT(800, bh * .6);
   let sx = 0, sv = 0, tg = 0, drag = false, ox = 0, past = false, thrown = false, raf = 0, last = 0, mx = 0, k = 1;
-  const paint = () => { slab.style.transform = `translateX(${sx * trav}px)`; fill.style.width = (sx * trav + SW + 4) + 'px'; };
+  const paint = () => { slab.style.transform = `translateX(${sx * trav}px)`; fill.style.width = (sx * trav + SW + 4) + 'px'; onMove && onMove(sx); };
   const step = (now) => { const dt = Math.min(.05, (now - last) / 1000); last = now;
     for (let n = Math.ceil(dt * 240), h = dt / n; n--;) { sv += (-230 * (sx - tg) - 24 * sv) * h; sx += sv * h;
       if (sx > 1) { sx = 1; if (sv > 1.2 && !thrown) { thrown = true; setTimeout(onPlay, 160); } sv = -sv * .28; } if (sx < 0) { sx = 0; sv = -sv * .28; } }
@@ -136,23 +140,26 @@ function throwSwitch(host, onPlay) {
 }
 
 const card = card2;
-const CUT = 4.4, FLY = 13.5, BOX = [610, 290, 250, 250], STEP = .27, BT = .9;
-const SPAN = (1 + fit(0, 0, 10, 10).maxd) * STEP + .3, DELAY = BT + SPAN + .1; // s: the doors wait for the last city
+const CUT = 4.4, FLY = 13.5, BOX = [610, 290, 250, 250], STEP = .27, BT = .9, BTS = .3; // BTS: the map starts sooner when the pull already flew the square to the door
+const SPAN = (1 + fit(0, 0, 10, 10).maxd) * STEP + .3; // s: the doors wait for the last city (BT or BTS + SPAN + .1, see morphIntro)
 
 export function mountIntro(root, o = {}) {
   const el = document.createElement('div'); el.className = 'h8-poster d17'; el.style.cssText = 'position:absolute;inset:0;background:var(--paper);cursor:pointer;overflow:hidden';
   const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; el.appendChild(cv); root.appendChild(el);
   const g = cv.getContext('2d'), st = { el, live: true, done: false, t0: performance.now(), hand: null };
-  const sw = throwSwitch(el, () => o.onPlay?.()); /* a DOM layer over the canvas, in the 1180 × 820 frame */
+  /* DEC-193: o.probe() measures where the New game door's map will stand; asked each time the slab is first touched, so a turned iPad is measured afresh */
+  const probeDoor = () => { if (D.reduced || o.still || !o.probe || st.hand) return; const a = o.probe(), r0 = root.getBoundingClientRect(), k = r0.width / W;
+    if (a?.width && k) { st.door = fit((a.left - r0.left) / k, (a.top - r0.top) / k, a.width / k, a.height / k); st.finish(); } };
+  const sw = throwSwitch(el, () => o.onPlay?.(), (s) => { st.s = s; if (s > .002) { if (!st.eng) { st.eng = true; probeDoor(); } } else st.eng = false; }); /* a DOM layer over the canvas, in the 1180 × 820 frame */
   const frame = () => { const k = root.getBoundingClientRect().width / W || 1; sw.el.style.transform = `scale(${k})`; sw.el.style.left = T2.bar[0] * k + 'px'; sw.el.style.top = T2.bar[1] * k + 'px'; };
   const quiet = D.reduced || o.still; let raf;
   const size = () => { frame(); const w = Math.min(2400, Math.round(root.getBoundingClientRect().width * Math.min(window.devicePixelRatio || 1, 2))) || W; if (cv.width !== w) { cv.width = w; cv.height = Math.round(w * H / W); } };
-  const layer = (t, a) => { g.save(); g.globalAlpha = a; rect(g, 0, 0, W, H, HC.paper); card(g, t, !st.hand); grain(g); g.restore(); };
+  const layer = (t, a, red = !st.hand) => { g.save(); g.globalAlpha = a; rect(g, 0, 0, W, H, HC.paper); card(g, t, red); grain(g); g.restore(); };
   const tick = (now) => { if (!st.live) return; size(); g.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); g.clearRect(0, 0, W, H);
-    if (!st.hand) { const t = quiet ? CUT : (now - st.t0) / 1000; st.done = t >= CUT; layer(t, 1); sw.show(t); }
-    else { const tt = (now - st.hand.t0) / 1000, DO = st.hand.door; if (tt > .45) el.style.background = 'none';
-      layer(CUT + tt, 1 - MECH(sp(tt, 0, .45))); sw.fade(1 - MECH(sp(tt, 0, .45)));
-      if (tt < BT) flyRed(g, tt, BOX, null, DO.src); else { const b = tt - BT; buildMap(g, DO, b, { step: STEP, src: false, lw: 1.8, cs: 9, cityEnd: HC.red });
+    if (!st.hand) { const t = quiet ? CUT : (now - st.t0) / 1000; st.done = t >= CUT; if (st.door && st.done) { const sv = st.s || 0; layer(t, 1 - MECH(sp(sv, .05, .85)), false); scrubRed(g, sv, st.door.src); } else layer(t, 1); sw.show(t); }
+    else { const tt = (now - st.hand.t0) / 1000, DO = st.hand.door, pre = st.hand.pre, bt = pre ? BTS : BT; if (tt > .45) el.style.background = 'none';
+      layer(CUT + tt, pre ? 0 : 1 - MECH(sp(tt, 0, .45))); sw.fade(1 - MECH(sp(tt, 0, .45)));
+      if (tt < bt) { if (pre) { g.fillStyle = HC.red; g.fillRect(DO.src[0] - FLY / 2, DO.src[1] - FLY / 2, FLY, FLY); } else flyRed(g, tt, BOX, null, DO.src); } else { const b = tt - bt; buildMap(g, DO, b, { step: STEP, src: false, lw: 1.8, cs: 9, cityEnd: HC.red });
         const k = lerp(FLY, 9, sp(b, SPAN, SPAN + .4)), [sx, sy] = DO.src; g.fillStyle = HC.red; g.fillRect(sx - k / 2, sy - k / 2, k, k); g.strokeStyle = `rgba(22,22,22,${1 - sp(b, SPAN, SPAN + .4)})`; g.lineWidth = 1.5; g.strokeRect(sx - k / 2, sy - k / 2, k, k); } }
     raf = requestAnimationFrame(tick); };
   raf = requestAnimationFrame(tick);
@@ -165,14 +172,14 @@ export function mountIntro(root, o = {}) {
 /* opening → menu: the menu is mounted at once but waits; its New game door is measured so the plant lands on the door's own Essen */
 export async function morphIntro(root, poster, makeMenu) {
   if (D.reduced) { const m = makeMenu(0); poster.destroy(); return m; }
-  const menu = makeMenu(DELAY * 1000), door = menu.el.querySelector('.m20-new'), pic = door.querySelector('svg g'), land = pic.querySelector('path');
+  const DEL = (poster.door ? BTS : BT) + SPAN + .1, menu = makeMenu(DEL * 1000), door = menu.el.querySelector('.m20-new'), pic = door.querySelector('svg g'), land = pic.querySelector('path');
   door.getAnimations().forEach(a => a.cancel());
   const r0 = root.getBoundingClientRect(), a = land.getBoundingClientRect(), k = r0.width / W;
   if (!a.width) { poster.destroy(); return menu; }
   pic.style.opacity = 0; poster.el.style.pointerEvents = 'none'; poster.el.style.zIndex = 5; menu.el.style.zIndex = 1;
   /* the door holds its place (the map already stands on it): it fades up and takes the knock; the other doors rise as in the game */
-  door.animate([{ opacity: 0, transform: 'none' }, { opacity: 1, transform: 'translateY(-3px)', offset: .8 }, { opacity: 1, transform: 'none' }], { duration: 500, delay: DELAY * 1000 + 150, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'backwards' });
-  poster.hand = { t0: performance.now(), door: fit((a.left - r0.left) / k, (a.top - r0.top) / k, a.width / k, a.height / k) };
-  await new Promise(r => setTimeout(r, (DELAY + .75) * 1000));
+  door.animate([{ opacity: 0, transform: 'none' }, { opacity: 1, transform: 'translateY(-3px)', offset: .8 }, { opacity: 1, transform: 'none' }], { duration: 500, delay: DEL * 1000 + 150, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'backwards' });
+  poster.hand = { t0: performance.now(), pre: !!poster.door, door: fit((a.left - r0.left) / k, (a.top - r0.top) / k, a.width / k, a.height / k) };
+  await new Promise(r => setTimeout(r, (DEL + .75) * 1000));
   pic.style.opacity = ''; poster.destroy(); return menu;
 }
