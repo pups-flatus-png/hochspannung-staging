@@ -18,7 +18,7 @@ export const RES_BH = {
 export const PLANT_BH = {
   coal:    { bg: PAL.ink,    ink: PAL.white, label: 'Coal',        motif: 'stack' },
   oil:     { bg: PAL.blue,   ink: PAL.white, label: 'Oil',         motif: 'rings' },
-  hybrid:  { bg: PAL.ink,    ink: PAL.white, label: 'Coal or oil', motif: 'split' },
+  hybrid:  { bg: `linear-gradient(135deg, ${PAL.ink} 0 50%, ${PAL.blue} 50% 100%)`, ink: PAL.white, label: 'Coal or oil', motif: 'split' }, /* coal black meets oil blue; bg is a gradient, so use it only in background, never as a colour */
   garbage: { bg: PAL.yellow, ink: PAL.ink,   label: 'Garbage',     motif: 'tri' },
   uranium: { bg: PAL.red,    ink: PAL.white, label: 'Uranium',     motif: 'rod' },
   eco:     { bg: PAL.green,  ink: PAL.white, label: 'Renewable',   motif: 'sun' },
@@ -77,8 +77,8 @@ export function motif(type) {
     coal: `<rect x="44" y="70" width="56" height="30" fill="${k}" opacity=".9"/><path d="M44 70 58 60 58 70 72 60 72 70 86 60 86 70Z" fill="${k}" opacity=".9"/><rect x="88" y="34" width="8" height="36" fill="${k}"/><rect x="76" y="44" width="7" height="26" fill="${k}" opacity=".75"/><circle cx="92" cy="24" r="7" fill="${k}" opacity=".35"/><circle cx="82" cy="14" r="5" fill="${k}" opacity=".22"/><rect x="50" y="80" width="10" height="8" fill="${R}"/>`,
     /* oil: two storage tanks and a derrick */
     oil: `<rect x="48" y="74" width="26" height="26" rx="3" fill="${k}" opacity=".9"/><rect x="48" y="70" width="26" height="6" rx="3" fill="${k}"/><rect x="76" y="82" width="20" height="18" rx="3" fill="${k}" opacity=".75"/><path d="M84 30 94 70H74Z" fill="none" stroke="${Y}" stroke-width="3"/><path d="M78 56H90M80 46H88" stroke="${Y}" stroke-width="2.5"/>`,
-    /* hybrid: a hall with a chimney and a blue tank beside it */
-    hybrid: `<rect x="44" y="72" width="34" height="28" fill="${k}" opacity=".9"/><rect x="64" y="40" width="8" height="32" fill="${k}"/><circle cx="68" cy="30" r="6" fill="${k}" opacity=".3"/><rect x="80" y="76" width="18" height="24" rx="3" fill="${B}"/><rect x="80" y="72" width="18" height="6" rx="3" fill="${B}"/>`,
+    /* hybrid: a hall with a chimney and a tank beside it, drawn in ink like coal and oil; the split ground carries the blue */
+    hybrid: `<rect x="44" y="72" width="34" height="28" fill="${k}" opacity=".9"/><rect x="64" y="40" width="8" height="32" fill="${k}"/><circle cx="68" cy="30" r="6" fill="${k}" opacity=".3"/><rect x="80" y="76" width="18" height="24" rx="3" fill="${k}" opacity=".75"/><rect x="80" y="72" width="18" height="6" rx="3" fill="${k}" opacity=".75"/>`,
     /* garbage: an incinerator, a tall chimney, a bale going in */
     garbage: `<path d="M44 100V68L70 56V100Z" fill="${k}" opacity=".85"/><rect x="70" y="62" width="26" height="38" fill="${k}" opacity=".7"/><rect x="88" y="26" width="8" height="36" fill="${k}"/><rect x="50" y="86" width="12" height="12" fill="${R}"/>`,
     /* uranium: a cooling tower with a reactor dome */
