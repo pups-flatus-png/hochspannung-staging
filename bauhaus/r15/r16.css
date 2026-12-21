@@ -666,3 +666,7 @@ rl-i { display: block; text-align: center; height: 1lh; }
 .cc6-o { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0 0; padding: 8px 10px; background: rgba(22,22,22,.06); font-size: 13px; line-height: 1.35; } .cc6-o b { flex: none; display: grid; place-items: center; width: 24px; height: 24px; background: var(--ink); color: var(--white); font-size: 14px; }
 .op.lk18 { opacity: .6; border-style: dashed; } .op.lk18 .op-i { font-size: 16px; }
 .nm7.lk18 { opacity: .7; } .st16[role=button], .budget { cursor: pointer; }
+/* future row: the four cards share ~100px each, a dual-fuel footer (2 coal or oil ▸ 2) was wider and ran into its neighbour */
+.mk-fr > .po { overflow: hidden; } .mk-fr > .po.tw16 { overflow: visible; }
+.mk-fr .po-foot { overflow: hidden; grid-template-columns: auto minmax(4px, 1fr) auto; gap: 2px; padding-left: 4px; padding-right: 4px; }
+.mk-fr .po-in, .mk-fr .po-out { gap: 2px; min-width: 0; } .mk-fr .po-in i { font-size: 9px; } .mk-fr .po-foot .fuel { width: 13px; height: 13px; flex: none; } .mk-fr .po-ar { min-width: 4px; flex-shrink: 1; }
