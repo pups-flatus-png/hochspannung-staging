@@ -52,7 +52,7 @@
 .pn19-f + .pn19-f { border-top: 3px solid var(--ink); }
 .pn19-f > div { display: grid; gap: 4px; } .pn19-f > div > b { font: 700 19px/1.15 var(--f-d); } .pn19-f > div > span { font-size: 15px; line-height: 1.35; }
 .pn19-f ul li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 26px; font-size: 15px; } .pn19-f ul li b { font-size: 18px; color: var(--red); }
-.pn19 button.pn19-x { display: block; width: 100%; min-height: 48px; border: 0; background: var(--ink); color: var(--white); font: 700 16px var(--f-d); cursor: pointer; }
+.pn19 button.pn19-x { position: sticky; bottom: 0; z-index: 1; display: block; width: 100%; min-height: 48px; border: 0; background: var(--ink); color: var(--white); font: 700 16px var(--f-d); cursor: pointer; }
 .pn19-h .pn19-f { padding: 8px 0 12px; } .pn19-r { padding-top: 8px; border-top: 1px solid var(--paper3); }
 /* GM-41 (DEC-143): your cash and limit during the whole extra auction, as on the plant auction's counter */
 .xa16 .xa-cash { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; padding: 10px 14px; background: var(--yellow); color: var(--ink); }

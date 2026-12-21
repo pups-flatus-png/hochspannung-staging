@@ -381,7 +381,7 @@ export function mountScreen(host, o = {}) {
     if (E.actor(St()) === ME) { desk.querySelector('.gd18')?.remove(); commit.innerHTML = `<p class="auto-say" role="status">Bidding for you up to ${eur(auto.max)}</p>`; } else stop.setAttribute('aria-label', `Stop bidding up to ${auto.max} €`);
     commit.className = 'commit auto'; commit.appendChild(stop); };
   async function loop() { if (busy || !alive) return; busy = true;
-    try { while (alive) { await eventHeld(root); if (!alive) return; /* an event card is open: the table waits */ if (phaseOf(C.ES) !== phase) { await finish(); return; }
+    try { while (alive) { await eventHeld(root, PX.close); if (!alive) return; /* an event card is open: the table waits */ if (phaseOf(C.ES) !== phase) { await finish(); return; }
         const pid = E.actor(C.ES); drawOrder();
         if (auto) { const au = St().auc; if (St().fsm !== ST.BID || au.plant !== auto.plant) auto = null;
           else if (pid === auto.pid) { const a = { type: 'RAISE', pid, bid: au.bid + 1 };
@@ -393,7 +393,7 @@ export function mountScreen(host, o = {}) {
         if (pid === ME && gate) { const g = gate; gate = null; g().then(() => { if (alive) loop(); }); return; } /* the pause must not hold `busy`: anything that draws your shop meanwhile would have every key dropped (user, 16 Dec) */
         if (!PX.draw()) render(); autoBar(); if (pid === ME) { if (T._lastA !== ME && started15) F.blink2(commit.querySelector('.go:not(:disabled)')); T._lastA = ME; return; } T._lastA = pid; /* LS17: your turn: only the next action blinks, twice */
         const was = C.ES, thought = think(E, was, pid); /* the rival thinks in a worker while the pause and the turn's animation run */
-        if (prefs.rivals === 'step') { if (!(await stepTap(pid))) return; } else await wait(fast() ? 120 : 1000); await T._turn; const a = await thought; await eventHeld(root); if (!alive) return; if (C.ES !== was) continue; /* a card that opened while the rival thought holds the move too */ try { await act(a); } catch (e) { console.error(e); if (alive && C.ES === was) { C.ES = E.apply(was, a).state; C.acts?.push(a); } } /* a rival's broken animation never costs the move */ if (alive && C.ES === was) throw new Error('rival move refused: ' + a.type); } } /* DEC-108: no rival buys while the desk is still turning */
+        if (prefs.rivals === 'step') { if (!(await stepTap(pid))) return; } else await wait(fast() ? 120 : 1000); await T._turn; const a = await thought; await eventHeld(root, PX.close); if (!alive) return; if (C.ES !== was) continue; /* a card that opened while the rival thought holds the move too */ try { await act(a); } catch (e) { console.error(e); if (alive && C.ES === was) { C.ES = E.apply(was, a).state; C.acts?.push(a); } } /* a rival's broken animation never costs the move */ if (alive && C.ES === was) throw new Error('rival move refused: ' + a.type); } } /* DEC-108: no rival buys while the desk is still turning */
     catch (e) { console.error(e); if (alive) o.onFail?.(); } finally { busy = false; } }
   /* round 18 (q41, DEC-086): hot-seat. A full-screen plate in the next person's colour asks to pass the iPad; their tap takes over the desk */
   const handover = (pid) => new Promise(res => { const co = St().players[pid].co, nm = nameOf(co);

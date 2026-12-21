@@ -33,9 +33,10 @@ export function promoCard(k, o = {}) { const P = PROMOS[k], [bg, ink] = GROUND[P
     <b class="px-n">${P.name}</b><p class="px-t">${P.text}<b class="px-w">${k === 'tax' ? 'Drawn when the plant market refills, then due at the next bureaucracy.' : WHEN[P.kind]}</b></p></div>`; }
 /* a drawn card arrives at half the studio's speed (user, 17.12.): out of the deck, the band unrolls, the sign stamps in */
 /* a drawn event card (taxes, shortage, surplus, flux) stops the game until you tap Got it: no rival moves, no phase ends underneath it.
-   Reveals for an extra auction are excluded: the auction panel sits on top of them and must keep running. */
-export const eventHeld = (host) => new Promise(res => { const open = () => host.isConnected && host.querySelector('.pn19 .pn19-d:not([data-open])');
-  if (!open()) return res(); const t = setInterval(() => { if (!open()) { clearInterval(t); res(); } }, 120); });
+   Reveals for an extra auction are excluded: the auction panel sits on top of them and must keep running.
+   onHold clears what lies over the card: an auction that just ended draws the event while its bid sheet still covers Got it (user, 21 Dec). */
+export const eventHeld = (host, onHold) => new Promise(res => { const open = () => host.isConnected && host.querySelector('.pn19 .pn19-d:not([data-open])');
+  if (!open()) return res(); onHold(); const t = setInterval(() => { if (!open()) { clearInterval(t); res(); } }, 120); });
 export const tune = { slow: 2 }; /* 2 = half the studio's speed; the studio's speed slider sets this */
 const rm = () => matchMedia('(prefers-reduced-motion: reduce)').matches, d = (ms) => rm() ? 1 : ms * tune.slow, EO = 'cubic-bezier(.16,1,.3,1)', MECH = 'cubic-bezier(.7,0,.2,1)';
 export function arrive(c) { if (!c?.animate) return; const top = c.querySelector('.px-top'), pl = c.querySelector('.px-pl');

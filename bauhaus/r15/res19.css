@@ -134,3 +134,7 @@
 /* audit 17 Dec: the fuel keys were about 35 × 31 px; the finger now gets 44 px, the drawing is unchanged */
 .ps13 button { position: relative; }
 .ps13 button::after { content: ""; position: absolute; inset: -7px -5px; }
+/* the mat is one 46px row: promo chips stay on that row (never wrap below it); with three or more they shrink to their sign so the plants keep their room */
+.rs19 .m19 .you > .pxc16 { flex: 0 0 auto; flex-wrap: nowrap; margin: 0; align-self: center; }
+.rs19 .m19 .you > .pxc16:has(li:nth-child(3)) button:not([data-pk="spy"]) > span { display: none; }
+.rs19 .m19 .you > .mine-r:not(.pop19) .po { flex: 0 1 auto; min-width: 0; }
