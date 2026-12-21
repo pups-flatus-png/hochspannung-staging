@@ -321,9 +321,9 @@ export function createBoard(canvas, view, opt = {}) {
 const R = createRenderer(canvas, { shadowSize: matchMedia('(pointer: coarse)').matches ? 2048 : 4096, /* 16 MB instead of 64 on an iPad, and a quarter of the fill */ maxDpr: 2, /* native on a Retina iPad; the governor trims only motion (gl15.js) */ persist: new URLSearchParams(location.search).get('persist') !== '0' && !opt.preserve, preserve: !!opt.preserve }); R.look = LOOK; R.cam.fov = FOV;
 CHROM = CHROMS[opt.chroma?.()] || CHROMS.A;
 /* round 16 (DEC-034): daylight by round. The studio key travels over a short day: low and a touch warm from one side in the
-   early rounds, higher and neutral mid-game, low and warm from the other side late; a cycle of seven rounds */
-{ const t = ((Math.max(1, view.round || 1) - 1) % 7) / 6, az = Math.atan2(-.38, .78) + (t - .5) * 1.1, el = .42 + .2 * Math.sin(Math.PI * t), w = 1 - Math.sin(Math.PI * t);
-  LOOK.ldir = nrm([Math.cos(az) * Math.cos(el), -Math.sin(el), Math.sin(az) * Math.cos(el)]); LOOK.key = LIGHT0.key.map((v, i) => v * [1, 1 - .03 * w, 1 - .09 * w][i]); }
+   early rounds, higher and neutral mid-game, low and warm from the other side late; a cycle of seven rounds; DEC-196 V3: the travel is stronger (wider sweep, lower dawn and dusk, a warmer key; ownership colours stay untouched) */
+{ const t = ((Math.max(1, view.round || 1) - 1) % 7) / 6, az = Math.atan2(-.38, .78) + (t - .5) * 1.8, el = .3 + .34 * Math.sin(Math.PI * t), w = 1 - Math.sin(Math.PI * t);
+  LOOK.ldir = nrm([Math.cos(az) * Math.cos(el), -Math.sin(el), Math.sin(az) * Math.cos(el)]); LOOK.key = LIGHT0.key.map((v, i) => v * [1, 1 - .05 * w, 1 - .15 * w][i]); }
 const mk = (g) => R.mesh(g.out()), mkO = (o) => R.mesh(o);
 /* players: the board indexes them by seat; their colours feed the shader's player lights (6 seats) */
 const PL = view.players.map((p, i) => opt.tint?.[i] || CO_BH[p.co].col), PID = Object.fromEntries(view.players.map((p, i) => [p.co, i]));
@@ -792,6 +792,9 @@ function impact(pc, id, v = 4.5) { const site = id ? null : SITE, n = id ? Math.
   const f = id && F[id]; if (id) { tween(220, k => { f.dip = -.005 * vi * (1 - k); setFound(id); pieces.filter(q => q.city === id).forEach(q => { q.y = FY + f.dip; upd(q); }); }, { spring: springCurve(700, 34, 1), hold: R.hold });
   tween(760, k => { { f.it.ex[2] = .9 * vi * Math.pow(1 - k, 1.8); R.invalidate(); } }, { ease: 'linear', hold: R.hold }); }
   const ty0 = R.cam.ty; tween(180, k => { R.cam.ty = ty0 - .012 * vi * Math.sin(Math.PI * k) * (1 - k); R.invalidate(); }, { ease: 'linear', hold: R.hold }).then(() => { R.cam.ty = ty0; });
+  /* DEC-198 (M1, approved): the frame turns 45 degrees into register as the piece settles; a rival's build skips it */
+  if (id && !RIVAL) { const [x0, z0] = P[id], x = x0 + f.sx, z = z0 + f.sz, zb = z + f.sd / 2, db = f.d + f.sd; f.frame.visible = true;
+    tween(300, k => { const u = (1 - k) * (1 - k); f.frame.m = M4.trs(x, .0007, zb, .785 * u, (f.w + .03) * (1 + .3 * u), 1, (db + .03) * (1 + .3 * u)); f.frame.ex[0] = .12 * k; R.invalidate(); }, { ease: 'out', delay: 280, hold: R.hold }).then(() => { setFound(id); R.invalidate(); }); }
   if (id) tween(420, k => { f.blob.ex[1] = .36 + .18 * vi * (1 - k) * (1 - k); R.invalidate(); }, { hold: R.hold }); /* the plinth beds in: its contact tightens for a moment on the knock */
   /* the ripple is scaled to the object: it reaches a little past the plinth (further for a fuller city), decelerates and frays as it spends itself */
   const [cx, cz] = id ? P[id] : [pc.x, pc.z], ground = site ? site.y : 0, R0 = Math.max(...(site ? site.fp : [f.w, f.d])) * .5, RMAX = R0 + .2 * nk * Math.min(1.15, vi / nk + .15), /* born at the plinth's edge */ DUR = 620 * nk, out = k => 1 - (1 - k) * (1 - k);

@@ -743,11 +743,11 @@ export function mountScreen(host, o = {}) {
           if (srcs[i]) { src.className = 'gone'; src.innerHTML = ''; }
           /* along the supply line: out to the trunk, down it, into the plant's slot */
           const dx = tx - x0 - w0 / 2, tot3 = Math.abs(dx) + Math.abs(y1 - y0) + Math.abs(x1 - tx) || 1;
-          const kf = [{ transform: 'none' }, { transform: `translate(${dx}px, 0)`, offset: Math.abs(dx) / tot3 }, { transform: `translate(${dx}px, ${y1 - y0}px)`, offset: (Math.abs(dx) + Math.abs(y1 - y0)) / tot3 }, { transform: `translate(${x1 - x0}px, ${y1 - y0}px) scale(${w1 / w0})` }];
+          const kf = [{ transform: 'none' }, { transform: `translate(${dx}px, -10px) scale(1.12)`, offset: Math.abs(dx) / tot3 }, { transform: `translate(${dx}px, ${y1 - y0}px) scale(1.12)`, offset: (Math.abs(dx) + Math.abs(y1 - y0)) / tot3 }, { transform: `translate(${x1 - x0}px, ${y1 - y0}px) scale(${w1 / w0})` }];
           F.trail(tok, kf, { duration: 520 / sp(), easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' }); /* q25: two fading echoes follow the unit */
           /* P-M12: the next unit leaves while the last is still on its way; one after the other, eight units took over four seconds */
-          flights.push(A(tok, kf, 520, { easing: 'cubic-bezier(.4,0,.2,1)' }).then(() => { tok.remove(); slot.className = 'on'; A(slot, [{ transform: 'scale(1.4)', background: PAL.yellow }, { transform: 'none', background: PAL.paper }], 260);
-            n++; cash.innerHTML = eur(m0 - Math.round(tot * n / Math.max(1, all))); })); await wait(D.reduced ? 0 : 90); } }
+          flights.push(A(tok, kf, 520, { easing: 'cubic-bezier(.4,0,.2,1)' }).then(() => { tok.remove(); slot.className = 'on'; A(slot, [{ transform: 'translateY(3px) scale(1.4,1.2)', background: PAL.yellow }, { transform: 'none', background: PAL.paper }], 260); /* DEC-196 M3: lift, settle with a squash, the socket gives */
+            n++; cash.innerHTML = eur(m0 - Math.round(tot * n / Math.max(1, all))); })); await wait(D.reduced ? 0 : 70); } }
       await Promise.all(flights);
       const split = after(cart); /* the stores keep the split you bought with */
       fx.remove(); basket = null; picks = {}; pickT = null; const sd = side; if (NPR) side = null; if (!(await human({ type: 'BUY', cart, ...(NPR ? { side: sd } : {}) }, split)) && alive) render(); /* refused: the keys come back */ }

@@ -152,6 +152,12 @@ function bidScreen(root) {
   draw();
 }
 
+/* DEC-195 S4 refine: a plant is read as a picture, not as text: fuel units in the fuel's colour above, the cities it lights below (they fill when the switch is down) */
+const FUELC = { coal: '#161616', oil: '#6B665E', gas: '#1F4FA0', trash: '#2E7D4F', garbage: '#2E7D4F', uranium: '#D62F1F', nuclear: '#D62F1F' };
+const plantGlyph = (q, isOn) => { const t = String(q.type || '').toLowerCase(), col = FUELC[Object.keys(FUELC).find((k) => t.includes(k))] || '#161616';
+  const fuel = q.need ? Array.from({ length: q.need }, () => `<i style="width:14px;height:14px;background:${col}"></i>`).join('') : '<i style="width:14px;height:14px;border:2.5px solid #161616;transform:rotate(45deg)"></i>';
+  const cit = Array.from({ length: q.cities }, () => `<i style="width:20px;height:20px;border:2.5px solid #161616;background:${isOn ? '#D62F1F' : 'transparent'}"></i>`).join('');
+  return `<span role="img" aria-label="${q.need ? `${q.need} ${q.type}` : 'free'}, lights ${q.cities} ${q.cities === 1 ? 'city' : 'cities'}" style="display:grid;gap:8px"><span style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;min-height:16px">${fuel}</span><span style="display:flex;gap:4px;flex-wrap:wrap">${cit}</span></span>`; };
 function powerScreen(root) {
   const C = game('PHASE_5_BUREAUCRACY'), E = C.E, Q = E.queries, me = C.ES.players[0];
   const on = new Set(Q.bestPower(C.ES, me));
@@ -163,7 +169,7 @@ function powerScreen(root) {
     const o = Q.powerOptions(C.ES, me, [...on]), lit = o ? o.powered : 0;
     desk.innerHTML = `<div class="rail" style="border:0;border-bottom:var(--line)"><div style="border:0"><h4>Power your cities</h4></div></div>
       <div style="display:grid;grid-template-columns:repeat(${Math.max(2, me.plants.length)},1fr);gap:14px;padding:18px;align-content:start">${me.plants.map((n) => { const q = E.PLANTS[n];
-        return `<button class="sw" data-n="${n}" aria-pressed="${on.has(n)}"><b style="font-size:44px">${Math.floor(n)}</b><span>${q.need ? `${q.need} ${q.type}` : 'free'} → ${q.cities}</span><b>${on.has(n) ? 'ON' : 'OFF'}</b></button>`; }).join('')}</div>
+        return `<button class="sw" data-n="${n}" aria-pressed="${on.has(n)}"><b style="font-size:44px">${Math.floor(n)}</b>${plantGlyph(q, on.has(n))}<b>${on.has(n) ? 'ON' : 'OFF'}</b></button>`; }).join('')}</div>
       <div style="padding:14px 18px;background:var(--white);border-top:var(--line)"><small>Income by powered cities</small><div class="pay">${PAY.slice(0, 14).map((v, i) => `<i class="${i === lit ? 'now' : i < lit ? 'on' : ''}" style="height:${(v / 124) * 100}%" title="${i} cities: ${eur(v)}"></i>`).join('')}</div>
         <small>${lit} of ${me.cities.length} cities lit${lit < me.cities.length ? ` · one more city would pay ${eur(PAY[lit + 1] - PAY[lit])} more` : ''}</small></div>
       <button class="key" ${o ? '' : 'disabled'}>${o ? `Power ${lit} · +${eur(PAY[lit])}` : 'Not enough fuel'}</button>`;
@@ -203,6 +209,30 @@ const lockNext = (pen) => { const [tile, sh, ring, pc] = lock(pen);
   A(sh, [{ transform: 'scale(2)', opacity: .15 }, { transform: 'scale(1.3)', opacity: .45, offset: .5 }, { transform: 'scale(1)', opacity: 1, offset: .72 }, { transform: 'scale(1)', opacity: 1 }], { duration: 760 });
   A(tile, [{ transform: 'none' }, { transform: 'translateY(5px)', offset: .25 }, { transform: 'translateY(-1px)', offset: .65 }, { transform: 'none' }], { duration: 320, delay: 530 });
   A(ring, [{ transform: 'scale(1.35) rotate(45deg)', opacity: 0 }, { transform: 'scale(1) rotate(0)', opacity: 1 }], { duration: 260, delay: 600, easing: 'cubic-bezier(.6,0,.2,1)' }); };
+/* DEC-195 M1: a lit, three-dimensional stage for the lock. An ivory plate seen from the game's low angle, a ceramic house in a player colour (blue), the socket ring flat on the plate, and the red frame that registers. All motion is on the house (lift, squash), the plate (it gives) and the frame (it turns into register). */
+const stage3 = (pen) => { const W = 56, D = 44, H = 74;
+  const face = (css) => `<i style="position:absolute;${css}"></i>`;
+  pen.innerHTML = `<div style="position:absolute;inset:0;perspective:760px;perspective-origin:50% 28%;background:linear-gradient(#E6E2D6,#CFCABB)"><div class="w3" style="position:absolute;left:50%;top:66%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(54deg) rotateZ(-24deg)">
+    <div class="pl" style="position:absolute;left:-130px;top:-110px;width:260px;height:220px;background:#EFEBDD;box-shadow:0 0 0 2px #cfc9b7;transform-style:preserve-3d">
+      <div class="sk" style="position:absolute;left:100px;top:90px;width:60px;height:40px;background:#0007;filter:blur(7px);border-radius:50%"></div>
+      <div class="so" style="position:absolute;left:96px;top:86px;width:68px;height:48px;border:3px solid #9a9482;border-radius:2px"></div>
+      <div class="fr" style="position:absolute;left:84px;top:74px;width:92px;height:72px;border:5px solid #D62F1F;opacity:0"></div>
+      <div class="ho" style="position:absolute;left:102px;top:88px;width:${W}px;height:${D}px;transform-style:preserve-3d">
+        ${face(`left:0;top:0;width:${W}px;height:${D}px;background:#2f63b8;transform:translateZ(${H}px)`)}
+        ${face(`left:0;top:${D}px;width:${W}px;height:${H}px;background:#1F4FA0;transform-origin:0 0;transform:rotateX(90deg)`)}
+        ${face(`left:${W}px;top:0;width:${D}px;height:${H}px;background:#173b78;transform-origin:0 0;transform:rotateZ(90deg) rotateX(90deg)`)}
+      </div></div></div></div>`;
+  const [pl, sk, so, fr, ho] = ['.pl', '.sk', '.so', '.fr', '.ho'].map((x) => $(x, pen)); return { pl, sk, so, fr, ho }; };
+const lockNow3 = (pen) => { const { sk, so, fr, ho } = stage3(pen);
+  A(ho, [{ transform: 'translateZ(160px)' }, { transform: 'translateZ(0)' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  A(sk, [{ opacity: 0 }, { opacity: 1 }], { duration: 420 }); A(fr, [{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: .5, offset: .6 }, { opacity: 1 }], { duration: 900, delay: 420 }); };
+const lockNext3 = (pen) => { const { pl, sk, so, fr, ho } = stage3(pen), T = 900;
+  A(ho, [{ transform: 'translateZ(170px)', offset: 0, easing: 'cubic-bezier(.4,0,.6,1)' }, { transform: 'translateZ(40px)', offset: .3, easing: 'linear' }, { transform: 'translateZ(34px)', offset: .44, easing: 'cubic-bezier(.7,0,1,1)' },
+    { transform: 'translateZ(-1px) scale3d(1.05,1.05,.93)', offset: .6 }, { transform: 'translateZ(1px) scale3d(.99,.99,1.02)', offset: .76 }, { transform: 'none', offset: 1 }], { duration: T });
+  A(sk, [{ transform: 'scale(2.2)', opacity: .1 }, { transform: 'scale(1.5)', opacity: .35, offset: .44 }, { transform: 'scale(1)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: T });
+  A(pl, [{ transform: 'none' }, { transform: 'none', offset: .58 }, { transform: 'translateZ(-6px)', offset: .68 }, { transform: 'translateZ(1px)', offset: .84 }, { transform: 'none' }], { duration: T });
+  A(so, [{ borderColor: '#9a9482' }, { borderColor: '#9a9482', offset: .58 }, { borderColor: '#D62F1F', offset: .66 }, { borderColor: '#9a9482' }], { duration: T });
+  A(fr, [{ transform: 'translateZ(1px) scale(1.35) rotate(45deg)', opacity: 0, offset: 0 }, { transform: 'translateZ(1px) scale(1.35) rotate(45deg)', opacity: 0, offset: .6 }, { transform: 'translateZ(1px) scale(1) rotate(0)', opacity: 1, offset: 1, easing: 'cubic-bezier(.6,0,.2,1)' }], { duration: T + 260 }); };
 const mini = (pen) => { pen.innerHTML = '<div class="mini"><div class="desk"><i></i><i></i><i></i><i></i></div><div class="map"><i></i></div><div class="post">Build</div></div>'; return { post: $('.post', pen), rows: $$('.desk i', pen), map: $('.map i', pen) }; };
 const phaseNow = (pen) => { const { post } = mini(pen); A(post, [{ transform: 'translateX(-101%)' }, { transform: 'none', offset: .25 }, { transform: 'none', offset: .75 }, { transform: 'translateX(101%)' }], { duration: 1900, easing: 'cubic-bezier(.7,0,.2,1)' }); };
 const phaseNext = (pen) => { const { rows, map } = mini(pen);
@@ -217,7 +247,7 @@ const fly = (pen, weighted) => { pen.innerHTML = '';
 
 function motionLab() {
   return [
-    motionCard({ id: 'M1', pri: 'p1', title: 'Claiming a city: the Magnetic Lock', now: 'The piece eases into place and the ring blinks. It has no mass (GM-96: the halo and its pulse are hardly visible).', next: 'Fall, a brief catch above the socket, snap, the plate gives 5 px, then the frame turns into register.', trade: 'About 200 ms longer per city; rivals’ builds should use the short version.' }, lockNow, lockNext),
+    motionCard({ id: 'M1', pri: 'p1', title: 'Claiming a city: the Magnetic Lock', now: 'The piece eases into place and the ring blinks. It has no mass (GM-96: the halo and its pulse are hardly visible).', next: 'Storyboard, 900 ms: 0–270 fall; 270–400 a catch above the socket (the piece hangs, the shadow closes in); 400–540 snap down; 540–620 squash and the plate gives 6 px, the socket edge flashes red; 620–900 settle with a small rebound while the red frame turns 45° into register. Rivals’ builds play only the fall and the snap (about 360 ms). Reduced motion: no fall; the frame registers in 150 ms. Use ¼× to see each beat.', trade: 'About 200 ms longer per city; rivals’ builds should use the short version.' }, lockNow3, lockNext3),
     motionCard({ id: 'M2', title: 'Changing phase without leaving the table', now: 'A full poster wipes across board and desk, about 2 s of nothing to do.', next: 'The board never leaves. Desk rows slide out and in, the camera moves to what the phase needs.', trade: 'Saves about 1.2 s per change (four per round). Loses the poster moment; keep it for new rounds only.' }, phaseNow, phaseNext),
     motionCard({ id: 'M3', title: 'Fuel lands in its plant', now: 'Units travel in a straight line at constant character.', next: 'Lift, arc, settle with a squash, and the socket gives under each one.', trade: 'Same total time: shorter stagger pays for the lift.' }, (p) => fly(p, false), (p) => fly(p, true)),
   ];
