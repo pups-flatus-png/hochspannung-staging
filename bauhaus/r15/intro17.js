@@ -147,7 +147,7 @@ export function mountIntro(root, o = {}) {
   const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; el.appendChild(cv); root.appendChild(el);
   const g = cv.getContext('2d'), st = { el, live: true, done: false, t0: performance.now(), hand: null };
   const sw = throwSwitch(el, () => o.onPlay?.(), (s) => { st.s = s; if (s > .002 && !st.scrub && !D.reduced && !o.still && !st.hand) { st.scrub = true; st.finish(); } }); /* a DOM layer over the canvas, in the 1180 × 820 frame; DEC-193: the first touch starts the scrub */
-  const frame = () => { const k = root.getBoundingClientRect().width / W || 1; sw.el.style.transform = `scale(${k})`; sw.el.style.left = T2.bar[0] * k + 'px'; sw.el.style.top = T2.bar[1] * k + 'px'; };
+  const frame = () => {}; /* the switch sits in stage pixels inside the already scaled root: scaling it again pushed PLAY off the iPad screen */
   const quiet = D.reduced || o.still; let raf;
   const size = () => { frame(); const w = Math.min(2400, Math.round(root.getBoundingClientRect().width * Math.min(window.devicePixelRatio || 1, 2))) || W; if (cv.width !== w) { cv.width = w; cv.height = Math.round(w * H / W); } };
   const layer = (t, a, red = !st.hand) => { g.save(); g.globalAlpha = a; rect(g, 0, 0, W, H, HC.paper); card(g, t, red); grain(g); g.restore(); };
