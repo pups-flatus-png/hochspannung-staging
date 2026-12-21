@@ -6,6 +6,7 @@
    The heavy, renderer-free geometry (region raster, board slab, channel field, building AO) is computed once per page and
    cached; each phase screen only uploads it to its own renderer. Kept from the prototype: embedded network (no masts),
    cost terminals (study B), Studio light, Synthesis material. No sound (masterprompt 5.6): cue points only. */
+import { keepInside } from './geo11.js';
 import { createRenderer, M4, hex } from './gl15.js';
 import { G, box, lathe, earcut } from '../../studio/geo.js';
 import { DE } from '../../studio/data-de.js';
@@ -203,6 +204,8 @@ const dp = (p, eps) => { const keep = new Uint8Array(p.length); keep[0] = keep[p
 /* every map but Germany stores closed rings (last point = first); Douglas–Peucker then sees a zero-length chord and keeps 2 points */
 const open = (p) => p.length > 1 && p[0][0] === p.at(-1)[0] && p[0][1] === p.at(-1)[1] ? p.slice(0, -1) : p;
 const LAND = DE.land.map(open).map(poly => { const q = poly.map(([x, y]) => sh(warp([wx(x), wz(y)]))); return COMP === 'B' ? chaikin(dp(q, .05)) : COMP === 'S' ? chaikin(chaikin(dp(q, .025))) : chaikin(chaikin(q)); }).filter(p => p.length > 3 && Math.abs(area2(p)) > .02);
+/* a city must stand on the coast as drawn here (abstracted, rounded), not only on the raw outline: pull any that fall outside it, or too near its edge, back in */
+for (const id in P) { const q = keepInside(P[id], LAND, .05); P[id][0] = q[0]; P[id][1] = q[1]; }
 /* the board's edge: a quarter-round over a deep ceramic wall, normals smoothed around the outline so the coast reads as one
    continuous moulded slab instead of a run of flat facets; no flat facets */
 function landSlab(poly, g, r = .0065, depth = .14, K = 3, noTop = false) { const n = poly.length, ccw = area2(poly) > 0;
