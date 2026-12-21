@@ -125,7 +125,7 @@ const fxAnim = (p, k, open) => { if (matchMedia('(prefers-reduced-motion: reduce
   const f = [{ clipPath: fxFrom(k, p) }, { clipPath: 'inset(0px 0px 0px 0px)' }], t = p.firstElementChild;
   t.animate(open ? [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }] : [{ opacity: 1 }, { opacity: 0 }], { duration: open ? 160 : 70, delay: open ? 50 : 0, fill: open ? 'backwards' : 'forwards', easing: 'cubic-bezier(.2,0,0,1)' });
   return p.animate(open ? f : f.reverse(), { duration: open ? 220 : 160, fill: open ? 'none' : 'forwards', easing: open ? 'cubic-bezier(.2,0,0,1)' : 'cubic-bezier(.4,0,.2,1)' }); };
-function fxClose() { if (!fxOpen) return; const { k, p } = fxOpen; fxOpen = null; k.setAttribute('aria-expanded', 'false');
+function fxClose() { if (!fxOpen) return; const { k, p } = fxOpen; fxOpen = null; k.closest('.su15-rail')?.classList.remove('fx-on'); k.setAttribute('aria-expanded', 'false');
   const done = () => { if (p.isConnected && p.matches(':popover-open')) p.hidePopover(); p.getAnimations({ subtree: true }).forEach(x => x.cancel()); };
   const an = p.isConnected && fxAnim(p, k, false); if (an) setTimeout(done, 170); else done(); } // a timer, not .finished: that never settles while the page is not rendering
 document.addEventListener('pointerdown', e => { if (fxOpen && !fxOpen.p.contains(e.target) && !fxOpen.k.contains(e.target)) fxClose(); }, true);
@@ -138,7 +138,7 @@ document.addEventListener('click', e => { const k = e.target.closest?.('.fx-ru .
   for (const q of k.closest('.fx-ru').querySelectorAll('.fx-pl')) { q.style.width = w + 'px'; q.style.minHeight = ''; q.style.setProperty('--kh', c.height + 'px'); q.showPopover(); h = Math.max(h, q.offsetHeight); q.hidePopover(); }
   p.style.minHeight = h + 'px'; p.showPopover();
   p.style.left = Math.max(12, Math.min(c.left, vw - 12 - w)) + 'px'; p.style.top = Math.max(12, c.bottom - p.offsetHeight) + 'px';
-  fxOpen = { k, p }; k.setAttribute('aria-expanded', 'true'); tick(); fxAnim(p, k, true); });
+  fxOpen = { k, p }; k.setAttribute('aria-expanded', 'true'); k.closest('.su15-rail')?.classList.add('fx-on'); tick(); fxAnim(p, k, true); });
 
 /* the facts the current step already shows, shared by every concept */
 const RULE_GLYPH = { city: 'M4 18V9l5-4 5 4v9zM14 18v-6h6v6', res: 'M5 18h14M7 18V8h4v10M13 18V5h4v13', nuke: 'M12 3a9 9 0 1 0 .01 0zM12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0', deck: 'M5 6h11v14H5zM8 3h11v14', order: 'M5 6h14M5 12h10M5 18h6', nodisc: 'M5 5l14 14M19 5L5 19', mine: 'M4 19l6-12 4 7 2-3 4 8z', cycle: 'M18 8a7 7 0 1 0 1 6M18 3v5h-5', step: 'M4 19h5v-5h5V9h6', plant: 'M6 19V9l4 3V9l4 3V5h4v14z', jump: 'M4 17c4-10 12-10 16 0M16 13l4 4 1-5' };
