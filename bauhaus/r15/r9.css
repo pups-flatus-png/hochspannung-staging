@@ -1238,3 +1238,11 @@
 .burn10 { position: absolute; z-index: 30; display: flex; align-items: center; gap: 4px; padding: 6px 12px 6px 10px; background: var(--red); color: var(--white); font-family: var(--f-d); font-weight: 700; font-size: 30px; line-height: 1; white-space: nowrap; box-shadow: 4px 4px 0 var(--ink); pointer-events: none; }
 .burn10 span { font-family: var(--f-b, sans-serif); font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-left: 4px; }
 .burn10 .fuel { background: var(--white); padding: 2px; }
+
+/* DEC-160: PLAY as a throw switch (track = the button, slab slides on it) */
+.home8 .h9-play { background: var(--ink) !important; padding: 0; overflow: visible; touch-action: none; justify-content: flex-start; }
+.h9-play .h9-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--yellow); }
+.h9-play .h9-slab { position: absolute; left: 4px; top: 4px; bottom: 4px; width: 188px; display: flex; align-items: center; justify-content: center; background: var(--paper); color: var(--ink); box-shadow: 0 8px 0 -2px var(--ink), 0 14px 18px -8px rgba(0,0,0,.6); will-change: transform; }
+.h9-play .h8-led { z-index: 1; }
+.h9-play.go .h8-led { background: var(--yellow); }
+.h9-play:active { transform: none !important; }

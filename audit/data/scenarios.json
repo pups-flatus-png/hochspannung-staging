@@ -4954,7 +4954,7 @@
    "timing": "late",
    "reachable": true,
    "round": 9,
-   "hash": "828d7b3c",
+   "hash": "1d2978eb",
    "actions": 374,
    "api": "GMAudit.engine.scenario({\"map\":\"uk\",\"players\":5,\"seed\":4260,\"level\":\"expert\",\"phase\":\"auction\",\"timing\":\"late\"})",
    "url": "../game15.html?audit&auto=1&nogate&reduced=1&map=uk&players=5&level=expert&seed=4260&at=auction&r=9"
@@ -4999,7 +4999,7 @@
    "timing": "late",
    "reachable": true,
    "round": 9,
-   "hash": "045c863d",
+   "hash": "e3a3d478",
    "actions": 340,
    "api": "GMAudit.engine.scenario({\"map\":\"uk\",\"players\":5,\"seed\":4260,\"level\":\"expert\",\"phase\":\"bid\",\"timing\":\"late\"})",
    "url": "../game15.html?audit&auto=1&nogate&reduced=1&map=uk&players=5&level=expert&seed=4260&at=bid&r=9"
@@ -5044,7 +5044,7 @@
    "timing": "late",
    "reachable": true,
    "round": 9,
-   "hash": "aee2d301",
+   "hash": "4ec23514",
    "actions": 375,
    "api": "GMAudit.engine.scenario({\"map\":\"uk\",\"players\":5,\"seed\":4260,\"level\":\"expert\",\"phase\":\"resources\",\"timing\":\"late\"})",
    "url": "../game15.html?audit&auto=1&nogate&reduced=1&map=uk&players=5&level=expert&seed=4260&at=resources&r=9"
@@ -5089,7 +5089,7 @@
    "timing": "late",
    "reachable": true,
    "round": 9,
-   "hash": "a4d686f1",
+   "hash": "7f240a2d",
    "actions": 380,
    "api": "GMAudit.engine.scenario({\"map\":\"uk\",\"players\":5,\"seed\":4260,\"level\":\"expert\",\"phase\":\"build\",\"timing\":\"late\"})",
    "url": "../game15.html?audit&auto=1&nogate&reduced=1&map=uk&players=5&level=expert&seed=4260&at=build&r=9"
@@ -5134,7 +5134,7 @@
    "timing": "late",
    "reachable": true,
    "round": 8,
-   "hash": "177b73b6",
+   "hash": "a3339fa9",
    "actions": 336,
    "api": "GMAudit.engine.scenario({\"map\":\"uk\",\"players\":5,\"seed\":4260,\"level\":\"expert\",\"phase\":\"power\",\"timing\":\"late\"})",
    "url": "../game15.html?audit&auto=1&nogate&reduced=1&map=uk&players=5&level=expert&seed=4260&at=power&r=8"
@@ -5149,7 +5149,7 @@
    "timing": "early",
    "reachable": true,
    "round": 9,
-   "hash": "a6c3b321",
+   "hash": "4587cfc7",
    "actions": 385,
    "api": "GMAudit.engine.scenario({\"map\":\"uk\",\"players\":5,\"seed\":4260,\"level\":\"expert\",\"phase\":\"end\",\"timing\":\"early\"})",
    "url": "../game15.html?audit&auto=1&nogate&reduced=1&map=uk&players=5&level=expert&seed=4260&at=end&r=2"
@@ -5164,7 +5164,7 @@
    "timing": "mid",
    "reachable": true,
    "round": 9,
-   "hash": "a6c3b321",
+   "hash": "4587cfc7",
    "actions": 385,
    "api": "GMAudit.engine.scenario({\"map\":\"uk\",\"players\":5,\"seed\":4260,\"level\":\"expert\",\"phase\":\"end\",\"timing\":\"mid\"})",
    "url": "../game15.html?audit&auto=1&nogate&reduced=1&map=uk&players=5&level=expert&seed=4260&at=end&r=5"
@@ -5179,7 +5179,7 @@
    "timing": "late",
    "reachable": true,
    "round": 9,
-   "hash": "a6c3b321",
+   "hash": "4587cfc7",
    "actions": 385,
    "api": "GMAudit.engine.scenario({\"map\":\"uk\",\"players\":5,\"seed\":4260,\"level\":\"expert\",\"phase\":\"end\",\"timing\":\"late\"})",
    "url": "../game15.html?audit&auto=1&nogate&reduced=1&map=uk&players=5&level=expert&seed=4260&at=end&r=9"

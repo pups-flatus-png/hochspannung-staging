@@ -106,7 +106,7 @@ export function mountPoster(root, o = {}) {
   el.innerHTML = `${posterSVG()}
     <div class="h9-title"><h1 aria-label="Grid Master">${[...'Grid Master'].map((c, i) => c === ' ' ? '<span class="h9-sp"> </span>' : `<span class="h8-l" style="--i:${i}">${c}</span>`).join('')}</h1>
       <i class="h8-rule" aria-hidden="true"></i><p class="h8-tag">The energy strategy game</p></div>
-    <button class="h8-play h9-play" aria-label="Play"><span class="h8-led" aria-hidden="true"></span>PLAY</button>`;
+    <button class="h8-play h9-play" aria-label="Play"><span class="h9-fill" aria-hidden="true"></span><span class="h9-slab"><span class="h8-led" aria-hidden="true"></span>PLAY</span></button>`;
   root.appendChild(el);
   const $ = (s) => el.querySelector(s), $$ = (s) => [...el.querySelectorAll(s)];
   const fl = $('.h9-fl'), gl = $('.h9-gl'), nSun = $('.h9-n-sun'), parts = $$('.h9-part'), wins = $$('.h9-win'), cabs = $$('.h9-cab'), heads = $$('.h9-head');
@@ -134,7 +134,19 @@ export function mountPoster(root, o = {}) {
     u(0); requestAnimationFrame(loop);
     st.skip = () => { if (!st.done) skip += T9.END - st.t; };
     el.addEventListener('pointerdown', (e) => { if (!st.done) st.skip(); }); }
-  play.onclick = () => { if (!st.done) return st.skip?.(); o.onPlay?.(); };
+  /* DEC-160: PLAY is a throw switch: a heavy slab on a rail, it lags the finger, has a detent, slams into the end stop; early release drops it back. A tap only nudges it; Enter or Space throws it for you. */
+  const slab = $('.h9-slab'), fill = $('.h9-fill'); let sx = 0, sv = 0, tg = 0, drag = false, ox = 0, past = false, thrown = false, raf = 0, last = 0;
+  const trav = () => play.clientWidth - slab.offsetWidth - 8;
+  const paint = () => { slab.style.transform = `translateX(${sx * trav()}px)`; fill.style.width = (sx * trav() + slab.offsetWidth) + 'px'; };
+  const step = (now) => { const dt = Math.min(.05, (now - last) / 1000); last = now; for (let n = Math.ceil(dt * 240), h = dt / n; n--;) { sv += (-230 * (sx - tg) - 24 * sv) * h; sx += sv * h; if (sx > 1) { sx = 1; if (sv > 1.2 && !thrown) { thrown = true; play.classList.add('go'); setTimeout(() => o.onPlay?.(), 160); } sv = -sv * .28; } if (sx < 0) { sx = 0; sv = -sv * .28; } }
+    paint(); if (Math.abs(sv) > .002 || Math.abs(sx - tg) > .0008) raf = requestAnimationFrame(step); else raf = 0; };
+  const run = () => { if (D.reduced) { sx = tg; sv = 0; paint(); if (tg === 1 && !thrown) { thrown = true; o.onPlay?.(); } return; } if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
+  const aim = (e) => { const p = Math.min(1.15, Math.max(0, (e.clientX - play.getBoundingClientRect().left - ox) / (trav() * (play.getBoundingClientRect().width / play.offsetWidth)))); if (!past && p > .42) past = true; tg = past ? p : Math.min(p, .33); };
+  play.addEventListener('pointerdown', (e) => { if (!st.done || thrown) return; drag = true; play.setPointerCapture(e.pointerId); const b = slab.getBoundingClientRect(); ox = Math.min(Math.max(e.clientX - b.left, 10), b.width - 10); past = false; aim(e); run(); });
+  play.addEventListener('pointermove', (e) => { if (drag) { aim(e); run(); } });
+  const lift = (e) => { if (!drag) return; drag = false; tg = sx > .96 ? 1 : 0; run(); };
+  play.addEventListener('pointerup', lift); play.addEventListener('pointercancel', lift);
+  play.onclick = (e) => { if (!st.done) return st.skip?.(); if (thrown) return; if (e.detail === 0) { past = true; tg = 1.1; run(); } };
   el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !st.done) { e.preventDefault(); st.skip?.(); } });
   setTimeout(() => play.focus({ preventScroll: true }), 30);
   return Object.assign(st, { el, T: T9, u, finish, destroy: () => { st.live = false; el.remove(); } });

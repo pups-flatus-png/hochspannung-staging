@@ -226,6 +226,9 @@ export function createAI(E) {
     return { list, money, pow: Math.min(fueled(S, p), q.cities.length) }; }
   /* round 16: build to capacity (one more on cheap step-1 ground), keep cash for the next plant when capacity is short,
      and end the game only if the final count is ours */
+  /* island maps: when the home island has at most one city left to take, jump to the other island while it still has empty ground,
+     else the network is stranded for good (UK/Ireland, seed 2003237: 550 € and no legal city from round 12) */
+  function escapeIsland(opts, q, o) { if (!q.cities.length || o.flat) return o; const home = opts.filter(x => !x.flat); if (home.length > 1) return o; const away = opts.filter(x => x.flat); return away[0] || o; }
   function buildPlan(S, p, lv) {
     const R = Q.rules(S), T = JSON.parse(JSON.stringify(S)), q = T.players[p.id], cap = Q.capacity(p), fuelCap = fueled(S, p); const list = []; let money = p.money;
     const after = new Set(S.seq.slice(S.seqIdx + 1)); // rivals still to build this phase
@@ -237,7 +240,7 @@ export function createAI(E) {
     if (lv.closer && !final) { const c = closing(S, p); if (c && (c.pow > rivalBest || (c.pow === rivalBest && c.money >= rivalCash))) return { type: 'BUILD', pid: p.id, cities: c.list }; }
     for (let g = 0; g < 20; g++) {
       const opts = Q.buildOptions(T, q); if (!opts.length) break; const n = q.cities.length;
-      const o = n ? smartPick(T, q, opts, lv) : startCity(T, { ...q, money }, opts, lv) || opts[0]; if (o.cost > money) break;
+      let o = n ? smartPick(T, q, opts, lv) : startCity(T, { ...q, money }, opts, lv) || opts[0]; if (n) o = escapeIsland(opts, q, o); if (o.cost > money) break;
       if (S.round === 1 && n >= 2) break;
       const useful = n < Math.min(cap, fuelCap) || (S.round === 1 && n < 2);
       if (final) { if (!useful) break; }

@@ -76,11 +76,9 @@ const INK = '#141414', IVORY = '#F4F2EC', POP = bez(.3, 1.5, .5, 1);
 let noise; const grain = (g) => { if (!noise) { const c = document.createElement('canvas'); c.width = c.height = 200; const x = c.getContext('2d'), d = x.createImageData(200, 200); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() < .5 ? 0 : 255; d.data[i + 3] = Math.random() < .4 ? Math.random() * 20 : 0; } x.putImageData(d, 0, 0); noise = g.createPattern(c, 'repeat'); } g.fillStyle = noise; g.fillRect(0, 0, W, H); };
 const fitMemo = {}; const fitT = (g, w) => fitMemo[w] ??= (g.font = FONT(800, 100), 100 * w / ([...'MASTER'].reduce((a, c) => a + g.measureText(c).width, 0) - 15));
 const up = (g, s, x, base, size, p) => { if (p <= 0) return; g.save(); g.beginPath(); g.rect(x - 20, base - size * .85, W, size * 1.08); g.clip(); type(g, s, x, base + (1 - p) * size * .95, size, { ls: -size * .03, w: 800, align: 'left', col: INK }); g.restore(); };
-/* title, then the PLAY bar wiping in */
+/* title; the PLAY throw switch (DEC-160) is a DOM button laid over c.bar, see throwSwitch */
 function head(g, t, c, t0) {
   const sz = fitT(g, c.mw); up(g, 'GRID', c.x, c.gb, sz, DRAW(sp(t, t0, t0 + .7))); up(g, 'MASTER', c.x, c.mb, sz, DRAW(sp(t, t0 + .2, t0 + .9)));
-  const [x, y, w, h] = c.bar, p = DRAW(sp(t, t0 + .65, t0 + 1.15)); if (p <= 0) return; g.save(); g.beginPath(); g.rect(x, y, w * p, h); g.clip(); rect(g, x, y, w, h, c.bc); g.restore();
-  type(g, 'PLAY', x + w * .09, y + h * .72, h * .6, { ls: h * .02, w: 800, align: 'left', col: c.tc, alpha: sp(p, .7, 1) });
 }
 
 /* 2 · Schaltplan */
@@ -112,6 +110,31 @@ const flyRed = (g, tt, [x, y, w, h], poly, to) => {
   else { const ww = lerp(w, FLY, s), hh = lerp(h, FLY, s); g.fillRect(px - ww / 2, py - hh / 2, ww, hh); }
 };
 
+
+/* DEC-160: PLAY is a throw switch. A paper slab on the yellow bar: it lags the finger, meets a detent a third of the way, slams into the end stop
+   (the bar fills ink, the game opens 160 ms later) and falls back if let go early. A tap nudges it; Enter or Space throws it. */
+function throwSwitch(host, onPlay) {
+  const [bx, by, bw, bh] = T2.bar, SW = 132, b = document.createElement('button'); b.setAttribute('aria-label', 'Play'); b.className = 'd17-sw';
+  b.style.cssText = `position:absolute;left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px;padding:0;border:0;border-radius:0;background:${HC.yellow};touch-action:none;cursor:grab;overflow:visible;transform-origin:0 0;pointer-events:none;clip-path:inset(0 100% 0 0)`;
+  b.innerHTML = `<i style="position:absolute;left:0;top:0;bottom:0;width:0;background:${INK}"></i><svg viewBox="0 0 28 28" width="22" height="22" style="position:absolute;right:14px;top:50%;margin-top:-11px" aria-hidden="true"><path d="M3 4l11 10L3 24M14 4l11 10-11 10" fill="none" stroke="${INK}" stroke-width="3"/></svg><span style="position:absolute;left:4px;top:4px;bottom:4px;width:${SW}px;background:${HC.paper};color:${INK};display:flex;align-items:center;justify-content:center;letter-spacing:.04em;box-shadow:0 5px 0 -1px ${INK},0 9px 12px -6px rgba(0,0,0,.55);will-change:transform">PLAY</span>`;
+  host.appendChild(b); const fill = b.children[0], slab = b.children[2], trav = bw - SW - 8; slab.style.font = FONT(800, bh * .6);
+  let sx = 0, sv = 0, tg = 0, drag = false, ox = 0, past = false, thrown = false, raf = 0, last = 0, mx = 0, k = 1;
+  const paint = () => { slab.style.transform = `translateX(${sx * trav}px)`; fill.style.width = (sx * trav + SW + 4) + 'px'; };
+  const step = (now) => { const dt = Math.min(.05, (now - last) / 1000); last = now;
+    for (let n = Math.ceil(dt * 240), h = dt / n; n--;) { sv += (-230 * (sx - tg) - 24 * sv) * h; sx += sv * h;
+      if (sx > 1) { sx = 1; if (sv > 1.2 && !thrown) { thrown = true; setTimeout(onPlay, 160); } sv = -sv * .28; } if (sx < 0) { sx = 0; sv = -sv * .28; } }
+    paint(); raf = Math.abs(sv) > .002 || Math.abs(sx - tg) > .0008 ? requestAnimationFrame(step) : 0; };
+  const run = () => { if (D.reduced) { sx = tg; sv = 0; paint(); if (tg === 1 && !thrown) { thrown = true; onPlay(); } } else if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
+  const aim = (e) => { const r = b.getBoundingClientRect(), p = clamp((e.clientX - r.left - ox) / (trav * r.width / bw), 0, 1.15); if (!past && p > .42) past = true; tg = past ? p : Math.min(p, .33); };
+  b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (thrown) return; drag = true; b.setPointerCapture(e.pointerId); const r = slab.getBoundingClientRect(); ox = clamp(e.clientX - r.left, 10, r.width - 10); past = false; aim(e); run(); });
+  b.addEventListener('pointermove', (e) => { if (drag) { aim(e); run(); } });
+  const lift = () => { if (!drag) return; drag = false; tg = sx > .96 ? 1 : 0; run(); };
+  b.addEventListener('pointerup', lift); b.addEventListener('pointercancel', lift);
+  b.addEventListener('click', (e) => { e.stopPropagation(); if (!thrown && e.detail === 0) { past = true; tg = 1.1; run(); } });
+  return { el: b, nudge() { if (!thrown && !drag) { tg = .3; run(); setTimeout(() => { if (!drag && !thrown) { tg = 0; run(); } }, 260); } },
+    show(t) { const p = DRAW(sp(t, 2.85, 3.35)); b.style.clipPath = `inset(0 ${(1 - p) * 100}% 0 0)`; b.style.pointerEvents = p >= 1 ? '' : 'none'; }, fade(a) { b.style.opacity = a; b.style.pointerEvents = 'none'; } };
+}
+
 const card = card2;
 const CUT = 4.4, FLY = 13.5, BOX = [610, 290, 250, 250], STEP = .27, BT = .9;
 const SPAN = (1 + fit(0, 0, 10, 10).maxd) * STEP + .3, DELAY = BT + SPAN + .1; // s: the doors wait for the last city
@@ -120,20 +143,22 @@ export function mountIntro(root, o = {}) {
   const el = document.createElement('div'); el.className = 'h8-poster d17'; el.style.cssText = 'position:absolute;inset:0;background:var(--paper);cursor:pointer;overflow:hidden';
   const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; el.appendChild(cv); root.appendChild(el);
   const g = cv.getContext('2d'), st = { el, live: true, done: false, t0: performance.now(), hand: null };
+  const sw = throwSwitch(el, () => o.onPlay?.()); /* a DOM layer over the canvas, in the 1180 × 820 frame */
+  const frame = () => { const k = root.getBoundingClientRect().width / W || 1; sw.el.style.transform = `scale(${k})`; sw.el.style.left = T2.bar[0] * k + 'px'; sw.el.style.top = T2.bar[1] * k + 'px'; };
   const quiet = D.reduced || o.still; let raf;
-  const size = () => { const w = Math.min(2400, Math.round(root.getBoundingClientRect().width * Math.min(window.devicePixelRatio || 1, 2))) || W; if (cv.width !== w) { cv.width = w; cv.height = Math.round(w * H / W); } };
+  const size = () => { frame(); const w = Math.min(2400, Math.round(root.getBoundingClientRect().width * Math.min(window.devicePixelRatio || 1, 2))) || W; if (cv.width !== w) { cv.width = w; cv.height = Math.round(w * H / W); } };
   const layer = (t, a) => { g.save(); g.globalAlpha = a; rect(g, 0, 0, W, H, HC.paper); card(g, t, !st.hand); grain(g); g.restore(); };
   const tick = (now) => { if (!st.live) return; size(); g.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); g.clearRect(0, 0, W, H);
-    if (!st.hand) { const t = quiet ? CUT : (now - st.t0) / 1000; st.done = t >= CUT; layer(t, 1); }
+    if (!st.hand) { const t = quiet ? CUT : (now - st.t0) / 1000; st.done = t >= CUT; layer(t, 1); sw.show(t); }
     else { const tt = (now - st.hand.t0) / 1000, DO = st.hand.door; if (tt > .45) el.style.background = 'none';
-      layer(CUT + tt, 1 - MECH(sp(tt, 0, .45)));
+      layer(CUT + tt, 1 - MECH(sp(tt, 0, .45))); sw.fade(1 - MECH(sp(tt, 0, .45)));
       if (tt < BT) flyRed(g, tt, BOX, null, DO.src); else { const b = tt - BT; buildMap(g, DO, b, { step: STEP, src: false, lw: 1.8, cs: 9, cityEnd: HC.red });
         const k = lerp(FLY, 9, sp(b, SPAN, SPAN + .4)), [sx, sy] = DO.src; g.fillStyle = HC.red; g.fillRect(sx - k / 2, sy - k / 2, k, k); g.strokeStyle = `rgba(22,22,22,${1 - sp(b, SPAN, SPAN + .4)})`; g.lineWidth = 1.5; g.strokeRect(sx - k / 2, sy - k / 2, k, k); } }
     raf = requestAnimationFrame(tick); };
   raf = requestAnimationFrame(tick);
   st.finish = () => { if (!st.done) { st.t0 = performance.now() - CUT * 1000; st.done = true; } };
   st.destroy = () => { st.live = false; cancelAnimationFrame(raf); el.remove(); };
-  el.onclick = () => st.done ? o.onPlay?.() : st.finish();
+  el.onclick = () => st.done ? sw.nudge() : st.finish();
   return st;
 }
 
