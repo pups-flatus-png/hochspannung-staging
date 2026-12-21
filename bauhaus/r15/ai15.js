@@ -286,7 +286,7 @@ export function createAI(E) {
    wins most often is taken if it beats the heuristic's own move by `margin`. Normal does not search; Hard searches its building
    only; Expert searches plants, bids, fuel and building. Deterministic for a given state. It takes up to about a second a move,
    so the game runs it in aiworker15.js; createAI().decide stays the instant heuristic. Measured with engine/aibench.mjs (AI-BENCH.md). ---- */
-const SEARCH = { hard: { k: 6, margin: .03, only: [ST.BUILD] }, expert: { k: 8, margin: .03 } };
+const SEARCH = { hard: { k: 6, margin: .03, z: 1, only: [ST.BUILD] }, expert: { k: 8, margin: .03, z: 1 } };
 /* a style tips close calls, never clear ones: how much a move appeals to it, in win probability */
 const TASTE = {
   builder: (a) => a.type === 'BUILD' ? .012 * Math.min(4, a.cities.length) : 0,
@@ -376,8 +376,12 @@ export function createSearch(E, cfg = SEARCH) {
     /* adaptive: a rival well behind the leader takes thinner chances, one in front keeps to the safe line */
     const lead = p.cities.length - Math.max(...S.players.filter(x => x.id !== pid).map(x => x.cities.length)), margin = c.margin * (lead <= -3 ? .3 : lead >= 2 ? 1.7 : 1);
     if (!k) { if (trace) trace.note = 'out of time: heuristic move'; return base; }
-    let best = all[0], bm = best.sum / best.n + taste(best) + margin;
-    for (const x of live) if (x !== all[0] && x.n === k && x.sum / x.n + taste(x) > bm) { best = x; bm = x.sum / x.n + taste(x); }
+    /* a change needs to beat the heuristic's move by the margin AND by `z` standard errors of the paired difference over the worlds: with more rivals the
+       worlds disagree more, and a fixed margin let noise pick the move (Expert was no stronger than Hard at 5-6 players, AI-BENCH.md) */
+    const b0 = all[0], bMean = b0.sum / b0.n + taste(b0), gain = (x) => { const d = []; for (let i = 0; i < x.n; i++) d.push(x.v[i] - b0.v[i]); const m = d.reduce((a, v) => a + v, 0) / d.length, sd = Math.sqrt(d.reduce((a, v) => a + (v - m) ** 2, 0) / Math.max(1, d.length - 1));
+      return x.sum / x.n + taste(x) - bMean - margin - (c.z || 0) * sd / Math.sqrt(d.length); };
+    let best = b0, bm = 0;
+    for (const x of live) if (x !== b0 && x.n === k) { const g = gain(x); if (g > bm) { best = x; bm = g; } }
     if (trace) Object.assign(trace, { style, worlds: c.k, margin: +margin.toFixed(4), lead, chosen: best.a, changedFromHeuristic: best !== all[0],
       candidates: all.map(x => ({ a: x.a, mean: x.n ? +(x.sum / x.n).toFixed(4) : null, worlds: x.n, taste: +taste(x).toFixed(4), keptToEnd: live.includes(x) })) });
     return best.a;

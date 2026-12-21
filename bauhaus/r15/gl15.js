@@ -311,8 +311,10 @@ export function tableCanvas() { const c = parked; parked = null; if (!c || c.gm2
 const OWNED = ['Texture', 'Buffer', 'Framebuffer', 'Renderbuffer', 'VertexArray', 'Sampler'];
 function track(gl) { if (gl.gm2own) return; gl.gm2own = []; for (const k of OWNED) { const make = gl['create' + k].bind(gl); gl['create' + k] = () => { const o = make(); gl.gm2own.push([k, o]); return o; }; } }
 function release(gl) { for (const [k, o] of gl.gm2own.splice(0)) gl['delete' + k](o); gl.bindVertexArray(null); gl.useProgram(null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindRenderbuffer(gl.RENDERBUFFER, null); }
+/* set by game.js when the 3D context keeps dropping: boards are then built without a picture, every control still works */
+export const flat = { on: false };
 export function createRenderer(canvas, opt = {}) {
-  if (!opt.none) try { return renderer(canvas, opt, canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opt.preserve })); } catch (e) { console.warn('no 3D board:', e.message); }
+  if (!opt.none && !flat.on) try { return renderer(canvas, opt, canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opt.preserve })); } catch (e) { console.warn('no 3D board:', e.message); }
   return renderer(canvas, opt, NOGL); }
 /* no WebGL2 to be had (an iPad short of memory hands out null): everything but the picture keeps working, so the game goes on;
    the next phase screen asks for a context again */
@@ -409,7 +411,8 @@ function renderer(canvas, opt, gl) {
   let cw = 0, ch = 0; /* the canvas' size as of the last resize: read per projected point it forced a layout hundreds of times a frame */
   if ('ResizeObserver' in window) { const ro = new ResizeObserver(() => R.resize()); ro.observe(canvas); R._ro = ro; }
   /* round 15: a phase screen is thrown away after use; losing the context frees every buffer, texture and framebuffer at once */
-  R.destroy = () => { if (gone) return; /* once only: the canvas may already belong to the next screen, and releasing again deletes its objects */ gone = true; cancelAnimationFrame(raf); raf = 0; R.animating = 0; R.invalidate = R.resize = () => {}; R._ro?.disconnect(); off.abort(); /* a kept canvas must not hold on to a finished board */
+  if (gl.none) R._poll = setInterval(() => R.invalidate(), 100); /* the flat plan repaints as the camera flies: a repaint costs far less than a 3D frame */
+  R.destroy = () => { if (gone) return; clearInterval(R._poll); /* once only: the canvas may already belong to the next screen, and releasing again deletes its objects */ gone = true; cancelAnimationFrame(raf); raf = 0; R.animating = 0; R.invalidate = R.resize = () => {}; R._ro?.disconnect(); off.abort(); /* a kept canvas must not hold on to a finished board */
     if (keep && !gl.isContextLost()) { release(gl); if (parked && parked !== canvas) parked.gm2gl.getExtension('WEBGL_lose_context')?.loseContext(); /* only one is ever kept */ parked = canvas; } else gl.getExtension('WEBGL_lose_context')?.loseContext();
     canvas.width = canvas.height = 1; }; /* 1 px: Safari keeps the drawing buffer until then */
   /* the last picture as a plain 2D canvas in the board's place, and the context with its ~150 MB given back */
@@ -470,7 +473,7 @@ function renderer(canvas, opt, gl) {
   function render(t) {
     const L = R.look; if (!L) return; const c = R.cam; NEAR = Math.max(.05, c.dist * .12);
     const W = canvas.width, H = canvas.height; const eye = R.eye();
-    const proj = M4.persp(c.fov, W / H, NEAR, FAR); const view = M4.look(eye, [c.tx, c.ty, c.tz], [0, 1, 0]); R.vp = M4.mul(proj, view); if (gl.none) return;
+    const proj = M4.persp(c.fov, W / H, NEAR, FAR); const view = M4.look(eye, [c.tx, c.ty, c.tz], [0, 1, 0]); R.vp = M4.mul(proj, view); if (gl.none) { R.flat?.(canvas); return; } /* no 3D context: the board paints its plan instead (board15.js) */
     const opaque = new Map(), trans = new Map(), glow = new Map(), put = (g, it) => { if (!g.has(it.mesh)) g.set(it.mesh, []); g.get(it.mesh).push(it); };
     for (const it of items) { if (!it.visible || it.ex[1] <= 0.001) continue; const m = Math.round(it.ex[3]);
       if (GLOWM.has(m)) { put(glow, it); continue; } /* lights go only to the light pass */

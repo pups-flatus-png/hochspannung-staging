@@ -312,7 +312,7 @@ const typeOuts = () => memo.types ??= [annexG(), hallG(), factoryG()].map(g => g
 /* the three costly builds (~0.7 s, 0.1 s, 0.7 s on a Mac, seconds on an iPad) run in a worker (warm15.js); without one, or if it
    fails, the first table builds them itself as before */
 export const buildMemo = () => { boardOut(); chanData(); typeOuts(); return memo; };
-export const warmBoard = () => new Promise(res => { if (memo.types) return res(); let w; const end = (m) => { if (m && !m.error) for (const k in m) memo[k] ??= m[k]; else console.warn('board worker:', m?.error); w?.terminate(); res(); };
+export const warmBoard = () => new Promise(res => { if (memo.types) return res(); let w, done = false; const end = (m) => { if (done) return; done = true; clearTimeout(t); if (m && !m.error) for (const k in m) memo[k] ??= m[k]; else console.warn('board worker:', m?.error); w?.terminate(); res(); }, t = setTimeout(() => end({ error: 'no answer in 10 s' }), 10000); /* a worker that never answers (a module worker Safari fails to start) must not hold the first table back */
   try { w = new Worker(new URL('./warm15.js', import.meta.url), { type: 'module' }); w.onmessage = (e) => end(e.data); w.onerror = (e) => end({ error: e.message }); w.postMessage(JSON.parse(JSON.stringify(DE))); } catch (e) { end({ error: String(e) }); } });
 /* camera framing at this board's scale: r15's old board was ~1.9x larger, so its lengths are scaled by K */
 const K = .52, FOV = .32;
@@ -986,6 +986,19 @@ const W = { R, K, FOV, onFrame: null, netSet: new Set(), inPlay: regOk,
   showPlants: () => Promise.resolve(), focusPlant() {}, /* this board carries no plant models; the plants live in the desk */
   /* a tap on a city the screen made clickable */
   claim(e) { const id = pick(e); if (!id || !INFO[id]?.click || e.button === 2) return false; tap = { id, x: e.clientX, y: e.clientY }; return true; } };
+/* no WebGL (a lost context that will not come back, or none to be had): the same board as a paper plan on the canvas, so every choice stays visible and
+   tappable. The city plates and prices are HTML and already work; this paints land, links with their costs, who stands where, and what can be chosen. */
+R.flat = (cv) => { const cx = cv.getContext('2d'); if (!cx) return; const k = cv.width / Math.max(1, cv.clientWidth), pr = (x, z) => { const q = R.project([x, FY, z]); return [q.x * k, q.y * k]; }; /* on the plane taps are read on */
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#BFD0DF'; cx.fillRect(0, 0, cv.width, cv.height); cx.lineJoin = 'round';
+  cx.fillStyle = '#EEEDE8'; cx.strokeStyle = 'rgba(22,22,22,.45)'; cx.lineWidth = k; for (const poly of LAND) { cx.beginPath(); poly.forEach(([x, z], i) => { const [a, b] = pr(x, z); cx[i ? 'lineTo' : 'moveTo'](a, b); }); cx.closePath(); cx.fill(); cx.stroke(); }
+  const on = (id) => regOk(id), u = Math.max(5, Math.min(10, cv.clientWidth / 110)) * k; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = `700 ${Math.round(9 * k)}px system-ui, sans-serif`;
+  for (const E of Object.values(EDGE)) { if (!on(E.a) || !on(E.b)) continue; const key = ekey(E.a, E.b), o = S.edges[key] || [], [x0, y0] = pr(...P[E.a]), [x1, y1] = pr(...P[E.b]), pv = PREV.has(key);
+    cx.strokeStyle = pv ? '#F1BE00' : o.length ? PL[o[0]] : 'rgba(22,22,22,.28)'; cx.lineWidth = (pv ? 6 : o.length ? 4 : 1.5) * k; cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.stroke();
+    const c = ADJ[E.a].find(([q]) => q === E.b)?.[1]; if (c != null && (pv || !o.length)) { const [mx, my] = pr(...E.mid); cx.fillStyle = 'rgba(238,237,232,.9)'; cx.fillRect(mx - 8 * k, my - 6 * k, 16 * k, 12 * k); cx.fillStyle = '#161616'; cx.fillText(c, mx, my); } }
+  for (const c of DE.cities) { const id = c.id; if (!on(id)) continue; const [x, y] = pr(...P[id]), o = S.occ[id] || [], i = INFO[id], can = !!i?.click && !/\bno\b/.test(i.cls || ''), foc = id === FOCUS || MARK.has(id) || RING.has(id);
+    if (foc || can) { cx.strokeStyle = foc ? '#F1BE00' : '#161616'; cx.lineWidth = (foc ? 4 : 2) * k; cx.strokeRect(x - u * 1.25, y - u * 1.25, u * 2.5, u * 2.5); }
+    cx.fillStyle = '#EEEDE8'; cx.fillRect(x - u, y - u, u * 2, u * 2); cx.strokeStyle = '#161616'; cx.lineWidth = k; cx.strokeRect(x - u, y - u, u * 2, u * 2);
+    o.forEach((p, n) => { cx.fillStyle = PL[p]; cx.fillRect(x - u + n * (u * 2 / 3), y - u, u * 2 / 3 + .5, u * 2); }); } };
 canvas.onpointerup = (e) => { if (!tap) return; const t = tap; tap = null; if (Math.hypot(e.clientX - t.x, e.clientY - t.y) < 12 && pick(e) === t.id) INFO[t.id]?.click?.(); };
 refresh();
 return W;

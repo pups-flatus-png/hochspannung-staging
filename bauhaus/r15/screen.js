@@ -263,7 +263,7 @@ export function mountScreen(host, o = {}) {
   function fold(el) { const r = lay(el); for (const [sel, close] of PANELS) { const o = root.querySelector(sel); if (!o || o === el) continue; const q = lay(o); if (r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3]) close(); } }
 
   const T0 = {}, T = T0;
-  const liveC = {}; /* round 14: city counts shown while builds are still being drawn */ const W = createBoard(cv, view(), { owners: St().owners, me: ME, preserve: !!o.preserve, names: () => prefs.names, net: () => prefs.grid, chroma: () => prefs.chroma }), R = W.R; const asp = () => world.clientWidth / Math.max(1, world.clientHeight);
+  const liveC = {}; /* round 14: city counts shown while builds are still being drawn */ const W = createBoard(cv, view(), { owners: St().owners, me: ME, preserve: !!o.preserve, names: () => prefs.names, net: () => prefs.grid, chroma: () => prefs.chroma }), R = W.R; window.gm2Board = W; /* the live board, for tests and the audit page */ const asp = () => world.clientWidth / Math.max(1, world.clientHeight);
   /* DEC-200 (V2): the table from where you read it. Power: a low architect's view, so weight and the lit cities read. Build keeps the standard oblique home: it frames the reachable cities itself, and a plan view there cropped the map */
   const homeFrame = () => phase === 'power' ? { ...W.frameAll(asp()), pitch: .6, yaw: -.35 } : W.frameAll(asp());
   let placed = false; const cam = attachCamera(R, cv, { home: () => homeFrame(), onMove: () => { if (!placed) place(); placed = false; }, lim: W.lim, /* onFrame has usually placed the labels already */ claim: (e) => W.claim(e) });

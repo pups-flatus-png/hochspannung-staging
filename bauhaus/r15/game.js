@@ -6,9 +6,10 @@ import { panel } from './home.js';
 import { createController } from '../../studio/play.js';
 import { mountScreen, phaseOf } from './screen.js';
 import { warmBoard } from './board15.js';
+import { flat } from './gl15.js';
+const FORCE_FLAT = new URLSearchParams(location.search).has('flat'); /* test and audit: play on the flat board from the start */
 import { place } from './stores15.js';
 import { SAVE_V, BACKUP, migrate, sane } from './saves15.js';
-import { createAI } from './ai15.js';
 import { mountStart, LEVELS } from './start.js';
 import { mountMoment } from './moments.js';
 import { mountEnding } from './ending.js';
@@ -95,7 +96,7 @@ export function mountGame(host, o = {}) {
     C.ES = C.E.newGame({ seed, promos: Array.isArray(s.promos) ? s.promos : s.promos ? Object.keys(PROMOS) : undefined /* DEC-074: a chosen subset; true from older saves means all */, regions: s.regions?.length ? s.regions.slice() : undefined, players: cos.map((co, i) => ({ name: CO_BH[co].name, co, ai: i >= H ? s.level : null })) });
     { const x = scenOf(s.scenario); if (x?.setup) C.ES = x.setup(C.ES); } /* DEC-086: a scenario may change the start */ C.init = structuredClone(C.ES); C.acts = []; /* GM-58 */
     T.mode = s.mode; save(); round(); }
-  function round(at) { const fromTable = !!T.kind; /* from the menu too: every round poster comes from the top */ T.played = true; let ready; const built = new Promise(r => { ready = r; });
+  function round(at) { flat.on = FORCE_FLAT; const fromTable = !!T.kind; /* from the menu too: every round poster comes from the top */ T.played = true; let ready; const built = new Promise(r => { ready = r; });
     swap('round', () => mountMoment(host, 'round', { C, at, auto: !!prefs.auto, ready: built, onDone: () => phase(true) }), fromTable ? 'in' : null);
     /* the next 3D scene is built while the poster comes in, and Start appears only once it is ready: a tap during the
        build used to land on a frozen page and seemed lost (user, 30 Nov: "buttons react only after repeated presses") */
@@ -106,9 +107,10 @@ export function mountGame(host, o = {}) {
     try { swap(phaseOf(C.ES), usePre ? 'pre' : () => mountScreen(host, screenOpts(r0, false, fromPoster ? false : undefined)), fromPoster ? 'out' : T.kind && T.kind !== 'start' && T.kind !== 'round' ? 'gate' : null); } catch (e) { console.error(e); fail(); } }
   /* a screen that cannot go on says so instead of standing still; the game itself is safe in the engine's state */
   function fail() { if (!C || host.querySelector('.fl20')) return; save(); const g = document.createElement('div'); g.className = 'bh3 bh4 fl20'; g.setAttribute('role', 'alertdialog'); g.setAttribute('aria-label', 'The table stopped');
-    g.innerHTML = `<div><span class="lbl">Round ${C.ES.round}</span><h2>The table stopped</h2><p>Your game is saved. Try again, or let the computer make this one move.</p><button class="btn go">Try again</button><button class="btn ghost">Make this move for me</button></div>`;
+    g.innerHTML = `<div><span class="lbl">Round ${C.ES.round}</span><h2>The table stopped</h2><p>Your game is saved and it is still your move. Try again, or play on without the 3D picture.</p><button class="btn go">Try again</button><button class="btn ghost">Play without the 3D board</button></div>`;
     const [again, move] = g.querySelectorAll('button'); again.onclick = () => { g.remove(); phase(true); };
-    move.onclick = () => { g.remove(); const a = createAI(C.E).decide(C.ES, C.E.actor(C.ES)); C.ES = C.E.apply(C.ES, a).state; C.acts?.push(a); C.ES.round !== T.r0 && phaseOf(C.ES) !== 'over' ? round() : next(); }; host.appendChild(g); again.focus({ preventScroll: true }); }
+    move.onclick = () => { g.remove(); flat.on = true; phase(true); }; /* never hand a person's turn to the computer: the board loses its picture, not the player its move */
+    host.appendChild(g); again.focus({ preventScroll: true }); }
   function quit() { C = null; LS.del('gm2-14-save'); T.played = true; start(); }
   function next() { if (phaseOf(C.ES) === 'over') win(); else phase(); }
   function win() { if (!T.recorded) { T.recorded = true; record(); } swap('win', () => mountEnding(host, { C, level: LEVELS.find(l => l[0] === cfg?.level)?.[1], scen: cfg?.scenario ? T.scenRes : null, onStats: (box) => { let r = box.querySelector('.eg15-stats'); if (!r) { r = document.createElement('div'); r.className = 'bh3 bh4 bh5 bh6 bh7 bh8 start5 home8 eg15-stats'; box.appendChild(r); } if (!r.firstChild) panel(r, 'stats', { game: gameRecord(C, cfg) }); }, onAgain: () => { C = null; T.recorded = false; start(); } }), T.kind && T.kind !== 'start' && T.kind !== 'win' ? 'under' : null); }
@@ -122,7 +124,7 @@ export function mountGame(host, o = {}) {
     lostT = setTimeout(() => { lostT = 0; if (!C || T.kind === 'start') return; const now = Date.now(); lost.push(now);
       if (lost.filter(t => now - t < 60000).length > 2 && T.kind !== 'win') { lost.length = 0; fail(); return; }
       if (T.kind === 'round') prebuild(true); else if (T.kind === 'win') win(); else phase(true); }, 300); });
-  const next15 = LS.get('gm2-15-next'); LS.del('gm2-15-next');
+  flat.on = FORCE_FLAT; const next15 = LS.get('gm2-15-next'); LS.del('gm2-15-next');
   if (o.autostart) newGame(o.autostart); else if (next15) newGame(next15); else start();
   return T;
 }
