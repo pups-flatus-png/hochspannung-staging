@@ -18,16 +18,18 @@ export function mount(host, api) {
   const off = api.on((i, src) => { if (src !== 'rail') { goTo(i); } });
 
   /* input: drag, flick, wheel, keys, tap a side plinth, press a region */
-  let sx = 0, p0 = 0, lx = 0, lt = 0, moved = 0, down = false;
+  let sx = 0, p0 = 0, lx = 0, lt = 0, moved = 0, down = false, ledgeY = 1e9, track = false; const TL = 40; /* ledgeY: top of the ledge; track: a drag that started on it moves the carriage */
+  const trackAt = (e) => { const r = c.getBoundingClientRect(); return clamp((e.clientX - r.left - TL) / (r.width - 2 * TL) * (N - 1), -.4, N - .6); };
   const geo = () => { const r = c.getBoundingClientRect(); return { w: r.width, h: r.height, cx: r.width / 2, cy: r.height - 52 - S * .5, sp: S * .74 }; }; /* the map in hand stands on the ruler, as large as the height allows */
   const xOf = (o, G) => { const a = Math.abs(o), s = Math.sign(o); return G.cx + s * (a <= 1 ? a * G.sp : G.sp + (a - 1) * G.sp * .5); };
   const scOf = (o) => { const a = Math.abs(o); return a <= 1 ? 1 - .58 * ease.inOut(a) : Math.max(.24, .42 - (a - 1) * .06); }; /* the others are small: a glimpse, not a choice */
   c.onpointerdown = (e) => { c.setPointerCapture(e.pointerId); down = true; sx = lx = e.clientX; lt = e.timeStamp; p0 = P.x; v = 0; moved = 0; mode = 'drag';
+    if (e.clientY - c.getBoundingClientRect().top >= ledgeY) { track = true; P.x = trackAt(e); return; }
     const G = geo(), r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; const R = rel(api.i);
     if (Math.abs(P.x - api.i) < .02) { const y0 = G.cy - 16 - S * .45 + S * .175, rx = x - (G.cx - R.W / 2), ry = y - y0 + 8 + S * .03; const hit = R.hit(rx, ry); if (hit) { press = hit; pressS.t = 1; regEl.textContent = MAPS[api.i].regs[hit].name; regEl.classList.add('on'); tick(); } } };
-  c.onpointermove = (e) => { if (!down) return; const dx = e.clientX - sx; moved = Math.max(moved, Math.abs(dx)); if (moved > 8 && press) { pressS.t = 0; press = null; regEl.classList.remove('on'); }
+  c.onpointermove = (e) => { if (!down) return; if (track) { P.x = trackAt(e); return; } const dx = e.clientX - sx; moved = Math.max(moved, Math.abs(dx)); if (moved > 8 && press) { pressS.t = 0; press = null; regEl.classList.remove('on'); }
     if (moved > 8) { P.x = p0 - dx / geo().sp; const dt = Math.max(1, e.timeStamp - lt); v = .8 * v + .2 * (-(e.clientX - lx) / geo().sp) / (dt / 1000); lx = e.clientX; lt = e.timeStamp; } };
-  c.onpointerup = (e) => { if (!down) return; down = false; pressS.t = 0; if (press) { press = null; setTimeout(() => regEl.classList.remove('on'), 900); }
+  c.onpointerup = (e) => { if (!down) return; down = false; pressS.t = 0; if (track) { track = false; mode = 'snap'; P.t = clamp(Math.round(P.x), 0, N - 1); P.v = 0; return; } if (press) { press = null; setTimeout(() => regEl.classList.remove('on'), 900); }
     if (moved <= 8) { const G = geo(), r = c.getBoundingClientRect(), x = e.clientX - r.left; let best = null, bd = 1e9; for (let j = 0; j < N; j++) { const dd = Math.abs(xOf(j - P.x, G) - x); if (dd < bd && dd < S * scOf(j - P.x) / 2) { bd = dd; best = j; } } if (best != null && best !== api.i) goTo(best); else mode = 'snap'; return; }
     mode = Math.abs(v) > .6 ? 'coast' : 'snap'; if (mode === 'snap') P.t = clamp(Math.round(P.x), 0, N - 1); P.v = 0; };
   c.onpointercancel = c.onpointerup;
@@ -62,21 +64,23 @@ export function mount(host, api) {
       R.draw(g, x - R.W * sc / 2, y - ph / 2 + S * .175 * sc, { scale: sc, h0: 3 + 5 * near, lift, paint, shadow: .9 });
       if (a > .5) { g.fillStyle = 'rgba(22,22,22,' + clamp(1.2 - a * .25) + ')'; g.font = `700 ${Math.max(12, Math.round(17 * sc / .5))}px Futura, 'Century Gothic', sans-serif`; g.textAlign = 'center'; g.fillText(MAPS[j].name, x, y - ph / 2 - 10, Math.max(pw, G.sp * .48)); /* the neighbours' names hover above their sheets, clear of the map */ } }
     g.globalAlpha = 1;
-    /* the drawer front (GM-94, user 17 Dec: "looks poor craftsmanship"): where the sheets enter the drawer they fall into shadow; a lit chamfer, a faint
-       grain, a recessed index channel with a red lock notch, and a turned steel bar pull on two mounts that gives a hair when a map clicks in */
-    const dy = ry - 30, dh = h - dy, rr = (x, y, ww, hh, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + ww, y, x + ww, y + hh, r); g.arcTo(x + ww, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + ww, y, r); g.closePath(); };
-    { const sh = g.createLinearGradient(0, dy - 16, 0, dy); sh.addColorStop(0, 'rgba(40,32,20,0)'); sh.addColorStop(1, 'rgba(40,32,20,.34)'); g.fillStyle = sh; g.fillRect(0, dy - 16, w, 16); }
-    { const fc = g.createLinearGradient(0, dy, 0, h); fc.addColorStop(0, '#E6E0D1'); fc.addColorStop(.5, '#D8D2C1'); fc.addColorStop(1, '#C9C2B0'); g.fillStyle = fc; g.fillRect(0, dy, w, dh); }
-    for (let y = dy + 6, k = 0; y < h; y += 3, k++) { g.fillStyle = `rgba(22,22,22,${.012 + .02 * ((k * 7) % 5) / 4})`; g.fillRect(0, y, w, 1); } /* grain */
-    g.fillStyle = '#FBF9F2'; g.fillRect(0, dy, w, 2); g.fillStyle = 'rgba(22,22,22,.6)'; g.fillRect(0, dy + 2, w, 1); g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(0, dy + 3, w, 1);
-    const cy = dy + 8, ch = 15; /* index channel: recessed, so the ticks sit in the drawer rather than on it */
-    g.fillStyle = 'rgba(22,22,22,.13)'; g.fillRect(14, cy, w - 28, ch); g.fillStyle = 'rgba(22,22,22,.4)'; g.fillRect(14, cy, w - 28, 1); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(14, cy + ch, w - 28, 1);
-    for (let j = 0; j < N; j++) { const x = xOf(j - P.x, G); if (x < 16 || x > w - 16) continue; const on = j === det; g.fillStyle = on ? '#D7301F' : 'rgba(22,22,22,.42)'; g.fillRect(Math.round(x) - (on ? 2 : 0), cy + 2, on ? 4 : 1, on ? 11 : 6); }
-    const hw = Math.min(170, w * .3), hh = 12, hy = Math.round(dy + Math.min(28, dh * .5) + thunk * 1.5), hx = G.cx - hw / 2;
-    g.fillStyle = 'rgba(40,32,20,.3)'; rr(hx + 2, hy + 5, hw, hh, 6); g.fill(); /* contact shadow */
-    [hx - 5, hx + hw - 1].forEach(mx => { g.fillStyle = '#3B4046'; g.fillRect(mx, hy - 2, 6, hh + 4); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(mx, hy - 2, 6, 1); });
-    { const bar = g.createLinearGradient(0, hy, 0, hy + hh); bar.addColorStop(0, '#6C737A'); bar.addColorStop(.22, '#E9EDF0'); bar.addColorStop(.5, '#AEB5BC'); bar.addColorStop(.85, '#6B7278'); bar.addColorStop(1, '#4A5057'); g.fillStyle = bar; rr(hx, hy, hw, hh, 6); g.fill();
-      g.strokeStyle = 'rgba(22,22,22,.7)'; g.lineWidth = 1; rr(hx + .5, hy + .5, hw - 1, hh - 1, 6); g.stroke(); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(hx + 8, hy + 3, hw - 16, 1); } /* turned steel: a bright line along the crown */
+    /* DEC-192 · ledge + carriage (replaces the drawer front of DEC-179): the sheets stand on a cast ivory ledge, the same slab as the board; a groove runs along it
+       with 19 engraved ticks and one solid red ceramic carriage that you drag, and that dips a hair when a map clicks in */
+    const dy = ry - 30, dh = h - dy, rr = (x, y, ww, hh, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + ww, y, x + ww, y + hh, r); g.arcTo(x + ww, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + ww, y, r); g.closePath(); }; ledgeY = dy;
+    const tl = TL, tr = w - TL, tx = (j) => tl + (tr - tl) * j / (N - 1);
+    { const sh = g.createLinearGradient(0, dy - 14, 0, dy); sh.addColorStop(0, 'rgba(40,32,20,0)'); sh.addColorStop(1, 'rgba(40,32,20,.16)'); g.fillStyle = sh; g.fillRect(0, dy - 14, w, 14); } /* the sheets' contact shadow on the slab */
+    g.fillStyle = '#F2EDE0'; g.fillRect(0, dy, w, 9); g.fillStyle = '#FFFEF8'; g.fillRect(0, dy, w, 1); /* top face, lit edge */
+    { const fc = g.createLinearGradient(0, dy + 9, 0, h); fc.addColorStop(0, '#E2DCCB'); fc.addColorStop(1, '#D3CCB9'); g.fillStyle = fc; g.fillRect(0, dy + 9, w, dh - 9); }
+    g.fillStyle = 'rgba(22,22,22,.55)'; g.fillRect(0, dy + 9, w, 1); /* arris between top and front */
+    const gy = dy + 14, gh = 20; /* groove: recessed, lit on its lower lip */
+    g.fillStyle = 'rgba(22,22,22,.17)'; g.fillRect(tl - 12, gy, tr - tl + 24, gh); g.fillStyle = 'rgba(22,22,22,.45)'; g.fillRect(tl - 12, gy, tr - tl + 24, 1); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(tl - 12, gy + gh, tr - tl + 24, 1);
+    for (let j = 0; j < N; j++) { const big = j % 5 === 0 || j === N - 1; g.fillStyle = 'rgba(22,22,22,' + (big ? .6 : .38) + ')'; g.fillRect(Math.round(tx(j)), gy + gh - (big ? 9 : 6), 1, big ? 7 : 4); } /* engraved ticks */
+    const cw = 34, chh = 28, cx = tx(clamp(P.x, 0, N - 1)) - cw / 2, cyy = gy - 4 + thunk * 1.5;
+    g.fillStyle = 'rgba(40,32,20,.34)'; rr(cx + 2, cyy + 5, cw, chh, 3); g.fill(); /* contact shadow */
+    g.fillStyle = '#B7220F'; rr(cx, cyy, cw, chh, 3); g.fill(); /* body */
+    g.fillStyle = '#D7301F'; rr(cx, cyy, cw, chh - 5, 3); g.fill(); g.fillStyle = '#E8604E'; g.fillRect(cx + 2, cyy + 1, cw - 4, 2); /* ceramic top face and its lit rim */
+    g.fillStyle = '#FBF3E6'; g.fillRect(Math.round(cx + cw / 2), cyy + 5, 1, chh - 14); /* index line, lines up with the ticks */
+    g.strokeStyle = 'rgba(22,22,22,.55)'; g.lineWidth = 1; rr(cx + .5, cyy + .5, cw - 1, chh - 1, 3); g.stroke();
     g.globalAlpha = 1;
   });
   return () => { stop(); off(); removeEventListener('keydown', key); };

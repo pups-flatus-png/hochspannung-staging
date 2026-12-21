@@ -39,8 +39,8 @@
    "sha256_16": "68d6b9c6e0b865ca"
   },
   "bauhaus/r15/ai15.js": {
-   "bytes": 39497,
-   "sha256_16": "ea57f63d58957226"
+   "bytes": 39003,
+   "sha256_16": "db9ec57789e90d54"
   },
   "bauhaus/r15/aiworker15.js": {
    "bytes": 634,
@@ -243,8 +243,8 @@
    "sha256_16": "a8a9aad64f16ef50"
   },
   "bauhaus/r15/rail15.js": {
-   "bytes": 11061,
-   "sha256_16": "dafc20af3c87a036"
+   "bytes": 11325,
+   "sha256_16": "a8a41a8bad716ea1"
   },
   "bauhaus/r15/relief15.js": {
    "bytes": 17868,
@@ -379,8 +379,8 @@
    "sha256_16": "8c24ee4fcf8f0d02"
   },
   "staging-info.json": {
-   "bytes": 177,
-   "sha256_16": "e7b29094224cba73"
+   "bytes": 170,
+   "sha256_16": "bcf341fd4604d786"
   },
   "studio/data-de.js": {
    "bytes": 16561,
