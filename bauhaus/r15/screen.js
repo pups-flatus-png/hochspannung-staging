@@ -264,9 +264,11 @@ export function mountScreen(host, o = {}) {
 
   const T0 = {}, T = T0;
   const liveC = {}; /* round 14: city counts shown while builds are still being drawn */ const W = createBoard(cv, view(), { owners: St().owners, me: ME, preserve: !!o.preserve, names: () => prefs.names, net: () => prefs.grid, chroma: () => prefs.chroma }), R = W.R; const asp = () => world.clientWidth / Math.max(1, world.clientHeight);
-  let placed = false; const cam = attachCamera(R, cv, { home: () => W.frameAll(asp()), onMove: () => { if (!placed) place(); placed = false; }, lim: W.lim, /* onFrame has usually placed the labels already */ claim: (e) => W.claim(e) });
-  cam.set(W.frameAll(asp()), true); R.resize(); W.onFrame = () => { placed = true; place(); };
-  const reframe = () => { R.resize(); cam.set(W.frameAll(asp()), true); }; // the board sized while hidden (Resources) has no aspect to frame
+  /* DEC-200 (V2): the table from where you read it. Power: a low architect's view, so weight and the lit cities read. Build keeps the standard oblique home: it frames the reachable cities itself, and a plan view there cropped the map */
+  const homeFrame = () => phase === 'power' ? { ...W.frameAll(asp()), pitch: .6, yaw: -.35 } : W.frameAll(asp());
+  let placed = false; const cam = attachCamera(R, cv, { home: () => homeFrame(), onMove: () => { if (!placed) place(); placed = false; }, lim: W.lim, /* onFrame has usually placed the labels already */ claim: (e) => W.claim(e) });
+  cam.set(homeFrame(), true); R.resize(); W.onFrame = () => { placed = true; place(); };
+  const reframe = () => { R.resize(); cam.set(homeFrame(), true); }; // the board sized while hidden (Resources) has no aspect to frame
   /* the board letters names, prices and link costs itself: the DOM names stay as the accessible city buttons, visually hidden; the DOM cost tags go */
   names.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)'; tags.hidden = true;
   regs.innerHTML = W.regionLabels.map((r, i) => r.on ? `<span class="reg" data-i="${i}">${r.name}</span>` : '').join('');
@@ -929,7 +931,7 @@ export function mountScreen(host, o = {}) {
       { const a = { type: 'BUILD', pid: ME, cities: list }, trig = endgameCheck(E, C.ES, a); if (trig?.kind === 'idle') { busyB = true; const go = await endNotice(root, C, trig, { own: true, ES: E.apply(C.ES, a).state }); busyB = false; if (!go) return; } }
       sel = []; focus = null; pins.replaceChildren(); tags.replaceChildren(); W.clearPreview(); W.mark?.([]); setReach(null); nameInfo = {}; drawNames(); human({ type: 'BUILD', cities: list }); }
     post.build = async (a, ev) => { const cs = ev.filter(x => x.type === 'CityConnected'); if (!cs.length) { if (a.pid !== ME) { tick('Builds nothing'); showDossier(a.pid, [], undefined, true); } return; } const co = St().players[a.pid].co;
-      if (a.pid === ME && cs.every(c => shown.has(c.city))) { built = []; shown.clear(); delete liveC[ME]; drawOrder(); nameInfo = {}; drawNames(); await cam.fly(W.frameAll(asp()), 900); return; }
+      if (a.pid === ME && cs.every(c => shown.has(c.city))) { built = []; shown.clear(); delete liveC[ME]; drawOrder(); nameInfo = {}; drawNames(); await cam.fly(homeFrame(), 900); return; }
       let n = St().players[a.pid].cities.length - cs.length; bump(a.pid, n);
       /* the money leaves city by city, so the field and the map tell the same story */
       const got = []; let cash = St().players[a.pid].money + cs.reduce((t, c) => t + c.cost, 0); if (a.pid !== ME) showDossier(a.pid, got, cash); if (a.pid !== ME) tick(cs.length ? `Builds ${cs.length} ${cs.length === 1 ? 'city' : 'cities'} · €${cs.reduce((t, c) => t + c.cost, 0)}` : 'Builds nothing');
@@ -938,7 +940,7 @@ export function mountScreen(host, o = {}) {
         if (a.pid !== ME) { got.unshift(c); cash -= c.cost; showDossier(a.pid, got, cash); A(dec.querySelector('.rd-l li'), [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], 400); }
         if (a.pid !== ME && plan18.has(c.city) && !optsFor([]).all.some(x => x.city === c.city)) { plan18.delete(c.city); sniped18.push({ city: c.city, co }); tick(`Takes ${cityName(c.city)}, a city on your way`); await snipe18(c.city, co); } }
       W.rival?.(false);
-      delete liveC[a.pid]; built = a.pid === ME ? [] : built; await wait(fast() ? 150 : 500); nameInfo = {}; drawNames(); drawOrder(); await cam.fly(W.frameAll(asp()), 900); };
+      delete liveC[a.pid]; built = a.pid === ME ? [] : built; await wait(fast() ? 150 : 500); nameInfo = {}; drawNames(); drawOrder(); await cam.fly(homeFrame(), 900); };
     T.enter = async () => { const p = St().players[ME]; if (p.cities.length) { recompute(); await cam.fly(W.frameIds([...p.cities, ...opts.map(x => x.city)], asp()), 1000); } };
     /* the stamp over the city: a red-bordered plate in the rival's colour drops on, holds, then lifts away */
     async function snipe18(id, co) { const p = W.project(id); const st = h('div', 'sn18-st', `<b>Taken</b><span>${cityName(id)} · ${nameOf(co)}</span>`); st.style.setProperty('--c', CO_BH[co].col); st.style.setProperty('--k', CO_BH[co].ink || '#FFFFFF');
@@ -1040,7 +1042,7 @@ export function mountScreen(host, o = {}) {
       cash.innerHTML = eur(m0 + income); await A(plate, [{ transform: 'none' }, { transform: 'translateY(3px)', offset: .35 }, { transform: 'none' }], 260, { easing: 'ease-out' });
       delete cash.dataset.still;
       setTimeout(() => { pl.textContent = 'Cash'; desk.classList.remove('pay20'); }, D.reduced ? 0 : 700); drawYou.cash = m0 + income;
-      await cam.fly(W.frameAll(asp()), 1000); }
+      await cam.fly(homeFrame(), 1000); }
     post.power = async (a, ev, before) => { const e = ev.find(x => x.type === 'IncomePaid' && x.pid === a.pid); if (!e) return; const p = before.players[a.pid]; const ids = p.cities.slice(0, e.powered);
       if (a.pid === ME) await powerSeq(ids, e.income, p.money, ev.find(x => x.type === 'PlantFired'));
       if (a.pid !== ME) tick(`Powers ${e.powered} ${e.powered === 1 ? 'city' : 'cities'} · +€${e.income}`);
