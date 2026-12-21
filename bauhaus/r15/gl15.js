@@ -299,7 +299,10 @@ function prog(gl, { p, sh }) {
   return { p, u };
 }
 
-let learned = 2;
+/* what this device has taught the quality governor (shared by every screen of the session). Only MOTION may be lowered: a resting board always
+   returns to native resolution. cap: pixel-ratio cap that kept the last animation fluid (probed upward after each calm one); slow: sustained
+   slow animations seen; px: the pixel budget for one board, trimmed if the context was ever lost. */
+const learn = { cap: Infinity, slow: 0, flaps: 0, px: 0 };
 /* Persistent table: one canvas and context serve every phase screen. Shaders compile once; every other GL object a screen made is
    deleted when it goes. `?persist=0` brings back a context per screen (the comparison in tools/gm-renderbench.mjs). Not yet measured on the iPad. */
 let parked = null;
@@ -318,12 +321,15 @@ function renderer(canvas, opt, gl) {
   if (!gl) throw new Error('WebGL2 not available');
   /* round 18 (q33): iPad Safari drops a WebGL context under memory pressure and the board went blank but for its HTML;
      the game remounts the screen on this event (game.js) */
-  let gone = false; const off = new AbortController(); canvas.addEventListener('webglcontextlost', (e) => { if (gone) return; e.preventDefault(); dispatchEvent(new CustomEvent('gm2-gl-lost')); }, { signal: off.signal });
+  let gone = false; const off = new AbortController(); canvas.addEventListener('webglcontextlost', (e) => { if (gone) return; e.preventDefault(); learn.px = Math.max(1e6, canvas.width * canvas.height * .75); /* a context lost under memory pressure: every later board is allowed fewer pixels */ dispatchEvent(new CustomEvent('gm2-gl-lost')); }, { signal: off.signal });
   const HDR = !!gl.getExtension('EXT_color_buffer_float'); gl.getExtension('OES_texture_float_linear');
   const CF = HDR ? gl.RGBA16F : gl.RGBA8;
   const keep = opt.persist && gl !== NOGL; if (keep) track(gl);
+  /* quality governor state; Q.cap is the pixel-ratio cap in force (Infinity = as sharp as the budget allows, the resting state) */
+  const Q = { born: performance.now(), cap: Infinity, drops: 0, restores: 0, changed: 0, p75: 0, calm: 0, compileMs: 0, firstMs: 0, sc: 1, dpr: 1, rest: 1, skip: 0, rt: 0 };
+  const tC = performance.now();
   const [P, PS, comp, down, blur] = (keep && canvas.gm2progs) || progs(gl, [[VS, FS], [VS_SH, FS_SH], [VS_FS, FS_COMP], [VS_FS, FS_DOWN], [VS_FS, FS_BLUR]]);
-  if (keep) { canvas.gm2progs = [P, PS, comp, down, blur]; canvas.gm2gl = gl; }
+  Q.compileMs = Math.round(performance.now() - tC); if (keep) { canvas.gm2progs = [P, PS, comp, down, blur]; canvas.gm2gl = gl; }
   const SHN = Math.min(opt.shadowSize || 4096, gl.getParameter(gl.MAX_TEXTURE_SIZE));
   const shTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, shTex);
   gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHN, SHN);
@@ -387,14 +393,14 @@ function renderer(canvas, opt, gl) {
     /* cities for the region seams: [x, z, regionIndex] each */
     setCities(list) { R.cityN = Math.min(64, list.length); list.slice(0, 64).forEach((c, i) => R.cities.set([c[0], c[1], c[2], 0], i * 4)); },
     invalidate() { dirty = true; if (!raf) raf = requestAnimationFrame(frame); },
-    hold() { R.animating++; R.invalidate(); let on = true; return () => { if (on) { on = false; R.animating--; } }; },
+    hold() { if (R.animating++ === 0) enterMotion(); R.invalidate(); let on = true; return () => { if (on) { on = false; if (--R.animating === 0) leaveMotion(); } }; },
     project(p) { const v = M4.xf(R.vp, p);
       return { x: (v[0] * .5 + .5) * (cw || canvas.clientWidth), y: (-v[1] * .5 + .5) * (ch || canvas.clientHeight), z: v[2] }; },
     ray(cx, cy) { const r = canvas.getBoundingClientRect(); const x = (cx - r.left) / r.width * 2 - 1, y = -((cy - r.top) / r.height * 2 - 1);
       const iv = M4.inv(R.vp); const a = M4.xf(iv, [x, y, -1]), b = M4.xf(iv, [x, y, 1]); return { o: a, d: [b[0] - a[0], b[1] - a[1], b[2] - a[2]] }; },
     groundHit(cx, cy, y0 = 0) { const { o, d } = R.ray(cx, cy); if (Math.abs(d[1]) < 1e-6) return null; const t = (y0 - o[1]) / d[1]; return t > 0 ? [o[0] + d[0] * t, y0, o[2] + d[2] * t] : null; },
     eye() { const c = R.cam; return [c.tx + Math.sin(c.yaw) * Math.cos(c.pitch) * c.dist, c.ty + Math.sin(c.pitch) * c.dist, c.tz + Math.cos(c.yaw) * Math.cos(c.pitch) * c.dist]; },
-    resize() { cw = canvas.clientWidth; ch = canvas.clientHeight; const dpr = Math.min(devicePixelRatio || 1, opt.maxDpr || 2); const r = canvas.getBoundingClientRect(); const sc = Math.max(.35, r.width / Math.max(1, canvas.clientWidth));
+    resize() { cw = canvas.clientWidth; ch = canvas.clientHeight; const r = canvas.getBoundingClientRect(); const sc = Math.max(.35, r.width / Math.max(1, canvas.clientWidth)); const dpr = Math.min(Q.cap, restCap(sc)); Q.sc = sc; Q.dpr = dpr; Q.skip = 3; /* the frames after a reallocation are not a measurement */
       const w = Math.max(1, Math.round(canvas.clientWidth * sc * dpr)), h = Math.max(1, Math.round(canvas.clientHeight * sc * dpr));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } R.invalidate(); },
   };
@@ -408,18 +414,41 @@ function renderer(canvas, opt, gl) {
   /* the last picture as a plain 2D canvas in the board's place, and the context with its ~150 MB given back */
   R.still = () => { if (gone || gl.none) return; R.onFrame = null; render(performance.now()); const c = canvas.cloneNode(); c.width = canvas.width; c.height = canvas.height; c.getContext('2d').drawImage(canvas, 0, 0); canvas.replaceWith(c); R.destroy(); };
 
-  /* adaptive resolution: if continuous animation runs well under 50 fps, step the pixel-ratio cap down (2 → 1) so
-     older iPads and iPhones keep the motion fluid. shortcut: never steps back up; add hysteresis if quality must recover */
-  const gov = { last: 0, iv: [] }; opt.maxDpr = Math.min(opt.maxDpr || 2, learned); /* what one screen learned holds for the next ones */
-  function govern(t) { const d = t - gov.last; gov.last = t; if (!(d > 0 && d < 100) || opt.adaptive === false) return; gov.iv.push(d);
-    if (gov.iv.length < 30) return; const m = gov.iv.sort((a, b) => a - b)[22]; gov.iv = []; /* the 75th percentile: one slow frame in four already reads as stutter */
-    const cap = opt.maxDpr || 2; if (m > 21 && cap > 1 && Math.min(devicePixelRatio || 1, cap) > 1) { opt.maxDpr = learned = Math.max(1, cap - .25); gov.pend = true; } }
+  /* round 19: bidirectional quality governor. The board RESTS at native pixel ratio (up to a pixel budget, which bounds GPU memory: the
+     multisampled HDR chain costs ~72 bytes a pixel) and drops its resolution only while an animation measurably cannot hold ~47 fps; it returns
+     to native shortly after the board is still. Start-up (shader compile, first frames, reallocations) never counts as a measurement, and what
+     a slow animation teaches (learn.cap) applies to motion only, so a temporary stutter can never leave the resting board soft.
+     shortcut: the pixel budget is a fixed number of pixels, not a query of the device's memory (Safari offers none); a lost context trims it. */
+  const BYTES_PX = 72, SNAP = (v) => Math.floor(v * 4 + 1e-6) / 4;
+  function restCap(sc = Q.sc) { const nat = Math.min(devicePixelRatio || 1, opt.maxDpr || 2), px = Math.max(1, canvas.clientWidth * canvas.clientHeight * sc * sc);
+    const budget = learn.px || opt.maxPx || 2e6; Q.rest = Math.max(1, Math.min(nat, SNAP(Math.sqrt(budget / px)))); return Q.rest; }
+  const gov = { last: 0, iv: [] };
+  function govern(t) { const d = t - gov.last; gov.last = t;
+    if (Q.skip > 0) { Q.skip--; gov.iv.length = 0; return; }
+    if (R.animating === 0 || document.hidden || opt.adaptive === false) { gov.iv.length = 0; return; }
+    if (performance.now() - Q.born < 1500 || stats.frames < 10) return; /* warm-up: shader compile and the first draws are not sustained load */
+    if (!(d > 0 && d < 100)) return; gov.iv.push(d);
+    if (gov.iv.length < 30) return; const m = Q.p75 = gov.iv.sort((a, b) => a - b)[22]; gov.iv = []; /* the 75th percentile: one slow frame in four already reads as stutter */
+    const cur = Math.min(Q.cap, restCap());
+    if (m > 21 && cur > 1 && performance.now() - Q.changed > 1200) { const to = Math.max(1, SNAP(Math.min(cur - .25, learn.cap))); learn.cap = to; setCap(to); Q.drops++; if (!Q.epi) { Q.epi = 1; learn.slow++; } }
+    else if (m < 15) Q.calm++; }
+  function setCap(c) { if (c === Q.cap) return; Q.cap = c; Q.changed = performance.now(); R.resize(); }
+  /* motion starts: a device that has already stalled twice goes straight to the cap that worked; the rest of the time the first frames decide */
+  function enterMotion() { clearTimeout(Q.rt); Q.epi = 0; Q.calm = 0; if (learn.slow >= 2 && learn.cap < Math.min(Q.cap, restCap())) setCap(learn.cap); }
+  /* motion ends: after a still, hysteresis-long moment the board returns to native resolution, and a calm animation lets the learned cap creep back up */
+  function leaveMotion() { clearTimeout(Q.rt); if (Q.cap === Infinity) return; if (Q.calm >= 2 && Q.drops) learn.cap = Math.max(Q.cap, learn.cap) + .25;
+    Q.rt = setTimeout(() => { if (gone || R.animating > 0) return; Q.restores++; if (performance.now() - Q.changed < 4000) learn.flaps = Math.min(3, learn.flaps + 1); Q.cap = Infinity; Q.changed = performance.now(); R.resize(); }, 700 * (1 + learn.flaps)); }
+  off.signal.addEventListener('abort', () => clearTimeout(Q.rt));
+  /* what Audit Mode and the studio read: the effective pixel ratio is the drawing buffer over the device pixels it is shown on (1 = native) */
+  R.quality = () => { const r = canvas.getBoundingClientRect(), dp = devicePixelRatio || 1, px = canvas.width * canvas.height, S = gl.none ? 0 : Math.min(4, gl.getParameter(gl.MAX_SAMPLES));
+    return { dpr: +Q.dpr.toFixed(2), sharp: +(canvas.width / Math.max(1, r.width * dp)).toFixed(2), device: dp, cap: Q.cap === Infinity ? null : Q.cap, rest: Q.rest, buffer: [canvas.width, canvas.height], px, estMB: Math.round(px * BYTES_PX / 1e6),
+      msaa: S, shadow: SHN, hdr: HDR, p75: +Q.p75.toFixed(1), drops: Q.drops, restores: Q.restores, learned: learn.cap === Infinity ? null : learn.cap, slowMotions: learn.slow, compileMs: Q.compileMs, firstFrameMs: Q.firstMs, animating: R.animating, frames: stats.frames }; };
+  canvas.gm2q = R.quality; canvas.gm2r = R; /* tools/gm-quality.mjs and Audit Mode reach the renderer through its canvas */
   function frame(t) {
     raf = 0; const t0 = performance.now(); govern(t);
-    if (gov.pend && R.animating === 0) { gov.pend = false; R.resize(); } /* reallocating the buffers stalls a frame: never mid-motion */
     if (R.onFrame) R.onFrame(t);
     render(t);
-    stats.ms = performance.now() - t0; stats.frames++;
+    stats.ms = performance.now() - t0; if (!stats.frames) Q.firstMs = Math.round(stats.ms); stats.frames++;
     if (R.animating > 0 || dirty) { dirty = false; if (R.animating > 0 && !raf) raf = requestAnimationFrame(frame); } /* never book a second frame: an invalidate() during this one already did */
   }
   function upload(mesh, list) {
@@ -436,9 +465,9 @@ function renderer(canvas, opt, gl) {
     let same = k.length === shN && ms.length === shLast.length && ms.every((m, i) => m === shLast[i]); if (shKey.length < k.length) shKey = new Float32Array(k.length * 2);
     for (let i = 0; i < k.length; i++) { const v = Math.fround(k[i]); if (shKey[i] !== v) { same = false; shKey[i] = v; } }
     shN = k.length; shLast = ms; if (same) return false; stats.shadows = (stats.shadows || 0) + 1; return true; }
-  const NEAR = .05, FAR = 60, GLOWM = new Set([8, 10, 11, 12, 13, 14]), GS = HDR ? 1 : 1 / 16; /* RGBA8 fallback stores the light buffer scaled down */
+  let NEAR = .05; const FAR = 60, /* NEAR follows the camera (see render): a fixed .05 spent the 24-bit depth range on the first centimetres and let the inlays and ink flicker at distance */  GLOWM = new Set([8, 10, 11, 12, 13, 14]), GS = HDR ? 1 : 1 / 16; /* RGBA8 fallback stores the light buffer scaled down */
   function render(t) {
-    const L = R.look; if (!L) return; const c = R.cam;
+    const L = R.look; if (!L) return; const c = R.cam; NEAR = Math.max(.05, c.dist * .12);
     const W = canvas.width, H = canvas.height; const eye = R.eye();
     const proj = M4.persp(c.fov, W / H, NEAR, FAR); const view = M4.look(eye, [c.tx, c.ty, c.tz], [0, 1, 0]); R.vp = M4.mul(proj, view); if (gl.none) return;
     const opaque = new Map(), trans = new Map(), glow = new Map(), put = (g, it) => { if (!g.has(it.mesh)) g.set(it.mesh, []); g.get(it.mesh).push(it); };

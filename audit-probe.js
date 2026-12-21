@@ -77,6 +77,7 @@
         inputToNextFrameMs: (() => { const v = A.input.map((x) => x[1]).sort((a, b) => a - b); return { n: v.length, p50: pct(v, .5), p90: pct(v, .9), max: v[v.length - 1] ?? null }; })(),
         longTasks: { supported: A.supports.longtask, count: A.long.length, totalMs: A.long.reduce((s, x) => s + x[1], 0), worstMs: Math.max(0, ...A.long.map((x) => x[1])) },
         eventTiming: { supported: A.supports.event, slowEvents: A.eventTiming.length, worstMs: Math.max(0, ...A.eventTiming.map((x) => x[3])) },
+        renderQuality: A.contexts.filter((i) => i.canvas.isConnected && i.canvas.gm2q).map((i) => ({ context: i.id, ...i.canvas.gm2q() })), /* round 19: effective pixel ratio (sharp 1 = native), drawing buffer, estimated board memory, governor state; dpr/sharp/buffer are measured, estMB is an estimate (72 B per pixel) */
         contextsEverCreated: A.contexts.length, contextsAttachedNow: A.contexts.filter((i) => i.canvas.isConnected).length, errors: A.errors.filter((e) => e.kind !== 'warn').length },
       estimate: { glContexts: ctx, note: 'object counts are exact calls; bytes are computed from texImage2D/bufferData/renderbufferStorage arguments (no mipmaps, no compression)' },
       measuredIfSupported: { jsHeap: heap },

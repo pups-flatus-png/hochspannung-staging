@@ -318,7 +318,7 @@ const LIM = box2(DE.cities.map(c => P[c.id]), 1.2), DMAX = Math.max(LIM.x1 - LIM
 const fit = (pts, aspect, pitch, pad, minSpan) => { const b = box2(pts, pad), span = Math.max(minSpan, (b.x1 - b.x0) / aspect, (b.z1 - b.z0) * Math.sin(pitch) + .9 * K);
   return { tx: (b.x0 + b.x1) / 2, tz: (b.z0 + b.z1) / 2 + .7 * K, ty: 0, fov: FOV, pitch, yaw: 0, dist: 1.05 * span / (2 * Math.tan(FOV / 2)) }; };
 export function createBoard(canvas, view, opt = {}) {
-const R = createRenderer(canvas, { shadowSize: matchMedia('(pointer: coarse)').matches ? 2048 : 4096, /* 16 MB instead of 64 on an iPad, and a quarter of the fill */ maxDpr: 1.5, persist: new URLSearchParams(location.search).get('persist') !== '0' && !opt.preserve, preserve: !!opt.preserve }); R.look = LOOK; R.cam.fov = FOV;
+const R = createRenderer(canvas, { shadowSize: matchMedia('(pointer: coarse)').matches ? 2048 : 4096, /* 16 MB instead of 64 on an iPad, and a quarter of the fill */ maxDpr: 2, /* native on a Retina iPad; the governor trims only motion (gl15.js) */ persist: new URLSearchParams(location.search).get('persist') !== '0' && !opt.preserve, preserve: !!opt.preserve }); R.look = LOOK; R.cam.fov = FOV;
 CHROM = CHROMS[opt.chroma?.()] || CHROMS.A;
 /* round 16 (DEC-034): daylight by round. The studio key travels over a short day: low and a touch warm from one side in the
    early rounds, higher and neutral mid-game, low and warm from the other side late; a cycle of seven rounds */
