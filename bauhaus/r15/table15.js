@@ -10,6 +10,10 @@ export function mount(host, api) {
   const N = MAPS.length, P = new Spring(api.i, 230, 30);
   let mode = 'rest', v = 0, settledAt = performance.now() / 1000 - 9, lastDet = api.i, S = 0, down = false, sx = 0, p0 = 0, lx = 0, lt = 0, moved = 0, cache = new Map(), pinFor = -1;
   const rel = (j) => { const k = j + ':' + S; if (!cache.has(k)) cache.set(k, relief(MAPS[j], S * .9, S * .8, { pad: 4, maxH: 40, dot: Math.max(2.2, S / 150) })); return cache.get(k); };
+  /* a map's first draw builds its masks, side stacks and shadows (tens of ms): do it ahead in idle slots, nearest first, so a swipe never pays for it */
+  let warmT = 0, dim = 0; const wc = document.createElement('canvas').getContext('2d'), rising1 = () => ({ a: 'plaster', b: 'region', t: 1 });
+  const warm = () => { clearTimeout(warmT); const s0 = S, order = [...Array(N).keys()].sort((x, y) => Math.abs(x - api.i) - Math.abs(y - api.i)); let n = 0;
+    const next = () => { if (S !== s0 || n >= N) return; const R = rel(order[n++]); R.draw(wc, 0, 0, {}); R.draw(wc, 0, 0, { paint: rising1 }); warmT = setTimeout(next, 30); }; warmT = setTimeout(next, 300); };
   const showInfo = (i) => { info.innerHTML = facts(MAPS[i]); info.querySelector('.fx-ru')?.remove(); num.innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b> / ${N}`; };
   showInfo(api.i);
   const geo = (w, h) => ({ w, h, cx: w / 2, cy: h * .5, sp: w * .44 });
@@ -42,15 +46,15 @@ export function mount(host, api) {
       if (Math.abs(v) < 1.4) { mode = 'snap'; P.t = clamp(Math.round(P.x + v * .18), 0, N - 1); P.v = v; } }
     else if (mode === 'snap') { P.step(dt); if (P.rest) { P.x = P.t; mode = 'rest'; settle(P.t); } }
     const det = clamp(Math.round(P.x), 0, N - 1); if (det !== lastDet) { lastDet = det; if (mode !== 'rest') { tick(); showInfo(det); } }
-    const { g, w, h } = fit(c); const s2 = Math.round(Math.min(h * .84, w * .46)); if (s2 !== S) { S = s2; cache.clear(); pinFor = -1; }
+    const { g, w, h } = fit(c); const s2 = Math.round(Math.min(h * .84, w * .46)); if (s2 !== S) { S = s2; cache.clear(); pinFor = -1; warm(); }
     const G = geo(w, h); g.clearRect(0, 0, w, h);
-    const idx = []; for (let j = 0; j < N; j++) if (Math.abs(j - P.x) < 2.2) idx.push(j); idx.sort((a, b) => Math.abs(b - P.x) - Math.abs(a - P.x));
-    const since = now - settledAt, rest = mode === 'rest';
+    const idx = []; for (let j = 0; j < N; j++) if (Math.abs(j - P.x) < 1.5) idx.push(j); idx.sort((a, b) => Math.abs(b - P.x) - Math.abs(a - P.x));
+    const since = now - settledAt, rest = mode === 'rest'; dim += ((pins.classList.contains('on') ? 1 : 0) - dim) * Math.min(1, dt * 9); /* the chips stand over the neighbours: let those recede */
     for (const j of idx) { const o = j - P.x, sc = scOf(o), R = rel(j), lifted = rest && j === api.i;
       let lift = {}, paint = () => ({ a: 'plaster' });
       if (lifted) { const rs = rising(R, since - .12, { h: S * .05 }); lift = rs.lift; paint = (r) => ({ a: 'plaster', b: 'region', t: rs.prog[r] }); }
-      R.draw(g, xOf(o, G) - R.W * sc / 2, G.cy - R.H * sc / 2, { scale: sc, h0: 3 + 5 * (1 - Math.abs(o)), lift, paint, shadow: .9, alpha: () => clamp(1.35 - Math.abs(o) * .5) }); }
+      R.draw(g, xOf(o, G) - R.W * sc / 2, G.cy - R.H * sc / 2, { scale: sc, h0: 3 + 5 * (1 - Math.abs(o)), lift, paint, shadow: .9, alpha: () => clamp(1.35 - Math.abs(o) * .5) * (1 - .75 * dim * clamp(Math.abs(o) * 2)) }); }
     if (rest) { if (pinFor !== api.i) layoutPins(G); if (since > .9) pins.classList.add('on'); }
   });
-  return () => { stop(); off(); removeEventListener('keydown', key); };
+  return () => { stop(); off(); clearTimeout(warmT); removeEventListener('keydown', key); };
 }
