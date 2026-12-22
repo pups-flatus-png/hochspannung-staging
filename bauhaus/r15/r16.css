@@ -689,8 +689,6 @@ button.bo:focus-visible { outline: 3px solid var(--ink, #161616); outline-offset
 .bo-pop { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); background: #161616; color: #EEEDE8; padding: 10px 12px 12px; box-shadow: 0 8px 18px rgba(0,0,0,.35); }
 .bo-pop[hidden] { display: none; }
 .bo-pop p { margin: 0 0 8px; font: 600 13px/1.3 Barlow, system-ui; opacity: .85; }
-.bo-pop ol { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
-.bo-pop li { flex: 1; display: grid; justify-items: center; gap: 3px; padding: 8px 2px; background: #2b2b2b; text-align: center; }
 .bo-pop li.now { outline: 3px solid #F1BE00; outline-offset: -3px; } .bo-pop li.out { opacity: .45; }
 .bo-pop b { font: 700 13px Futura, Jost, sans-serif; } .bo-pop small { font: 700 10px Barlow, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #F1BE00; }
 
@@ -726,3 +724,15 @@ button.bo:focus-visible { outline: 3px solid var(--ink, #161616); outline-offset
 .screen.ph-auction .you { min-height: 0; overflow: hidden; grid-template-rows: auto minmax(0, 116px) 0; }
 .screen.ph-auction .you .mine-r { height: auto; }
 .screen.ph-auction .you .mine-r .po.empty { height: auto; min-height: 0; }
+/* seating as a round table: clockwise ring, viewer at the bottom (bidding-order button + popover) */
+.sr { position: relative; color: var(--ink, #161616); }
+.sr-a { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bo .sr ol, .bo-pop .sr ol { position: absolute; inset: 0; display: block; margin: 0; padding: 0; list-style: none; }
+.bo .sr li, .bo-pop .sr li { position: absolute; transform: translate(-50%, -50%); }
+.bo .sr li + li::before { content: none; }
+.bo .sr li.now { outline-offset: 2px; }
+.bo-pop { color: #EEEDE8; } .bo-pop .sr { color: #EEEDE8; margin: 34px auto 48px; }
+.bo-pop .sr li { flex: none; width: 92px; white-space: nowrap; padding: 4px 0; gap: 1px; background: #161616; display: grid; justify-items: center; text-align: center; }
+.bo-pop .sr li.op b::after { content: ' ⚑'; color: #F1BE00; }
+.sr-c { position: absolute; inset: 0; display: grid; place-items: center; font: 700 10px Barlow, sans-serif; letter-spacing: .14em; text-transform: uppercase; opacity: .55; }
+.bo-pop .sr li.now, .bo .sr li.now { z-index: 2; }
