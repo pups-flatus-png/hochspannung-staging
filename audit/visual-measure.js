@@ -26,7 +26,10 @@ function measure(){
  let v=clip(e,r),a=summary(e),isBtn=e.matches('button,[role="button"]'),disabled=e.disabled||e.getAttribute('aria-disabled')==='true';
  if(e.matches('.dec,.you,.bid9,.mk-now,.mk-fut,.commit,.pxc16,.mine-r,.eg15-acts'))boxes[cls(e)]={...a,scrollHeight:e.scrollHeight,clientHeight:e.clientHeight,minHeight:s.minHeight};
  if(v.pct<97&&v.ancestor.length&&!v.scroll.length) flags.push({...a,...v,disabled});
- if(isBtn&&!disabled&&v.pct>=97&&Math.min(r.w,r.h)<36&&!e.closest('.eg15-sr'))tg.push({cls:cls(e),text:a.text.slice(0,24),w:Math.round(r.w),h:Math.round(r.h)}); /* advisory: drawn size, a ::after may enlarge the hit area */
+ if(isBtn&&!disabled&&v.pct>=97&&Math.min(r.w,r.h)<44&&!e.closest('.eg15-sr')&&r.x>=0&&r.y>=0&&r.right<=innerWidth&&r.bottom<=innerHeight){ /* real hit area: probe what the browser hit-tests around the drawn box (a ::after or padding can enlarge it) */
+  const mine=t=>t&&(e===t||e.contains(t)),cx=r.x+r.w/2,cy=r.y+r.h/2,ext=(dx,dy)=>{let n=0;for(let d=1;d<=30;d++){if(!mine(document.elementFromPoint(cx+dx*(dx?r.w/2+d-1:0)+(dx?0:0),cy+dy*(dy?r.h/2+d-1:0))))break;n=d}return n};
+  const W=Math.round(r.w+ext(1,0)+ext(-1,0)-0),H=Math.round(r.h+ext(0,1)+ext(0,-1)-0);
+  if(Math.min(W,H)<44)tg.push({cls:cls(e),text:a.text.slice(0,24),w:W,h:H,dw:Math.round(r.w),dh:Math.round(r.h)})} /* effective size, not drawn size */
  if(isBtn&&!disabled&&v.scroll.some(q=>q[1]==='x'))hs.push({...a,pct:v.pct,scroll:v.scroll}); /* a decision button that needs a sideways scroll to reach is hidden, not scrollable */
  if(isBtn&&!disabled&&!v.scroll.length&&v.pct>=97&&r.x>=0&&r.y>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&s.pointerEvents!=='none'){
  let pts=[.2,.5,.8].flatMap(a=>[.2,.5,.8].map(b=>document.elementFromPoint(r.x+r.w*a,r.y+r.h*b)));let covered=pts.filter(t=>!t||!(e===t||e.contains(t)));
@@ -52,6 +55,7 @@ function classify(r){
  const cardOverlap=(r.cards||[]).filter(k=>k.topFootOverlap>3).map(k=>`plant ${k.plant.split('\n')[0]} top/foot ${k.topFootOverlap}px`);
  const figs=(r.figs||[]).map(f=>`plant ${f.plant} ${f.cls} "${f.text}" ${f.pct}% in ${f.where}`);
  const hscroll=(r.hs||[]).map(f=>`${f.cls} "${f.text.slice(0,20)}" ${f.pct}% behind sideways scroll`);
- const advisory=(r.tg||[]).map(f=>`${f.cls} "${f.text}" ${f.w}x${f.h}px`); /* reported, not failed: small drawn targets */
- return {clipped:hard,text,covered,cardOverlap,figs,hscroll,advisory};
+ const advisory=(r.tg||[]).filter(f=>Math.min(f.w,f.h)>=24||f.cls==='on').map(f=>`${f.cls} "${f.text}" ${f.w}x${f.h}px`); /* reported, not failed: 24-43px real hit area (Apple asks 44) */
+ const smallHit=(r.tg||[]).filter(f=>Math.min(f.w,f.h)<24&&f.cls!=='on').map(f=>`${f.cls} "${f.text}" hit ${f.w}x${f.h}px (drawn ${f.dw}x${f.dh})`); /* FAILS: under 24px real hit area */
+ return {clipped:hard,text,covered,cardOverlap,figs,hscroll,smallHit,advisory};
 }

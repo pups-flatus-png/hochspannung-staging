@@ -96,7 +96,7 @@ export function mountScreen(host, o = {}) {
   const St = () => C.ES; const view = () => C.view(); const me = () => view().players[ME];
   const order = () => phase === 'auction' ? St().order.slice() : St().seq.slice();
   const income = () => { const P = St().players[ME]; return PAY[Math.min(P.cities.length, Q.capacity(P), 20)]; };
-  const fast = () => prefs.rivals === 'fast';
+  const fast = () => prefs.rivals === 'fast' || (T._skip && St().phase === 'auction'); /* user, 22 Dec: the tiny Skip in a long bidding war runs the rest of it fast */
 
   /* ---------- desk ---------- */
   const desk = h('section', 'desk'); const stage = h('section', 'stage'); root.append(desk, stage);
@@ -331,6 +331,7 @@ export function mountScreen(host, o = {}) {
   const waiting = (pid) => { const co = St().players[pid].co; commit.className = 'commit one'; root.querySelector('.gd18')?.remove(); if (T._wpid !== pid) tickMsg = ''; T._wpid = pid;
     desk.classList.add('rv16'); desk.style.setProperty('--rv', CO_BH[co].col); /* LS09: in a rival's turn the desk's ground takes its colour; the figures stay */
     commit.innerHTML = `<div class="wait6" style="--c:${CO_BH[co].col}" role="status">${coMark(co, 44)}<span class="wt16"><b>${nameOf(co)}</b><span class="tk16" aria-live="polite">${tickMsg}</span></span><span class="turn15" aria-hidden="true"><svg class="t15-r" viewBox="0 0 40 40"><path d="M20 3A17 17 0 0 1 37 20M20 37A17 17 0 0 1 3 20"/></svg><svg class="t15-h" viewBox="0 0 40 40"><circle cx="20" cy="20" r="12"/><path d="M8 20A12 12 0 0 0 32 20Z"/></svg></span></div>`;
+    if (St().phase === 'auction' && St().fsm === ST.BID && !T._skip) { const k = h('button', 'btn skip22', 'Skip'); k.type = 'button'; k.setAttribute('aria-label', 'Skip the rivals\' bidding'); k.style.cssText = 'margin-left:auto;padding:2px 10px;min-height:28px;font-size:12px'; k.onclick = () => { T._skip = true; k.remove(); T.step?.(); }; commit.querySelector('.wait6').appendChild(k); }
     /* turn: the half-disc turns 180° (700 ms) and holds (300 ms); the ring follows 120 ms later, a quarter the other way */
     if (D.reduced) return; const sp0 = sp(), sp1 = MECH, kf = (deg, lag) => [{ transform: 'rotate(0deg)', offset: 0 }, { transform: 'rotate(0deg)', offset: lag, easing: sp1 }, { transform: `rotate(${deg}deg)`, offset: lag + .35 }, { transform: `rotate(${deg}deg)`, offset: lag + .5, easing: sp1 }, { transform: `rotate(${2 * deg}deg)`, offset: lag + .85 }, { transform: `rotate(${2 * deg}deg)`, offset: 1 }];
     commit.querySelector('.t15-h')?.animate(kf(180, 0), { duration: 2000 / sp0, iterations: Infinity });
@@ -567,12 +568,12 @@ export function mountScreen(host, o = {}) {
       /* re-renders (a rival's first pick comes at once) replace the cards, so the deal is timed from openAt and resumes where it was */
       if (!prevCur) openAt = performance.now(); /* the 'Market open' stamp was removed on request; the deal starts at once */
       const el = (performance.now() - openAt) * sp();
-      if (el < 1600 && !D.reduced) { const ks = [...dec.querySelectorAll('.mk[data-n]')], f0 = ks[0];
+      if (el < 3000 && !D.reduced) { const ks = [...dec.querySelectorAll('.mk[data-n]')], f0 = ks[0];
         /* q21 pop in: each card lands and sets itself, a small settle on its place, current market first, then the future row;
-           one wave across both rows, 32 ms apart, under 450 ms in all (GM-22) */
-        ks.forEach((e, i) => A(e, [{ transform: `translate(${f0.offsetLeft - e.offsetLeft}px, 26px) rotate(${-6 + i * 2}deg) scale(.86)`, opacity: 0, offset: 0 }, { transform: `translate(${f0.offsetLeft - e.offsetLeft}px, 0) rotate(-3deg) scale(.92)`, opacity: 1, offset: .3 }, { transform: 'translateY(-8px)', opacity: 1, offset: .76 }, { transform: 'translateY(2px) scale(1.01, .985)', opacity: 1, offset: .9 }, { transform: 'none', opacity: 1 }], 220, { delay: 500 + i * 32 - el, fill: 'backwards' }));
-        dec.querySelectorAll('.mk-fr > .po').forEach((e, i) => A(e, [{ transform: 'translateX(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220, { delay: 500 + (ks.length + i) * 32 - el, fill: 'backwards' }));
-        const bp = dec.querySelector('.bid9'); bp && A(bp, [{ transform: 'scaleX(0)', transformOrigin: '0 50%' }, { transform: 'none', transformOrigin: '0 50%' }], 420, { delay: 950 - el, fill: 'backwards' }); }
+           one wave across both rows, 140 ms apart (user, 22 Dec: it dealt too fast at 32 ms) */
+        ks.forEach((e, i) => A(e, [{ transform: `translate(${f0.offsetLeft - e.offsetLeft}px, 26px) rotate(${-6 + i * 2}deg) scale(.86)`, opacity: 0, offset: 0 }, { transform: `translate(${f0.offsetLeft - e.offsetLeft}px, 0) rotate(-3deg) scale(.92)`, opacity: 1, offset: .3 }, { transform: 'translateY(-8px)', opacity: 1, offset: .76 }, { transform: 'translateY(2px) scale(1.01, .985)', opacity: 1, offset: .9 }, { transform: 'none', opacity: 1 }], 460, { delay: 500 + i * 140 - el, fill: 'backwards' }));
+        dec.querySelectorAll('.mk-fr > .po').forEach((e, i) => A(e, [{ transform: 'translateX(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 460, { delay: 500 + (ks.length + i) * 140 - el, fill: 'backwards' }));
+        const bp = dec.querySelector('.bid9'); bp && A(bp, [{ transform: 'scaleX(0)', transformOrigin: '0 50%' }, { transform: 'none', transformOrigin: '0 50%' }], 420, { delay: 500 + (ks.length + 4) * 140 - el, fill: 'backwards' }); }
       prevCur = key;
       { const bp = dec.querySelector('.bid9.live'), ap = St().auc?.plant; if (bp && ap != null && ap !== T._cas && !D.reduced) { T._cas = ap; cascade(bp); } else if (!St().auc) T._cas = null; }
       if (mine && !au) dec.querySelectorAll('.mk').forEach(b => b.onclick = () => { const n = +b.dataset.n; if (n === sel) return; sel = n; render(); });
@@ -635,7 +636,7 @@ export function mountScreen(host, o = {}) {
       if (a.type === 'RAISE') { tick(`Raises to €${a.bid}`); await flyBid(a.pid, a.bid); }
       if (a.type === 'DROP') tick('Drops out'); if (a.type === 'PASS') tick('Passes this round');
       if (a.type === 'DROP' || a.type === 'PASS') { const chip = stage.querySelector(`.pl[data-pid="${a.pid}"]`); await A(chip, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(8px)', opacity: .5 }, { transform: 'none', opacity: 1 }], 420); } };
-    post.auction = async (a, ev) => { const won = ev.find(x => x.type === 'PlantWon'); if (won) { auto = null; commit.querySelector('.auto-stop')?.remove(); await sold(won); rivalSel = null; sel = null;
+    post.auction = async (a, ev) => { const won = ev.find(x => x.type === 'PlantWon'); if (won) { auto = null; T._skip = false; commit.querySelector('.auto-stop')?.remove(); await sold(won); rivalSel = null; sel = null;
         /* DEC-097: show the draw now and let the next move wait for it (not after the last purchase: the phase moves on) */
         if (ev.some(x => x.type === 'PlantDrawn') && St().phase === 'auction' && St().fsm !== ST.DISCARD) { T._drawP = null; render(); await T._drawP; } } };
     T.sel = (n) => { sel = n; render(); };
@@ -998,10 +999,11 @@ export function mountScreen(host, o = {}) {
         if (a.pid !== ME) { got.unshift(c); cash -= c.cost; showDossier(a.pid, got, cash); A(dec.querySelector('.rd-l li'), [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], 400); }
         if (a.pid !== ME && plan18.has(c.city) && !optsFor([]).all.some(x => x.city === c.city)) { plan18.delete(c.city); sniped18.push({ city: c.city, co }); tick(`Takes ${cityName(c.city)}, a city on your way`); await snipe18(c.city, co); } }
       W.rival?.(false);
+      { const s = St(); /* user, 22 Dec: a rival who triggers Stage 2 gets a stamp on the board, not just a line in the ticker */ if (a.pid !== ME && s.step === 1 && !T._s2said && s.players[a.pid].cities.length >= Q.rules(s).s2) { T._s2said = true; tick('Stage 2 starts after this build phase'); await snipe18(cs[cs.length - 1].city, co, 'Stage 2 next', `${nameOf(co)} has ${s.players[a.pid].cities.length} cities`); } }
       delete liveC[a.pid]; built = a.pid === ME ? [] : built; await wait(fast() ? 150 : 500); nameInfo = {}; drawNames(); drawOrder(); await cam.fly(homeFrame(), 900); };
     T.enter = async () => { const p = St().players[ME]; if (p.cities.length) { recompute(); await cam.fly(W.frameIds([...p.cities, ...opts.map(x => x.city)], asp()), 1000); } };
     /* the stamp over the city: a red-bordered plate in the rival's colour drops on, holds, then lifts away */
-    async function snipe18(id, co) { const p = W.project(id); const st = h('div', 'sn18-st', `<b>Taken</b><span>${cityName(id)} · ${nameOf(co)}</span>`); st.style.setProperty('--c', CO_BH[co].col); st.style.setProperty('--k', CO_BH[co].ink || '#FFFFFF');
+    async function snipe18(id, co, t, sub) { const p = W.project(id); const st = h('div', 'sn18-st', `<b>${t || 'Taken'}</b><span>${sub || `${cityName(id)} · ${nameOf(co)}`}</span>`); st.style.setProperty('--c', CO_BH[co].col); st.style.setProperty('--k', CO_BH[co].ink || '#FFFFFF');
       Object.assign(st.style, { left: p.x + 'px', top: p.y + 'px' }); world.appendChild(st);
       await A(st, [{ transform: 'translate(-50%, -150%) scale(1.4) rotate(-6deg)', opacity: 0 }, { transform: 'translate(-50%, -110%) scale(.96) rotate(-4deg)', opacity: 1, offset: .6 }, { transform: 'translate(-50%, -110%) rotate(-4deg)', opacity: 1 }], D.reduced ? 0 : 320, { easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
       await wait(fast() ? 500 : 1400); await A(st, [{ opacity: 1 }, { opacity: 0 }], 220, { fill: 'forwards' }); st.remove(); }

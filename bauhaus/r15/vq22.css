@@ -75,3 +75,15 @@
 .um17 > .um17-b { min-width: 0 !important; }
 .screen.ph-power .dec:has(.um17) .pay.pw16 { flex: 0 0 auto !important; }
 .screen.ph-power .dec:has(.um17) .um17 .um17-b { height: 50px; } .screen.ph-power .dec:has(.um17) .um17 { padding-block: 6px; row-gap: 4px; }
+
+/* Touch areas (GM-138): the drawn size stays, the tappable area grows. Fuel tokens sit 3px apart, so they grow upward and downward
+   (44px tall) and by half the gap sideways; the stage strip grows to 44px. gm-visual measures the real hit area. */
+.po-sl i.on, .ws13-sl i.on, .st16[role=button] { position: relative; }
+.po-sl i.on::after, .ws13-sl i.on::after { content: ''; position: absolute; inset: -12px -1.5px; }
+.st16[role=button]::after { content: ''; position: absolute; inset: -10px 0; }
+.qty button { position: relative; }
+.qty button::after { content: ''; position: absolute; inset: -10px -2px; }
+/* GM-138: with four or more plants the fuel stepper row was 30px (22px buttons); the card clips any larger touch area, so the row itself grows. */
+.ws13-pc:has(.ws13-p:nth-child(4)) .ps13:not(:has(.ps17-r:nth-child(3))) { height: 34px; }
+.ws13-pc .ws13-p .ps13.ps17:has(.ps17-r:nth-child(3)) { height: 72px; } /* the 2x2 warehouse stepper: 36px rows, was 60px (22px buttons) with four or more plants */
+.ws13-pc .ws13-p .ps13.ps17:has(.ps17-r:nth-child(3)) .ps17-r { align-self: stretch; }
