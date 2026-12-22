@@ -120,11 +120,14 @@ export function mountGame(host, o = {}) {
      showing. Under the round poster only the board built behind it goes: a tap on Start before the new one stands mounts it then.
      A context that keeps going (the third loss within a minute) is not rebuilt again: the player is told instead */
   const lost = []; let lostT = 0;
+  /* GM-144: never rebuild a screen that is in the middle of a move or a hand-over: the old screen would finish applying the move and then stand destroyed
+     (no hand-over to the next phase), while the rebuilt one never notices that the state moved on. Wait (at most 12 s), then rebuild from the state. */
+  const rebuildLost = (waited = 0) => { lostT = setTimeout(() => { if (cur?.settling?.() && waited < 40) return rebuildLost(waited + 1); lostT = 0; if (!C || T.kind === 'start') return; const now = Date.now(); lost.push(now);
+      if (lost.filter(t => now - t < 60000).length > 2 && T.kind !== 'win') { lost.length = 0; fail(); return; }
+      if (T.kind === 'round') prebuild(true); else if (T.kind === 'win') win(); else phase(true); }, 300); };
   addEventListener('gm2-gl-lost', () => { if (!C || !T.kind || T.kind === 'start') return;
     T.pre?.destroy?.(); T.pre = null; if (lostT) return; /* several boards lost at once are one loss */
-    lostT = setTimeout(() => { lostT = 0; if (!C || T.kind === 'start') return; const now = Date.now(); lost.push(now);
-      if (lost.filter(t => now - t < 60000).length > 2 && T.kind !== 'win') { lost.length = 0; fail(); return; }
-      if (T.kind === 'round') prebuild(true); else if (T.kind === 'win') win(); else phase(true); }, 300); });
+    rebuildLost(); });
   flat.on = FORCE_FLAT; const next15 = LS.get('gm2-15-next'); LS.del('gm2-15-next');
   if (o.autostart) newGame(o.autostart); else if (next15) newGame(next15); else start();
   return T;

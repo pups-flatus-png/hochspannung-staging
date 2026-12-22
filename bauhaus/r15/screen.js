@@ -448,7 +448,7 @@ export function mountScreen(host, o = {}) {
     const b = commit.querySelector('.endph-go'); b.onclick = go; setTimeout(() => b.focus({ preventScroll: true }), 40); setTimeout(() => F.blink2(b), 420);
     b.querySelector('.g-tm')?.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 2200, easing: 'linear', fill: 'both' });
     tm = prefs.auto ? setTimeout(go, 2200) : null; T.endGo = go; }
-  T.human = human;
+  T.human = human; T.settling = () => busy || !alive; /* a move or a phase hand-over is still running: game.js waits with a rebuild after a lost 3D context (GM-144) */
 
   /* ================= AUCTION ================= */
   if (phase === 'auction') {
