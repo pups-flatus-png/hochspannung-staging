@@ -204,7 +204,7 @@ export function createEngine(MAP, H = {}) {
           const c = buyCost(S, r, k, p, side); if (c === Infinity) return no(r + ' above this step\'s price limit'); cost += c; pool[r] += k; }
         if (cost > p.money) return no('not enough money'); if (!canHold(p, pool)) return no('not enough storage'); return yes({ cost, side }); }
       case 'BUILD': { if (S.fsm !== ST.BUILD) return no('not the build phase'); const list = a.cities || []; if (!Array.isArray(list)) return no('bad city list');
-        const T = sim(S); const q = P(T, pid); let cost = 0;
+        if (!list.length) return yes({ cost: 0 }); const T = sim(S); const q = P(T, pid); let cost = 0;
         if (X.japan && S.round === 1 && p.cities.length + list.length > 2) return no('round 1: at most two houses');
         for (const c of list) { const o = buildOptions(T, q).find(x => x.city === c); if (!o) return no('cannot build in ' + c); if (cost + o.cost > p.money) return no('not enough money for ' + c);
           cost += o.cost; q.cities.push(c); (T.owners[c] ??= []).push(pid); if (o.jump) q.jumpUsed = true; }
@@ -223,9 +223,10 @@ export function createEngine(MAP, H = {}) {
 
   /* ---------- transitions ---------- */
   function go(S, to) { const fr = S.fsm; if (fr && fr !== to && !FSM_NEXT[fr].includes(to)) throw new Error('illegal transition ' + fr + ' → ' + to); S.fsm = to; }
-  function apply(S0, a) {
+  /* own: the caller gives S0 away (simulated games), so it is changed in place instead of copied */
+  function apply(S0, a, own = false) {
     const v = validate(S0, a); if (!v.ok) throw new IllegalAction(v.reason, a); // validate also syncs the regional plants
-    const S = sim(S0); const ev = []; const E = (type, data = {}) => ev.push({ type, round: S.round, step: S.step, ...data });
+    const S = own ? S0 : sim(S0); const ev = []; const E = (type, data = {}) => ev.push({ type, round: S.round, step: S.step, ...data });
     const p = P(S, a.pid);
     switch (a.type) {
       case 'PASS': p.done = true; E('PlantPassed', { pid: p.id });

@@ -20,8 +20,9 @@ export const PERSONAS = {
 };
 const PKEYS = Object.keys(PERSONAS);
 /* distinct styles per table, shuffled by seed; the human (or anyone with p.persona === null) has none */
-export function personaOf(S, pid) { const ids = S.players.filter(x => x.ai).map(x => x.id); const k = ids.indexOf(pid); if (k < 0) return null;
-  const order = PKEYS.slice().sort((a, b) => hash(S.seed, 'pa', a) - hash(S.seed, 'pa', b)); return order[k % order.length]; }
+export function personaOf(S, pid) { if (!S.players[pid]?.ai) return null; let k = 0; for (const x of S.players) { if (x.id === pid) break; if (x.ai) k++; }
+  if (_po.seed !== S.seed) _po = { seed: S.seed, order: PKEYS.slice().sort((a, b) => hash(S.seed, 'pa', a) - hash(S.seed, 'pa', b)) }; return _po.order[k % _po.order.length]; }
+let _po = {}; // the last table's order: simulated games ask thousands of times
 
 /* tuned by head-to-head simulation (see GATE-3.md): disciplined bidding is the strongest single trait */
 export const LEVELS = {
@@ -40,6 +41,8 @@ function hash(...xs) { let h = 2166136261; for (const x of xs) { for (const ch o
 
 export function createAI(E) {
   const Q = E.queries;
+  /* a scratch table to plan city picks on: only the city owners and p's own network are copied */
+  const fork = (S, pid) => { const o = {}; for (const c in S.owners) o[c] = S.owners[c].slice(); return { ...S, owners: o, players: S.players.map(x => x.id === pid ? { ...x, cities: x.cities.slice() } : x) }; };
   const cache = new Map();
   const L = (p, S) => { const base = LEVELS[p.ai] || LEVELS.normal; const key = S ? personaOf(S, p.id) : null; if (!key) return base; const ck = p.ai + key; if (cache.has(ck)) return cache.get(ck);
     const m = PERSONAS[key].mod, o = { ...base }; for (const [k, v] of Object.entries(m)) o[k] = typeof v === 'number' && typeof base[k] === 'number' ? base[k] + v : v; cache.set(ck, o); return o; };
@@ -199,7 +202,7 @@ export function createAI(E) {
     return top.slice().sort((a, b) => sc(a) - sc(b) || a.cost - b.cost)[0]; }
   /* build: cheapest cities while it pays (up to capacity, more near the end), keeping a reserve */
   function build(S, p) {
-    const lv = L(p, S); if (lv.plan) return buildPlan(S, p, lv); const R = Q.rules(S); const cap = Q.capacity(p); const list = []; let money = p.money; const T = JSON.parse(JSON.stringify(S)); const q = T.players[p.id];
+    const lv = L(p, S); if (lv.plan) return buildPlan(S, p, lv); const R = Q.rules(S); const cap = Q.capacity(p); const list = []; let money = p.money; const T = fork(S, p.id); const q = T.players[p.id];
     const leader = Math.max(...S.players.filter(x => x.id !== p.id).map(x => x.cities.length));
     for (let g = 0; g < 20; g++) {
       const opts = Q.buildOptions(T, q); if (!opts.length) break; const o = lv.smart ? (q.cities.length ? smartPick(T, q, opts, lv) : startCity(T, { ...q, money }, opts, lv) || opts[0]) : lv.look || lv.block ? pickCity(T, q, opts, { look: .5, ...lv }) : opts[0]; const n = q.cities.length;
@@ -221,7 +224,7 @@ export function createAI(E) {
     return { type: 'BUILD', pid: p.id, cities: list };
   }
   /* the cheapest way to the end count this phase, if the cash is there, and what it would power */
-  function closing(S, p) { const R = Q.rules(S), T = JSON.parse(JSON.stringify(S)), q = T.players[p.id], list = []; let money = p.money;
+  function closing(S, p) { const R = Q.rules(S), T = fork(S, p.id), q = T.players[p.id], list = []; let money = p.money;
     if (q.cities.length + (q.park || 0) < R.end - 5) return null;
     while (q.cities.length + (q.park || 0) < R.end) { const o = Q.buildOptions(T, q)[0]; if (!o || o.cost > money) return null; money -= o.cost; list.push(o.city); q.cities.push(o.city); (T.owners[o.city] ??= []).push(p.id); if (o.jump) q.jumpUsed = true; }
     return { list, money, pow: Math.min(fueled(S, p), Q.cityCount(q)) }; }
@@ -245,7 +248,7 @@ export function createAI(E) {
      else the network is stranded for good (UK/Ireland, seed 2003237: 550 € and no legal city from round 12) */
   function escapeIsland(opts, q, o) { if (!q.cities.length || o.flat) return o; const home = opts.filter(x => !x.flat); if (home.length > 1) return o; const away = opts.filter(x => x.flat); return away[0] || o; }
   function buildPlan(S, p, lv) {
-    const R = Q.rules(S), T = JSON.parse(JSON.stringify(S)), q = T.players[p.id], cap = Q.capacity(p), fuelCap = fueled(S, p); const list = []; let money = p.money;
+    const R = Q.rules(S), T = fork(S, p.id), q = T.players[p.id], cap = Q.capacity(p), fuelCap = fueled(S, p); const list = []; let money = p.money;
     const rivals = S.players.filter(x => x.id !== p.id);
     const final = rivals.some(x => Q.cityCount(x) >= R.end), pk = p.park ? 1 : 0; /* the park counts as a city (audit 21 Dec: 18 of 20 Expert/Hard games ended by mistake had it) */ // someone already ended it: only powered cities count now
     const rivalBest = Math.max(...rivals.map(x => potentialOf(S, x))), rivalCash = Math.max(...rivals.map(x => x.money));
@@ -290,15 +293,34 @@ export function createAI(E) {
     }
     return null;
   }
-  return { decide, plantValue };
+  /* the shared strategic evaluation: 24 numbers per player that hold expansion, capacity, fuel, cash, growth cost, turn order and the
+     gap to the best rival together. Public information only (no deck, no hidden styles). NET below turns them into a chance to win. */
+  function features(S) {
+    const R = Q.rules(S), end = R.end, now = S.players.map(p => { const c = Q.cityCount(p), cap = Q.capacity(p), price = cityPrice(S, p), fuel = fuelAll(S, p), reachC = Math.min(end, c + Math.max(0, (p.money - fuel) / price));
+      return { c, cap, price, fuel, m: p.money, fu: fueled(S, p), eco: p.plants.reduce((a, n) => a + (E.PLANTS[n].need || E.PLANTS[n].mine ? 0 : E.PLANTS[n].cities), 0), top: Math.max(0, ...p.plants), inc: PAY[Math.min(20, c, cap)], reach: reachC, pot: Math.min(cap, reachC), mines: p.plants.filter(n => E.PLANTS[n].mine).length }; });
+    const left = (end - Math.max(...now.map(b => b.c))) / end;
+    return now.map((b, i) => { const best = (k) => Math.max(...now.map((x, j) => j === i ? -Infinity : x[k]));
+      return [b.c / end, b.cap / end, Math.min(b.c, b.cap) / end, Math.min(b.fu, end) / end, b.m / 100, b.fuel / 40, b.price / 30, b.eco / end, b.top / 50, b.inc / 100, b.reach / end, b.pot / end, S.order.indexOf(i) / (S.n - 1),
+        (b.c - best('c')) / 5, (b.cap - best('cap')) / 5, (b.m - best('m')) / 100, (b.pot - best('pot')) / 5, Math.min(b.cap, end) / end, b.mines / 2, left, S.step === 2 ? 1 : 0, S.step === 3 ? 1 : 0, S.n / 6, S.round / 12]; });
+  }
+  return { decide, plantValue, features, stalled };
 }
 
+/* a small network, trained on self-play over all maps, 2-6 players, with and without promo cards (engine/train-value.mjs): the same score for every
+   seat, compared across the table. W: inputs x hidden, hidden biases, hidden outputs, direct input weights */
+export const NET = {"H":16,"W":[-0.654,-0.774,-0.63,-0.241,0.339,1.743,0.336,0.482,0.041,0.122,0.162,-0.344,1.97,-0.078,-0.018,0.18,-0.504,-0.163,0.925,2.622,0.449,-0.004,0.088,0.487,0.301,-0.061,0.142,0.427,0.92,0.107,-0.224,0.162,0.503,0.457,-0.126,-0.087,0.033,-0.414,0.107,-0.003,-0.133,0.113,0.53,-0.301,-0.24,-0.458,-0.934,0.086,-0.553,-0.235,-0.513,0.067,0.151,0.756,0.538,0.912,-0.247,0.142,-0.475,-0.141,-0.365,-0.193,-0.107,-0.344,0.127,-0.61,0.365,0.783,0.412,-0.005,-0.838,0.82,0.179,0.059,-0.215,0.864,0.397,-0.73,-0.156,0.604,0.819,0.225,0.797,-0.083,0.343,-0.209,-0.469,-0.264,-0.497,-0.3,0.436,0.097,-0.065,-0.189,-0.596,0.376,0.332,-0.867,-0.998,0.654,-0.502,-0.066,-0.331,0.229,-0.511,-0.8,-0.086,-0.622,-0.042,0.151,0.072,-0.732,0.42,-0.809,-0.178,0.393,-0.283,0.087,0.052,-0.596,0.798,0.354,0.282,0.755,0.195,-0.066,-0.274,-0.031,0.544,0.221,0.396,0.066,0.393,-0.301,-0.128,-0.481,-0.045,0.233,0.511,-0.275,-0.088,-0.034,0.244,0.031,-0.382,0.208,-0.203,-0.178,0.232,0.701,-0.044,-0.187,-0.311,-0.243,-0.445,-0.025,0.393,-0.387,-0.115,-0.144,-0.404,0.138,-0.141,-0.631,0.249,0.449,-0.272,0.631,0.646,0.738,0.338,-0.015,-0.467,-0.764,-0.771,-0.65,0.022,-0.33,0.283,0.391,-0.101,-0.031,0.207,0.338,0.322,0.834,-0.538,-0.627,0.029,-0.04,0.458,-0.935,0.546,-0.467,-0.027,-0.139,0.585,0.425,0.455,-0.453,-0.225,-0.353,0.013,-0.368,0.1,0.255,0.049,-0.518,-0.154,-0.002,-0.267,-0.128,-0.32,-0.484,-0.576,-0.037,0.671,-0.384,0.188,0.315,0.973,0.098,-0.068,-0.053,0.649,0.16,0.784,0.105,0.033,0.12,-0.01,0.084,0.08,-0.193,0.352,0.548,-0.224,0.057,-1.219,-0.172,0.846,0.163,0.313,0.301,0.529,0.227,-0.213,0.032,0.659,-0.168,0.966,-0.371,-0.112,0.404,0.255,-0.424,-0.008,-0.508,0.205,0.527,-0.347,-0.378,-0.3,-0.157,-0.924,0.071,-0.447,0.205,0.11,0.813,-0.045,0.607,-0.499,-0.107,-0.744,-0.325,-0.684,0.308,0.298,-0.049,0.393,0.023,-0.011,0.865,-0.114,0.069,-0.236,0.655,0.279,-0.133,-0.053,1.054,0.374,0.514,0.117,0.747,0.939,0.059,0.456,0.092,-0.471,0.055,-0.195,0.072,0.454,0.074,0.628,0.059,0.096,0.148,-0.607,0.271,-0.593,-0.221,-0.355,-0.121,-0.342,-0.259,0.023,0.23,-0.502,-0.107,-0.039,-0.259,0.149,-0.067,0.236,-0.045,0.353,-0.251,-0.432,1.015,-0.345,0.178,0.36,0.199,-0.605,-0.18,-0.159,-0.29,-1.305,-0.219,0.386,-0.098,0.039,-0.197,-0.332,0.628,0.273,-0.477,-0.191,-0.233,-0.16,-0.007,-0.29,-1.115,0.308,1.011,1.552,-0.492,-0.505,-0.018,-0.222,0.374,0.296,1.542,-0.412,0.462,0.314,0.828,-0.543,-0.376,0.07,-0.316,-0.207,-0.452,-0.036,-0.38,-0.179,-0.261,0.57,0.325,-0.524,0.832,0.648,-0.406,0.507,0.129,0.231,0.034,0.08,-0.473,-0.115,0.057,-0.056,0.503,-0.155,0.594,-0.37,0.243,-1.437,1.254,-0.989,0.742,0.734,0.495,-0.541,1.129,0.413,0.91,0.664,-0.655,0.728,-0.321,-1.372,-0.837,1.246,0.368,0.708,0.021,0.41,0.305,0.143,-0.443,0.29,0.409,0.555,0.393,0.121,0.119,0.037,-0.053,0.118,0.573,0.009,0,0,0,0,0]};
+export function winChances(X, net = NET) { const F = X[0].length, { H, W } = net;
+  const s = X.map(x => { let t = 0; for (let h = 0; h < H; h++) { let z = W[F * H + h]; for (let f = 0; f < F; f++) z += W[h * F + f] * x[f]; t += Math.tanh(z) * W[F * H + H + h]; } for (let f = 0; f < F; f++) t += W[F * H + 2 * H + f] * x[f]; return t; });
+  const m = Math.max(...s), e = s.map(v => Math.exp(v - m)), sum = e.reduce((a, v) => a + v, 0); return e.map(v => v / sum); }
+
 /* ---- search (Dec 2026): the heuristics propose, simulated futures decide. For each candidate move the rest of the game is
-   played out k times with the Expert heuristics in every seat, from worlds drawn anew from what the table can see; the move that
+   played out k times with the heuristics in every seat, from worlds drawn anew from what the table can see; the move that
    wins most often is taken if it beats the heuristic's own move by `margin`. Normal does not search; Hard searches its building
    only; Expert searches plants, bids, fuel and building. Deterministic for a given state. It takes up to about a second a move,
    so the game runs it in aiworker15.js; createAI().decide stays the instant heuristic. Measured with engine/aibench.mjs (AI-BENCH.md). ---- */
-const SEARCH = { hard: { k: 6, margin: .03, z: 1, only: [ST.BUILD] }, expert: { k: 8, margin: .03, z: 1 } };
+/* ahead: play that many rounds on, then ask the strategic evaluation for the chance to win instead of playing to the end: far less noise per
+   world, so plants, fuel, cash and growth over the next rounds are compared on more worlds. levels: rivals play at their own level in the simulated games */
+const SEARCH = { hard: { k: 6, margin: .03, z: 1, only: [ST.BUILD] }, expert: { k: 24, margin: .03, z: 1, ahead: 2, levels: true } };
 /* a style tips close calls, never clear ones: how much a move appeals to it, in win probability */
 const TASTE = {
   builder: (a) => a.type === 'BUILD' ? .012 * Math.min(4, a.cities.length) : 0,
@@ -311,7 +333,7 @@ export function createSearch(E, cfg = SEARCH) {
   const h32 = (...xs) => { let h = 2166136261; for (const x of xs) for (const ch of String(x)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   const rng = (a) => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   /* a world consistent with what the table can see: the deck's order and contents, the dice and the rivals' styles are drawn anew */
-  function imagine(S, pid, k, model) {
+  function imagine(S, pid, k, model, levels) {
     const T = JSON.parse(JSON.stringify(S)); delete T.startEvents;
     T.seed = T.rng = h32(S.round, pid, S.fsm, S.market.join(), k);
     const r = rng(T.seed), seen = new Set([...S.market, ...S.players.flatMap(p => p.plants)]), top = Q.maxCities(S);
@@ -324,12 +346,13 @@ export function createSearch(E, cfg = SEARCH) {
     if (cn) d.sort((a, b) => Math.min(Math.max(a, 30), 36) - Math.min(Math.max(b, 30), 36) || (a <= 30 ? a - b : 0));
     for (const c of special) if (!(c === 99 && last)) { const lo = cn && c === 99 ? d.filter(n => n <= 30).length : 0, hi = cn && c === 99 ? d.filter(n => n <= 35).length : d.length; d.splice(lo + Math.floor(r() * (hi - lo + 1)), 0, c); }
     if (last) d.push(99);
-    T.deck = d; for (const p of T.players) p.ai = model;
+    T.deck = d; for (const p of T.players) p.ai = levels && LEVELS[p.ai] ? p.ai : model; // a human is taken for an Expert
     return T;
   }
-  function finish(T, pid) {
-    let g = 0; while (T.fsm !== ST.OVER && g++ < 3000) T = E.apply(T, AI.decide(T, E.actor(T))).state;
+  function finish(T, pid, stopAt = Infinity, net) {
+    let g = 0; while (T.fsm !== ST.OVER && g++ < 3000) { if (T.round >= stopAt) { E.actor(T); return winChances(AI.features(T), net)[pid]; } T = E.apply(T, AI.decide(T, E.actor(T)), true).state; }
     if (T.fsm !== ST.OVER) return 0;
+    if (stopAt < Infinity) return T.ranking[0] === pid ? 1 : 0; // same scale as the evaluation
     const me = T.players[pid], best = Math.max(...T.players.filter(x => x.id !== pid).map(x => x.lastPowered)), rank = T.ranking.indexOf(pid);
     return (rank === 0 ? 1 : 0) + .15 * (1 - rank / (T.n - 1)) + .02 * Math.max(-6, Math.min(6, me.lastPowered - best));
   }
@@ -374,15 +397,20 @@ export function createSearch(E, cfg = SEARCH) {
     const t0 = Date.now(), p = S.players[pid], base = AI.decide(S, pid), c = cfg[p.ai];
     if (trace) Object.assign(trace, { level: p.ai, pid, round: S.round, fsm: S.fsm, base });
     if (!c || (c.only && !c.only.includes(S.fsm))) { if (trace) trace.note = 'heuristic move (this level does not search this phase)'; return base; }
+    /* a stalled table is not up for debate: to a losing seat (or a thrifty style) one more round of waiting always looks as good as ending the game,
+       so the search overruled the closing build every round and the table never finished (UK, 3 players, seed 1611935, 22 Dec) */
+    if (S.fsm !== ST.SELECT && S.fsm !== ST.BID && AI.stalled(S, p)) { if (trace) trace.note = 'stalled endgame: the heuristic closes it or stockpiles'; return base; }
     const style = personaOf(S, pid), taste = (x) => (style ? TASTE[style](x.a, S, E) : 0);
     let live = candidates(S, p, base).map(a => ({ a, sum: 0, n: 0, v: [] }));
     if (live.length < 2) { if (trace) trace.note = 'single candidate'; return base; }
     const all = live.slice();
     let k = 0;
+    /* a table that has stopped building is played to the end: judged a few rounds ahead, waiting always looks better than losing and the game would never finish */
+    const stopAt = c.ahead && !(S.step === 3 && (S.idle >= 2 || S.round >= 15)) ? S.round + c.ahead : Infinity;
     /* anytime: a slow device (iPad) stops drawing worlds when the budget is spent; every world is played for all candidates, so the means stay comparable */
     search: for (const stop of [c.k >> 2, c.k >> 1, c.k]) {
-      for (; k < stop; k++) { if (k >= Math.max(1, c.k >> 2) && Date.now() - t0 > budgetMs) break search; /* never fewer than a quarter of the worlds: fewer would only be noise */ const W = imagine(S, pid, k, c.model || 'expert');
-        for (const x of live) { let v; try { v = finish(E.apply(W, x.a).state, pid); } catch { v = 0; } x.v[k] = v; x.sum += v; x.n++; } }
+      for (; k < stop; k++) { if (k >= Math.max(1, c.k >> 2) && Date.now() - t0 > budgetMs) break search; /* never fewer than a quarter of the worlds: fewer would only be noise */ const W = imagine(S, pid, k, c.model || 'expert', c.levels);
+        for (const x of live) { let v; try { v = finish(E.apply(W, x.a).state, pid, stopAt, c.net); } catch { v = 0; } x.v[k] = v; x.sum += v; x.n++; } }
       if (stop < c.k) { const b = all[0], rest = live.filter(x => x !== b).sort((x, y) => y.sum / y.n + taste(y) - x.sum / x.n - taste(x)).slice(0, Math.max(1, Math.ceil((live.length - 1) / 2))); live = [b, ...rest]; }
     }
     /* adaptive: a rival well behind the leader takes thinner chances, one in front keeps to the safe line */
@@ -394,7 +422,7 @@ export function createSearch(E, cfg = SEARCH) {
       return x.sum / x.n + taste(x) - bMean - margin - (c.z || 0) * sd / Math.sqrt(d.length); };
     let best = b0, bm = 0;
     for (const x of live) if (x !== b0 && x.n === k) { const g = gain(x); if (g > bm) { best = x; bm = g; } }
-    if (trace) Object.assign(trace, { style, worlds: c.k, margin: +margin.toFixed(4), lead, chosen: best.a, changedFromHeuristic: best !== all[0],
+    if (trace) Object.assign(trace, { style, worlds: k, roundsAhead: stopAt < Infinity ? c.ahead : null, margin: +margin.toFixed(4), lead, chosen: best.a, changedFromHeuristic: best !== all[0],
       candidates: all.map(x => ({ a: x.a, mean: x.n ? +(x.sum / x.n).toFixed(4) : null, worlds: x.n, taste: +taste(x).toFixed(4), keptToEnd: live.includes(x) })) });
     return best.a;
   }

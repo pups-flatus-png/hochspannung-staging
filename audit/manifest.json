@@ -2,9 +2,9 @@
  "schema": 1,
  "name": "Grid Master Audit Mode",
  "channel": "staging",
- "build": "1797936864a",
- "builtAt": "2026-12-22T10:54:26.408Z",
- "sourceCommit": "83ac5c0",
+ "build": "1797938978a",
+ "builtAt": "2026-12-22T11:30:19.035Z",
+ "sourceCommit": "df7d53b",
  "base": "https://pups-flatus-png.github.io/hochspannung-staging/",
  "entry": "https://pups-flatus-png.github.io/hochspannung-staging/audit/",
  "manifest": "https://pups-flatus-png.github.io/hochspannung-staging/audit/manifest.json",
@@ -123,11 +123,12 @@
    {
     "call": "ai.decide(id,{pid?,level?,version?,search?})",
     "returns": "{action,legal,ms,search,depth,trace}",
-    "note": "trace: heuristic move, candidates with mean simulated value and worlds, margin, persona, changedFromHeuristic"
+    "note": "trace: heuristic move, candidates with mean simulated value and worlds, roundsAhead (null: played to the game's end), margin, persona, changedFromHeuristic"
    },
    {
     "call": "ai.forecast(id,{worlds?,pid?})",
-    "returns": "{winProbability[],expectedCities[],endRound}"
+    "returns": "{winProbability[],strategicEvaluation[],expectedCities[],endRound}",
+    "note": "strategicEvaluation: the Expert's own evaluation network on this position, chance to win per seat"
    },
    {
     "call": "ai.analyze({cfg,acts},{worlds?,regretWorlds?,flagAbove?,maxDecisions?})",
@@ -251,12 +252,14 @@
   "current",
   "0847035",
   "4daf15b",
-  "4c149fc"
+  "4c149fc",
+  "a7fbc45"
  ],
  "aiVersionSha256": {
   "0847035": "8a88f2824a11c40fcec4bf7b10e11d6d6638c3ad02f57b11aae67ca4c8fea7df",
   "4daf15b": "19de800ff73f60bf05fe57d98ba1a5f4f90798b7de1a4593eb99786060db616f",
-  "4c149fc": "3fda1ce450b08e7e0d773e69b1ce66e7f7606dd86bea7f8f1cc6d22f8e19ba48"
+  "4c149fc": "3fda1ce450b08e7e0d773e69b1ce66e7f7606dd86bea7f8f1cc6d22f8e19ba48",
+  "a7fbc45": "3ea1a6a6f6599f8aefe8bb048ec5ba9c1444e67591ead350e4c8a127df8bc7aa"
  },
  "actionFormat": {
   "OPEN": "{type,pid,plant,bid}",
@@ -344,7 +347,7 @@
   "data/traces/trace-uk-4p-hard.trace.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/traces/trace-uk-4p-hard.trace.jsonl"
  },
  "downloads": {
-  "sourceAndTestHarness": "https://pups-flatus-png.github.io/hochspannung-staging/audit/bundle/gm2-audit-source-1797936864a.zip",
+  "sourceAndTestHarness": "https://pups-flatus-png.github.io/hochspannung-staging/audit/bundle/gm2-audit-source-1797938978a.zip",
   "fileHashes": "https://pups-flatus-png.github.io/hochspannung-staging/audit/files.json",
   "stagingInfo": "https://pups-flatus-png.github.io/hochspannung-staging/staging-info.json"
  },

@@ -723,6 +723,8 @@ button.bo:focus-visible { outline: 3px solid var(--ink, #161616); outline-offset
 .screen.ph-auction .desk { grid-template-rows: auto minmax(344px, 1fr) minmax(0, auto) auto; }
 .screen.ph-auction .you { min-height: 0; overflow: hidden; display: flex; flex-direction: column; } /* was a fixed 3-row grid: the promo-chip child pushed the plant row into the 0px row */
 .screen.ph-auction .you > * { flex: none; }
+/* a mat with chips (and a founder strip) must still show its whole plant row: tighten the rhythm instead of clipping the plants */
+.screen.ph-auction .you { gap: 6px; padding: 8px 12px; } .screen.ph-auction .you > .pxc16 { margin: 0; } .screen.ph-auction .you .pxc16 li button { min-height: 28px; }
 .screen.ph-auction .you .mine-r { height: auto; flex: 0 1 116px; min-height: 0; }
 .screen.ph-auction .you .mine-r .po.empty { height: auto; min-height: 0; }
 /* seating as a round table: clockwise ring, viewer at the bottom (bidding-order button + popover) */

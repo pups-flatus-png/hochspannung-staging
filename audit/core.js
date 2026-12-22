@@ -65,7 +65,8 @@ export function createAudit({ loadMap, ai = {} }) {
     const version = o.version || 'current', br = brain(g.e, version, o.search !== false), trace = {}, t0 = performance.now();
     const a = br.decide.length >= 3 || br.candidates ? br.decide(S2, pid, trace) : br.decide(S2, pid); const ms = +(performance.now() - t0).toFixed(1);
     const legal = E.validate(S, a); return { pid, version, level, action: a, legal: legal.ok, reason: legal.ok ? undefined : legal.reason, ms, search: !!br.candidates, trace: { ...trace, base: trace.base },
-      depth: br.candidates ? { kind: 'Monte-Carlo playout to game end', worldsPerCandidate: trace.worlds ?? null, note: 'each candidate is played to the end of the game in each imagined world (deck order redrawn from what is public)' } : { kind: 'one-ply heuristic' } }; }
+      depth: br.candidates ? trace.roundsAhead ? { kind: 'Monte-Carlo playout, then strategic evaluation', worldsPerCandidate: trace.worlds ?? null, roundsAhead: trace.roundsAhead, note: 'each candidate is played that many rounds on in each imagined world (deck order redrawn from what is public; rivals at their own level), then the evaluation network gives the chance to win; fewer rounds if the game ends first' }
+        : { kind: 'Monte-Carlo playout to game end', worldsPerCandidate: trace.worlds ?? null, note: 'each candidate is played to the end of the game in each imagined world (deck order redrawn from what is public)' } : { kind: 'one-ply heuristic' } }; }
 
   /* play the table's AI seats until cond(S) or `max` actions; a seat with no level (external) stops the run when it is to act unless auto is set */
   function run(g, { until, max = 20000, auto = false, stopAtExternal = true } = {}) {
@@ -92,7 +93,9 @@ export function createAudit({ loadMap, ai = {} }) {
     for (let k = 0; k < worlds; k++) { let T = sr.imagine(S, pid, k, model), gd = 0; while (T.fsm !== ST.OVER && gd++ < 4000) T = E.apply(T, AI.decide(T, E.actor(T))).state;
       if (T.fsm !== ST.OVER) continue; wins[T.ranking[0]]++; T.players.forEach((p, i) => (cities[i] += p.cities.length)); rounds.push(T.round); }
     const m = rounds.length || 1; rounds.sort((a, b) => a - b);
-    return { worlds: rounds.length, round: S.round, winProbability: wins.map((w) => +(w / m).toFixed(3)), expectedCities: cities.map((c) => +(c / m).toFixed(1)), endRound: { median: rounds[Math.floor(m / 2)] ?? null, min: rounds[0] ?? null, max: rounds[rounds.length - 1] ?? null },
+    /* what the Expert's own strategic evaluation says about this position (public numbers only, trained on round starts) */
+    const strategic = AI.features && AIS.current.winChances && S.fsm !== ST.OVER ? AIS.current.winChances(AI.features(S)).map((x) => +x.toFixed(3)) : null;
+    return { worlds: rounds.length, round: S.round, strategicEvaluation: strategic, winProbability: wins.map((w) => +(w / m).toFixed(3)), expectedCities: cities.map((c) => +(c / m).toFixed(1)), endRound: { median: rounds[Math.floor(m / 2)] ?? null, min: rounds[0] ?? null, max: rounds[rounds.length - 1] ?? null },
       method: 'playout of every seat with the heuristic AI in worlds where the unseen deck is redrawn; a model, not a promise' }; }
 
   /* post-mortem of a finished game: per-round forecast vs the real winner, plus decisions where a candidate beat the played move */
