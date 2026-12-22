@@ -8,7 +8,7 @@
 .screen.ph-power .ic18-c { gap: 3px; } .screen.ph-power .ic18-c b { font-size: 13px; }
 .screen.ph-power .ic18-c i { height: calc((100% - 40px) * var(--k)); }
 .screen.ph-power .ic18-c svg { width: 18px; height: 18px; }
-.sm13-t { display: grid; gap: 6px; grid-auto-rows: minmax(0, 1fr); min-height: 0; }
+.sm13-t { display: grid; gap: 6px; grid-auto-rows: minmax(0, 96px); align-content: start; min-height: 0; }
 .sm13-tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-content: center; gap: 5px 8px; padding: 8px 8px 8px 15px; min-height: 0; }
 .sm13-who { grid-column: 1; grid-row: 1; } .sm13-who b { font-size: 17px; }
 .sm13-cash { grid-column: 2; grid-row: 1; display: grid; justify-items: end; line-height: 1.05; }
