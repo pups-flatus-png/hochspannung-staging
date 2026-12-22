@@ -686,7 +686,7 @@ rl-i { display: block; text-align: center; height: 1lh; }
 /* GM-120: bidding order opens the seating around the table */
 .d-h.bo-h { position: relative; } button.bo { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: inherit; }
 button.bo:focus-visible { outline: 3px solid var(--ink, #161616); outline-offset: 3px; }
-.bo-pop { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); background: #161616; color: #EEEDE8; padding: 10px 12px 12px; box-shadow: 0 8px 18px rgba(0,0,0,.35); }
+.bo-pop { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); }
 .bo-pop[hidden] { display: none; }
 .bo-pop p { margin: 0 0 8px; font: 600 13px/1.3 Barlow, system-ui; opacity: .85; }
 .bo-pop li.now { outline: 3px solid #F1BE00; outline-offset: -3px; } .bo-pop li.out { opacity: .45; }
@@ -729,19 +729,6 @@ button.bo:focus-visible { outline: 3px solid var(--ink, #161616); outline-offset
 .screen.ph-auction .you .mat-id .pxc16:has(li:nth-child(3)) button > span { display: none; }
 .screen.ph-auction .you .mine-r { height: auto; flex: 0 1 116px; min-height: 0; }
 .screen.ph-auction .you .mine-r .po.empty { height: auto; min-height: 0; }
-/* seating as a round table: clockwise ring, viewer at the bottom (bidding-order button + popover) */
-.sr { position: relative; color: var(--ink, #161616); }
-.sr-a { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.bo .sr ol, .bo-pop .sr ol { position: absolute; inset: 0; display: block; margin: 0; padding: 0; list-style: none; }
-.bo .sr li, .bo-pop .sr li { position: absolute; transform: translate(-50%, -50%); }
-.bo .sr li + li::before { content: none; }
-.bo .sr li.now { outline-offset: 2px; }
-.bo-pop { color: #EEEDE8; } .bo-pop .sr { color: #EEEDE8; margin: 34px auto 48px; }
-.bo-pop .sr li { flex: none; width: 92px; white-space: nowrap; padding: 4px 0; gap: 1px; background: #161616; display: grid; justify-items: center; text-align: center; }
-.bo-pop .sr li.opener b::after { content: ' ⚑'; color: #F1BE00; }
-.sr-c { position: absolute; inset: 0; display: grid; place-items: center; font: 700 10px Barlow, sans-serif; letter-spacing: .14em; text-transform: uppercase; opacity: .55; }
-.bo-pop .sr li.now, .bo .sr li.now { z-index: 2; }
-
 /* DEC-211 (Buy Trace Studio, C + D): your purchase is one followable event. The desk steps back, the card and your slot are bracketed and labelled, the payment flies from your cash to the card, the card is carried at full size; NEW stays on the plant. */
 .buy21-scrim { position: absolute; inset: 0; z-index: 14; background: rgba(238, 237, 232, .74); pointer-events: none; }
 .buy21-br { position: absolute; z-index: 16; box-sizing: border-box; border: 4px solid var(--c, var(--red)); pointer-events: none; }
@@ -750,15 +737,47 @@ button.bo:focus-visible { outline: 3px solid var(--ink, #161616); outline-offset
 .mine-r .po .new21 { position: absolute; right: 0; top: 0; z-index: 3; padding: 3px 6px; background: var(--ink); color: var(--white); box-shadow: inset 0 3px 0 var(--mc, var(--red)); font: 700 9px/1 var(--f-b, 'Barlow', sans-serif); font-style: normal; letter-spacing: .14em; }
 
 /* DEC-215: the bidding order is a small white banner on the map, left of Market (auction bids only); the three map buttons make room and slide back when the bidding ends. The seating pop opens under it. */
-.fuel9.bo22 { left: 12px; top: 12px; width: 66px; min-height: 60px; padding: 0 !important; display: grid; place-items: center; justify-items: center; }
+
 .fuel9.bo22[hidden] { display: none; }
-.fuel9.bo22 .sr { color: var(--ink, #161616); }
 .screen .world.bo22on .fuel11:not(.race16):not(.rules17) { left: 86px; width: 136px; }
 .screen .world.bo22on .race16 { left: 230px; width: 116px; }
 .screen .world.bo22on .rules17 { left: 354px; width: 116px; }
 .world .fuel11 { transition: left .24s cubic-bezier(.16, 1, .3, 1), width .24s cubic-bezier(.16, 1, .3, 1); }
-.world > .bo-pop { left: 12px; right: auto; width: 290px; top: 80px; }
+
 @media (prefers-reduced-motion: reduce) { .world .fuel11 { transition: none; } }
-.fuel9.bo22 .sr li { width: auto; height: auto; min-height: 0; padding: 0; }
 .screen .world.bo22on .fuel11 { gap: 6px; padding-right: 8px !important; } .screen .world.bo22on .fuel11 .f11-t b { font-size: 17px; letter-spacing: 0; }
-.fuel9.bo22 .sr li.now { outline-width: 2px; outline-offset: 1px; }
+
+
+/* DEC-217 (Bidding Order Studio, C): compass disc. The button is a round ivory disc with a yellow needle that swings clockwise to the bidder; the panel hangs from an ink hinge bar and shows the table as a recessed ivory dish with solid tokens and a big needle. */
+.fuel9.bo22 { left: 12px; top: 12px; width: 68px; height: 68px; min-height: 0; padding: 0 !important; border-radius: 50%; display: block; background: #F6F4EC !important; box-shadow: 0 0 0 3px var(--ink), 0 5px 0 3px var(--ink), 0 10px 12px rgba(0,0,0,.28) !important; }
+.fuel9.bo22[hidden] { display: none; }
+.fuel9.bo22[aria-expanded="true"] { background: #F6F4EC !important; }
+.cp { position: relative; display: block; flex: none; color: var(--ink, #161616); }
+.fuel9.bo22 .cp { position: absolute; left: 3px; top: 3px; }
+.cp-rim { position: absolute; inset: 7px; border-radius: 50%; border: 2px dashed rgba(22,22,22,.25); pointer-events: none; }
+.cps { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 3px; text-align: center; font-style: normal; }
+.cps.out > .mark { filter: grayscale(1); opacity: .42; }
+.fuel9.bo22 .cps > .mark { box-shadow: 0 1px 0 rgba(0,0,0,.35); }
+.fuel9.bo22 .cps.now > .mark { outline: 2px solid var(--yellow, #F1BE00); outline-offset: 1px; z-index: 2; }
+.cp-n { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transition: transform .6s cubic-bezier(.3, 1.35, .5, 1); pointer-events: none; }
+.cp-n::before { content: ""; position: absolute; left: -3px; top: -16px; width: 6px; height: 16px; background: var(--yellow, #F1BE00); clip-path: polygon(50% 0, 100% 100%, 0 100%); filter: drop-shadow(0 1px 0 var(--ink, #161616)); }
+.cp-n::after { content: ""; position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--ink, #161616); }
+.cp-l .cp-n::before { left: -7px; top: -58px; width: 14px; height: 58px; } .cp-l .cp-n::after { left: -9px; top: -9px; width: 18px; height: 18px; }
+.cp-a { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.world > .bo-pop { left: 12px; right: auto; top: 98px; width: 296px; box-sizing: border-box; background: #F6F4EC; color: var(--ink, #161616); border: 3px solid var(--ink, #161616); padding: 22px 12px 14px; box-shadow: 0 10px 0 rgba(0,0,0,.3);
+  transform-origin: 50% 0; animation: bo-fold .42s cubic-bezier(.3, 1.35, .5, 1) both; }
+.world > .bo-pop.bo-still { animation: none; }
+.world > .bo-pop.bo-x { animation: bo-unfold .18s cubic-bezier(.4, 0, 1, 1) both; pointer-events: none; }
+.bo-pop::before { content: ""; position: absolute; left: -3px; right: -3px; top: -3px; height: 14px; background: var(--ink, #161616); }
+.bo-pop::after { content: ""; position: absolute; left: 14px; top: 2px; width: 5px; height: 5px; border-radius: 50%; background: var(--paper3, #D5D1C6); box-shadow: 254px 0 var(--paper3, #D5D1C6); }
+.bo-pop h3 { margin: 0 0 2px 4px; font: 700 20px/1 Futura, Jost, sans-serif; } .bo-pop p { margin: 0 0 6px 4px; font: 600 12px/1.3 Barlow, system-ui; color: var(--grey, #5F5B54); opacity: 1; }
+.bo-pop .cp-l { margin: 6px auto 4px; border-radius: 50%; background: var(--paper2, #E3E0D7); box-shadow: inset 0 0 0 3px var(--ink, #161616), inset 0 6px 12px rgba(0,0,0,.14); }
+.bo-pop .cps > .mark { box-shadow: 0 3px 0 rgba(0,0,0,.35), 0 6px 7px rgba(0,0,0,.2); }
+.bo-pop .cps b { font: 700 13px/1 Futura, Jost, sans-serif; background: #F6F4EC; padding: 2px 5px; color: var(--ink, #161616); }
+.bo-pop .cps small { font: 700 9px/1 Barlow, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--grey, #5F5B54); }
+.bo-pop .cps.now small { background: var(--yellow, #F1BE00); color: var(--ink, #161616); padding: 2px 4px; }
+.bo-pop .cps.out b { opacity: .45; text-decoration: line-through; }
+.bo-pop .cps.opener small::before { content: "\2691  "; }
+@keyframes bo-fold { from { transform: perspective(900px) rotateX(-96deg); opacity: 0; } 25% { opacity: 1; } to { transform: perspective(900px) rotateX(0); opacity: 1; } }
+@keyframes bo-unfold { to { transform: perspective(900px) rotateX(-96deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .world > .bo-pop, .world > .bo-pop.bo-x { animation: none; } .world > .bo-pop.bo-x { opacity: 0; } .cp-n { transition: none; } }
