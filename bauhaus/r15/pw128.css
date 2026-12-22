@@ -57,3 +57,15 @@
 /* DEC-213 / GM-131: marks before you switch anything on: the steps the fuel you hold could still light are outlined, capped at the most it could power */
 .screen.ph-power .pw16 .pc.gh { background: transparent; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .35); }
 .screen.ph-power .pw16 .pc.pot::before { content: ''; position: absolute; left: -1px; right: -1px; top: -7px; height: 4px; background: var(--ink); }
+
+/* reading order (22 Dec, user: "busy, not hierarchical"): who you are on top, then choose plants, see what they pay, press Power.
+   The company card moves above the desk so nothing stands between the income preview and the button. */
+.screen.ph-power .desk { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.screen.ph-power .desk > .d-head { grid-row: 1; } .screen.ph-power .desk > .you { grid-row: 2; }
+.screen.ph-power .desk > .dec { grid-row: 3; } .screen.ph-power .desk > .commit { grid-row: 4; }
+/* the two shortcuts are one quiet pair under the tiles */
+.screen.ph-power .pw15-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 0; }
+.screen.ph-power .pw15-foot > button { all: unset; box-sizing: border-box; min-height: 44px; display: grid; place-items: center; font: 700 15px/1 var(--f-d); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); cursor: pointer; }
+.screen.ph-power .pw15-foot > button:active { background: var(--yellow); }
+.screen.ph-power .pw15-foot > button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.screen.ph-power .pw15-foot > button:disabled { opacity: .35; cursor: default; background: none; }
