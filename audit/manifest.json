@@ -2,9 +2,9 @@
  "schema": 1,
  "name": "Grid Master Audit Mode",
  "channel": "staging",
- "build": "1797945269a",
- "builtAt": "2026-12-22T13:14:40.713Z",
- "sourceCommit": "a0765ff",
+ "build": "1797951815a",
+ "builtAt": "2026-12-22T15:18:13.971Z",
+ "sourceCommit": "6506cff",
  "base": "https://pups-flatus-png.github.io/hochspannung-staging/",
  "entry": "https://pups-flatus-png.github.io/hochspannung-staging/audit/",
  "manifest": "https://pups-flatus-png.github.io/hochspannung-staging/audit/manifest.json",
@@ -15,6 +15,45 @@
   "JavaScript browser: open `entry`, wait for document.documentElement.dataset.auditReady===\"1\", call await GMAudit.selfTest().",
   "Screens: GMAudit.ui.open({map,players,at,r,view}) or the game URLs in data/scenarios.json."
  ],
+ "visualRegression": {
+  "summary": "Rendered-geometry regression: legal AI-generated states of every phase are mounted on the real game UI and measured for clipped controls, clipped plant figures, covered hit areas, card overlap and untranslated German. Modals and intended scrolling are excluded. Unreachable, timed-out or unmeasured states are reported and never counted as clean.",
+  "inBrowser": [
+   "await GMAudit.visual.check({map:\"eu\",players:4,at:\"auction\",r:2,lang:\"en\",view:\"ipad-pro-11\",flat:true})",
+   "await GMAudit.visual.sweep({maps:[\"eu\",\"bx\",\"ko\"],limit:60})  // ~4 s per state"
+  ],
+  "node": "node tools/gm-visual.mjs [--maps de,eu] [--players 2,3] [--promos 0,1] [--lang en,de] [--vp 1180x820,1024x768] [--phases auction,bid,resources,build,power,end] [--gl] [--quick] [--shots all|fail|none] [--full-matrix]  (source bundle; Node 20+ and Google Chrome; exit 1 on any defect or unverified state)",
+  "matrix": {
+   "maps": 19,
+   "players": "2-6",
+   "rules": "classic and all promo cards",
+   "phases": [
+    "auction",
+    "bid",
+    "resources",
+    "build",
+    "power",
+    "end"
+   ],
+   "rounds": "classic 2 and 6, promos 5 and 8, end at game over",
+   "languages": [
+    "en",
+    "de"
+   ],
+   "viewports": [
+    "1180x820",
+    "1194x834",
+    "1024x768",
+    "1366x1024"
+   ],
+   "renderers": [
+    "flat board (default)",
+    "3D (--gl, GPU Chrome)"
+   ]
+  },
+  "recorded": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/summary.json",
+  "recordedRows": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/defects-before.json",
+  "evidence": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/"
+ },
  "pages": {
   "audit": "https://pups-flatus-png.github.io/hochspannung-staging/audit/",
   "game": "https://pups-flatus-png.github.io/hochspannung-staging/game15.html",
@@ -195,6 +234,21 @@
    {
     "call": "selfTest({ui?})",
     "returns": "{passed,failed,tests[]}"
+   },
+   {
+    "call": "visual.measure()",
+    "returns": "{ok,outcome:clean|defects,defectCount,defects:{clipped,text,covered,cardOverlap,figs},i18nMiss}",
+    "note": "geometry probe on the screen open now: clipped controls, covered hit areas, clipped plant figures; modals and intended scrolling excluded"
+   },
+   {
+    "call": "visual.check({map,players,at,r,lang,promos,view,flat})",
+    "returns": "measure() plus config",
+    "note": "opens the state in the iframe (ui.open) and measures it; unreachable/timeout are reported, never clean"
+   },
+   {
+    "call": "visual.sweep({maps,players,promos,lang,phases,rounds,view,flat,limit})",
+    "returns": "{counts,clean,untranslatedGerman,rows}",
+    "note": "covering sample or the full matrix of states; ~4 s per state, use limit; the node tool tools/gm-visual.mjs in the source bundle runs the whole matrix in parallel"
    }
   ],
   "probe": {
@@ -344,10 +398,25 @@
   "data/traces/trace-de-3p-expert.trace.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/traces/trace-de-3p-expert.trace.jsonl",
   "data/traces/trace-uk-4p-hard.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/traces/trace-uk-4p-hard.json",
   "data/traces/trace-uk-4p-hard.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/traces/trace-uk-4p-hard.jsonl",
-  "data/traces/trace-uk-4p-hard.trace.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/traces/trace-uk-4p-hard.trace.jsonl"
+  "data/traces/trace-uk-4p-hard.trace.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/traces/trace-uk-4p-hard.trace.jsonl",
+  "data/visual/after-australia-power-uranium.png": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/after-australia-power-uranium.png",
+  "data/visual/after-australia-six-plants-build.png": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/after-australia-six-plants-build.png",
+  "data/visual/after-benelux-five-plants.png": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/after-benelux-five-plants.png",
+  "data/visual/after-brazil-promo-chips.png": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/after-brazil-promo-chips.png",
+  "data/visual/after-eu-bid-banner.png": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/after-eu-bid-banner.png",
+  "data/visual/after-korea-resources.png": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/after-korea-resources.png",
+  "data/visual/before-australia-power-uranium.png": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/before-australia-power-uranium.png",
+  "data/visual/before-australia-six-plants-build.png": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/before-australia-six-plants-build.png",
+  "data/visual/before-benelux-five-plants.png": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/before-benelux-five-plants.png",
+  "data/visual/before-brazil-promo-chips.png": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/before-brazil-promo-chips.png",
+  "data/visual/before-eu-bid-banner.png": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/before-eu-bid-banner.png",
+  "data/visual/before-korea-resources.png": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/before-korea-resources.png",
+  "data/visual/defects-before.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/defects-before.json",
+  "data/visual/matrix-states.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/matrix-states.jsonl",
+  "data/visual/summary.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/summary.json"
  },
  "downloads": {
-  "sourceAndTestHarness": "https://pups-flatus-png.github.io/hochspannung-staging/audit/bundle/gm2-audit-source-1797945269a.zip",
+  "sourceAndTestHarness": "https://pups-flatus-png.github.io/hochspannung-staging/audit/bundle/gm2-audit-source-1797951815a.zip",
   "fileHashes": "https://pups-flatus-png.github.io/hochspannung-staging/audit/files.json",
   "stagingInfo": "https://pups-flatus-png.github.io/hochspannung-staging/staging-info.json"
  },

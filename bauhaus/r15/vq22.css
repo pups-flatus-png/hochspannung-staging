@@ -1,0 +1,77 @@
+/* Visual quality, 22 Dec 2026 (external audit 1797945269a): content-aware budgets for the auction column. Loaded last. */
+
+/* Five future plants (Europe) cannot sit beside the label and the deck in one row: the fifth wrapped to a second row, 36px taller, and the bid banner below lost 44% of its height.
+   The label moves above the cards as one line; the cards keep one row and their size. */
+.mk-fut:has(.mk-fr > .po:nth-child(5)) { grid-template-columns: minmax(0, 1fr) 58px !important; grid-template-areas: "l d" "c d"; row-gap: 4px; align-items: center; }
+.mk-fut:has(.mk-fr > .po:nth-child(5)) > .mk-l { grid-area: l; display: flex; align-items: baseline; gap: 8px; }
+.mk-fut:has(.mk-fr > .po:nth-child(5)) > .mk-fr { grid-area: c; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.mk-fut:has(.mk-fr > .po:nth-child(5)) > .mk-dk { grid-area: d; }
+
+/* Promo chips in the player header: the strip clipped whole buttons (Warehouse 84% visible, a next-card button 71%) because its children could not shrink.
+   Every chip may now give up label width first (ellipsis, the sign stays), so a button is never cut and its hit area stays whole. */
+.pxc16 > li { flex: 0 1 auto; min-width: 0; }
+.pxc16 > li > button { max-width: 100%; min-width: 0; }
+.pxc16 > li > button > span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Five current plants (Benelux) sit in ONE row like four do; the old 3 + 2 grid squashed the cards to 72px (fuel and output hidden behind the card top) and took the bid banner's room. */
+.screen.ph-auction .dec > .mk-now:has(.mk:nth-child(5)) { flex: 1 1 156px; min-height: 104px; max-height: 270px; grid-auto-rows: auto; }
+/* hybrid plant (coal or oil) in a five-card row: its footer was wider than the card (130px in a 109px card) and the house symbol was cut */
+.screen.ph-auction .dec > .mk-now:has(.mk:nth-child(5)) .po-foot { grid-template-columns: auto minmax(4px, 1fr) auto; padding-left: 5px; padding-right: 5px; overflow: hidden; }
+.screen.ph-auction .dec > .mk-now:has(.mk:nth-child(5)) .po-foot:has(.po-in i) { padding-left: 4px; padding-right: 4px; }
+.screen.ph-auction .dec > .mk-now:has(.mk:nth-child(5)) .po-foot:has(.po-in i) .po-in { gap: 2px; min-width: 0; }
+.screen.ph-auction .dec > .mk-now:has(.mk:nth-child(5)) .po-foot:has(.po-in i) .po-in i { font-size: 8px; }
+.screen.ph-auction .dec > .mk-now:has(.mk:nth-child(5)) .po-foot:has(.po-in i) .fuel { width: 13px; height: 13px; }
+.screen.ph-auction .dec > .mk-now:has(.mk:nth-child(5)) .po-foot:has(.po-in i) b { font-size: 18px; }
+.screen.ph-auction .dec > .mk-now:has(.mk:nth-child(5)) .po-foot .po-ar { min-width: 4px; flex-shrink: 1; }
+
+/* Player portfolios. Cards are columns of the portfolio row: four plants leave 131px, five or six 75-87px, too little for "2 fuel -> output"; the output figure was
+   clipped (Australia, Germany, UK, Quebec, Baden-Wuerttemberg, Europe). Hybrid plants (coal or oil) are the widest footers.
+   Four plants: tighter footers. Five and more: a 3-column grid of horizontal cards (number | fuel -> output / storage), nothing hidden but the card art. */
+.screen .mine-r:has(> .po:nth-child(4)) .po-foot { grid-template-columns: auto minmax(6px, 1fr) auto; gap: 2px; padding-left: 6px; padding-right: 6px; overflow: hidden; }
+.screen .mine-r:has(> .po:nth-child(4)) .po-in, .screen .mine-r:has(> .po:nth-child(4)) .po-out { gap: 2px; min-width: 0; }
+.screen .mine-r:has(> .po:nth-child(4)) .po-foot:has(.po-in i) .po-in i { font-size: 9px; }
+.screen .mine-r:has(> .po:nth-child(4)) .po-foot:has(.po-in i) .fuel { width: 15px; height: 15px; }
+
+.screen .mine-r:has(> .po:nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; grid-template-rows: none !important; grid-auto-rows: minmax(0, 1fr); gap: 6px; }
+.screen .mine-r:has(> .po:nth-child(5)) > .po { display: grid; grid-template-columns: 38px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: auto !important; min-height: 0; }
+.screen .mine-r:has(> .po:nth-child(5)) > .po > .po-top { grid-column: 1; grid-row: 1 / 3; display: grid; place-items: center; padding: 0; min-height: 0; }
+.screen .mine-r:has(> .po:nth-child(5)) > .po > .po-top > svg, .screen .mine-r:has(> .po:nth-child(5)) > .po > .po-top > .po-t { display: none; }
+.screen .mine-r:has(> .po:nth-child(5)) > .po > .po-top > .po-n { position: static; font-size: 22px; line-height: 1; }
+.screen .mine-r:has(> .po:nth-child(5)) > .po > .po-foot { grid-column: 2; grid-row: 1; align-self: center; }
+.screen .mine-r:has(> .po:nth-child(5)) > .po > .po-sl { grid-column: 2; grid-row: 2; padding: 0 6px 5px; }
+
+.screen .mine-r:has(> .po:nth-child(5)) > .po > .po-foot { padding: 0 4px !important; gap: 1px !important; grid-template-columns: auto minmax(5px, 1fr) auto !important; overflow: hidden; }
+.screen .mine-r:has(> .po:nth-child(5)) .po-in, .screen .mine-r:has(> .po:nth-child(5)) .po-out { gap: 1px !important; min-width: 0 !important; }
+.screen .mine-r:has(> .po:nth-child(5)) .po-in b, .screen .mine-r:has(> .po:nth-child(5)) .po-out b { font-size: 18px !important; }
+.screen .mine-r:has(> .po:nth-child(5)) .po-in em { font-size: 12px !important; }
+.screen .mine-r:has(> .po:nth-child(5)) .po-foot .fuel { width: 13px !important; height: 13px !important; }
+.screen .mine-r:has(> .po:nth-child(5)) .po-in i:not(.city-ic) { font-size: 0 !important; } .screen .mine-r:has(> .po:nth-child(5)) .po-in i:not(.city-ic)::after { content: '/'; font-size: 12px; font-style: normal; }
+.screen .mine-r:has(> .po:nth-child(5)) .po-out .city-ic { width: 13px !important; height: 13px !important; }
+
+/* Resources screen, player bar: mat + promo chips + plants were one 46px row, so with a narrow desk (Korea: two fuel markets beside the rivals, 738px) the plant cards shrank to
+   81px and lost their output and often their number. The portfolio now keeps the width its cards need (about 170px each, hybrids included) and wraps to a second row when the bar cannot give it. */
+.rs19 .m19 .you { flex-wrap: wrap; row-gap: 6px; }
+.rs19 .m19 .you > .mine-r:not(.pop19) { min-width: 170px; }
+.rs19 .m19 .you > .mine-r:not(.pop19):has(> .po:nth-child(2)) { min-width: 348px; }
+.rs19 .m19 .you > .mine-r:not(.pop19):has(> .po:nth-child(3)) { min-width: 526px; }
+.rs19 .m19 .you > .mine-r:not(.pop19):has(> .po:nth-child(4)) { min-width: 704px; }
+.rs19 .m19 .you > .mine-r:not(.pop19):has(> .po:nth-child(5)) { min-width: 100%; }
+
+/* Power screen with four or more plants (Australia, 5-6 players): the 47px row gave its whole height to the storage and the switch, the plant card collapsed to 0px and its number
+   disappeared. The row is now two columns: the plant number on its colour, beside it the fuel stored and the cities it can light. */
+.screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw-r.pwt { display: grid !important; grid-template-columns: 46px minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr) auto !important; gap: 2px 6px !important; padding: 3px 5px 3px 3px !important; height: 52px !important; align-items: stretch; }
+.screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw-r.pwt > .po.sm { grid-column: 1; grid-row: 1 / 3; height: 100% !important; min-height: 0 !important; }
+.screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw-r.pwt > .po.sm > .po-top { height: 100%; }
+.screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw-r.pwt > .po.sm > .po-top > svg { display: none; }
+.screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw-r.pwt > .po.sm > .po-top > .po-n { position: static; display: grid; place-items: center; width: 100%; height: 100%; font-size: 22px; }
+.screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw-r.pwt > .pw-st { grid-column: 2; grid-row: 1; min-height: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; align-self: center; }
+.screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw-r.pwt > .pw15-sw { grid-column: 2; grid-row: 2; height: 16px !important; align-self: end; }
+
+/* Uranium sale panel (Australia): icon + text + two 92px buttons + the price ladder summed to 360px in a 281px column, so "Hold" sat behind a sideways scrollbar. Icon and text now share
+   the first row, the two decisions take equal halves of the second, the ladder and the sale line follow at full width. */
+.um17 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.um17 > .um17-i { grid-column: 1; } .um17 > .um17-t { grid-column: 2 / -1; min-width: 0; }
+.um17 > .um17-b.sell { grid-column: 1 / 3; } .um17 > .um17-b.hold { grid-column: 3 / -1; }
+.um17 > .um17-b { min-width: 0 !important; }
+.screen.ph-power .dec:has(.um17) .pay.pw16 { flex: 0 0 auto !important; }
+.screen.ph-power .dec:has(.um17) .um17 .um17-b { height: 50px; } .screen.ph-power .dec:has(.um17) .um17 { padding-block: 6px; row-gap: 4px; }

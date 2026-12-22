@@ -205,7 +205,7 @@ const PAT = [
   [/^One (\w+) (less|more)( for plant (\d+))?$/, (m, f, d, x, n) => `${d === 'less' ? 'Eine Einheit weniger' : 'Eine Einheit mehr'} ${FUEL[f] || (f === 'fuel' ? 'Brennstoff' : f)}${x ? ` für Kraftwerk ${n}` : ''}`],
   [/^Plant (\d+): buy its fuel$/, (m, a) => `Kraftwerk ${a}: Brennstoff kaufen`],
   [/^Plant (\d+): (on|off), powers (\d+) cit(?:y|ies)$/, (m, a, o, c) => `Kraftwerk ${a}: ${o === 'on' ? 'an' : 'aus'}, versorgt ${c} ${+c === 1 ? 'Stadt' : 'Städte'}`],
-  [/^Plant (\d+) at auction$/, (m, a) => `Kraftwerk ${a} in der Auktion`],
+  [/^Plant (\S+) at auction$/, (m, a) => `Kraftwerk ${a} in der Auktion`],
   [/^(needs|burns) (\d+) fuel$/, (m, v, a) => `${v === 'needs' ? 'braucht' : 'verbrennt'} ${a} Brennstoff`],
   [/^(.+), (\d+)$/, (m, c, a) => (/[a-z]/.test(c) ? `${c}, ${a}` : null)],
   [/^(\w+) chooses$/, (m, c) => `${w(c)} wählt`],
@@ -338,13 +338,13 @@ Object.assign(WORDS, { 'Your turn · buy fuel': 'Du bist dran · Brennstoff kauf
 Object.assign(WORDS, TUT_WORDS, { 'Tutorial': 'Lernspiel', 'Skip lessons': 'Lektionen überspringen', 'Got it': 'Verstanden', 'Next': 'Weiter', 'Back': 'Zurück', 'Learn to play': 'Spielen lernen', 'A real game against two rivals, with a lesson at every new step.': 'Ein echtes Spiel gegen zwei Rivalen, mit einer Lektion bei jedem neuen Schritt.', 'Play the tutorial': 'Lernspiel starten', 'New here? A lesson-by-lesson game teaches every step.': 'Neu hier? Ein Spiel mit Lektionen erklärt jeden Schritt.' }); /* GM-97 */
 export function tr(s) { if (WORDS[s]) return WORDS[s]; for (const [re, f] of PAT) { const m = s.match(re); if (m) return f(...m); } return null; }
 
-const ORIG = new WeakMap(); let lang = 'en', obs = null;
+const ORIG = new WeakMap(), DONE = new Set(); let lang = 'en', obs = null; /* DONE: German strings this file produced itself, never reported as missing when the observer sees them again */
 /* strings seen in German that have no translation yet: read self.I18N_MISS in the console to extend WORDS */
 const MISS = globalThis.I18N_MISS = new Set();
 const ATTR = ['aria-label', 'title', 'placeholder'];
 function text(n) { const v = n.nodeValue, t = v.trim(); if (!t || !/[A-Za-z]/.test(t)) return; const o = ORIG.get(n);
-  if (o && o.de === v) return; const g = tr(t); if (!g) { MISS.add(t); return; } const nv = v.replace(t, g); ORIG.set(n, { en: v, de: nv }); n.nodeValue = nv; }
-function attrs(e) { for (const a of ATTR) { const v = e.getAttribute?.(a); if (!v) continue; const g = tr(v.trim()); if (g && g !== v) { const k = '_en' + a; if (!e[k]) e[k] = v; e.setAttribute(a, g); } } }
+  if (o && o.de === v) return; const g = tr(t); if (!g) { if (!DONE.has(t)) MISS.add(t); return; } const nv = v.replace(t, g); DONE.add(g); ORIG.set(n, { en: v, de: nv }); n.nodeValue = nv; }
+function attrs(e) { for (const a of ATTR) { const v = e.getAttribute?.(a); if (!v) continue; const g = tr(v.trim()); if (!g && /[A-Za-z]{3}/.test(v) && !DONE.has(v.trim())) MISS.add(v.trim()); if (g && g !== v) { DONE.add(g); const k = '_en' + a; if (!e[k]) e[k] = v; e.setAttribute(a, g); } } }
 function walk(root) { if (root.nodeType === 3) return text(root); if (root.nodeType !== 1) return; attrs(root);
   const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT); let n; while ((n = tw.nextNode())) n.nodeType === 3 ? text(n) : attrs(n); }
 function restore() { const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT); let n;
@@ -356,5 +356,33 @@ export function setLang(l) { l = l === 'de' ? 'de' : 'en'; if (l === lang) retur
     obs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR }); }
   else { obs?.disconnect(); obs = null; restore(); } }
 
+/* 22 Dec audit: strings the visual audit found in English on German screens (labels, seating compass, fuel steppers, seat states, ladders). Proper names of maps, regions and cities are data, not UI. */
+Object.assign(FUEL, { 'Natural gas': 'Erdgas', Fusion: 'Fusion', 'Any fuel': 'Beliebiger Brennstoff', fuel: 'Brennstoff', gas: 'Erdgas' });
+Object.assign(WORDS, { 'Whole map from above': 'Ganze Karte von oben', 'Bidding order': 'Gebotsreihenfolge', 'Bidding order: tap for the seating': 'Gebotsreihenfolge: tippen für die Sitzordnung', 'Seating around the table': 'Sitzordnung am Tisch',
+  'Bids go clockwise from whoever opened the auction. Seats stay the same all game.': 'Die Gebote gehen im Uhrzeigersinn von dem aus, der die Versteigerung eröffnet hat. Die Plätze bleiben das ganze Spiel gleich.',
+  'Opened': 'Eröffnet', 'To bid': 'Am Zug', 'You, to bid': 'Du, am Zug', 'Buying order': 'Kaufreihenfolge', 'Change your bid': 'Gebot ändern', 'Lower bid by 1': 'Gebot um 1 senken', 'Raise bid by 1': 'Gebot um 1 erhöhen',
+  'Map and promos': 'Karte und Promokarten', 'This map': 'Diese Karte', 'Mine': 'Mine', 'Out': 'Raus', 'In': 'Dabei', 'Has a plant': 'Hat ein Kraftwerk', 'Done buying': 'Fertig gekauft', 'Burns coal or oil': 'Verbrennt Kohle oder Öl', 'no fuel →': 'kein Brennstoff →',
+  'Power nothing · +': 'Nichts versorgen · +', 'Drawn the same way: an extra auction starts at once.': 'Genauso gezogen: eine zusätzliche Versteigerung beginnt sofort.', 'earns 2 times the uranium price': 'bringt das Doppelte des Uranpreises', 'Fusion': 'Fusion', 'Natural gas': 'Erdgas' });
+const SEAT = { in: 'dabei', opened: 'eröffnet', out: 'raus', 'has a plant': 'hat ein Kraftwerk', 'dropped out': 'ausgestiegen', finished: 'fertig', 'finished, dropped out': 'fertig, ausgestiegen', 'to bid': 'am Zug' };
+PAT.push(
+  [/^Deck: (\d+) plants? left$/, (m, n) => `Stapel: noch ${n} Kraftwerk${n === '1' ? '' : 'e'}`],
+  [/^Buys number (\d+)$/, (m, n) => `Kauft als Nummer ${n}`],
+  [/^(?:(\d+)\. )?(Yellow|Blue|Green|Red|Brown|Orange|Purple|You), (in|opened|out|has a plant|dropped out|finished, dropped out|finished|to bid)$/, (m, n, c, st) => `${n ? n + '. ' : ''}${COL[c]}, ${SEAT[st]}`],
+  [/^Move (.+) to another plant$/, (m, f) => `${FUEL[f] || f} auf ein anderes Kraftwerk verschieben`],
+  [/^One (.+?) (less|more)(?: for plant (\S+))?$/, (m, f, d, p) => `Eine Einheit ${d === 'less' ? 'weniger' : 'mehr'} ${FUEL[f] || f}${p ? ' für Kraftwerk ' + p : ''}`],
+  [/^Plant (\S+): buy its fuel$/, (m, p) => `Kraftwerk ${p}: Brennstoff kaufen`],
+  [/^Plant (\S+), discount: opens at (\d+)$/, (m, p, n) => `Kraftwerk ${p}, Rabatt: startet bei ${n}`],
+  [/^Plant (\S+): off, powers (\d+) cit(?:y|ies)$/, (m, p, n) => `Kraftwerk ${p}: aus, versorgt ${n} ${n === '1' ? 'Stadt' : 'Städte'}`],
+  [/^Plant (\S+)$/, (m, p) => `Kraftwerk ${p}`],
+  [/^(\d+) of (\d+) cit(?:y|ies) lit · could light (\d+)$/, (m, a, b, c) => `${a} von ${b} ${b === '1' ? 'Stadt' : 'Städten'} versorgt · könnten ${c} versorgen`],
+  [/^A company has (\d+) cit(?:y|ies), but until every company has built, each city still takes only one company\.$/, (m, n) => `Eine Firma hat ${n} ${n === '1' ? 'Stadt' : 'Städte'}, aber solange nicht jede Firma gebaut hat, nimmt jede Stadt nur eine Firma auf.`],
+  [/^(Raise|Lower) bid by (\d+)$/, (m, d, n) => `Gebot um ${n} ${d === 'Raise' ? 'erhöhen' : 'senken'}`],
+  [/^earns (\d+) times the uranium price$/, (m, n) => `bringt das ${n}-Fache des Uranpreises`],
+  [/^holds (\d+) fuel$/, (m, n) => `lagert ${n} Brennstoff`],
+  [/^Uranium sale price (\d+)$/, (m, n) => `Uranverkaufspreis ${n}`],
+  [/^(.+) from the (south|north) market, next unit €(\d+)$/, (m, f, sd, p) => `${FUEL[f] || f} aus dem ${sd === 'south' ? 'Südmarkt' : 'Nordmarkt'}, nächste Einheit €${p}`],
+  [/^Stage (\d) of 3: (\d) compan(?:y|ies) per city$/, (m, a, b) => `Stufe ${a} von 3: ${b} ${b === '1' ? 'Firma' : 'Firmen'} pro Stadt`],
+  [/^(Nächste Karte: |Next card: )?(.+): what it does$/, (m, pre, n) => `${pre ? 'Nächste Karte: ' : ''}${tr(n) || n}: was sie tut`],
+);
 /* self-check */
 console.assert(tr('Round 3') === 'Runde 3' && tr('burns 2 Coal or oil') === 'verbrennt 2 Kohle oder Öl' && tr('Yellow builds') === 'Gelb baut' && tr('xyz') === null, 'i18n');

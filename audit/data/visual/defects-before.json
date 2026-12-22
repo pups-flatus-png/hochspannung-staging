@@ -1,0 +1,416 @@
+[
+ {
+  "scenario": "eu-3p",
+  "phase": "auction",
+  "round": 2,
+  "lang": "de",
+  "vp": [
+   1366,
+   1024
+  ],
+  "defects": {
+   "clipped": [
+    "bid9 56%",
+    "pm18 58%",
+    "b-st 58%",
+    "b-st 58%",
+    "b-st p5 58%"
+   ],
+   "text": [
+    "po-t \"Kohle oder Öl\" 27%",
+    "b6-pl num \"3\" 66%",
+    " \"3\" 47%"
+   ]
+  },
+  "screenshot": "eu-3p-auctionr2-de-1366x1024.png"
+ },
+ {
+  "scenario": "eu-6p-promo",
+  "phase": "auction",
+  "round": 5,
+  "lang": "en",
+  "vp": [
+   1180,
+   820
+  ],
+  "defects": {
+   "clipped": [
+    "bid9 56%",
+    "pm18 58%",
+    "b-st 58%",
+    "b-st 58%",
+    "b-st p5 58%"
+   ],
+   "text": [
+    "po-t \"Coal or oil\" 27%",
+    "b6-pl num \"23\" 66%",
+    " \"23\" 47%"
+   ]
+  },
+  "screenshot": "eu-6p-promo-auctionr5-en-1180x820.png"
+ },
+ {
+  "scenario": "bx-6p",
+  "phase": "auction",
+  "round": 6,
+  "lang": "de",
+  "vp": [
+   1194,
+   834
+  ],
+  "defects": {
+   "clipped": [
+    "bid9 65%",
+    "pm18 69%",
+    "b-st 69%",
+    "b-st 69%",
+    "b-st p5 69%"
+   ],
+   "text": [
+    " \"31\" 60%"
+   ],
+   "cardOverlap": [
+    "plant 31 top/foot 26px",
+    "plant 35 top/foot 26px",
+    "plant 38 top/foot 26px",
+    "plant 42 top/foot 26px",
+    "plant 44 top/foot 26px"
+   ]
+  },
+  "screenshot": "bx-6p-auctionr2-de-1194x834.png"
+ },
+ {
+  "scenario": "bx-6p",
+  "phase": "auction",
+  "round": 6,
+  "lang": "de",
+  "vp": [
+   1194,
+   834
+  ],
+  "defects": {
+   "clipped": [
+    "bid9 65%",
+    "pm18 69%",
+    "b-st 69%",
+    "b-st 69%",
+    "b-st p5 69%"
+   ],
+   "text": [
+    " \"31\" 60%"
+   ],
+   "cardOverlap": [
+    "plant 31 top/foot 26px",
+    "plant 35 top/foot 26px",
+    "plant 38 top/foot 26px",
+    "plant 42 top/foot 26px",
+    "plant 44 top/foot 26px"
+   ]
+  },
+  "screenshot": "bx-6p-auctionr6-de-1194x834.png"
+ },
+ {
+  "scenario": "bx-2p",
+  "phase": "auction",
+  "round": 7,
+  "lang": "de",
+  "vp": [
+   1194,
+   834
+  ],
+  "defects": {
+   "clipped": [
+    "bid9 65%",
+    "pm18 69%",
+    "b-st 69%",
+    "b-st 69%",
+    "b-st p5 69%"
+   ],
+   "text": [
+    " \"1\" 60%"
+   ],
+   "cardOverlap": [
+    "plant 25 top/foot 26px",
+    "plant 28 top/foot 26px",
+    "plant 29 top/foot 26px",
+    "plant 32 top/foot 26px",
+    "plant 33 top/foot 26px"
+   ]
+  },
+  "screenshot": "bx-2p-auctionr6-de-1194x834.png"
+ },
+ {
+  "scenario": "bx-2p",
+  "phase": "bid",
+  "round": 6,
+  "lang": "de",
+  "vp": [
+   1194,
+   834
+  ],
+  "defects": {
+   "clipped": [
+    "bid9 live 65%",
+    "pm18 69%",
+    "b-st 69%",
+    "b-st 69%",
+    "b-st p5 69%"
+   ],
+   "text": [
+    " \"2\" 60%"
+   ],
+   "cardOverlap": [
+    "plant 16 top/foot 26px",
+    "plant 28 top/foot 26px",
+    "plant 29 top/foot 26px",
+    "plant 32 top/foot 26px",
+    "plant 33 top/foot 26px"
+   ]
+  },
+  "screenshot": "bx-2p-bidr6-de-1194x834.png"
+ },
+ {
+  "scenario": "kr-3p-promo",
+  "phase": "resources",
+  "round": 5,
+  "lang": "de",
+  "vp": [
+   1194,
+   834
+  ],
+  "defects": {
+   "figs": [
+    "plant 4 po-out \"1\" 0% in mine-r",
+    "plant 11 po-out \"2\" 0% in mine-r",
+    "plant 22 po-out \"2\" 0% in mine-r"
+   ]
+  },
+  "screenshot": "kr-3p-promo-resourcesr5-de-1194x834.png"
+ },
+ {
+  "scenario": "de-2p-promo",
+  "phase": "build",
+  "round": 5,
+  "lang": "de",
+  "vp": [
+   1194,
+   834
+  ],
+  "defects": {
+   "figs": [
+    "plant 7 po-out \"2\" 86% in mine-r",
+    "plant 10 po-out \"2\" 86% in mine-r",
+    "plant 11 po-out \"2\" 86% in mine-r",
+    "plant 12 po-out \"2\" 16% in mine-r"
+   ]
+  },
+  "screenshot": "de-2p-promo-buildr5-de-1194x834.png"
+ },
+ {
+  "scenario": "br-6p-promo",
+  "phase": "auction",
+  "round": 5,
+  "lang": "en",
+  "vp": [
+   1180,
+   820
+  ],
+  "defects": {
+   "clipped": [
+    " 78%"
+   ],
+   "text": [
+    " \"empty\" 44%"
+   ]
+  },
+  "screenshot": "br-6p-promo-auctionr5-en-1180x820.png"
+ },
+ {
+  "scenario": "br-6p-promo",
+  "phase": "bid",
+  "round": 5,
+  "lang": "en",
+  "vp": [
+   1180,
+   820
+  ],
+  "defects": {
+   "clipped": [
+    " 78%"
+   ],
+   "text": [
+    " \"empty\" 44%"
+   ]
+  },
+  "screenshot": "br-6p-promo-bidr5-en-1180x820.png"
+ },
+ {
+  "scenario": "eu-4p-promo",
+  "phase": "auction",
+  "round": 5,
+  "lang": "en",
+  "vp": [
+   1194,
+   834
+  ],
+  "defects": {
+   "clipped": [
+    "bid9 56%",
+    "pm18 58%",
+    "b-st 58%",
+    "b-st 58%",
+    "b-st p5 58%"
+   ],
+   "text": [
+    "po-t \"Coal or oil\" 27%",
+    "po-t \"Coal or oil\" 27%",
+    "b6-pl num \"5\" 66%",
+    " \"5\" 47%"
+   ]
+  },
+  "screenshot": "eu-4p-promo-auctionr5-en-1194x834.png"
+ },
+ {
+  "scenario": "eu-4p-promo",
+  "phase": "bid",
+  "round": 6,
+  "lang": "en",
+  "vp": [
+   1194,
+   834
+  ],
+  "defects": {
+   "clipped": [
+    "bid9 live 56%",
+    "pm18 58%",
+    "b-st 58%",
+    "b-st 58%",
+    "b-st p5 58%",
+    " 83%"
+   ],
+   "text": [
+    "po-t \"Coal or oil\" 27%",
+    "b6-pl num \"16\" 66%",
+    " \"18\" 47%"
+   ]
+  },
+  "screenshot": "eu-4p-promo-bidr5-en-1194x834.png"
+ },
+ {
+  "scenario": "au-2p-promo",
+  "phase": "bid",
+  "round": 5,
+  "lang": "de",
+  "vp": [
+   1366,
+   1024
+  ],
+  "defects": {
+   "clipped": [
+    " 88%"
+   ]
+  },
+  "screenshot": "au-2p-promo-bidr5-de-1366x1024.png"
+ },
+ {
+  "scenario": "au-5p",
+  "phase": "power",
+  "round": 6,
+  "lang": "de",
+  "vp": [
+   1194,
+   834
+  ],
+  "defects": {
+   "figs": [
+    "plant 8 po-n num \"8\" 0% in pw-r pwt",
+    "plant 19 po-n num \"19\" 0% in pw-r pwt",
+    "plant 23 po-n num \"23\" 0% in pw-r pwt",
+    "plant 27 po-n num \"27\" 0% in pw-r pwt",
+    "plant 28 po-n num \"28\" 0% in pw-r pwt"
+   ],
+   "hscroll": [
+    "um17-b hold \"Halten später verkau\" 100% behind sideways scroll"
+   ]
+  },
+  "screenshot": "au-5p-powerr6-de-1194x834.png"
+ },
+ {
+  "scenario": "au-2p-promo",
+  "phase": "build",
+  "round": 8,
+  "lang": "de",
+  "vp": [
+   1194,
+   834
+  ],
+  "defects": {
+   "figs": [
+    "plant 5 po-out \"1\" 0% in mine-r",
+    "plant 10 po-out \"2\" 36% in mine-r",
+    "plant 16 po-out \"3\" 36% in mine-r",
+    "plant 21 po-out \"4\" 0% in mine-r",
+    "plant 23 po-out \"×3\" 30% in mine-r"
+   ]
+  },
+  "screenshot": "au-2p-promo-buildr8-de-1194x834.png"
+ },
+ {
+  "scenario": "au-2p-promo",
+  "phase": "power",
+  "round": 8,
+  "lang": "de",
+  "vp": [
+   1194,
+   834
+  ],
+  "defects": {
+   "figs": [
+    "plant 5 po-n num \"5\" 0% in pw-r pwt",
+    "plant 10 po-n num \"10\" 0% in pw-r pwt",
+    "plant 16 po-n num \"16\" 0% in pw-r pwt",
+    "plant 21 po-n num \"21\" 0% in pw-r pwt",
+    "plant 23 po-n num \"23\" 0% in pw-r pwt"
+   ],
+   "hscroll": [
+    "um17-b hold \"Halten später verkau\" 100% behind sideways scroll"
+   ]
+  },
+  "screenshot": "au-2p-promo-powerr8-de-1194x834.png"
+ },
+ {
+  "scenario": "ru-3p-promo",
+  "phase": "auction",
+  "round": 5,
+  "lang": "de",
+  "vp": [
+   1180,
+   820
+  ],
+  "defects": {
+   "clipped": [
+    " 66%"
+   ],
+   "text": [
+    " \"Nächste Karte: Steuern\" 64%"
+   ]
+  },
+  "screenshot": "ru-3p-promo-auctionr5-de-1180x820.png"
+ },
+ {
+  "scenario": "ru-3p-promo",
+  "phase": "bid",
+  "round": 5,
+  "lang": "de",
+  "vp": [
+   1180,
+   820
+  ],
+  "defects": {
+   "clipped": [
+    " 80%"
+   ]
+  },
+  "screenshot": "ru-3p-promo-bidr5-de-1180x820.png"
+ }
+]

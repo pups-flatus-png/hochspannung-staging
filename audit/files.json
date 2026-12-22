@@ -1,5 +1,5 @@
 {
- "build": "1797945269a",
+ "build": "1797951815a",
  "note": "every runtime file of this staging build with the first 16 hex of its SHA-256 (the source bundle zip holds the same files)",
  "files": {
   ".nojekyll": {
@@ -23,8 +23,8 @@
    "sha256_16": "3ea1a6a6f6599f8a"
   },
   "audit/audit.js": {
-   "bytes": 17648,
-   "sha256_16": "e6c3634d216c5dba"
+   "bytes": 21696,
+   "sha256_16": "364ccbbfb1fc28b9"
   },
   "audit/boot.js": {
    "bytes": 681,
@@ -41,6 +41,10 @@
   "audit/simworker.js": {
    "bytes": 606,
    "sha256_16": "c9aed9fac4ed3339"
+  },
+  "audit/visual-measure.js": {
+   "bytes": 7892,
+   "sha256_16": "304937b22f4e1afb"
   },
   "audit-probe.js": {
    "bytes": 13105,
@@ -103,8 +107,8 @@
    "sha256_16": "ffb5257677981b75"
   },
   "bauhaus/r15/i18n.js": {
-   "bytes": 64065,
-   "sha256_16": "1dec78d48cffffda"
+   "bytes": 68397,
+   "sha256_16": "0526070d327db515"
   },
   "bauhaus/r15/intro17.js": {
    "bytes": 21689,
@@ -279,8 +283,8 @@
    "sha256_16": "9198bf39a3ac36d0"
   },
   "bauhaus/r15/screen.js": {
-   "bytes": 206138,
-   "sha256_16": "2b9a75a303f66a95"
+   "bytes": 206207,
+   "sha256_16": "7813053a22120327"
   },
   "bauhaus/r15/setup17.css": {
    "bytes": 3334,
@@ -317,6 +321,10 @@
   "bauhaus/r15/tutorial.js": {
    "bytes": 13125,
    "sha256_16": "53d39e7e78bb7a00"
+  },
+  "bauhaus/r15/vq22.css": {
+   "bytes": 8787,
+   "sha256_16": "82d96209d542798a"
   },
   "bauhaus/r15/warm15.js": {
    "bytes": 835,
@@ -371,8 +379,8 @@
    "sha256_16": "c4d3deb734a27e6d"
   },
   "game15.html": {
-   "bytes": 3606,
-   "sha256_16": "aa0efdb7c12a974c"
+   "bytes": 3658,
+   "sha256_16": "4458e54c17933065"
   },
   "icons/g-180.png": {
    "bytes": 2897,
@@ -396,7 +404,7 @@
   },
   "staging-info.json": {
    "bytes": 177,
-   "sha256_16": "f1f5e009284446e5"
+   "sha256_16": "69d29b10f36071b1"
   },
   "studio/data-de.js": {
    "bytes": 16561,
@@ -427,16 +435,16 @@
    "sha256_16": "d6d62d71155e356c"
   },
   "sw-manifest15.js": {
-   "bytes": 2470,
-   "sha256_16": "f9306c22af90acdb"
+   "bytes": 2494,
+   "sha256_16": "4fd56756506e1fcb"
   },
   "sw15.js": {
    "bytes": 1558,
    "sha256_16": "fbade9eee3f12e7c"
   },
   "version15.js": {
-   "bytes": 383,
-   "sha256_16": "e36853fd0dd15a42"
+   "bytes": 470,
+   "sha256_16": "9f366245044b7a18"
   }
  }
 }

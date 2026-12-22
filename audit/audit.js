@@ -1,5 +1,5 @@
 /* window.GMAudit: the browser interface of Audit Mode. Every method returns plain JSON (a Promise unless noted), so a browser-automation
-   tool can call it with `await GMAudit.x(...)` and read the result. Sections: engine · ai · sim · ui · perf · diag. audit/manifest.json describes them. */
+   tool can call it with `await GMAudit.x(...)` and read the result. Sections: engine · ai · sim · ui · visual · perf · diag. audit/manifest.json describes them. */
 import { makeAudit, ROOT, AI_VERSIONS } from './boot.js';
 import { MAPS, LEVELS, PHASES, PROMO_KEYS } from './core.js';
 
@@ -57,7 +57,7 @@ const ui = {
   views: () => VIEWS,
   /* open the game: {map, players, level, seed, at: auction|bid|resources|build|power|end, r: round, view, lang, promos, reduced}. at+r plays the table forward to that moment (seat 0 is yours). */
   async open(o = {}) { const [w, h] = Array.isArray(o.view) ? o.view : VIEWS[o.view || 'ipad-landscape'] || VIEWS['ipad-landscape'];
-    const q = new URLSearchParams({ audit: '', auto: '1', nogate: '', map: o.map || 'de', players: o.players || 4, level: o.level || 'normal', seed: o.seed ?? 4242, ...(o.at ? { at: o.at, r: o.r || 2 } : {}), ...(o.lang ? { lang: o.lang } : {}), ...(o.reduced === false ? {} : { reduced: '1' }), ...(o.promos ? { promos: '' } : {}) });
+    const q = new URLSearchParams({ audit: '', auto: '1', nogate: '', map: o.map || 'de', players: o.players || 4, level: o.level || 'normal', seed: o.seed ?? 4242, ...(o.at ? { at: o.at, r: o.r || 2 } : {}), ...(o.lang ? { lang: o.lang } : {}), ...(o.reduced === false ? {} : { reduced: '1' }), ...(o.promos ? { promos: '' } : {}), ...(o.flat ? { flat: '' } : {}) });
     const url = new URL('game15.html?' + q.toString().replace(/=(&|$)/g, '$1'), ROOT); ui.close();
     const host = document.getElementById('gamehost'); frame = document.createElement('iframe'); frame.id = 'gameframe'; frame.title = 'Grid Master'; Object.assign(frame.style, { width: w + 'px', height: h + 'px', border: '1px solid #888' }); host.replaceChildren(frame); frame.src = url.href;
     const ok = await until(() => frame.contentWindow?.__gmaudit && frame.contentWindow.game?.C?.ES, 30000); if (!ok) return { ok: false, outcome: 'timeout', reason: 'game did not start in 30 s', url: url.href };
@@ -94,6 +94,33 @@ const ui = {
 };
 
 /* ---- perf: measured by the probe inside the game page (see stats().unsupported for what no browser can tell) ---- */
+
+/* ---- visual: rendered-geometry regression on the live game screen (same probe as tools/gm-visual.mjs; the probe source is audit/visual-measure.js) ----
+   A defect is a measured fact on the real DOM: a critical control, plant figure or text less than visible, a hit area covered by something that is not a modal, a plant card whose number overlaps its footer.
+   Intentional scrolling and modal layers are not reported. "unreachable", "timeout" and "failed" are never counted as clean. */
+let probeSrc = null;
+const probe = async () => (probeSrc ||= await fetch(new URL('visual-measure.js', import.meta.url)).then((r) => (r.ok ? r.text() : Promise.reject(new Error('visual-measure.js missing')))));
+const visual = {
+  /* measure the screen that is open now (after ui.open) */
+  async measure() { const w = frame?.contentWindow; if (!w?.game?.root) return { ok: false, outcome: 'failed', reason: 'no game screen open' };
+    const end = performance.now() + 6000; while (performance.now() < end) { const e = w.game.root, c = w.getComputedStyle(e); if (c.visibility === 'visible' && +c.opacity > .97) break; await sleep(100); } await sleep(200);
+    const src = await probe(), r = JSON.parse(w.eval(`(() => { ${src}; const r = measure(); r.defects = classify(r); r.i18nMiss = [...(self.I18N_MISS || [])]; return JSON.stringify({ fsm: r.fsm, round: r.round, actor: r.actor, defects: r.defects, i18nMiss: r.i18nMiss, root: r.root }); })()`));
+    const n = Object.entries(r.defects).filter(([k]) => k !== 'advisory').reduce((a, [, v]) => a + v.length, 0); /* advisory (small drawn targets) is reported, never failed */ return { ok: true, outcome: n ? 'defects' : 'clean', defectCount: n, advisoryCount: r.defects.advisory.length, ...r }; },
+  /* open one state and measure it: check({map, players, at, r, lang, promos, view, flat}) */
+  async check(o = {}) { const r = await ui.open({ flat: true, ...o }); if (!r.ok) return { ok: false, outcome: r.outcome, open: r, config: o }; return { config: o, ...(await visual.measure()) }; },
+  /* a covering sample or the whole matrix: sweep({maps, players, promos:[false,true], lang:['en','de'], phases, rounds:{classic:[2,6], promos:[5,8]}, view, flat, limit}) -> counts + every defect row.
+     Every state boots a game (about 4 s): the full matrix takes hours here, use `limit` or node tools/gm-visual.mjs (in the source bundle) for the whole thing. */
+  async sweep({ maps = MAPS, players = [2, 3, 4, 5, 6], promos = [false, true], lang = ['en', 'de'], phases = Object.keys(PHASES), rounds = { classic: [2, 6], promos: [5, 8] }, view = 'ipad-pro-11', flat = true, limit = Infinity } = {}) {
+    const counts = { states: 0, clean: 0, defects: 0, unreachable: 0, timeout: 0, failed: 0 }, rows = [], miss = new Set(); let k = 0;
+    outer: for (const [i, map] of maps.entries()) for (const n of players) for (const pr of promos) for (const ph of phases) for (const r of ph === 'end' ? [0] : (pr ? rounds.promos : rounds.classic)) {
+      if (counts.states >= limit) break outer; counts.states++; const o = { map, players: n, promos: pr, lang: lang[k++ % lang.length], at: ph, r: r || 2, view, flat, level: ['normal', 'hard', 'expert', 'easy'][(i + n) % 4], seed: pr ? 4242 : 54191 };
+      let res; try { res = await visual.check(o); } catch (e) { res = { ok: false, outcome: 'failed', error: String(e.message || e).slice(0, 200) }; }
+      const key = res.ok ? res.outcome === 'clean' ? 'clean' : 'defects' : ['unreachable', 'timeout'].includes(res.outcome) ? res.outcome : 'failed'; counts[key]++;
+      if (res.ok) (res.i18nMiss || []).forEach((m) => miss.add(m)); if (key !== 'clean') rows.push({ config: o, outcome: res.outcome, defects: res.defects, error: res.error, open: res.open && { outcome: res.open.outcome, got: res.open.got } });
+    }
+    ui.close(); return { build: ROOT.href, renderer: flat ? 'flat' : '3d', counts, clean: counts.states > 0 && counts.clean === counts.states, untranslatedGerman: [...miss].slice(0, 200), rows };
+  },
+};
 const P = () => frame?.contentWindow?.__gmaudit;
 const perf = {
   stats: (since) => clean(P().stats(since)), reset: () => P().reset(),
@@ -132,6 +159,6 @@ async function selfTest({ ui: withUi = false } = {}) {
   const failed = out.filter((x) => !x.ok).length; return { build: self.GM2_BUILD, ok: failed === 0 && out.length > 0, outcome: failed ? 'failed' : 'passed', passed: out.length - failed, failed, tests: out };
 }
 
-window.GMAudit = { schema: 1, build: self.GM2_BUILD, engine, ai, sim, ui, perf, diag, selfTest, ready: true };
+window.GMAudit = { schema: 1, build: self.GM2_BUILD, engine, ai, sim, ui, visual, perf, diag, selfTest, ready: true };
 document.documentElement.dataset.auditReady = '1';
 document.dispatchEvent(new CustomEvent('gmaudit-ready'));
