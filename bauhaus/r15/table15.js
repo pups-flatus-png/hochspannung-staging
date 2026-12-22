@@ -25,7 +25,7 @@ export function mount(host, api) {
 
   /* GM-119: the rules are one banner fixed to the map's own outline (not its box); a tap drops the full text down from it. All rules open at once, nothing nested. */
   const closePins = () => { const k = pins.querySelector('.tp-rk[aria-expanded="true"]'); if (!k) return; k.setAttribute('aria-expanded', 'false'); const p = k.nextElementSibling; p.hidden = true; k.parentElement.style.top = k.parentElement.dataset.top + 'px'; };
-  const layoutPins = (G) => { const R = rel(api.i), m = MAPS[api.i], L = R.land, x0 = G.cx - R.W / 2, y0 = G.cy - R.H / 2, gap = 16, vr = document.documentElement.clientWidth - 12 - host.getBoundingClientRect().left; // vr: the host-local x of the screen's right margin
+  const layoutPins = (G) => { const R = rel(api.i), m = MAPS[api.i], L = R.land, x0 = G.cx - R.W / 2, y0 = G.cy - R.H / 2, gap = 16, vr = Math.min(document.documentElement.clientWidth - 12 - host.getBoundingClientRect().left, pins.clientWidth - 12); // vr: the host-local x of the screen's right margin
     const right = x0 + L[2] + gap, ar = vr - right, W = ar >= 200 ? Math.min(340, ar) : Math.min(300, Math.max(200, x0 + L[0] - gap - 8)), left = ar >= 200 ? right : Math.max(8, x0 + L[0] - gap - W), top = Math.max(0, y0 + L[1]);
     pins.innerHTML = `<div class="tp-col" data-top="${top}" style="left:${left}px;top:${top}px;width:${W}px;--rh:${Math.max(120, G.h - top - 70)}px">${m.rules.length
       ? `<button type="button" class="tp-rk" aria-expanded="false" aria-controls="tp-rp"><b class="num">${m.rules.length}</b><span><em>${m.rules.length > 1 ? 'Special rules' : 'Special rule'}</em><small>${m.rules.map(r => r.t).join(' · ')}</small></span>${chev(1, 18)}</button>
