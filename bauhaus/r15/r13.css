@@ -39,7 +39,7 @@
 .sm13-tr.me { outline: 3px solid var(--ink); outline-offset: -3px; }
 .sm13-who { display: flex; align-items: center; gap: 8px; min-width: 0; } .sm13-who b { font-family: var(--f-d); font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sm13-td { display: grid; justify-items: center; line-height: 1.1; } .sm13-td b { font-size: 21px; } .sm13-td small { font: 13px var(--f-t); color: var(--grey); }
-.sm13-td.no b { color: var(--stone); } .sm13-td.pw small { color: var(--green); font-weight: 600; } .sm13-td.cash b { color: var(--ink); background: var(--yellow); padding: 0 5px; }
+.sm13-td.no b { color: var(--stone); } .sm13-td.inc small { color: var(--green); font-weight: 600; } .sm13-td.cash b { color: var(--ink); background: var(--yellow); padding: 0 5px; }
 /* fuel: a − / + under each plant, the cart drawn in its slots (dashed until bought) */
 .ph-resources .mine-r .po.md { height: auto; }
 .ps13 { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; height: 40px; background: var(--white); border-top: 2px solid var(--ink); }

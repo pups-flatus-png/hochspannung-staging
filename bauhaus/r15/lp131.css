@@ -1,0 +1,37 @@
+/* GM-130 / DEC-212: left pane at its narrow width (desk ~340px beside the map). Player cards instead of a six-column table,
+   a compact income strip, and a stacked, full-width Continue. Loaded after pw128.css. */
+/* the round summary: the card takes the desk's height, the cards share what the strip leaves */
+.screen.ph-power .desk.sum13 .dec { display: flex; flex-direction: column; }
+.screen.ph-power .sm13 { flex: 1 1 auto; min-height: 0; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 10px; }
+.screen.ph-power .sm13-h { gap: 10px; } .screen.ph-power .sm13-h h2 { font-size: 24px; } .screen.ph-power .sm13-ok { width: 38px; height: 38px; }
+.screen.ph-power .ic18 { height: 84px; gap: 8px; padding: 2px 0 6px; margin: 0; }
+.screen.ph-power .ic18-c { gap: 3px; } .screen.ph-power .ic18-c b { font-size: 13px; }
+.screen.ph-power .ic18-c i { height: calc((100% - 40px) * var(--k)); }
+.screen.ph-power .ic18-c svg { width: 18px; height: 18px; }
+.sm13-t { display: grid; gap: 6px; grid-auto-rows: minmax(0, 1fr); min-height: 0; }
+.sm13-tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-content: center; gap: 5px 8px; padding: 8px 8px 8px 15px; min-height: 0; }
+.sm13-who { grid-column: 1; grid-row: 1; } .sm13-who b { font-size: 17px; }
+.sm13-cash { grid-column: 2; grid-row: 1; display: grid; justify-items: end; line-height: 1.05; }
+.sm13-cash b { font-size: 22px; background: var(--yellow); color: var(--ink); padding: 1px 7px; }
+.sm13-cash small { font: 12px var(--f-t); color: var(--ink2, #3a3a3a); margin-top: 2px; }
+.sm13-kv { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding-top: 5px; box-shadow: inset 0 1px 0 rgba(22, 22, 22, .14); }
+.sm13-td { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 4px; line-height: 1.1; min-width: 0; } .sm13-td small { flex: 1 0 100%; }
+.sm13-td small { font: 600 10px var(--f-t); letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+.sm13-td b { font-size: 19px; background: none; padding: 0; } .sm13-td em { font: normal 12px var(--f-t); color: var(--grey); white-space: nowrap; }
+.sm13-td.inc em { color: var(--green); font-weight: 700; }
+.sm13-td.no b { color: var(--stone); }
+/* five or six companies: the same card in less height */
+.screen.ph-power .sm13:has(.sm13-tr:nth-child(5)) .ic18 { height: 58px; }
+.screen.ph-power .sm13:has(.sm13-tr:nth-child(5)) .ic18-c svg { display: none; }
+.screen.ph-power .sm13:has(.sm13-tr:nth-child(5)) .ic18-c i { height: calc((100% - 20px) * var(--k)); }
+.sm13-t:has(.sm13-tr:nth-child(5)) .sm13-tr { padding-block: 5px; gap: 3px 8px; }
+.sm13-t:has(.sm13-tr:nth-child(5)) .sm13-who b { font-size: 15px; } .sm13-t:has(.sm13-tr:nth-child(5)) .sm13-cash b { font-size: 18px; }
+.sm13-t:has(.sm13-tr:nth-child(5)) .sm13-td b { font-size: 16px; }
+.sm13-t:has(.sm13-tr:nth-child(5)) .sm13-cash small { display: none; }
+/* the end-of-phase bar: when the desk is narrow, the note sits above and Continue takes the full width, so "Round 2" never truncates */
+.screen.ph-power .desk > .commit.endc { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.screen.ph-power .commit.endc .endph { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-width: 0; }
+.screen.ph-power .commit.endc .endph .lbl { display: none; } .screen.ph-power .commit.endc .endph b { font-size: 16px; }
+.screen.ph-power .commit.endc .un18 { margin: 0; }
+.screen.ph-power .commit.endc .endph-go { justify-content: center; min-height: 58px; height: 58px; width: 100%; }
+.screen.ph-power .commit.endc .endph-go span { overflow: visible; text-overflow: clip; }

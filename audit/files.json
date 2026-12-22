@@ -1,5 +1,5 @@
 {
- "build": "1797929733a",
+ "build": "1797930515a",
  "note": "every runtime file of this staging build with the first 16 hex of its SHA-256 (the source bundle zip holds the same files)",
  "files": {
   ".nojekyll": {
@@ -105,6 +105,10 @@
   "bauhaus/r15/intro17.js": {
    "bytes": 21689,
    "sha256_16": "3caa89c99f6b35ad"
+  },
+  "bauhaus/r15/lp131.css": {
+   "bytes": 3714,
+   "sha256_16": "c68075a6ad411228"
   },
   "bauhaus/r15/mapdata.js": {
    "bytes": 1036,
@@ -231,8 +235,8 @@
    "sha256_16": "29d9acebaa4f1cb3"
   },
   "bauhaus/r15/r13.css": {
-   "bytes": 17408,
-   "sha256_16": "28c63c04326ce297"
+   "bytes": 17409,
+   "sha256_16": "9fe1b99cf7c82ca3"
   },
   "bauhaus/r15/r14.css": {
    "bytes": 20456,
@@ -271,8 +275,8 @@
    "sha256_16": "9198bf39a3ac36d0"
   },
   "bauhaus/r15/screen.js": {
-   "bytes": 196685,
-   "sha256_16": "0d7fca3e3fd8b365"
+   "bytes": 196852,
+   "sha256_16": "20fddbac6069fa9c"
   },
   "bauhaus/r15/setup17.css": {
    "bytes": 3334,
@@ -331,8 +335,8 @@
    "sha256_16": "b7b8e0ed4bec411f"
   },
   "bauhaus15.html": {
-   "bytes": 5160,
-   "sha256_16": "b0f30ea1346c48e8"
+   "bytes": 5213,
+   "sha256_16": "d33cd6d2ce1a3585"
   },
   "engine/ai.js": {
    "bytes": 8346,
@@ -363,8 +367,8 @@
    "sha256_16": "c4d3deb734a27e6d"
   },
   "game15.html": {
-   "bytes": 3553,
-   "sha256_16": "f5ff03034f8841bc"
+   "bytes": 3606,
+   "sha256_16": "aa0efdb7c12a974c"
   },
   "icons/g-180.png": {
    "bytes": 2897,
@@ -388,7 +392,7 @@
   },
   "staging-info.json": {
    "bytes": 177,
-   "sha256_16": "3a75c176ee703aa4"
+   "sha256_16": "a22a183766c0e503"
   },
   "studio/data-de.js": {
    "bytes": 16561,
@@ -419,16 +423,16 @@
    "sha256_16": "d6d62d71155e356c"
   },
   "sw-manifest15.js": {
-   "bytes": 2445,
-   "sha256_16": "3db18723deb36c26"
+   "bytes": 2470,
+   "sha256_16": "f9306c22af90acdb"
   },
   "sw15.js": {
    "bytes": 1558,
    "sha256_16": "fbade9eee3f12e7c"
   },
   "version15.js": {
-   "bytes": 393,
-   "sha256_16": "0b0b633cb9f896d5"
+   "bytes": 389,
+   "sha256_16": "005982f70d2628f7"
   }
  }
 }
