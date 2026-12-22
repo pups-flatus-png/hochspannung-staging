@@ -24,15 +24,16 @@ export function mount(host, api) {
   const off = api.on((i, src) => { if (src !== 'table') goTo(i); });
 
   /* GM-119: the rules are one banner fixed to the map's own outline (not its box); a tap drops the full text down from it. All rules open at once, nothing nested. */
-  const closePins = () => { const k = pins.querySelector('.tp-rk[aria-expanded="true"]'); if (!k) return; k.setAttribute('aria-expanded', 'false'); const p = k.nextElementSibling; p.hidden = true; k.parentElement.style.top = k.parentElement.dataset.top + 'px'; };
+  const closePins = () => { const k = pins.querySelector('.tp-rk[aria-expanded="true"]'); if (!k) return; k.setAttribute('aria-expanded', 'false'); const p = k.nextElementSibling; p.hidden = true; const col = k.parentElement; col.style.top = col.dataset.top + 'px'; col.style.width = col.dataset.w + 'px'; col.style.left = col.dataset.l + 'px'; };
   const layoutPins = (G) => { const R = rel(api.i), m = MAPS[api.i], L = R.land, x0 = G.cx - R.W / 2, y0 = G.cy - R.H / 2, gap = 16, vr = Math.min(document.documentElement.clientWidth - 12 - host.getBoundingClientRect().left, pins.clientWidth - 12); // vr: the host-local x of the screen's right margin
     const right = x0 + L[2] + gap, ar = vr - right, W = ar >= 200 ? Math.min(340, ar) : Math.min(300, Math.max(200, x0 + L[0] - gap - 8)), left = ar >= 200 ? right : Math.max(8, x0 + L[0] - gap - W), top = Math.max(0, y0 + L[1]);
-    pins.innerHTML = `<div class="tp-col" data-top="${top}" style="left:${left}px;top:${top}px;width:${W}px;--rh:${Math.max(120, G.h - top - 70)}px">${m.rules.length
+    pins.innerHTML = `<div class="tp-col" data-top="${top}" data-w="${W}" data-l="${left}" style="left:${left}px;top:${top}px;width:${W}px;--rh:${Math.max(120, G.h - top - 70)}px">${m.rules.length
       ? `<button type="button" class="tp-rk" aria-expanded="false" aria-controls="tp-rp"><b class="num">${m.rules.length}</b><span><em>${m.rules.length > 1 ? 'Special rules' : 'Special rule'}</em><small>${m.rules.map(r => r.t).join(' · ')}</small></span>${chev(1, 18)}</button>
         <ol class="tp-rp" id="tp-rp" hidden>${m.rules.map(r => `<li>${ruleIcon(r.ic, 26)}<div><b>${r.t}</b><p>${r.d}</p></div></li>`).join('')}</ol>`
       : `<div class="tp-rk std">${ruleIcon('order', 26)}<span><em>Standard rules</em><small>The classic game, as printed</small></span></div>`}</div>`;
     const k = pins.querySelector('button.tp-rk'); if (k) k.onclick = () => { const on = k.getAttribute('aria-expanded') !== 'true'; if (!on) return closePins(); k.setAttribute('aria-expanded', 'true'); const p = k.nextElementSibling; p.hidden = false; tick();
-      const col = k.parentElement, room = G.h - 70, nt = Math.max(0, Math.min(top, room - k.offsetHeight - p.scrollHeight - 3)); col.style.top = nt + 'px'; col.style.setProperty('--rh', room - nt + 'px'); // a tall list slides the banner up so it fits
+      const col = k.parentElement; { const pw = pins.clientWidth, WW = Math.min(pw - 16, 560); if (WW > W) { col.style.width = WW + 'px'; col.style.left = Math.max(8, Math.min(left, pw - 8 - WW)) + 'px'; } } // open wider, over the map if need be, so the rules read without scrolling
+      const room = G.h - 70, nt = Math.max(0, Math.min(top, room - k.offsetHeight - p.scrollHeight - 3)); col.style.top = nt + 'px'; col.style.setProperty('--rh', room - nt + 'px'); // a tall list slides the banner up so it fits
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) p.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0)' }], { duration: 220, easing: 'cubic-bezier(.2,0,0,1)' }); };
     pinFor = api.i; };
   addEventListener('pointerdown', (e) => { if (!pins.contains(e.target)) closePins(); }, true); const esc = (e) => { if (e.key === 'Escape') closePins(); }; addEventListener('keydown', esc);
