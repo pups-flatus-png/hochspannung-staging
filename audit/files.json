@@ -1,5 +1,5 @@
 {
- "build": "1797928062a",
+ "build": "1797929733a",
  "note": "every runtime file of this staging build with the first 16 hex of its SHA-256 (the source bundle zip holds the same files)",
  "files": {
   ".nojekyll": {
@@ -243,8 +243,8 @@
    "sha256_16": "8c008da31fafe725"
   },
   "bauhaus/r15/r16.css": {
-   "bytes": 82660,
-   "sha256_16": "509241c5e6be3db5"
+   "bytes": 82985,
+   "sha256_16": "458d6dddfc8bfb60"
   },
   "bauhaus/r15/r9.css": {
    "bytes": 131297,
@@ -256,7 +256,7 @@
   },
   "bauhaus/r15/res19.css": {
    "bytes": 15861,
-   "sha256_16": "c056e67a59366829"
+   "sha256_16": "6d922cad94301787"
   },
   "bauhaus/r15/roll15.js": {
    "bytes": 3423,
@@ -388,7 +388,7 @@
   },
   "staging-info.json": {
    "bytes": 177,
-   "sha256_16": "e2ccc55c67cd4838"
+   "sha256_16": "3a75c176ee703aa4"
   },
   "studio/data-de.js": {
    "bytes": 16561,
@@ -427,8 +427,8 @@
    "sha256_16": "fbade9eee3f12e7c"
   },
   "version15.js": {
-   "bytes": 365,
-   "sha256_16": "5e3ac2e43ceab0c9"
+   "bytes": 393,
+   "sha256_16": "0b0b633cb9f896d5"
   }
  }
 }

@@ -1,7 +1,7 @@
 /* Resources phase as picked in the resource studio (DEC-103 to DEC-108). .rs19 is set on the root by screen.js (not in
    the studio); .m19 marks the market view, on the desk and on the copy of it that turns away. */
 /* desk: rail, the buying rival's banner, the market, your mat as a thin band */
-.rs19 .desk.m19:not(.sum13) { grid-template-rows: 64px minmax(0, 1fr) 46px !important; }
+.rs19 .desk.m19:not(.sum13) { grid-template-rows: 64px minmax(0, 1fr) auto !important; }
 .rs19 .desk.m19:not(.sum13) { grid-template-columns: minmax(0, 1fr); } /* your band must not push the desk wider than the screen */
 .rs19 .desk.m19:not(.sum13) > * { grid-column: 1; }
 .rs19 .desk.m19:not(.sum13) > .d-head { grid-row: 1; }
@@ -9,7 +9,7 @@
 .rs19 .desk.m19:not(.sum13) > .you { grid-row: 3; }
 .rs19 .desk.m19:not(.sum13) > .commit { grid-row: 3; justify-self: end; width: auto; min-width: 250px; height: 46px; min-height: 0; margin: 0; padding: 0; z-index: 2; }
 .rs19 .desk.m19:not(.sum13) > .commit .btn { height: 46px; min-height: 0; font-size: 18px; }
-.rs19 .desk.m19:not(.sum13):has(> .commit .wait6) { grid-template-rows: 64px 62px minmax(0, 1fr) 46px !important; }
+.rs19 .desk.m19:not(.sum13):has(> .commit .wait6) { grid-template-rows: 64px 62px minmax(0, 1fr) auto !important; }
 .rs19 .desk.m19:not(.sum13):has(> .commit .wait6) > .commit { grid-row: 2; justify-self: stretch; height: 62px; }
 .rs19 .desk.m19:not(.sum13):has(> .commit .wait6) > .dec { grid-row: 3; }
 .rs19 .desk.m19:not(.sum13):has(> .commit .wait6) > .you { grid-row: 4; }

@@ -717,3 +717,6 @@ button.bo:focus-visible { outline: 3px solid var(--ink, #161616); outline-offset
 @media (prefers-reduced-motion: reduce) { .mk9-imp { animation: none; } }
 .screen .mine-r .po-sl i.on[data-r="uranium"] { border-radius: 8px 8px 3px 3px; } .screen .mine-r .po-sl i.on[data-r="uranium"] svg { display: none; }
 .screen .mine-r .po-sl i.on[data-r="uranium"]::after { content: ''; position: absolute; left: 3px; right: 3px; top: 55%; height: 2px; background: rgba(238, 237, 232, .85); }
+
+/* Your mat strip in a rival's fuel turn is sized by its content (it was a fixed 46px row, so the cash tile and plants hung out below the screen). The bid bar never shrinks below its content and is never cut by the mat. */
+.screen .bid9, .screen .bid9.live { flex: none; height: auto; min-height: 72px; overflow: visible; }
