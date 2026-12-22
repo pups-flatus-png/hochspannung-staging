@@ -1,6 +1,6 @@
 /* The one place the round-15 build is named. The game shows it in its menu; sw15.js names its offline store after it.
    Ship a change: set BUILD to the current time (date +%s) and a letter, and say in NOTE what changed. */
-self.GM2_BUILD = '1797943831a';
-self.GM2_NOTE = 'Auction mat: chips sit beside your company name, the plant row never clips (DEC-216)';
+self.GM2_BUILD = '1797944361a';
+self.GM2_NOTE = 'Resources: plant chips show their number only when the banner is too narrow';
 
 self.GM2_CHANNEL = 'stg';

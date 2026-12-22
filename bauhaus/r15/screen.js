@@ -842,8 +842,11 @@ export function mountScreen(host, o = {}) {
         po.setAttribute('role', 'button'); po.tabIndex = 0; po.setAttribute('aria-expanded', String(pop19 === n)); po.setAttribute('aria-label', `Plant ${n}`);
         if (pop19 !== n) return; const c = h('div', 'pop19 mine-r'); const k = po.cloneNode(true); ['role', 'tabindex', 'aria-expanded'].forEach(a => k.removeAttribute(a)); c.appendChild(k); you.appendChild(c);
         c.style.left = Math.min(rootLoc(po)[0] - rootLoc(you)[0], you.offsetWidth - 300) + 'px'; if (fresh) A(c, [{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220, { easing: F.EZ.out, fill: 'none' }); }); }
-    if (R19) new ResizeObserver(() => { you.classList.remove('tt19'); const last = [...you.querySelectorAll('.mine-r:not(.pop19) .po')].pop(); /* GM-43: the empty slot counts, it used to run under Build */ if (!last || !desk.classList.contains('m19') || commit.querySelector('.wait6') || !commit.childElementCount) return;
-      const [x, , w] = rootLoc(last); you.classList.toggle('tt19', x + w > rootLoc(commit)[0] - 8); }).observe(commit);
+    if (R19) { const fit19 = () => { you.classList.remove('tt19'); const po = [...you.querySelectorAll('.mine-r:not(.pop19) .po')], last = po.at(-1); if (!last || !desk.classList.contains('m19')) return;
+      let tight = po.some(p => p.scrollWidth > p.clientWidth + 1); /* a chip that would be cut shows its number only; a tap opens the card */
+      if (!tight && !commit.querySelector('.wait6') && commit.childElementCount) { const [x, , w] = rootLoc(last); tight = x + w > rootLoc(commit)[0] - 8; /* GM-43: the empty slot counts, it used to run under Build */ }
+      you.classList.toggle('tt19', tight); };
+      new ResizeObserver(fit19).observe(commit); new MutationObserver(fit19).observe(you, { childList: true }); }
     if (R19) { const tap = (e) => { if (!desk.classList.contains('m19')) return; const n = e.target.closest('.you > .mine-r:not(.pop19) .po[data-n]')?.dataset.n || null; if (!n && !pop19) return; pop19 = n === pop19 ? null : n; band19(true, true); };
       root.addEventListener('click', tap); you.addEventListener('keydown', (e) => { if (desk.classList.contains('m19') && (e.key === 'Enter' || e.key === ' ') && e.target.closest('.po[data-n]')) { e.preventDefault(); const n = e.target.dataset.n; tap(e); you.querySelector(`.mine-r:not(.pop19) .po[data-n="${n}"]`)?.focus({ preventScroll: true }); } }); }
     /* hop: the red price marker jumps to the next price whenever units leave the market or go into your cart */
