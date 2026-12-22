@@ -530,7 +530,7 @@ export function mountScreen(host, o = {}) {
     const boB = h('button', 'fuel9 bo bo22', ''); boB.hidden = true; boB.title = 'Bidding order'; boB.setAttribute('aria-label', 'Bidding order: tap for the seating'); boB.setAttribute('aria-expanded', 'false'); world.appendChild(boB); let boP = null;
     const boShut = () => { boP?.remove(); boP = null; boB.setAttribute('aria-expanded', 'false'); };
     const boOpen = (s, au) => { world.insertAdjacentHTML('beforeend', seatPop(s, au)); boP = world.lastElementChild; boP.hidden = false; boB.setAttribute('aria-expanded', 'true'); };
-    const drawBO = (s, au) => { world.classList.toggle('bo22on', !!au); boB.hidden = !au; if (!au) { boShut(); return; } boB.innerHTML = seatRing(s, au, 44, s.seats.length > 4 ? 14 : 16, false); if (boP) { boP.remove(); boOpen(s, au); } };
+    const drawBO = (s, au) => { world.classList.toggle('bo22on', !!au); boB.hidden = !au; if (!au) { boShut(); return; } boB.innerHTML = seatRing(s, au, 54, s.seats.length > 4 ? 13 : 18, false); if (boP) { boP.remove(); boOpen(s, au); } };
     boB.onclick = () => { if (boP) boShut(); else if (St().auc) boOpen(St(), St().auc); };
     render = () => { const s = St(), V = view(), a = E.actor(s), mine = a === ME; const money = s.players[ME].money;
       if (s.fsm === ST.DISCARD) { drawBO(s, null); drawDiscard(mine); return; }

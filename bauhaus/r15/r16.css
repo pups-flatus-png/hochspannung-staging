@@ -756,3 +756,4 @@ button.bo:focus-visible { outline: 3px solid var(--ink, #161616); outline-offset
 @media (prefers-reduced-motion: reduce) { .world .fuel11 { transition: none; } }
 .fuel9.bo22 .sr li { width: auto; height: auto; min-height: 0; padding: 0; }
 .screen .world.bo22on .fuel11 { gap: 6px; padding-right: 8px !important; } .screen .world.bo22on .fuel11 .f11-t b { font-size: 17px; letter-spacing: 0; }
+.fuel9.bo22 .sr li.now { outline-width: 2px; outline-offset: 1px; }
