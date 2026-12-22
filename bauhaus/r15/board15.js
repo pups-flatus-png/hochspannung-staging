@@ -877,8 +877,8 @@ const HOV = .3;
 const pick = (e) => { const g = R.groundHit(e.clientX, e.clientY, FY); if (!g) return null; let best = null, bd = .3; for (const c of DE.cities) { const d = Math.hypot(P[c.id][0] - g[0], P[c.id][1] - g[2]); if (d < bd) { bd = d; best = c.id; } } return best; };
 let tap = null, hover = null;
 let powerRun = 0;
-let PLIT = new Set(); /* DEC-199: cities lit by the Power preview */
-const baseHi = (id) => PLIT.has(id) ? .7 : S.powered && pieces.some(q => q.city === id && q.p === S.cur && q.glow > .3) ? .35 : 0;
+let PLIT = new Set(), PPOT = new Set(); /* DEC-199: cities lit by the Power preview; DEC-213: cities your fuel could still light (a pale tint) */
+const baseHi = (id) => PLIT.has(id) ? .7 : PPOT.has(id) ? .22 : S.powered && pieces.some(q => q.city === id && q.p === S.cur && q.glow > .3) ? .35 : 0;
 function power(p, ids, src, onEach, instant = D.reduced) { S.powered = true; const run = ++powerRun, set = new Set(ids);
   const mine = pieces.filter(q => q.p === p && set.has(q.city)), mineE = Object.keys(EDGE).filter(k => S.edges[k]?.includes(p) && !EDGE[k].pending);
   const glowE = (E, v, f = E.fil.ex[2]) => { const own = E.inlay.visible; E.pk = v > 0 ? (p + 1) / 10 : 0; pmode(E, E.pk); E.inlay.ex[0] = v * .35; E.fil.ex[0] = v * 1.1; E.fil.ex[2] = f;
@@ -969,7 +969,7 @@ const W = { R, K, FOV, onFrame: null, netSet: new Set(), inPlay: regOk,
   /* power: the current runs from the first city along the player's links; onEach(i) as each city lights */
   flow(ids, co, depth, onEach) { const p = PID[co]; if (p == null) return Promise.resolve(); const src = ids.slice().sort((a, b) => (depth?.[a] ?? 99) - (depth?.[b] ?? 99)).slice(0, 1); return power(p, ids, src, onEach); },
   /* the Power phase's preview: the cities the chosen plants would reach stand softly lit, their pieces glowing; [] clears it */
-  previewLit(ids, co) { const was = PLIT, p = PID[co]; PLIT = new Set(ids); const all = new Set([...was, ...PLIT]);
+  previewLit(ids, co, could = []) { const was = PLIT, wasP = PPOT, p = PID[co]; PLIT = new Set(ids); PPOT = new Set(could); const all = new Set([...was, ...PLIT, ...wasP, ...PPOT]);
     for (const id of all) { const f = F[id]; if (!f) continue; const to = baseHi(id), from = f.it.ex[2], pcs = pieces.filter(q => q.city === id && q.p === p), g1 = PLIT.has(id) ? 1.1 : 0, g0 = pcs[0]?.it.ex[2] || 0;
       tween(D.reduced ? 0 : 260, k => { f.it.ex[2] = lerp(from, to, k); pcs.forEach(q => { q.it.ex[2] = lerp(g0, g1, k); }); R.invalidate(); }, { ease: 'out', hold: R.hold }); } },
   glowAll(ids, co) { const p = PID[co]; if (p == null) return Promise.resolve(); return power(p, ids, ids.slice(0, 1), null, true); },
