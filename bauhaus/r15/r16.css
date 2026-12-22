@@ -720,3 +720,9 @@ button.bo:focus-visible { outline: 3px solid var(--ink, #161616); outline-offset
 
 /* Your mat strip in a rival's fuel turn is sized by its content (it was a fixed 46px row, so the cash tile and plants hung out below the screen). The bid bar never shrinks below its content and is never cut by the mat. */
 .screen .bid9, .screen .bid9.live { flex: none; height: auto; min-height: 72px; overflow: visible; }
+
+/* GM-124: a taller mat (promo chips, more plants) must never squeeze the bid bar. The desk row keeps the market's minimum height; the mat gives way instead (its slot row shrinks, never the bid). */
+.screen.ph-auction .desk { grid-template-rows: auto minmax(344px, 1fr) minmax(0, auto) auto; }
+.screen.ph-auction .you { min-height: 0; overflow: hidden; grid-template-rows: auto minmax(0, 116px) 0; }
+.screen.ph-auction .you .mine-r { height: auto; }
+.screen.ph-auction .you .mine-r .po.empty { height: auto; min-height: 0; }
