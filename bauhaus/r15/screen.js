@@ -136,6 +136,7 @@ export function mountScreen(host, o = {}) {
         <div class="mat-cash"><span class="lbl">Cash</span><b class="num" data-cash data-roll="mycash${ME}">${eur(p.money)}</b></div>
         <dl class="mat-sub"><div><dt class="lbl">Income</dt><dd class="num" data-inc data-roll="inc${ME}">${eur(income())}</dd></div><div><dt class="lbl">Cities</dt><dd class="num" data-cities data-roll="cit${ME}">${liveC[ME] ?? p.cities.length}</dd></div><div><dt class="lbl">Power for</dt><dd class="num">${Q.capacity(P)}</dd></div></dl></div>
       ${founders ? `<div class="mat-bm"><span class="up">${up(1)}${c7(p.co).ability}</span><span class="dn">${up(0)}${c7(p.co).malus}</span></div>` : ''}${promoChips(St(), P, E, p.wh)}<div class="mine-r" style="grid-template-columns:repeat(${Math.max(3, p.plants.length)}, minmax(0, 1fr))">${p.plants.map(pl => poster(E, pl.n, { store: pl.store, size: sm, sub: P.sub === pl.n })).join('')}${Array.from({ length: Math.max(0, 3 - p.plants.length) }, () => '<div class="po empty"><span>Empty slot</span></div>').join('')}</div>`;
+    if (T.new21 != null && phase === 'auction') { const n = T.new21; you.querySelector(`.mine-r .po[data-n="${n}"]`)?.insertAdjacentHTML('beforeend', '<i class="new21">NEW</i>'); }
     if (T.sweep16 != null) { const n = T.sweep16; T.sweep16 = null; requestAnimationFrame(() => F.sweep(you.querySelector(`.mine-r .po[data-n="${n}"]`))); }
     you.style.setProperty('--mc', CO_BH[p.co].col); desk.style.setProperty('--mc', CO_BH[p.co].col); /* GM-121: the fuel shop's mat tray takes the same lip */
     you.querySelector('.mat-mk').onclick = toggleMine; xf.prime();
@@ -582,7 +583,33 @@ export function mountScreen(host, o = {}) {
       await A(fly, [{ transform: 'translate(0,-30px)', opacity: 0 }, { transform: 'translate(0,0)', opacity: 1, offset: .15 }, { transform: `translate(0, ${ty}px)`, offset: .55 }, { transform: `translate(${tx}px, ${ty}px)` }], F.dampMs('bid', 900)); /* P-M20: later rival bids fly faster */
       const v = dec.querySelector('.bid-v'); v.innerHTML = `<span>${eur(value)}</span>`; await A(fly, [{ opacity: 1 }, { opacity: 0 }], 220); fly.remove(); A(win, [{ background: PAL.yellow }, { background: 'var(--white)' }], 500); }
     /* a plant is sold: a banner on the plant names the buyer and the price, then the card flies to the buyer */
+    /* DEC-211 (Buy Trace Studio, C + D): your own purchase is one followable event. The desk steps back; the card and your next slot get a bracket and a label; your payment travels from your cash to the card; the card is then carried at full size to that slot; NEW stays on the plant. */
+    async function soldMine(ev, card, co) {
+      const mr = you.querySelector('.mine-r'); if (!mr) return; const kids = [...mr.children], pls = St().players[ME].plants; const idx = Math.max(0, pls.findIndex(x => (x?.n ?? x) === ev.plant));
+      const sl = kids[Math.min(idx, kids.length - 1)] || mr; const [x0, y0, w0, h0] = rootLoc(card); let [x1, y1, w1, h1] = rootLoc(sl); if (idx >= kids.length && kids.length) x1 += w1 + 8; const col = CO_BH[co].col;
+      const cashEl = you.querySelector('[data-cash]'), cr = rootLoc(cashEl.closest('.mat-cash') || cashEl); /* your cash tile stays lit: the payment starts there */
+      const W = root.offsetWidth, HT = root.offsetHeight, hole = (x, y, w, hh) => `M${x} ${y}h${w}v${hh}h${-w}Z`;
+      const scrim = h('div', 'buy21-scrim'); scrim.style.clipPath = `path(evenodd,'M0 0H${W}V${HT}H0Z${hole(x0 - 6, y0 - 6, w0 + 12, h0 + 12)}${hole(x1 - 6, y1 - 6, w1 + 12, h1 + 12)}${hole(cr[0] - 4, cr[1] - 4, cr[2] + 8, cr[3] + 8)}')`;
+      const mk = (x, y, w, hh, txt) => { const b = h('div', 'buy21-br'), pl = h('div', 'buy21-pill', txt); b.style.setProperty('--c', col); Object.assign(b.style, { left: x - 4 + 'px', top: y - 4 + 'px', width: w + 8 + 'px', height: hh + 8 + 'px' }); Object.assign(pl.style, { left: x + 6 + 'px', top: y - 14 + 'px' }); return [b, pl]; };
+      const gear = [scrim, ...mk(x0, y0, w0, h0, `From market · ${ev.plant}`), ...mk(x1, y1, w1, h1, `To your mat · slot ${idx + 1}`)]; gear.forEach(e => root.appendChild(e));
+      const tag = h('div', 'sold-tag sold7', `${coMark(co, 40)}<span>You buy</span><b class="num">${eur(ev.price)}</b>`); tag.style.setProperty('--c', col); root.appendChild(tag);
+      Object.assign(tag.style, { left: (x0 + 6) + 'px', top: (y0 + h0 * .16) + 'px', width: (w0 - 12) + 'px' }); tag.setAttribute('role', 'status');
+      await Promise.all([...gear.map(e => A(e, [{ opacity: 0 }, { opacity: 1 }], 260)), A(tag, [{ transform: 'scaleY(0)', opacity: 0 }, { transform: 'none', opacity: 1 }], 320)]); await wait(fast() ? 100 : F.dampMs('sold', 500));
+      /* the payment leaves your cash tile and lands on the plant; the cash counts down as it goes */
+      const cx = cr[0] + cr[2] / 2, cy = cr[1] + cr[3] / 2, tx = x0 + w0 / 2, ty = y0 + h0 * .72;
+      const coin = h('div', 'buy21-coin', `<b class="num">${eur(ev.price)}</b>`); Object.assign(coin.style, { left: cx + 'px', top: cy + 'px' }); root.appendChild(coin);
+      const c0 = parseInt(cashEl.textContent.replace(/\D/g, ''), 10), c1 = c0 - ev.price, ms = 650 / sp(); const t0 = performance.now();
+      if (!D.reduced && Number.isFinite(c0)) (function k() { const q = Math.min(1, (performance.now() - t0) / ms); cashEl.innerHTML = eur(Math.round(c0 + (c1 - c0) * q)); if (q < 1) requestAnimationFrame(k); })();
+      await A(coin, [{ transform: 'translate(0,0) scale(.8)' }, { transform: `translate(${(tx - cx) * .35}px, ${(ty - cy) * .6 - 24}px) scale(1.12)`, offset: .5 }, { transform: `translate(${tx - cx}px, ${ty - cy}px) scale(1)` }], 650);
+      A(coin, [{ opacity: 1 }, { opacity: 0 }], 140).then(() => coin.remove()); tag.querySelector('span').textContent = 'Paid'; A(tag, [{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }], 200); await wait(fast() ? 80 : 280);
+      /* the card, paid, is carried at full size and only settles to the slot's size on arrival */
+      const fly = h('div', 'sold-fly', poster(E, ev.plant, { slots: false })); Object.assign(fly.style, { left: x0 + 'px', top: y0 + 'px', width: w0 + 'px', height: h0 + 'px' }); fly.firstElementChild.style.height = '100%'; root.appendChild(fly); card.style.visibility = 'hidden';
+      A(tag, [{ opacity: 1 }, { opacity: 0 }], 200).then(() => tag.remove()); const s = Math.min(w1 / w0, h1 / h0), dx = x1 + w1 / 2 - x0 - w0 / 2, dy = y1 + h1 / 2 - y0 - h0 / 2;
+      await A(fly, [{ transform: 'none' }, { transform: 'translateY(-10px) scale(1.04) rotate(-1.5deg)', offset: .2 }, { transform: `translate(${dx * .6}px, ${dy * .6 - 14}px) scale(1.04)`, offset: .62 }, { transform: `translate(${dx}px, ${dy}px) scale(${s})` }], 900, { easing: F.EZ.out });
+      fly.remove(); gear.forEach(e => A(e, [{ opacity: 1 }, { opacity: 0 }], 280).then(() => e.remove())); A(sl, [{ boxShadow: '0 12px 0 -2px rgba(22,22,22,.22)', background: PAL.yellow }, { boxShadow: '0 0 0 0 rgba(22,22,22,0)', background: '' }], 260, { easing: F.EZ.out });
+      T.sweep16 = ev.plant; T.new21 = ev.plant; }
     async function sold(ev) { const card = dec.querySelector(`.mk[data-n="${ev.plant}"]`); const co = St().players[ev.pid].co; if (!card) return;
+      if (ev.pid === ME) return soldMine(ev, card, co);
       const [x0, y0, w0, h0] = rootLoc(card); const tag = h('div', 'sold-tag sold7', `${coMark(co, 40)}<span>${ev.pid === ME ? 'You buy' : nameOf(co) + ' buys'}</span><b class="num">${eur(ev.price)}</b>`); tag.style.setProperty('--c', CO_BH[co].col); root.appendChild(tag);
       Object.assign(tag.style, { left: (x0 + 6) + 'px', top: (y0 + h0 * .16) + 'px', width: (w0 - 12) + 'px' }); tag.setAttribute('role', 'status');
       await A(tag, [{ transform: 'scaleY(0)', opacity: 0 }, { transform: 'none', opacity: 1 }], 360); await wait(fast() ? 450 : F.dampMs('sold', 1600)); /* P-M20: the sale banner holds shorter after the first three */

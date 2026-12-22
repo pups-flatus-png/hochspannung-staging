@@ -736,3 +736,10 @@ button.bo:focus-visible { outline: 3px solid var(--ink, #161616); outline-offset
 .bo-pop .sr li.op b::after { content: ' ⚑'; color: #F1BE00; }
 .sr-c { position: absolute; inset: 0; display: grid; place-items: center; font: 700 10px Barlow, sans-serif; letter-spacing: .14em; text-transform: uppercase; opacity: .55; }
 .bo-pop .sr li.now, .bo .sr li.now { z-index: 2; }
+
+/* DEC-211 (Buy Trace Studio, C + D): your purchase is one followable event. The desk steps back, the card and your slot are bracketed and labelled, the payment flies from your cash to the card, the card is carried at full size; NEW stays on the plant. */
+.buy21-scrim { position: absolute; inset: 0; z-index: 14; background: rgba(238, 237, 232, .74); pointer-events: none; }
+.buy21-br { position: absolute; z-index: 16; box-sizing: border-box; border: 4px solid var(--c, var(--red)); pointer-events: none; }
+.buy21-pill { position: absolute; z-index: 17; background: var(--ink); color: var(--white); font: 700 10px/1 var(--f-b, 'Barlow', sans-serif); letter-spacing: .14em; text-transform: uppercase; padding: 4px 7px; white-space: nowrap; pointer-events: none; }
+.buy21-coin { position: absolute; z-index: 45; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); display: grid; place-items: center; font: 700 16px/1 var(--f-d); pointer-events: none; }
+.mine-r .po .new21 { position: absolute; right: 0; top: 0; z-index: 3; padding: 3px 6px; background: var(--ink); color: var(--white); box-shadow: inset 0 3px 0 var(--mc, var(--red)); font: 700 9px/1 var(--f-b, 'Barlow', sans-serif); font-style: normal; letter-spacing: .14em; }
