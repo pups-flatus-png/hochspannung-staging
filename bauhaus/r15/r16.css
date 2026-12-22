@@ -381,7 +381,7 @@
 .screen.ph-auction .mk .po-n, .screen.ph-auction .mk.sel .po-n { font-size: 42px; top: 4px; }
 .screen.ph-auction .mk.sel { transform: none; box-shadow: 0 0 0 4px var(--red), 0 8px 0 var(--ink); } .screen.ph-auction .mk.sel::after { content: none; }
 .screen.ph-auction .mk .po-t { max-width: 66px; line-height: 1.1; } /* GM-126: number and type share one flex column, so a short tile clips instead of printing one over the other */ .screen.ph-auction .mk .po-top { display: flex; flex-direction: column; justify-content: space-between; padding: 4px 8px 6px 10px; min-height: 62px; box-sizing: border-box; } .screen.ph-auction .mk .po-top .po-n, .screen.ph-auction .mk .po-top .po-t { position: relative; left: auto; top: auto; bottom: auto; z-index: 1; } .screen.ph-auction .mk .po-top .po-n { line-height: 1; flex: none; } .screen.ph-auction .mk .po-top .po-t { flex: none; } .screen.ph-auction .mk .po-foot { gap: 0; } .screen.ph-auction .mk .po-in, .screen.ph-auction .mk .po-out { gap: 3px; } .screen.ph-auction .mk .po-in i { font-size: 11px; }
-.screen.ph-auction .mk .disc7 { top: 3px; right: 3px; padding: 2px 4px; } .screen.ph-auction .mk .disc7 > b { font-size: 9px; letter-spacing: 0; } .screen.ph-auction .mk .disc7 > span { font-size: 9px; } .screen.ph-auction .mk .disc7 > span b { font-size: 13px; }
+.screen.ph-auction .mk .disc7 { top: 50px; bottom: auto; left: 3px; right: 3px; flex-direction: column; align-items: flex-start; gap: 0; padding: 2px 4px; } /* GM-140: a 6-card row is too narrow for the stamp beside the number; it sits under the number, over the artwork only */ .screen.ph-auction .mk .disc7 > b { font-size: 9px; letter-spacing: 0; } .screen.ph-auction .mk .disc7 > span { font-size: 9px; } .screen.ph-auction .mk .disc7 > span b { font-size: 13px; }
 .screen.ph-auction .mk-dk-s { width: 32px; height: 40px; }
 .screen.ph-auction .mine-r .po.sm { height: 106px; } .screen.ph-auction .mine-r .po-n { font-size: 30px; top: 3px; }
 /* GM-98: the left column of the auction stays put. The banner and your plant row have fixed heights (an empty slot is as tall as a plant),
@@ -781,3 +781,5 @@ button.bo:focus-visible { outline: 3px solid var(--ink, #161616); outline-offset
 @keyframes bo-fold { from { transform: perspective(900px) rotateX(-96deg); opacity: 0; } 25% { opacity: 1; } to { transform: perspective(900px) rotateX(0); opacity: 1; } }
 @keyframes bo-unfold { to { transform: perspective(900px) rotateX(-96deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .world > .bo-pop, .world > .bo-pop.bo-x { animation: none; } .world > .bo-pop.bo-x { opacity: 0; } .cp-n { transition: none; } }
+/* GM-140: in a row of 5-6 plants the fuel label is wider than the free corner, so the artwork stops above it instead of running underneath */
+.screen.ph-auction .dec > .mk-now:has(.mk:nth-child(5)) .po-top .motif { height: calc(100% - 22px); }
