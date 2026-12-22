@@ -749,7 +749,7 @@ button.bo:focus-visible { outline: 3px solid var(--ink, #161616); outline-offset
 
 
 /* DEC-217 (Bidding Order Studio, C): compass disc. The button is a round ivory disc with a yellow needle that swings clockwise to the bidder; the panel hangs from an ink hinge bar and shows the table as a recessed ivory dish with solid tokens and a big needle. */
-.fuel9.bo22 { left: 12px; top: 12px; width: 68px; height: 68px; min-height: 0; padding: 0 !important; border-radius: 50%; display: block; background: #F6F4EC !important; box-shadow: 0 0 0 3px var(--ink), 0 5px 0 3px var(--ink), 0 10px 12px rgba(0,0,0,.28) !important; }
+.fuel9.bo22 { left: 12px; top: 12px; width: 60px; height: 60px; min-height: 0; padding: 0 !important; border-radius: 50%; display: block; background: #F6F4EC !important; box-shadow: 0 0 0 3px var(--ink), 0 5px 0 3px var(--ink), 0 10px 12px rgba(0,0,0,.28) !important; }
 .fuel9.bo22[hidden] { display: none; }
 .fuel9.bo22[aria-expanded="true"] { background: #F6F4EC !important; }
 .cp { position: relative; display: block; flex: none; color: var(--ink, #161616); }
@@ -764,7 +764,7 @@ button.bo:focus-visible { outline: 3px solid var(--ink, #161616); outline-offset
 .cp-n::after { content: ""; position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--ink, #161616); }
 .cp-l .cp-n::before { left: -7px; top: -58px; width: 14px; height: 58px; } .cp-l .cp-n::after { left: -9px; top: -9px; width: 18px; height: 18px; }
 .cp-a { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.world > .bo-pop { left: 12px; right: auto; top: 98px; width: 296px; box-sizing: border-box; background: #F6F4EC; color: var(--ink, #161616); border: 3px solid var(--ink, #161616); padding: 22px 12px 14px; box-shadow: 0 10px 0 rgba(0,0,0,.3);
+.world > .bo-pop { left: 12px; right: auto; top: 90px; width: 296px; box-sizing: border-box; background: #F6F4EC; color: var(--ink, #161616); border: 3px solid var(--ink, #161616); padding: 22px 12px 14px; box-shadow: 0 10px 0 rgba(0,0,0,.3);
   transform-origin: 50% 0; animation: bo-fold .42s cubic-bezier(.3, 1.35, .5, 1) both; }
 .world > .bo-pop.bo-still { animation: none; }
 .world > .bo-pop.bo-x { animation: bo-unfold .18s cubic-bezier(.4, 0, 1, 1) both; pointer-events: none; }

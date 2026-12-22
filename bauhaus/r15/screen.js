@@ -534,7 +534,8 @@ export function mountScreen(host, o = {}) {
     const boB = h('button', 'fuel9 bo bo22', ''); boB.hidden = true; boB.title = 'Bidding order'; boB.setAttribute('aria-label', 'Bidding order: tap for the seating'); boB.setAttribute('aria-expanded', 'false'); world.appendChild(boB); let boP = null;
     const boShut = () => { const q = boP; boP = null; boB.setAttribute('aria-expanded', 'false'); if (!q) return; q.classList.add('bo-x'); setTimeout(() => q.remove(), 200); };
     const boOpen = (s, au) => { world.insertAdjacentHTML('beforeend', seatPop(s, au)); boP = world.lastElementChild; boP.hidden = false; boB.setAttribute('aria-expanded', 'true'); cpSwing(boP); };
-    const drawBO = (s, au) => { world.classList.toggle('bo22on', !!au); boB.hidden = !au; if (!au) { boShut(); return; } boB.innerHTML = '<span class="cp-rim"></span>' + compass(s, au, 62, s.seats.length > 4 ? 9 : 11, false); cpSwing(boB); if (boP) { boP.remove(); boP = null; boOpen(s, au); boP.classList.add('bo-still'); } };
+    let boWas = false;
+    const drawBO = (s, au) => { world.classList.toggle('bo22on', !!au); boB.hidden = !au; if (!au) { boWas = false; boShut(); return; } boB.innerHTML = '<span class="cp-rim"></span>' + compass(s, au, 54, s.seats.length > 4 ? 8 : 10, false); cpSwing(boB); if (!boWas) { boWas = true; if (!boP) boOpen(s, au); } else if (boP) { boP.remove(); boP = null; boOpen(s, au); boP.classList.add('bo-still'); } };
     boB.onclick = () => { if (boP) boShut(); else if (St().auc) boOpen(St(), St().auc); };
     render = () => { const s = St(), V = view(), a = E.actor(s), mine = a === ME; const money = s.players[ME].money;
       if (s.fsm === ST.DISCARD) { drawBO(s, null); drawDiscard(mine); return; }
