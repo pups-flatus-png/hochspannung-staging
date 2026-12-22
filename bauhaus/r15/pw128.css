@@ -1,0 +1,55 @@
+/* GM-128 (concept C, chosen 22 Dec): Power is a docked console. The desk narrows to a ~340 px rail, the sunken player mat grows into it:
+   2 x 2 plant tiles you tap, each tank as tactile fuel tokens (cubes coal, discs oil), the income staircase, Best setup / All plants.
+   The board keeps the rest of the width and lights cities as plants switch on. Same markup and keys as DEC-201; only the layout changed. */
+.screen.ph-power .desk { gap: 8px; padding: 12px 12px 14px; }
+.screen.ph-power .d-head { gap: 10px; }
+.screen.ph-power .dec { background: var(--paper3, #D5D1C6); border-top: 6px solid var(--green, #1D7F55); box-shadow: inset 0 6px 12px rgba(0, 0, 0, .22), inset 0 0 0 1px rgba(0, 0, 0, .12); padding: 10px 10px 8px; overflow: auto; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.screen.ph-power .dec h2, .screen.ph-power .dec .d-t { font-size: 22px; }
+.screen.ph-power .dec .d-p { font-size: 13px; margin: 0; }
+.screen.ph-power .you { margin-top: 0; padding: 8px 10px; }
+.screen.ph-power .you .mat-sub { gap: 12px; } .screen.ph-power .you .mat-sub dd { font-size: 17px; }
+/* tiles */
+.screen.ph-power .pw { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 0 4px; }
+.screen.ph-power .pw-r.pwt { display: flex !important; flex-direction: column; align-items: stretch; gap: 6px; height: auto !important; min-height: 0 !important; padding: 6px; text-align: left; background: var(--paper2, #E3E0D7); box-shadow: 0 4px 0 #a8a496, 0 7px 7px rgba(0, 0, 0, .25); transform: none; transition: transform .14s, box-shadow .14s, background .2s; }
+.screen.ph-power .pw-r.pwt.on { background: #fff7d0; transform: translateY(3px); box-shadow: 0 1px 0 #a8a496, inset 0 0 0 3px var(--yellow); }
+.screen.ph-power .pw-r.pwt .po.sm { height: 64px !important; min-height: 0 !important; }
+.screen.ph-power .pw-r.pwt .po.sm .po-t { display: none; }
+.screen.ph-power .pw-r.pwt .po-foot { padding: 4px 6px; } .screen.ph-power .pw-r.pwt .po-in b, .screen.ph-power .pw-r.pwt .po-out b { font-size: 20px; }
+.screen.ph-power .pw-r.pwt .pw-st { display: flex; flex-wrap: wrap; gap: 4px; min-height: 30px; padding: 5px; justify-content: flex-start; background: rgba(0, 0, 0, .07); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .28); }
+.screen.ph-power .pw-r.pwt .pw15-sw { width: auto !important; min-width: 0; height: 22px !important; padding: 0 !important; justify-self: start; box-shadow: none; font-size: 15px !important; gap: 2px !important; }
+.screen.ph-power .pw-r.pwt::after { display: none; }
+/* fuel tokens: bevelled, lit from the top left. Coal is a cube, oil a disc; other fuels keep their drawing on a raised chip. A burning token is lifted. */
+.screen.ph-power .pw-st i { position: relative; flex: none; width: 18px; height: 18px; padding: 0; display: grid; place-items: center; transition: transform .18s, box-shadow .18s; }
+.screen.ph-power .pw-st i.e { background: none; border: 2px dashed #9a968a; border-radius: 3px; box-shadow: none; opacity: .8; }
+.screen.ph-power .pw-st i[data-r] { box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .45), inset -2px -2px 3px rgba(0, 0, 0, .45), 2px 3px 3px rgba(0, 0, 0, .35); border-radius: 3px; }
+/* same material as GM-122 (DEC-207) so one token reads across the auction mat and this console */
+.screen.ph-power .pw-st i[data-r="coal"] { background: linear-gradient(135deg, #6a6a6a 0, #2a2a2a 45%, #0f0f0f); }
+.screen.ph-power .pw-st i[data-r="oil"] { background: radial-gradient(circle at 35% 30%, #5a86d6, #1E4D9F 55%, #0f2a5c); border-radius: 50%; }
+.screen.ph-power .pw-st i[data-r="garbage"] { background: linear-gradient(135deg, #FFDD55, #F1BE00 50%, #B88F00); }
+.screen.ph-power .pw-st i[data-r="uranium"] { background: radial-gradient(circle at 35% 30%, #F0705E, #D7301F 55%, #7E160B); border-radius: 8px 8px 3px 3px; }
+.screen.ph-power .pw-st i[data-r] svg { display: none; }
+.screen.ph-power .pw-st i[data-r="uranium"]::after { content: ''; position: absolute; left: 3px; right: 3px; top: 55%; height: 2px; background: rgba(238, 237, 232, .85); }
+.screen.ph-power .pw-st i.on { transform: translateY(-3px); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .45), 2px 7px 5px rgba(0, 0, 0, .35), 0 0 0 2px var(--yellow); }
+.screen.ph-power .pw-st em { font: italic 600 12px/1 var(--f-t, inherit); color: var(--green, #1D7F55); align-self: center; }
+/* foot, staircase */
+.screen.ph-power .pw15-foot { margin-top: 2px; padding-right: 0; gap: 8px; } .screen.ph-power .pw15-foot > span { font-size: 13px; }
+.screen.ph-power .pw15-foot .pw20-best { min-height: 40px !important; padding: 0 14px !important; font-size: 15px !important; }
+.screen.ph-power .pw15-foot .pw14-all { width: 44px !important; height: 44px !important; }
+.screen.ph-power .dec .pay.pw16 { min-height: 0 !important; flex: 1 1 110px; margin-top: 0; padding: 8px 10px; }
+.screen.ph-power .dec .pay.pw16 .pw15-h { gap: 2px; }
+.screen.ph-power .dec .pd19 { margin: 4px 0; } .screen.ph-power .dec .pd19 li { min-height: 32px; font-size: 15px; }
+/* the narrow rail: past and coming phases shrink to their shapes, the current one keeps its name */
+.screen.ph-power .desk { grid-template-columns: minmax(0, 1fr); }
+.screen.ph-power .rail li { padding: 0 4px; justify-content: center; } .screen.ph-power .rail li.now { padding: 0 8px; justify-content: flex-start; flex-grow: 2.4; font-size: 17px; }
+.screen.ph-power .rail li:not(.now) span { display: none; } .screen.ph-power .rail li:not(.now) .shp { display: block; }
+.screen.ph-power .you .mat5 { gap: 8px; } .screen.ph-power .you .mat-cash { min-width: 0; padding: 6px 10px; } .screen.ph-power .you .mat-cash b { font-size: 26px; }
+/* the mat folds to a strip (mark, name, cash): income and cities are read off the staircase; the board gets the height */
+.screen.ph-power .you .mat-sub, .screen.ph-power .you .mat-id small { display: none; }
+.screen.ph-power .you .mat-mk { transform: scale(.75); transform-origin: left center; margin-right: -14px; }
+.screen.ph-power .you .mat5 { align-items: center; }
+.screen.ph-power .you .mat-cash b { font-size: 24px; }
+.screen.ph-power .pw-r.pwt .po.sm { height: 54px !important; }
+.screen.ph-power .pw-r.pwt .pw-st { min-height: 28px; padding: 4px; }
+.screen.ph-power .dec .pay.pw16 { flex: 1 0 128px; }
+.screen.ph-power .pw-r.pwt .pw-st { gap: 3px; } .screen.ph-power .pw-st i { width: 16px; height: 16px; }
+.screen.ph-power .dec .pay.pw16 { flex-basis: 100px; } .screen.ph-power .dec { gap: 6px; }

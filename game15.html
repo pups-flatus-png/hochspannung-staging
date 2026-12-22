@@ -24,10 +24,16 @@
 <link rel="stylesheet" href="bauhaus/r15/setup17.css">
 <link rel="stylesheet" href="bauhaus/r15/promo16.css">
 <link rel="stylesheet" href="bauhaus/r15/res19.css">
+<link rel="stylesheet" href="bauhaus/r15/pw128.css">
 </head>
 <body class="bh3 page play">
 <!-- the home-screen app: only the game, scaled to fill the screen; bauhaus15.html stays the studio page -->
 <div class="frame-wrap" id="frame"></div>
+<script>/* GM-118: another map needs a page reload; say so at once and keep saying it until the round poster is up (game.js round() removes it) */
+window.mapSplash = (n) => { if (document.getElementById('mapload')) return; try { if (n) sessionStorage.setItem('gm2-map-name', n); } catch {} const d = document.createElement('div'); d.id = 'mapload'; d.setAttribute('role', 'status');
+  d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#1b1b1b;color:#f2efe8;font:600 15px/1.2 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase';
+  d.innerHTML = '<div style="opacity:.6;font-size:12px">Preparing the board</div><div style="font-size:26px">' + (n || 'New map') + '</div><div style="width:160px;height:3px;background:#444;overflow:hidden"><i style="display:block;width:40%;height:100%;background:#f2efe8;animation:mapload 1.1s ease-in-out infinite alternate"></i></div><style>@keyframes mapload{from{margin-left:0}to{margin-left:60%}}</style>'; document.body.appendChild(d); setTimeout(() => d.remove(), 20000); /* never trap the player behind it */ };
+try { if (localStorage.getItem('gm2-15-next')) window.mapSplash(sessionStorage.getItem('gm2-map-name') || ''); } catch {}</script>
 <script src="version15.js"></script>
 <script type="module" src="bauhaus/r15/page.js"></script>
 <script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw15.js', { scope: './' }).catch(() => {});</script>

@@ -87,7 +87,7 @@ export function relief(m, W, H, o = {}) {
   /* which region is under a point (CSS px, relief-local): inside the coast, nearest city */
   const hg = cv(1, 1).getContext('2d');
   function hit(px, py) { if (!hg.isPointInPath(landPath, px, py)) return null; let bi = 0, bd = Infinity; P.forEach((q, i) => { const dd = (q[0] - px) ** 2 + (q[1] - py) ** 2; if (dd < bd) { bd = dd; bi = i; } }); return m.c[bi][2]; }
-  return { m, W, H, regs, byR, order: regs.map(R => R.r), draw, hit, center: (r) => [byR[r].cx, byR[r].cy] };
+  return { m, W, H, land: LB, regs, byR, order: regs.map(R => R.r), draw, hit, center: (r) => [byR[r].cx, byR[r].cy] };
 }
 
 /* the "rise and settle" curve: lifts past its seat, then drops into it with a short, firm landing (no wobble) */

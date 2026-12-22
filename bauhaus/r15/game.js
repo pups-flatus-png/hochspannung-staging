@@ -25,6 +25,7 @@ import { setLang } from './i18n.js';
 if (MAPS.find(m => m.id === MAP_ID)?.rules?.some(r => /natural gas/i.test(r.t))) { RES_BH.garbage.name = 'Natural gas'; PLANT_BH.garbage.label = 'Gas'; }
 
 /* Round 9: one saved game (gm2-save), settings (gm2-prefs) and lifetime records (gm2-stats) live in localStorage. */
+const REC = new WeakSet();
 const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
 
 /* the stores every screen shows come from stores15.js: a company's fuel stays on the plant it was bought for (C.split, saved with
@@ -89,14 +90,14 @@ export function mountGame(host, o = {}) {
   const warm = () => T.warm ??= warmBoard();
   /* Continue goes through the round poster, as a new round does: it answers the tap at once and the table is built behind it */
   function resume() { if (phaseOf(C.ES) === 'over') win(); else round(phaseOf(C.ES)); }
-  function newGame(s) { if (s.map && s.map !== MAP_ID) { LS.set('gm2-15-next', s); location.reload(); return; } /* round 15: another map needs its data loaded first */
+  function newGame(s) { if (s.map && s.map !== MAP_ID) { LS.set('gm2-15-next', s); window.mapSplash?.(MAPS.find(m => m.id === s.map)?.name || s.map); setTimeout(() => location.reload(), 60); return; } /* round 15: another map needs its data loaded first */
     cfg = s; if (s.tutorial) tutorialReset(); MODE.classic = s.mode !== 'founders'; const cos = [s.me, ...s.rivals].slice(0, s.players); const seed = s.seed ?? o.seed ?? (Date.now() >>> 0);
     const H = Math.max(1, Math.min(cos.length, s.humans || 1)); /* DEC-086 hot-seat: the first H seats are people */
     C = storeView(createController({ players: cos.length, humans: Array.from({ length: H }, (_, i) => i), seed, level: s.level })); T.recorded = false;
     C.ES = C.E.newGame({ seed, promos: Array.isArray(s.promos) ? s.promos : s.promos ? Object.keys(PROMOS) : undefined /* DEC-074: a chosen subset; true from older saves means all */, regions: s.regions?.length ? s.regions.slice() : undefined, players: cos.map((co, i) => ({ name: CO_BH[co].name, co, ai: i >= H ? s.level : null })) });
     { const x = scenOf(s.scenario); if (x?.setup) C.ES = x.setup(C.ES); } /* DEC-086: a scenario may change the start */ C.init = structuredClone(C.ES); C.acts = []; /* GM-58 */
     T.mode = s.mode; save(); round(); }
-  function round(at) { flat.on = FORCE_FLAT; const fromTable = !!T.kind; /* from the menu too: every round poster comes from the top */ T.played = true; let ready; const built = new Promise(r => { ready = r; });
+  function round(at) { document.getElementById('mapload')?.remove(); flat.on = FORCE_FLAT; const fromTable = !!T.kind; /* from the menu too: every round poster comes from the top */ T.played = true; let ready; const built = new Promise(r => { ready = r; });
     swap('round', () => mountMoment(host, 'round', { C, at, auto: !!prefs.auto, ready: built, onDone: () => phase(true) }), fromTable ? 'in' : null);
     /* the next 3D scene is built while the poster comes in, and Start appears only once it is ready: a tap during the
        build used to land on a frozen page and seemed lost (user, 30 Nov: "buttons react only after repeated presses") */
@@ -113,7 +114,7 @@ export function mountGame(host, o = {}) {
     host.appendChild(g); again.focus({ preventScroll: true }); }
   function quit() { C = null; LS.del('gm2-14-save'); T.played = true; start(); }
   function next() { if (phaseOf(C.ES) === 'over') win(); else phase(); }
-  function win() { if (!T.recorded) { T.recorded = true; record(); } swap('win', () => mountEnding(host, { C, level: LEVELS.find(l => l[0] === cfg?.level)?.[1], scen: cfg?.scenario ? T.scenRes : null, onStats: (box) => { let r = box.querySelector('.eg15-stats'); if (!r) { r = document.createElement('div'); r.className = 'bh3 bh4 bh5 bh6 bh7 bh8 start5 home8 eg15-stats'; box.appendChild(r); } if (!r.firstChild) panel(r, 'stats', { game: gameRecord(C, cfg) }); }, onAgain: () => { C = null; T.recorded = false; start(); } }), T.kind && T.kind !== 'start' && T.kind !== 'win' ? 'under' : null); }
+  function win() { if (!REC.has(C)) { REC.add(C); record(); } /* GM-117: one record per game object, so a resumed or restarted game counts too */ swap('win', () => mountEnding(host, { C, level: LEVELS.find(l => l[0] === cfg?.level)?.[1], scen: cfg?.scenario ? T.scenRes : null, onStats: (box) => { let r = box.querySelector('.eg15-stats'); if (!r) { r = document.createElement('div'); r.className = 'bh3 bh4 bh5 bh6 bh7 bh8 start5 home8 eg15-stats'; box.appendChild(r); } if (!r.firstChild) panel(r, 'stats', { game: gameRecord(C, cfg) }); }, onAgain: () => { C = null; T.recorded = false; start(); } }), T.kind && T.kind !== 'start' && T.kind !== 'win' ? 'under' : null); }
   Object.assign(T, { opening: false, replay: () => { T.opening = true; start(); T.opening = false; }, start, newGame, round, phase, win, next, destroy: () => { cur?.destroy?.(); host.replaceChildren(); } });
   /* round 18 (q33): a lost WebGL context rebuilds the screen from the saved state instead of leaving a blank board. GM-14: whatever is
      showing. Under the round poster only the board built behind it goes: a tap on Start before the new one stands mounts it then.

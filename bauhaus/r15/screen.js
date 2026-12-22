@@ -53,7 +53,7 @@ const arcKF = (x0, y0, x1, y1, H, s0 = 1, s1 = 1) => Array.from({ length: 11 }, 
   return { offset: f, transform: `translate(${x0 + (x1 - x0) * u}px, ${y0 + (y1 - y0) * u - H * Math.sin(Math.PI * u)}px) scale(${s0 + (s1 - s0) * u})` }; });
 /* swap: what the order strip last showed, kept across phase screens so a recalculated order can be animated on the next screen */
 const swap15 = { C: null, to: '', shown: null, busy: false };
-const DESK = { auction: 620, resources: 620, build: 480, power: 520 }; const DESK_RES = 1180; /* round 15 (review q16): in Resources the desk takes the whole width; the map waits behind "Show map" */
+const DESK = { auction: 620, resources: 620, build: 480, power: 340 }; const DESK_RES = 1180; /* round 15 (review q16): in Resources the desk takes the whole width; the map waits behind "Show map" */
 let ME = 0; /* the person at the iPad; in a hot-seat game (DEC-086) it changes hands when another person's turn comes */
 const up = (t) => `<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="${t ? 'M6 1 11 10H1Z' : 'M6 11 1 2h10Z'}" fill="currentColor"/></svg>`;
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -137,7 +137,7 @@ export function mountScreen(host, o = {}) {
         <dl class="mat-sub"><div><dt class="lbl">Income</dt><dd class="num" data-inc data-roll="inc${ME}">${eur(income())}</dd></div><div><dt class="lbl">Cities</dt><dd class="num" data-cities data-roll="cit${ME}">${liveC[ME] ?? p.cities.length}</dd></div><div><dt class="lbl">Power for</dt><dd class="num">${Q.capacity(P)}</dd></div></dl></div>
       ${founders ? `<div class="mat-bm"><span class="up">${up(1)}${c7(p.co).ability}</span><span class="dn">${up(0)}${c7(p.co).malus}</span></div>` : ''}${promoChips(St(), P, E, p.wh)}<div class="mine-r" style="grid-template-columns:repeat(${Math.max(3, p.plants.length)}, minmax(0, 1fr))">${p.plants.map(pl => poster(E, pl.n, { store: pl.store, size: sm, sub: P.sub === pl.n })).join('')}${Array.from({ length: Math.max(0, 3 - p.plants.length) }, () => '<div class="po empty"><span>Empty slot</span></div>').join('')}</div>`;
     if (T.sweep16 != null) { const n = T.sweep16; T.sweep16 = null; requestAnimationFrame(() => F.sweep(you.querySelector(`.mine-r .po[data-n="${n}"]`))); }
-    you.style.setProperty('--mc', CO_BH[p.co].col);
+    you.style.setProperty('--mc', CO_BH[p.co].col); desk.style.setProperty('--mc', CO_BH[p.co].col); /* GM-121: the fuel shop's mat tray takes the same lip */
     you.querySelector('.mat-mk').onclick = toggleMine; xf.prime();
     if (open) { desk.querySelector('.co-pop').innerHTML = coCard(ME); } }
 
@@ -174,9 +174,18 @@ export function mountScreen(host, o = {}) {
   const umTile = (s) => s.umk ? `<div class="um19"><div class="um19-h">${fuel('uranium', 22)}<b>Uranium</b><small>Not for sale · your mines sell it</small></div>${umRail(s)}</div>` : '';
   const fuelB = h('button', 'fuel9 fuel11', `<span class="f11-art" aria-hidden="true">${mktArt()}</span><span class="f11-t"><b>Market</b><small>Fuel prices</small></span>`); fuelB.setAttribute('aria-expanded', 'false');
   const mktHTML = () => { const s = St(); const rows = (sd) => RES.filter(r => capOf(r, sd)).map(r => { const capR = capOf(r, sd), left = mkOf(s, sd)[r], first = capR - left; const G = runs(r, prOf(r, sd)), nc = G.length; const nx = Q.nextPrice(s, r, 0, null, sd);
-      return `<div class="mk9-r"><div class="mk9-k">${fuel(r, 30)}<b>${RES_BH[r].name}</b><span class="mk9-nx">${nx != null ? `next <b class="num">${eur(nx)}</b>` : '<b>sold out</b>'}</span><span class="num mk9-l">${left} left</span><span class="mk9-up num" title="Refill after Power">+${refill(r, sd)}</span></div>
+      return `<div class="mk9-r" data-r="${r}"><div class="mk9-k">${fuel(r, 30)}<b>${RES_BH[r].name}</b><span class="mk9-nx">${nx != null ? `next <b class="num">${eur(nx)}</b>` : '<b>sold out</b>'}</span><span class="num mk9-l">${left} left</span><span class="mk9-up num" title="Refill after Power">+${refill(r, sd)}</span></div>
         <div class="mk9-lad" style="--cols:${nc}">${G.map(g => { const nxc = first >= g.s && first < g.s + g.n; return `<div class="mk9-c${nxc ? ' nx' : ''}"><div>${Array.from({ length: g.n }, (_, j) => { const on = g.s + j >= first; return `<i class="${on ? 'on' : ''}">${fuel(r, 18, on ? 'on' : 'empty')}</i>`; }).join('')}</div><small class="num">${g.p}</small></div>`; }).join('')}</div></div>`; }).join('');
     return `<header class="mk9-h"><b>Fuel market</b><span>Cheapest units first · refills after Power</span></header>${NPR ? `<div class="mk17-m"><h3 class="mk17-s">South market</h3>${rows('south')}</div><div class="mk17-m"><h3 class="mk17-s">North market <small>no uranium</small></h3>${rows('north')}</div>` : rows('south')}${umTile(s)}`; };
+  /* GM-123: a shortage or surplus card opens the market over the map and shows the units leaving (they sink out of their slots) or arriving (they drop in), so the effect is seen, not just read. Engine untouched: the event only says which fuel and how many. */
+  function marketImpact(evs) { const e = evs.find(x => x.type === 'PromoEvent' && (x.promo === 'short' || x.promo === 'surplus') && x.n > 0 && x.res); if (!e || !fuelB.isConnected) return;
+    let m = stage.querySelector('.mkt9:not(.out15)'); if (m) m.innerHTML = mktHTML(); else { fuelB.click(); m = stage.querySelector('.mkt9:not(.out15)'); } if (!m) return;
+    const row = m.querySelector(`.mk9-r[data-r="${e.res}"]`); if (!row) return; const cells = [...row.querySelectorAll('.mk9-lad i')], first = cells.findIndex(i => i.classList.contains('on')), up = e.promo === 'surplus', rm = D.reduced || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lo = up ? first : Math.max(0, (first < 0 ? cells.length : first) - e.n), at = cells.slice(lo, lo + e.n); row.classList.add(up ? 'imp-up' : 'imp-dn'); row.querySelector('.mk9-k')?.insertAdjacentHTML('beforeend', `<b class="mk9-imp num">${up ? '+' : '−'}${at.length}</b>`);
+    row.scrollIntoView?.({ block: 'nearest' }); setTimeout(() => row.classList.remove('imp-up', 'imp-dn'), 4200);
+    if (rm) return; at.forEach((c, j) => { const t = up ? c : c.cloneNode(true); if (!up) { t.className = 'on ghost'; t.innerHTML = fuel(e.res, 18, 'on'); c.appendChild(t); t.style.position = 'absolute'; t.style.inset = '0'; }
+      const k = (up ? [{ transform: 'translateY(-34px) scale(1.5)', opacity: 0 }, { transform: 'translateY(2px) scale(.94)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }] : [{ transform: 'none', opacity: 1 }, { transform: 'translateY(4px) scale(.9)', opacity: 1, offset: .3 }, { transform: 'translateY(26px) scale(.4)', opacity: 0 }]);
+      t.animate(k, { duration: 420, delay: 520 + j * 140, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'both' }).finished.then(() => { if (!up) t.remove(); }); }); }
   fuelB.onclick = () => { const was = stage.querySelector('.mkt9:not(.out15)'); if (was) F.close(was, fuelB); fuelB.setAttribute('aria-expanded', !was); if (was) return;
     const m = h('div', NPR ? 'mkt9 kr17' : 'mkt9', mktHTML()); m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Fuel market'); stage.appendChild(m); F.open(m, fuelB); fold(m); };
   if (phase !== 'resources') world.appendChild(fuelB);
@@ -237,7 +246,7 @@ export function mountScreen(host, o = {}) {
       return A(nl, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], 200, { easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'none' }); })));
     swap15.busy = false; if (alive) drawOrder(); }
   const lrSeen = new Set();
-  function liHTML(pid, i) { const V = view(); const a = phaseOf(St()) === phase ? E.actor(St()) : null; const done = V.done;
+  function liHTML(pid, i) { const V = view(); const a = hold ?? (phaseOf(St()) === phase ? E.actor(St()) : null); const done = V.done;
     const last = phase === 'build' && St().players.some(q => q.cities.length >= E.queries.rules(St()).end), shut = last && (St().fsm !== ST.BUILD || done.includes(pid) && pid !== E.actor(St()));
     const drop = shut && !lrSeen.has(pid) && lrSeen.add(pid); if (last && !stage.querySelector('.lr15p')) stage.appendChild(h('div', 'lr15p', 'Last round'));
     const lr = shut ? `<span class="lr15c${drop ? ' drop' : ''}" aria-hidden="true"><b class="num">${St().players[pid].cities.length}</b><i class="city-ic"></i></span>` : ''; const openPid = stage.querySelector('.rv-pop')?.dataset.pid; { const p = V.players[pid]; const fin = done.includes(pid) && pid !== a; const act = pid === a;
@@ -365,16 +374,16 @@ export function mountScreen(host, o = {}) {
     const b = commit.querySelector('.brief13'); const go = async () => { if (!T.brief) return; T.brief = null; await lid(dec.querySelector('.sm13'), false); desk.classList.remove('sum13'); res(); }; b.onclick = go; T.brief = go; setTimeout(() => b.focus({ preventScroll: true }), 40); });
   const flash = (msg) => { desk.querySelector('.flash6')?.remove(); const f = h('div', 'flash6', msg); f.setAttribute('role', 'alert'); desk.appendChild(f); eye(f, true); setTimeout(() => eye(f, false).then(() => f.remove()), 2200); };
 
-  const PX = promoPanel({ root, C, me: () => ME, human: (a) => human(a), poster }); if (HELD) { if (HELD.C === C) promoNotice(root, HELD.evs, C.ES); HELD = null; } /* DEC-057: extra auction and substation pick over the table */
+  const PX = promoPanel({ root, C, me: () => ME, human: (a) => human(a), poster }); if (HELD) { if (HELD.C === C) { promoNotice(root, HELD.evs, C.ES); marketImpact(HELD.evs); } HELD = null; } /* DEC-057: extra auction and substation pick over the table */
   /* ---------- the turn loop: rivals act until it is your turn or the phase is over ---------- */
-  let alive = true, busy = false; let render = () => {}; const pre = {}, post = {}; const phEv = []; let briefed = false; let gate = null; /* a pause a phase asks for before your turn */
+  let alive = true, busy = false, hold = null; let render = () => {}; const pre = {}, post = {}; const phEv = []; let briefed = false; let gate = null; /* a pause a phase asks for before your turn */
   async function act(a) { const s0 = D.speed; if (a.pid !== ME && fast()) D.speed = 4; if (a.pid !== ME) T.undo = null;
     const px = /^(XRAISE|XDROP|SUBPICK)$/.test(a.type); /* promo actions skip the phase's own animations */
     const trig = endgameCheck(E, C.ES, a); /* asked before the move: does it end the game? */
     try { if (!px) await pre[phase]?.(a); if (!alive || !E.validate(C.ES, a).ok) return; const before = C.ES; const r = E.apply(C.ES, a); C.ES = r.state; if (a.pid === ME && T.split) { C.split[ME] = T.split; T.split = null; } C.log.push({ a, ev: r.events, round: before.round }); C.acts?.push(a); phEv.push(...r.events.map(e => ({ ...e, _pid: a.pid }))); if (!alive) return;
       if (phase === 'power' && phaseOf(C.ES) !== 'power' && r.events.some(e => /^Promo/.test(e.type))) HELD = { C, evs: r.events }; /* the refill that ends Power drew a card: show it when the next phase opens, not over "Power done" */
-      else promoNotice(root, r.events, C.ES); /* GM-46 */
-      if (!px) await post[phase]?.(a, r.events, before); if (!alive) return; drawOrder(); drawYou(); if (trig && !C.humans?.has(a.pid)) await endNotice(root, C, trig); }
+      else { promoNotice(root, r.events, C.ES); marketImpact(r.events); } /* GM-46, GM-123 */
+      if (!px) { hold = phase === 'build' && a.pid !== ME ? a.pid : null; /* GM-127: the tracker stays on the rival until its build has played out */ try { await post[phase]?.(a, r.events, before); } finally { hold = null; } } if (!alive) return; drawOrder(); drawYou(); if (trig && !C.humans?.has(a.pid)) await endNotice(root, C, trig); }
     finally { D.speed = s0; } }
   /* "Bid up to": you name a maximum once and the game raises by 1 for you until it is passed. The auction rules do not change */
   let auto = null; /* { pid, plant, max } */
@@ -508,8 +517,11 @@ export function mountScreen(host, o = {}) {
         await A(e, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1.03)', offset: .7 }, { transform: 'none' }], fast() ? 100 : 150, { easing: 'cubic-bezier(0,0,.2,1)' }); })); };
     /* DEC-168: bids go round the seats, not the order track, so a live auction shows the seats: from whoever opened, the one to bid framed, dropped ones struck */
     const bidHead = (title, s, au) => { const i = s.seats.indexOf(au.chooser), ring = [...s.seats.slice(i), ...s.seats.slice(0, i)].filter(id => id === au.chooser || !s.players[id].done);
-      return `<div class="d-h bo-h"><h2>${title}</h2><div class="bo"><span>Bidding order</span><ol>${ring.map(id => { const now = id === au.bidders[au.turn], out = !au.bidders.includes(id);
-        return `<li class="${now ? 'now' : out ? 'out' : ''}" aria-label="${id === ME ? 'You' : nameOf(s.players[id].co)}${now ? ', to bid' : out ? ', dropped out' : ''}"${now ? ' aria-current="step"' : ''}>${coMark(s.players[id].co, 24)}</li>`; }).join('')}</ol></div></div>`; };
+      return `<div class="d-h bo-h"><h2>${title}</h2><button class="bo" aria-expanded="false" aria-label="Bidding order: tap for the seating"><span>Bidding order</span><ol>${ring.map(id => { const now = id === au.bidders[au.turn], out = !au.bidders.includes(id);
+        return `<li class="${now ? 'now' : out ? 'out' : ''}" aria-label="${id === ME ? 'You' : nameOf(s.players[id].co)}${now ? ', to bid' : out ? ', dropped out' : ''}"${now ? ' aria-current="step"' : ''}>${coMark(s.players[id].co, 24)}</li>`; }).join('')}</ol></button>${seatPop(s, au)}</div>`; };
+    /* GM-120: tap the bidding order to see who sits where: a banner under the header, seats in table order */
+    const seatPop = (s, au) => `<div class="bo-pop" hidden role="region" aria-label="Seating around the table"><p>Bids go clockwise round the table, starting with whoever opened the auction.</p><ol>${s.seats.map(id => { const p = s.players[id], now = id === au.bidders[au.turn], out = !au.bidders.includes(id), tag = id === au.chooser ? 'Opened' : now ? 'To bid' : out ? (p.done ? 'Has a plant' : 'Out') : 'In';
+      return `<li class="${now ? 'now' : out ? 'out' : ''}">${coMark(p.co, 30)}<b>${id === ME ? 'You' : nameOf(p.co)}</b><small>${tag}${id === au.chooser && now ? ' · to bid' : ''}</small></li>`; }).join('')}</ol></div>`;
     render = () => { const s = St(), V = view(), a = E.actor(s), mine = a === ME; const money = s.players[ME].money;
       if (s.fsm === ST.DISCARD) { drawDiscard(mine); return; }
       const cur = V.plantMarket.current, fut = V.plantMarket.future; const au = s.fsm === ST.BID ? s.auc : null;
@@ -749,7 +761,7 @@ export function mountScreen(host, o = {}) {
           const kf = [{ transform: 'none' }, { transform: `translate(${dx}px, -10px) scale(1.12)`, offset: Math.abs(dx) / tot3 }, { transform: `translate(${dx}px, ${y1 - y0}px) scale(1.12)`, offset: (Math.abs(dx) + Math.abs(y1 - y0)) / tot3 }, { transform: `translate(${x1 - x0}px, ${y1 - y0}px) scale(${w1 / w0})` }];
           F.trail(tok, kf, { duration: 520 / sp(), easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' }); /* q25: two fading echoes follow the unit */
           /* P-M12: the next unit leaves while the last is still on its way; one after the other, eight units took over four seconds */
-          flights.push(A(tok, kf, 520, { easing: 'cubic-bezier(.4,0,.2,1)' }).then(() => { tok.remove(); slot.className = 'on'; A(slot, [{ transform: 'translateY(3px) scale(1.4,1.2)', background: PAL.yellow }, { transform: 'none', background: PAL.paper }], 260); /* DEC-196 M3: lift, settle with a squash, the socket gives */
+          flights.push(A(tok, kf, 760, { easing: 'cubic-bezier(.4,0,.2,1)' }).then(() => { tok.remove(); slot.className = 'on'; A(slot, [{ transform: 'translateY(3px) scale(1.4,1.2)', background: PAL.yellow }, { transform: 'none', background: PAL.paper }], 260); /* DEC-196 M3: lift, settle with a squash, the socket gives */
             n++; cash.innerHTML = eur(m0 - Math.round(tot * n / Math.max(1, all))); })); await wait(D.reduced ? 0 : 70); } }
       await Promise.all(flights);
       const split = after(cart); /* the stores keep the split you bought with */
@@ -819,7 +831,7 @@ export function mountScreen(host, o = {}) {
       all.forEach(([c, r], i) => { const [x0, y0, w0] = rootLoc(c); const sl = slotFor(r); if (sl) taken.add(sl); const [tx, ty, tw, th] = rootLoc(sl || tgt); const tok = h('i', 'fly fly7', fuel(r, 18)); tok.style.setProperty('--c', CO_BH[s.players[a.pid].co].col); Object.assign(tok.style, { left: x0 + 'px', top: y0 + 'px', width: w0 + 'px', height: w0 + 'px' }); fx.appendChild(tok);
         const k = sl ? tw / w0 : .8, dx = tx + tw / 2 - x0 - w0 / 2, dy = ty + (sl ? th / 2 : 6) - y0 - w0 / 2;
         { const kf = arcKF(0, 0, dx, dy, Math.min(90, Math.max(24, Math.hypot(dx, dy) * .18)), 1, k); F.trail(tok, kf, { duration: 1000 / sp(), delay: i * 400 / sp(), easing: 'linear', fill: 'both' }); }
-        flights.push(A(tok, arcKF(0, 0, dx, dy, Math.min(90, Math.max(24, Math.hypot(dx, dy) * .18)), 1, k), 1000, { delay: i * 400, easing: 'linear' }).then(() => { if (sl) { sl.classList.add('on'); sl.innerHTML = fuel(r, 14); A(sl, [{ transform: 'translateY(3px) scale(1.4,1.2)', background: PAL.yellow }, { transform: 'none' }], 260); /* DEC-196 M3 for rivals: same squash, the socket gives */ } tok.remove(); }));
+        flights.push(A(tok, arcKF(0, 0, dx, dy, Math.min(90, Math.max(24, Math.hypot(dx, dy) * .18)), 1, k), 1400, { delay: i * 550, easing: 'linear' }).then(() => { if (sl) { sl.classList.add('on'); sl.innerHTML = fuel(r, 14); A(sl, [{ transform: 'translateY(3px) scale(1.4,1.2)', background: PAL.yellow }, { transform: 'none' }], 260); /* DEC-196 M3 for rivals: same squash, the socket gives */ } tok.remove(); }));
         setTimeout(() => { c.classList.remove('pick'); c.className = 'sold took'; c.innerHTML = fuel(r, 16, 'empty'); }, (i * 400 + 150) / sp()); });
       await Promise.all(flights); fx.remove(); await wait(fast() ? 0 : 600); };
     /* a chip is printed onto the row: its colour rule drops in, then the ink wipes across from it */
@@ -967,10 +979,14 @@ export function mountScreen(host, o = {}) {
     /* GM-69 (DEC-164): while rivals power, the free space is the payday ledger: one row per company, filled in as each is paid */
     const ledger = (s, a) => { const paid = {}; C.log.forEach(L => L.round === R0 && (L.ev || []).forEach(e => { if (e.type === 'IncomePaid') paid[e.pid] = e.income; }));
       return `<div class="pd19"><h3>Payday</h3><ol>${s.players.map(p => { const got = s.powered.includes(p.id); return `<li class="${p.id === a ? 'now' : got ? 'done' : ''}"><i style="background:${CO_BH[p.co].col}" aria-hidden="true"></i><span>${nameOf(p.co)}</span>${p.id === ME ? '<em>You</em>' : ''}<b class="num">${got ? `+${eur(paid[p.id] ?? PAY[Math.min(p.lastPowered || 0, 20)])}` : ''}</b></li>`; }).join('')}</ol></div>`; };
+    /* GM-128 (concept C): a plant's tank as tactile tokens: what it holds stands in its sockets, what it burns this turn is lifted */
+    const tokens = (n, on) => { const q = E.PLANTS[n]; if (!q.need) return '<em>free</em>'; const pl = me().plants.find(x => x.n === n); const bn = on ? [...(burnOf[n] || [])] : [];
+      const it = RES.flatMap(r => Array(pl?.store?.[r] || 0).fill(r)).map(r => { const k = bn.indexOf(r); if (k >= 0) bn.splice(k, 1); return [r, k >= 0]; }); bn.forEach(r => it.push([r, true]));
+      const out = it.map(([r, b]) => `<i class="${b ? 'on' : 'st'}" data-r="${r}">${fuel(r, 16)}</i>`); while (out.length < (q.store ?? q.need * 2)) out.push('<i class="e"></i>'); return out.join(''); };
     render = () => { const s = St(), a = E.actor(s), mine = a === ME; const P = s.players[ME];
       if (!mine) { W.previewLit?.([]); const done = s.powered.includes(ME); dec.innerHTML = `${head(done ? 'Your cities are powered' : 'Power your cities')}${ledger(s, a)}${payRow(s.powered.includes(a) ? s.players[a].lastPowered : 0, s.players[a].cities.length)}`; waiting(a); return; } /* the staircase follows the rival being paid, not your own cities */
       if (!use || useFor !== ME) { use = new Set(); useFor = ME; sellU = null; } /* round 14: every plant starts switched off; you charge each one up. Hot-seat: per person */ calc(); W.previewLit?.(P.cities.slice(0, o2.powered), P.co); /* DEC-199 S4: the board lights the cities the chosen plants reach */ const best = Q.bestPower(s, P); /* DEC-169: most cities for the fewest units of fuel */
-      dec.innerHTML = `${head('Power your cities', use.size ? 'Tap a plant to switch it off again.' : 'Every plant is off. Tap one to charge it up.')}<div class="pw" role="group" aria-label="Your plants">${P.plants.map(n => { const on = use.has(n); const q = E.PLANTS[n]; return `<button class="pw-r${on ? ' on' : ''}" aria-pressed="${on}" data-n="${n}" aria-label="Plant ${n}: ${on ? 'on' : 'off'}, powers ${q.cities} ${q.cities === 1 ? 'city' : 'cities'}">${poster(E, n, { size: 'sm', slots: false, sub: P.sub === n })}<span class="pw-st" aria-label="${on ? 'burns' : 'needs'} ${q.need || 0} fuel">${on ? (burnOf[n] || []).map(r => `<i class="on" data-r="${r}">${fuel(r, 16)}</i>`).join('') || '<em>free</em>' : q.need ? Array.from({ length: q.need }, (_, i) => { const k = burnsIn(E.PLANTS, n); return `<i class="need">${fuel(k[q.type === 'flux' ? i : 0], 16)}</i>`; }).join('') + (q.type === 'hybrid' ? '<em>or oil</em>' : q.type === 'flux' ? '<em>any fuel</em>' : '') : '<em>free</em>'}</span><span class="pw15-sw" aria-hidden="true">${'<i class="city-ic"></i>'.repeat(q.cities + (P.sub === n ? 1 : 0))}</span></button>`; }).join('') || '<p class="d-p">No plants: you earn the base income.</p>'}</div>
+      dec.innerHTML = `${head('Power your cities', use.size ? 'Tap a plant to switch it off again.' : 'Every plant is off. Tap one to charge it up.')}<div class="pw" role="group" aria-label="Your plants">${P.plants.map(n => { const on = use.has(n); const q = E.PLANTS[n]; return `<button class="pw-r pwt${on ? ' on' : ''}" aria-pressed="${on}" data-n="${n}" aria-label="Plant ${n}: ${on ? 'on' : 'off'}, powers ${q.cities} ${q.cities === 1 ? 'city' : 'cities'}">${poster(E, n, { size: 'sm', slots: false, sub: P.sub === n })}<span class="pw-st" aria-label="${on ? 'burns' : 'holds'} ${q.need || 0} fuel">${tokens(n, on)}</span><span class="pw15-sw" aria-hidden="true">${'<i class="city-ic"></i>'.repeat(q.cities + (P.sub === n ? 1 : 0))}</span></button>`; }).join('') || '<p class="d-p">No plants: you earn the base income.</p>'}</div>
         <div class="pw15-foot">${P.plants.length ? `<button class="pw20-best"${best.length && !(best.length === use.size && best.every(n => use.has(n))) ? '' : ' disabled'}>Best setup</button>` : ''}${P.plants.some(n => !use.has(n)) ? `<span>All plants</span><button class="pw14-all" aria-label="Power all: switch on every plant you have fuel for"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button>` : ''}</div>
         ${payRow(o2.powered, P.cities.length, o2.cities || 0)}${umRow(s, P)}`;
       dec.querySelectorAll('.um17-b').forEach(b => b.onclick = () => { sellU = b.dataset.s === '1'; render(); });
@@ -1109,6 +1125,7 @@ export function mountScreen(host, o = {}) {
   const unroll = watchRoll(root, C); /* GM-42 */
   T.destroy = () => { alive = false; unroll(); R.destroy(); root.remove(); };
   /* round 14: if a summary of the companies before you comes first, show it straight away: your own choice must not flash up before it */
+  dec.addEventListener('click', (e) => { const b = e.target.closest('.bo'); if (!b) return; const p = dec.querySelector('.bo-pop'); if (!p) return; p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); }); /* GM-120 */
   drawYou(); drawOrder(); { const bf0 = E.actor(St()) === ME ? BRIEF[phase]?.() : null; if (bf0) { showCard(bf0); commit.innerHTML = ''; } else render(); } drawNames();
   /* LS18: the desk wakes in the order you read it: your cash, the order of play, the rivals; 140 ms apart */
   const wake = () => { if (D.reduced) return; [you.querySelector('.mat-cash'), ...ob.querySelectorAll(':scope > li:not(.menu-li)'), dec.querySelector('.rv-strip')].filter(Boolean).forEach((e, i) => A(e, [{ opacity: .15, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], 260, { delay: i * 140, easing: F.EZ.out, fill: 'backwards' })); };

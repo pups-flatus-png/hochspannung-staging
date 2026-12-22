@@ -380,7 +380,7 @@
 .screen.ph-auction .dec > .mk-now .mk .po.md, .screen.ph-auction .dec > .mk-now .mk.sel .po.md { height: 100% !important; grid-template-rows: minmax(0, 1fr) 36px; }
 .screen.ph-auction .mk .po-n, .screen.ph-auction .mk.sel .po-n { font-size: 42px; top: 4px; }
 .screen.ph-auction .mk.sel { transform: none; box-shadow: 0 0 0 4px var(--red), 0 8px 0 var(--ink); } .screen.ph-auction .mk.sel::after { content: none; }
-.screen.ph-auction .mk .po-t { max-width: 66px; line-height: 1.1; } .screen.ph-auction .mk .po-foot { gap: 0; } .screen.ph-auction .mk .po-in, .screen.ph-auction .mk .po-out { gap: 3px; } .screen.ph-auction .mk .po-in i { font-size: 11px; }
+.screen.ph-auction .mk .po-t { max-width: 66px; line-height: 1.1; } /* GM-126: number and type share one flex column, so a short tile clips instead of printing one over the other */ .screen.ph-auction .mk .po-top { display: flex; flex-direction: column; justify-content: space-between; padding: 4px 8px 6px 10px; min-height: 62px; box-sizing: border-box; } .screen.ph-auction .mk .po-top .po-n, .screen.ph-auction .mk .po-top .po-t { position: relative; left: auto; top: auto; bottom: auto; z-index: 1; } .screen.ph-auction .mk .po-top .po-n { line-height: 1; flex: none; } .screen.ph-auction .mk .po-top .po-t { flex: none; } .screen.ph-auction .mk .po-foot { gap: 0; } .screen.ph-auction .mk .po-in, .screen.ph-auction .mk .po-out { gap: 3px; } .screen.ph-auction .mk .po-in i { font-size: 11px; }
 .screen.ph-auction .mk .disc7 { top: 3px; right: 3px; padding: 2px 4px; } .screen.ph-auction .mk .disc7 > b { font-size: 9px; letter-spacing: 0; } .screen.ph-auction .mk .disc7 > span { font-size: 9px; } .screen.ph-auction .mk .disc7 > span b { font-size: 13px; }
 .screen.ph-auction .mk-dk-s { width: 32px; height: 40px; }
 .screen.ph-auction .mine-r .po.sm { height: 106px; } .screen.ph-auction .mine-r .po-n { font-size: 30px; top: 3px; }
@@ -682,3 +682,38 @@ rl-i { display: block; text-align: center; height: 1lh; }
 
 .screen .m19 .you { margin-top: 4px; padding: 6px 8px; border-top-width: 4px; }
 .screen .m19 .you > .mine-r:not(.pop19) { padding: 0; background: none; box-shadow: none; }
+
+/* GM-120: bidding order opens the seating around the table */
+.d-h.bo-h { position: relative; } button.bo { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: inherit; }
+button.bo:focus-visible { outline: 3px solid var(--ink, #161616); outline-offset: 3px; }
+.bo-pop { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); background: #161616; color: #EEEDE8; padding: 10px 12px 12px; box-shadow: 0 8px 18px rgba(0,0,0,.35); }
+.bo-pop[hidden] { display: none; }
+.bo-pop p { margin: 0 0 8px; font: 600 13px/1.3 Barlow, system-ui; opacity: .85; }
+.bo-pop ol { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.bo-pop li { flex: 1; display: grid; justify-items: center; gap: 3px; padding: 8px 2px; background: #2b2b2b; text-align: center; }
+.bo-pop li.now { outline: 3px solid #F1BE00; outline-offset: -3px; } .bo-pop li.out { opacity: .45; }
+.bo-pop b { font: 700 13px Futura, Jost, sans-serif; } .bo-pop small { font: 700 10px Barlow, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #F1BE00; }
+
+/* GM-121 (DEC-204 extended): in the fuel shop your mat is the plant column: it is sunk below the desk like the tray in the other phases (ground, inner shadow, a lip in your company colour); the plant cards sit in it. */
+.screen.ph-resources .desk.ws13on .ws13-pc { box-sizing: border-box; padding: 10px; gap: 8px; border-top: 6px solid var(--mc, var(--ink)); background: var(--paper3, #D5D1C6); box-shadow: inset 0 5px 10px rgba(0, 0, 0, .22), inset 0 0 0 1px rgba(0, 0, 0, .12); }
+.screen.ph-resources .desk.ws13on .ws13-pc > .ws13-p { box-shadow: 0 3px 0 rgba(0, 0, 0, .16), 0 5px 7px rgba(0, 0, 0, .18); }
+
+/* GM-122: stored fuel on your plants is a pressed-in object, lit from the top left, in a recessed socket (Power Studio concept C token: coal cube, oil disc; garbage bale and uranium rod keep their own shapes). */
+.screen .mine-r .po-sl i { background: var(--paper2, #E3E0D7); box-shadow: inset 0 2px 3px rgba(0, 0, 0, .3), inset 0 0 0 1px rgba(0, 0, 0, .1); }
+.screen .mine-r .po-sl i.on[data-r] { box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .45), inset -2px -2px 3px rgba(0, 0, 0, .45), 1px 2px 3px rgba(0, 0, 0, .45); transform: translateY(-1px); border-radius: 3px; }
+.screen .mine-r .po-sl i.on[data-r] svg { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .25)); }
+.screen .mine-r .po-sl i.on[data-r="coal"] { background: linear-gradient(135deg, #6a6a6a 0, #2a2a2a 45%, #0f0f0f); }
+.screen .mine-r .po-sl i.on[data-r="oil"] { background: radial-gradient(circle at 35% 30%, #5a86d6, #1E4D9F 55%, #0f2a5c); border-radius: 50%; }
+.screen .mine-r .po-sl i.on[data-r="garbage"] { background: linear-gradient(135deg, #FFDD55, #F1BE00 50%, #B88F00); }
+.screen .mine-r .po-sl i.on[data-r="uranium"] { background: radial-gradient(circle at 35% 30%, #F0705E, #D7301F 55%, #7E160B); border-radius: 40% 40% 3px 3px; }
+.screen .mine-r .po-sl i.on[data-r] svg.fuel { width: 76%; height: 76%; }
+
+/* GM-123: the market banner shows what a shortage or surplus card did */
+.mk9-r { position: relative; } .mk9-imp { position: absolute; right: 0; top: -2px; padding: 2px 8px; font: 700 15px/1.2 var(--f-d, Futura, sans-serif); background: var(--ink, #161616); color: #fff; animation: mk9imp .5s cubic-bezier(.3, 1.4, .5, 1) .45s backwards; }
+.mk9-r.imp-up .mk9-imp { background: var(--green, #1F7A4D); } .mk9-r.imp-dn .mk9-imp { background: var(--red, #D7301F); }
+.mk9-r.imp-up, .mk9-r.imp-dn { box-shadow: 0 0 0 4px var(--yellow, #F1BE00); background: var(--white, #fff); }
+.mk9-lad i { position: relative; } .mk9-lad i.ghost { pointer-events: none; display: grid; place-items: center; }
+@keyframes mk9imp { from { transform: scale(.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mk9-imp { animation: none; } }
+.screen .mine-r .po-sl i.on[data-r="uranium"] { border-radius: 8px 8px 3px 3px; } .screen .mine-r .po-sl i.on[data-r="uranium"] svg { display: none; }
+.screen .mine-r .po-sl i.on[data-r="uranium"]::after { content: ''; position: absolute; left: 3px; right: 3px; top: 55%; height: 2px; background: rgba(238, 237, 232, .85); }
