@@ -29,7 +29,7 @@
 .screen.ph-power .pw-st i[data-r="uranium"] { background: radial-gradient(circle at 35% 30%, #F0705E, #D7301F 55%, #7E160B); border-radius: 8px 8px 3px 3px; }
 .screen.ph-power .pw-st i[data-r] svg { display: none; }
 .screen.ph-power .pw-st i[data-r="uranium"]::after { content: ''; position: absolute; left: 3px; right: 3px; top: 55%; height: 2px; background: rgba(238, 237, 232, .85); }
-.screen.ph-power .pw-st i.on { transform: translateY(-3px); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .45), 2px 7px 5px rgba(0, 0, 0, .35), 0 0 0 2px var(--yellow); }
+.screen.ph-power .pw-st i.on { transform: translateY(3px); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5), 0 0 0 2px var(--yellow); } /* DEC-213: a burning unit sits seated in its socket, ringed yellow (was lifted, DEC-210) */
 .screen.ph-power .pw-st em { font: italic 600 12px/1 var(--f-t, inherit); color: var(--green, #1D7F55); align-self: center; }
 /* foot, staircase */
 .screen.ph-power .pw15-foot { margin-top: 2px; padding-right: 0; gap: 8px; } .screen.ph-power .pw15-foot > span { font-size: 13px; }
@@ -53,3 +53,7 @@
 .screen.ph-power .dec .pay.pw16 { flex: 1 0 128px; }
 .screen.ph-power .pw-r.pwt .pw-st { gap: 3px; } .screen.ph-power .pw-st i { width: 16px; height: 16px; }
 .screen.ph-power .dec .pay.pw16 { flex-basis: 100px; } .screen.ph-power .dec { gap: 6px; }
+
+/* DEC-213 / GM-131: marks before you switch anything on: the steps the fuel you hold could still light are outlined, capped at the most it could power */
+.screen.ph-power .pw16 .pc.gh { background: transparent; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .35); }
+.screen.ph-power .pw16 .pc.pot::before { content: ''; position: absolute; left: -1px; right: -1px; top: -7px; height: 4px; background: var(--ink); }
