@@ -1,5 +1,5 @@
 {
- "build": "1797889537a",
+ "build": "1797903721a",
  "note": "every runtime file of this staging build with the first 16 hex of its SHA-256 (the source bundle zip holds the same files)",
  "files": {
   ".nojekyll": {
@@ -10,6 +10,10 @@
    "bytes": 37200,
    "sha256_16": "8a88f2824a11c40f"
   },
+  "audit/ai/ai-4c149fc.js": {
+   "bytes": 43535,
+   "sha256_16": "3fda1ce450b08e7e"
+  },
   "audit/ai/ai-4daf15b.js": {
    "bytes": 40456,
    "sha256_16": "19de800ff73f60bf"
@@ -19,8 +23,8 @@
    "sha256_16": "e6c3634d216c5dba"
   },
   "audit/boot.js": {
-   "bytes": 659,
-   "sha256_16": "4b4394da307f8b4f"
+   "bytes": 670,
+   "sha256_16": "28edcd53d4157fda"
   },
   "audit/core.js": {
    "bytes": 20605,
@@ -39,8 +43,8 @@
    "sha256_16": "852375635b9512af"
   },
   "bauhaus/r15/ai15.js": {
-   "bytes": 43535,
-   "sha256_16": "3fda1ce450b08e7e"
+   "bytes": 44151,
+   "sha256_16": "3ea1a6a6f6599f8a"
   },
   "bauhaus/r15/aiworker15.js": {
    "bytes": 661,
@@ -331,8 +335,8 @@
    "sha256_16": "3143bfd0b3e998f6"
   },
   "engine/engine.js": {
-   "bytes": 52642,
-   "sha256_16": "c6ed21179e566c76"
+   "bytes": 52478,
+   "sha256_16": "218a2116fb6b992c"
   },
   "engine/maprules.js": {
    "bytes": 7756,
@@ -380,7 +384,7 @@
   },
   "staging-info.json": {
    "bytes": 177,
-   "sha256_16": "e0e2b01d77cf8f34"
+   "sha256_16": "4c548097daa70813"
   },
   "studio/data-de.js": {
    "bytes": 16561,
@@ -419,8 +423,8 @@
    "sha256_16": "fbade9eee3f12e7c"
   },
   "version15.js": {
-   "bytes": 420,
-   "sha256_16": "fde336999adda0fa"
+   "bytes": 445,
+   "sha256_16": "bbcc23b7e3e7835c"
   }
  }
 }

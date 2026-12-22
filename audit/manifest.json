@@ -2,9 +2,9 @@
  "schema": 1,
  "name": "Grid Master Audit Mode",
  "channel": "staging",
- "build": "1797889537a",
- "builtAt": "2026-12-21T21:46:53.566Z",
- "sourceCommit": "4c149fc",
+ "build": "1797903721a",
+ "builtAt": "2026-12-22T01:43:30.823Z",
+ "sourceCommit": "a7fbc45",
  "base": "https://pups-flatus-png.github.io/hochspannung-staging/",
  "entry": "https://pups-flatus-png.github.io/hochspannung-staging/audit/",
  "manifest": "https://pups-flatus-png.github.io/hochspannung-staging/audit/manifest.json",
@@ -250,11 +250,13 @@
  "aiVersions": [
   "current",
   "0847035",
-  "4daf15b"
+  "4daf15b",
+  "4c149fc"
  ],
  "aiVersionSha256": {
   "0847035": "8a88f2824a11c40fcec4bf7b10e11d6d6638c3ad02f57b11aae67ca4c8fea7df",
-  "4daf15b": "19de800ff73f60bf05fe57d98ba1a5f4f90798b7de1a4593eb99786060db616f"
+  "4daf15b": "19de800ff73f60bf05fe57d98ba1a5f4f90798b7de1a4593eb99786060db616f",
+  "4c149fc": "3fda1ce450b08e7e0d773e69b1ce66e7f7606dd86bea7f8f1cc6d22f8e19ba48"
  },
  "actionFormat": {
   "OPEN": "{type,pid,plant,bid}",
@@ -342,7 +344,7 @@
   "data/traces/trace-uk-4p-hard.trace.jsonl": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/traces/trace-uk-4p-hard.trace.jsonl"
  },
  "downloads": {
-  "sourceAndTestHarness": "https://pups-flatus-png.github.io/hochspannung-staging/audit/bundle/gm2-audit-source-1797889537a.zip",
+  "sourceAndTestHarness": "https://pups-flatus-png.github.io/hochspannung-staging/audit/bundle/gm2-audit-source-1797903721a.zip",
   "fileHashes": "https://pups-flatus-png.github.io/hochspannung-staging/audit/files.json",
   "stagingInfo": "https://pups-flatus-png.github.io/hochspannung-staging/staging-info.json"
  },

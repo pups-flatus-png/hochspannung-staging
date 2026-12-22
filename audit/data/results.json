@@ -219,5 +219,73 @@
    ],
    "contextLoss": "forced once per game in the first build phase, recovered every time"
   }
+ },
+ "current22": {
+  "date": "2026-12-22",
+  "baseline": "engine/baselines/ai-4c149fc.js (frozen Expert of 1797889537a)",
+  "heuristic": {
+   "script": "AI_NEW=<ai15.js without exported createSearch> PROMOS=classic|mixed SEED=0|50000 node gm2-src/engine/aibench.mjs 1900 expert <baseline without exported createSearch> all 2,3,4,5,6",
+   "classic": [
+    {
+     "seed": 0,
+     "winRate": 0.511,
+     "ci95": 0.013
+    },
+    {
+     "seed": 50000,
+     "winRate": 0.507,
+     "ci95": 0.014
+    }
+   ],
+   "promos": [
+    {
+     "seed": 0,
+     "winRate": 0.509,
+     "ci95": 0.021
+    },
+    {
+     "seed": 50000,
+     "winRate": 0.509,
+     "ci95": 0.022
+    }
+   ],
+   "raw": "engine/bench-results/r22-heuristic-vs-4c149fc-*.json"
+  },
+  "search": {
+   "script": "JOBS=8 SEED=77003 node gm2-src/engine/aibench.mjs 190 expert gm2-src/engine/baselines/ai-4c149fc.js all 2,3,4,5,6",
+   "winRate": 0.537,
+   "ci95": 0.061,
+   "games": 190,
+   "illegal": 0,
+   "note": "positive, not significant; run while the safety net was the 21 Dec version (affects only games where no city is possible)",
+   "raw": "engine/bench-results/r22-search-vs-4c149fc-all-2-6p.json"
+  },
+  "hierarchy": {
+   "script": "sh gm2-src/engine/bench-hierarchy.sh r22 120 5,6",
+   "expertVsHard": [
+    0.7,
+    0.078
+   ],
+   "hardVsNormal": [
+    0.975,
+    0.028
+   ],
+   "normalVsEasy": [
+    0.975,
+    0.028
+   ]
+  },
+  "campaign4750": {
+   "script": "node gm2-src/engine/campaign.mjs 4750 out.json",
+   "finished": 4750,
+   "illegal": 0,
+   "errors": 0,
+   "idleEndings": 5,
+   "netWithLegalCity": 0,
+   "triggerBehindLost": 65,
+   "triggerBehindLostExpertHard": 1,
+   "maxRound": 22,
+   "raw": "engine/bench-results/r22-campaign-4750.json"
+  }
  }
 }
