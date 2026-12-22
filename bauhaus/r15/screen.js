@@ -518,24 +518,30 @@ export function mountScreen(host, o = {}) {
         bk.remove(); e.style.visibility = '';
         await A(e, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1.03)', offset: .7 }, { transform: 'none' }], fast() ? 100 : 150, { easing: 'cubic-bezier(0,0,.2,1)' }); })); };
     /* DEC-168: bids go round the seats, not the order track, so a live auction shows the seats: from whoever opened, the one to bid framed, dropped ones struck */
-    const bidHead = (title, s, au) => `<div class="d-h bo-h"><h2>${title}</h2><button class="bo" aria-expanded="false" aria-label="Bidding order: tap for the seating"><span>Bidding order</span>${seatRing(s, au, 96, 22, false)}</button>${seatPop(s, au)}</div>`;
     /* seating is dealt once at game start (s.seats) and never changes. It is drawn as a round table, clockwise, with the viewer at the bottom;
        the clock arrow goes round the ring, the one to bid is framed, dropped ones are struck, the opener carries a small flag */
     const seatRing = (s, au, size, mk, full) => { const n = s.seats.length, me = Math.max(0, s.seats.indexOf(ME)), r = (size - mk) / 2 - 2, c = size / 2;
       const arc = `<svg class="sr-a" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="currentColor" stroke-width="${full ? 3 : 2}" stroke-dasharray="${full ? '4 7' : '3 5'}" opacity=".5"/><path d="M-7 -7 L4 0 L-7 7 Z" fill="currentColor" transform="translate(${(c + r * Math.sin(Math.PI + Math.PI / n)).toFixed(1)} ${(c - r * Math.cos(Math.PI + Math.PI / n)).toFixed(1)}) rotate(${(180 + 180 / n) % 360 - 0})"/></svg>`;
       return `<div class="sr" style="width:${size}px;height:${size}px">${arc}${full ? '<i class="sr-c">Clockwise</i>' : ''}<ol>${s.seats.map((id, k) => { const p = s.players[id], ang = Math.PI + (k - me) * 2 * Math.PI / n, now = id === au.bidders[au.turn], out = !au.bidders.includes(id), nm = id === ME ? 'You' : nameOf(p.co), tag = id === au.chooser ? 'Opened' : now ? 'To bid' : out ? (p.done ? 'Has a plant' : 'Out') : 'In';
-        return `<li class="${now ? 'now' : out ? 'out' : ''}${id === au.chooser ? ' op' : ''}" style="left:${(c + r * Math.sin(ang)).toFixed(1)}px;top:${(c - r * Math.cos(ang)).toFixed(1)}px" aria-label="${nm}, ${tag.toLowerCase()}"${now ? ' aria-current="step"' : ''}>${coMark(p.co, mk)}${full ? `<b>${nm}</b><small>${tag}</small>` : ''}</li>`; }).join('')}</ol></div>`; };
+        return `<li class="${now ? 'now' : out ? 'out' : ''}${id === au.chooser ? ' opener' : ''}" style="left:${(c + r * Math.sin(ang)).toFixed(1)}px;top:${(c - r * Math.cos(ang)).toFixed(1)}px" aria-label="${nm}, ${tag.toLowerCase()}"${now ? ' aria-current="step"' : ''}>${coMark(p.co, mk)}${full ? `<b>${nm}</b><small>${tag}</small>` : ''}</li>`; }).join('')}</ol></div>`; };
     /* GM-120: tap the bidding order to see who sits where: the table, as seen from your seat */
     const seatPop = (s, au) => `<div class="bo-pop" hidden role="region" aria-label="Seating around the table"><p>Bids go clockwise round the table, starting with whoever opened the auction. Seats stay the same all game.</p>${seatRing(s, au, 230, 44, true)}</div>`;
+    /* DEC-215: the bidding order is a small white banner on the map, left of Market, so the auction column keeps its layout. Tap it for the seating. */
+    const boB = h('button', 'fuel9 bo bo22', ''); boB.hidden = true; boB.title = 'Bidding order'; boB.setAttribute('aria-label', 'Bidding order: tap for the seating'); boB.setAttribute('aria-expanded', 'false'); world.appendChild(boB); let boP = null;
+    const boShut = () => { boP?.remove(); boP = null; boB.setAttribute('aria-expanded', 'false'); };
+    const boOpen = (s, au) => { world.insertAdjacentHTML('beforeend', seatPop(s, au)); boP = world.lastElementChild; boP.hidden = false; boB.setAttribute('aria-expanded', 'true'); };
+    const drawBO = (s, au) => { world.classList.toggle('bo22on', !!au); boB.hidden = !au; if (!au) { boShut(); return; } boB.innerHTML = seatRing(s, au, 44, s.seats.length > 4 ? 14 : 16, false); if (boP) { boP.remove(); boOpen(s, au); } };
+    boB.onclick = () => { if (boP) boShut(); else if (St().auc) boOpen(St(), St().auc); };
     render = () => { const s = St(), V = view(), a = E.actor(s), mine = a === ME; const money = s.players[ME].money;
-      if (s.fsm === ST.DISCARD) { drawDiscard(mine); return; }
+      if (s.fsm === ST.DISCARD) { drawBO(s, null); drawDiscard(mine); return; }
       const cur = V.plantMarket.current, fut = V.plantMarket.future; const au = s.fsm === ST.BID ? s.auc : null;
       if (au) sel = au.plant; else if (mine) { if (!cur.includes(sel)) sel = cur.find(n => Q.minBid(s, n) <= money && Q.canOwn(s, s.players[ME], n)) ?? cur[0]; } else sel = rivalSel;
       const min = sel == null ? 0 : au ? au.bid + 1 : Q.minBid(s, sel);
       if (sel !== lastSel || min !== lastMin) { bid = min; lastSel = sel; lastMin = min; } bid = Math.max(min, Math.min(bid, money));
       const title = au ? `Plant ${pn(au.plant)} at auction` : mine ? 'Choose a plant' : `${nameOf(s.players[a].co)} chooses`;
       const old = {}; dec.querySelectorAll('.mk[data-n], .mk-fr > .po[data-n]').forEach(e => { old[e.dataset.n] = e.getBoundingClientRect(); });
-      dec.innerHTML = `${au ? bidHead(title, s, au) : head(title)}
+      drawBO(s, au);
+      dec.innerHTML = `${head(title)}
         <div class="mk-now" role="listbox" aria-label="On sale now" style="grid-template-columns:${cols(cur)}">${cur.map(n => { const off = (!mine || au) && n !== sel; const mb = Q.minBid(s, n); const disc = mb < n; return `<button class="mk${n === sel ? ' sel' : ''}${off ? ' off' : ''}${disc ? ' disc' : ''}" role="option" aria-selected="${n === sel}" data-n="${n}"${off ? ' aria-disabled="true"' : ''}${disc ? ` aria-label="Plant ${n}, discount: opens at ${mb}"` : ''}>${poster(E, n, { slots: false })}${disc ? `<span class="disc7"><b>Discount</b><span>opens at <b class="num">${eur(mb)}</b></span></span>` : ''}</button>`; }).join('')}</div>
         ${fut.length ? `<div class="mk-fut"><div class="mk-l"><b>Future</b><span>Moves up when a plant is sold.</span></div><div class="mk-fr">${fut.map(n => poster(E, n, { size: 'xs', slots: false })).join('')}</div>${deckPile(s)}</div>` : ''}
         ${sel != null ? bidPanel(au, mine, min) : '<div class="bid9 idle" aria-hidden="true"><span class="b6-wait">No plant chosen yet</span></div>'}`;
@@ -1165,7 +1171,6 @@ export function mountScreen(host, o = {}) {
   const unroll = watchRoll(root, C); /* GM-42 */
   T.destroy = () => { alive = false; unroll(); R.destroy(); root.remove(); };
   /* round 14: if a summary of the companies before you comes first, show it straight away: your own choice must not flash up before it */
-  dec.addEventListener('click', (e) => { const b = e.target.closest('.bo'); if (!b) return; const p = dec.querySelector('.bo-pop'); if (!p) return; p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); }); /* GM-120 */
   drawYou(); drawOrder(); { const bf0 = E.actor(St()) === ME ? BRIEF[phase]?.() : null; if (bf0) { showCard(bf0); commit.innerHTML = ''; } else render(); } drawNames();
   /* LS18: the desk wakes in the order you read it: your cash, the order of play, the rivals; 140 ms apart */
   const wake = () => { if (D.reduced) return; [you.querySelector('.mat-cash'), ...ob.querySelectorAll(':scope > li:not(.menu-li)'), dec.querySelector('.rv-strip')].filter(Boolean).forEach((e, i) => A(e, [{ opacity: .15, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], 260, { delay: i * 140, easing: F.EZ.out, fill: 'backwards' })); };

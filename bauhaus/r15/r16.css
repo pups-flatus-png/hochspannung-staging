@@ -733,7 +733,7 @@ button.bo:focus-visible { outline: 3px solid var(--ink, #161616); outline-offset
 .bo .sr li.now { outline-offset: 2px; }
 .bo-pop { color: #EEEDE8; } .bo-pop .sr { color: #EEEDE8; margin: 34px auto 48px; }
 .bo-pop .sr li { flex: none; width: 92px; white-space: nowrap; padding: 4px 0; gap: 1px; background: #161616; display: grid; justify-items: center; text-align: center; }
-.bo-pop .sr li.op b::after { content: ' ⚑'; color: #F1BE00; }
+.bo-pop .sr li.opener b::after { content: ' ⚑'; color: #F1BE00; }
 .sr-c { position: absolute; inset: 0; display: grid; place-items: center; font: 700 10px Barlow, sans-serif; letter-spacing: .14em; text-transform: uppercase; opacity: .55; }
 .bo-pop .sr li.now, .bo .sr li.now { z-index: 2; }
 
@@ -743,3 +743,16 @@ button.bo:focus-visible { outline: 3px solid var(--ink, #161616); outline-offset
 .buy21-pill { position: absolute; z-index: 17; background: var(--ink); color: var(--white); font: 700 10px/1 var(--f-b, 'Barlow', sans-serif); letter-spacing: .14em; text-transform: uppercase; padding: 4px 7px; white-space: nowrap; pointer-events: none; }
 .buy21-coin { position: absolute; z-index: 45; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); display: grid; place-items: center; font: 700 16px/1 var(--f-d); pointer-events: none; }
 .mine-r .po .new21 { position: absolute; right: 0; top: 0; z-index: 3; padding: 3px 6px; background: var(--ink); color: var(--white); box-shadow: inset 0 3px 0 var(--mc, var(--red)); font: 700 9px/1 var(--f-b, 'Barlow', sans-serif); font-style: normal; letter-spacing: .14em; }
+
+/* DEC-215: the bidding order is a small white banner on the map, left of Market (auction bids only); the three map buttons make room and slide back when the bidding ends. The seating pop opens under it. */
+.fuel9.bo22 { left: 12px; top: 12px; width: 66px; min-height: 60px; padding: 0 !important; display: grid; place-items: center; justify-items: center; }
+.fuel9.bo22[hidden] { display: none; }
+.fuel9.bo22 .sr { color: var(--ink, #161616); }
+.screen .world.bo22on .fuel11:not(.race16):not(.rules17) { left: 86px; width: 136px; }
+.screen .world.bo22on .race16 { left: 230px; width: 116px; }
+.screen .world.bo22on .rules17 { left: 354px; width: 116px; }
+.world .fuel11 { transition: left .24s cubic-bezier(.16, 1, .3, 1), width .24s cubic-bezier(.16, 1, .3, 1); }
+.world > .bo-pop { left: 12px; right: auto; width: 290px; top: 80px; }
+@media (prefers-reduced-motion: reduce) { .world .fuel11 { transition: none; } }
+.fuel9.bo22 .sr li { width: auto; height: auto; min-height: 0; padding: 0; }
+.screen .world.bo22on .fuel11 { gap: 6px; padding-right: 8px !important; } .screen .world.bo22on .fuel11 .f11-t b { font-size: 17px; letter-spacing: 0; }
