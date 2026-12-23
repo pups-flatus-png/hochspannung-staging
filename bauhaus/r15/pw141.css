@@ -50,3 +50,5 @@
 .screen.ph-power .pw.pv-row.dense .pv-t { height: 38px; } .screen.ph-power .pw.pv-row.dense .pv-t .motif { display: none; } .screen.ph-power .pw.pv-row.dense .pv-t { background: var(--bg); }
 .screen.ph-power .pw.pv-row.dense .pv-t .po-n { font-size: 20px; top: 7px; } .screen.ph-power .pw.pv-row.dense .pv-fb { height: 26px; } .screen.ph-power .pw.pv-row.dense .pv-fb i { width: 13px; height: 13px; }
 .screen.ph-power .pw.pv-row .pv-bus.lit { background: linear-gradient(to bottom, var(--yellow) var(--p, 0%), #b5b1a7 0); }
+/* the slot the mat opens for a plant you just bought when all slots are taken (soldMine): it is only there until the mat redraws */
+.screen .mine-r .mine-ph { min-height: 0; background: rgba(0, 0, 0, .06); box-shadow: inset 0 0 0 2px var(--ink); opacity: .5; }

@@ -379,7 +379,7 @@ export function mountScreen(host, o = {}) {
 
   const PX = promoPanel({ root, C, me: () => ME, human: (a) => human(a), poster }); if (HELD) { if (HELD.C === C) { promoNotice(root, HELD.evs, C.ES); marketImpact(HELD.evs); } HELD = null; } /* DEC-057: extra auction and substation pick over the table */
   /* ---------- the turn loop: rivals act until it is your turn or the phase is over ---------- */
-  let alive = true, busy = false, hold = null; let render = () => {}; const pre = {}, post = {}; const phEv = []; let briefed = false; let gate = null; /* a pause a phase asks for before your turn */
+  let alive = true, busy = false, mine = false, hold = null; let render = () => {}; const pre = {}, post = {}; const phEv = []; let briefed = false; let gate = null; /* a pause a phase asks for before your turn */
   async function act(a) { const s0 = D.speed; if (a.pid !== ME && fast()) D.speed = 4; if (a.pid !== ME) T.undo = null;
     const px = /^(XRAISE|XDROP|SUBPICK)$/.test(a.type); /* promo actions skip the phase's own animations */
     const trig = endgameCheck(E, C.ES, a); /* asked before the move: does it end the game? */
@@ -423,7 +423,7 @@ export function mountScreen(host, o = {}) {
     if (!v.ok) { flash(v.reason); F.refuse(key || commit.querySelector('.go')); return false; }
     { const k = key && root.contains(key) ? key : commit.querySelector('.go'); setTimeout(() => F.confirm(k, a.type), F.still() ? 0 : F.MS.press); } busy = true; T.split = split; /* where your fuel lies after this move */ /* LS02: press first, then the light */ commit.querySelectorAll('button').forEach(b => b.disabled = true);
     const snap = { ES: C.ES, n: C.log.length, m: C.acts?.length, split: structuredClone(C.split) }; /* DEC-077: your last move can be taken back until a rival has moved after it */
-    try { await act(a0); T.undo = snap; } catch (e) { console.error(e); } finally { busy = false; } loop(); return true; }
+    mine = true; try { await act(a0); T.undo = snap; } catch (e) { console.error(e); } finally { busy = false; mine = false; } loop(); return true; }
   /* round 9: when a phase ends the screen stays: a bar says it is done and Continue goes on to the next phase's poster
      (which then plays by itself). With "Next phase: automatic" it continues after a moment. */
   const R0 = C.ES.round; const DONE = { auction: 'Every company has its plants', resources: 'Everyone has bought fuel', build: 'Everyone has built', power: 'Everyone is paid' };
@@ -448,7 +448,7 @@ export function mountScreen(host, o = {}) {
     const b = commit.querySelector('.endph-go'); b.onclick = go; setTimeout(() => b.focus({ preventScroll: true }), 40); setTimeout(() => F.blink2(b), 420);
     b.querySelector('.g-tm')?.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 2200, easing: 'linear', fill: 'both' });
     tm = prefs.auto ? setTimeout(go, 2200) : null; T.endGo = go; }
-  T.human = human; T.settling = () => busy || !alive; /* a move or a phase hand-over is still running: game.js waits with a rebuild after a lost 3D context (GM-144) */
+  T.human = human; T.settling = () => mine || !alive; /* YOUR move is still being applied (a rivals' loop is safe to abandon: it stops when the screen is gone, and waiting for it froze the table up to 12 s): game.js waits with a rebuild after a lost 3D context (GM-144) */
 
   /* ================= AUCTION ================= */
   if (phase === 'auction') {
@@ -598,7 +598,10 @@ export function mountScreen(host, o = {}) {
     /* DEC-211 (Buy Trace Studio, C + D): your own purchase is one followable event. The desk steps back; the card and your next slot get a bracket and a label; your payment travels from your cash to the card; the card is then carried at full size to that slot; NEW stays on the plant. */
     async function soldMine(ev, card, co) {
       const mr = you.querySelector('.mine-r'); if (!mr) return; const kids = [...mr.children], pls = St().players[ME].plants; const idx = Math.max(0, pls.findIndex(x => (x?.n ?? x) === ev.plant));
-      const sl = kids[Math.min(idx, kids.length - 1)] || mr; const [x0, y0, w0, h0] = rootLoc(card); let [x1, y1, w1, h1] = rootLoc(sl); if (idx >= kids.length && kids.length) x1 += w1 + 8; const col = CO_BH[co].col;
+      /* user, 23 Dec: with the mat full the card flew onto a plant you own, or off the row. Now the mat makes room first: a real empty slot opens at the plant's sorted place, the others slide over (FLIP), and the card lands in it */
+      let ph = null; if (kids.length < pls.length) { const was = kids.map(k => k.getBoundingClientRect()); mr.style.gridTemplateColumns = `repeat(${pls.length}, minmax(0, 1fr))`; ph = h('div', 'mine-ph'); mr.insertBefore(ph, kids[Math.min(idx, kids.length)] || null);
+        if (!D.reduced) kids.forEach((k, i) => { const a = was[i], b = k.getBoundingClientRect(); A(k, [{ transformOrigin: '0 0', transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})` }, { transformOrigin: '0 0', transform: 'none' }], 320, { easing: F.EZ.out }); }); }
+      const sl = ph || kids[Math.min(idx, kids.length - 1)] || mr; const [x0, y0, w0, h0] = rootLoc(card); const [x1, y1, w1, h1] = rootLoc(sl); const col = CO_BH[co].col;
       const cashEl = you.querySelector('[data-cash]'), cr = rootLoc(cashEl.closest('.mat-cash') || cashEl); /* your cash tile stays lit: the payment starts there */
       const W = root.offsetWidth, HT = root.offsetHeight, hole = (x, y, w, hh) => `M${x} ${y}h${w}v${hh}h${-w}Z`;
       const scrim = h('div', 'buy21-scrim'); scrim.style.clipPath = `path(evenodd,'M0 0H${W}V${HT}H0Z${hole(x0 - 6, y0 - 6, w0 + 12, h0 + 12)}${hole(x1 - 6, y1 - 6, w1 + 12, h1 + 12)}${hole(cr[0] - 4, cr[1] - 4, cr[2] + 8, cr[3] + 8)}')`;
