@@ -122,11 +122,17 @@ export function mountGame(host, o = {}) {
   const lost = []; let lostT = 0;
   /* GM-144: never rebuild a screen that is in the middle of a move or a hand-over: the old screen would finish applying the move and then stand destroyed
      (no hand-over to the next phase), while the rebuilt one never notices that the state moved on. Wait (at most 12 s), then rebuild from the state. */
-  const rebuildLost = (waited = 0) => { lostT = setTimeout(() => { if (cur?.settling?.() && waited < 40) return rebuildLost(waited + 1); lostT = 0; if (!C || T.kind === 'start') return; const now = Date.now(); lost.push(now);
-      if (lost.filter(t => now - t < 60000).length > 2 && T.kind !== 'win') { lost.length = 0; fail(); return; }
-      if (T.kind === 'round') prebuild(true); else if (T.kind === 'win') win(); else phase(true); }, 300); };
+  const rebuildLost = (waited = 0) => { lostT = setTimeout(() => { if (cur?.settling?.() && waited < 40) return rebuildLost(waited + 1); lostT = 0;
+      const done = (k = 0) => setTimeout(() => { if (cur?.settling?.() && k < 40) return done(k + 1); host.querySelectorAll('.rec21').forEach(n => n.remove()); }, 200); /* the notice goes on every way out, including the give-up one */
+      if (!C || T.kind === 'start') return done(); const now = Date.now(); lost.push(now);
+      if (lost.filter(t => now - t < 60000).length > 2 && T.kind !== 'win') { lost.length = 0; fail(); return done(); }
+      try { if (T.kind === 'round') prebuild(true); else if (T.kind === 'win') win(); else phase(true); }
+      catch (e) { console.error('rebuild after lost context failed', e); fail(); } /* never a silent dead end: the guard tells the player */
+      done(); }, 300); };
   addEventListener('gm2-gl-lost', () => { if (!C || !T.kind || T.kind === 'start') return;
     T.pre?.destroy?.(); T.pre = null; if (lostT) return; /* several boards lost at once are one loss */
+    /* the board is rebuilt in a moment: say so, and refuse taps visibly instead of letting them fall into the screen that is about to go (the swap removes this) */
+    if (!host.querySelector('.rec21')) { const n = document.createElement('div'); n.className = 'rec21'; n.setAttribute('role', 'status'); n.textContent = 'Restoring the board…'; host.appendChild(n); setTimeout(() => n.remove(), 15000); }
     rebuildLost(); });
   flat.on = FORCE_FLAT; const next15 = LS.get('gm2-15-next'); LS.del('gm2-15-next');
   if (o.autostart) newGame(o.autostart); else if (next15) newGame(next15); else start();

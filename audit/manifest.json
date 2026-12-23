@@ -2,9 +2,9 @@
  "schema": 1,
  "name": "Grid Master Audit Mode",
  "channel": "staging",
- "build": "1798015665a",
- "builtAt": "2026-12-23T08:49:23.515Z",
- "sourceCommit": "aaee99c",
+ "build": "1798040482a",
+ "builtAt": "2026-12-23T21:01:47.885Z",
+ "sourceCommit": "049c1ec",
  "base": "https://pups-flatus-png.github.io/hochspannung-staging/",
  "entry": "https://pups-flatus-png.github.io/hochspannung-staging/audit/",
  "manifest": "https://pups-flatus-png.github.io/hochspannung-staging/audit/manifest.json",
@@ -53,6 +53,21 @@
   "recorded": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/summary.json",
   "recordedRows": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/defects-before.json",
   "evidence": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/"
+ },
+ "visualFidelity": {
+  "summary": "Rendered visual quality on the production renderer: deterministic scenes (fidelity.html) isolate one variable at a time (company colour, network style, light, map, renderer value), are measured from their own pixels (light added by the halo and its hue against the company colour, core brightness, six-company balance, clipping, stair-stepping, framing of every map, activation frames, the phase transition) and compared with approved reference pictures. Numbers flag; the pictures are for a person to judge.",
+  "inBrowser": [
+   "await GMAudit.fidelity.run({quick:true})",
+   "await GMAudit.fidelity.scene({scene:'lines',map:'de',co:'petro',net:'C',light:'power'},{pictures:true})",
+   "await GMAudit.fidelity.scene({scene:'lines',map:'de',co:'eco',net:'C',light:'power','L.halo':'1,.62,.3'})  // isolate the bloom tint",
+   "await GMAudit.fidelity.recorded()"
+  ],
+  "node": "node tools/gm-fidelity.mjs [--quick] [--only regex] [--look \"L.bloom=.2\"] [--dpr 2] [--approve]  (source bundle; Node 20+ and Google Chrome with a GPU; exit 1 on a defect or an unapproved change)",
+  "scenePage": "https://pups-flatus-png.github.io/hochspannung-staging/audit/fidelity.html?scene=lines&map=de&co=atom&net=C&light=power&dpr=1",
+  "references": "https://pups-flatus-png.github.io/hochspannung-staging/audit/fidelity/ref/index.json",
+  "recordedReport": "https://pups-flatus-png.github.io/hochspannung-staging/audit/fidelity/report.json",
+  "contactSheet": "https://pups-flatus-png.github.io/hochspannung-staging/audit/fidelity/run/index.html",
+  "rules": "https://pups-flatus-png.github.io/hochspannung-staging/audit/fidelity-rules.js"
  },
  "pages": {
   "audit": "https://pups-flatus-png.github.io/hochspannung-staging/audit/",
@@ -416,7 +431,7 @@
   "data/visual/summary.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/summary.json"
  },
  "downloads": {
-  "sourceAndTestHarness": "https://pups-flatus-png.github.io/hochspannung-staging/audit/bundle/gm2-audit-source-1798015665a.zip",
+  "sourceAndTestHarness": "https://pups-flatus-png.github.io/hochspannung-staging/audit/bundle/gm2-audit-source-1798040482a.zip",
   "fileHashes": "https://pups-flatus-png.github.io/hochspannung-staging/audit/files.json",
   "stagingInfo": "https://pups-flatus-png.github.io/hochspannung-staging/staging-info.json"
  },

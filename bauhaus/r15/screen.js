@@ -323,8 +323,12 @@ export function mountScreen(host, o = {}) {
     const rr = root.getBoundingClientRect(), k = rr.width / w, b = t.getBoundingClientRect(); const x = (b.left - rr.left + b.width / 2) / k, top = (b.top - rr.top) / k, up = top < 170;
     const g = h('div', 'gd18' + (up ? ' up' : ''), `<p>${say}</p><button class="gd18-x" aria-label="Hide tips">×</button><i aria-hidden="true"></i>`);
     g.style.left = Math.max(12, Math.min(w - 372, x - 180)) + 'px'; g.style.setProperty('--ax', (x - Math.max(12, Math.min(w - 372, x - 180))) + 'px');
-    if (up) g.style.top = (top + b.height / k + 14) + 'px'; else g.style.bottom = (hh - top + 14) + 'px';
-    g.setAttribute('role', 'note'); root.appendChild(g); g.querySelector('.gd18-x').onclick = () => { try { localStorage.setItem('gm2-18-guide', 'off'); } catch {} g.remove(); };
+    const place = (u) => { g.classList.toggle('up', u); g.style.top = u ? (top + b.height / k + 14) + 'px' : ''; g.style.bottom = u ? '' : (hh - top + 14) + 'px'; };
+    place(up); g.setAttribute('role', 'note'); root.appendChild(g);
+    /* a tip never covers a control it is not about (23 Dec, gm-playthrough: it sat over a fuel token in a dense portfolio): try the other side, else say nothing */
+    const covers = () => { const a = g.getBoundingClientRect(); return [...root.querySelectorAll('button,[role=button],a[href],input,select,[tabindex]:not([tabindex="-1"])')].some((e) => { if (g.contains(e) || e === t || t.contains(e) || e.disabled || e.closest('[aria-hidden=true]')) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top; }); };
+    if (covers()) { place(!up); if (covers()) { g.remove(); return; } }
+    g.setAttribute('role', 'note'); g.querySelector('.gd18-x').onclick = () => { try { localStorage.setItem('gm2-18-guide', 'off'); } catch {} g.remove(); };
     if (!D.reduced && T._gd !== say) { A(g, [{ opacity: 0, transform: `translateY(${up ? 8 : -8}px)` }, { opacity: 1, transform: 'none' }], 220, { easing: 'cubic-bezier(.2,.8,.2,1)' });
       A(g.querySelector('i'), [{ translate: '0 0' }, { translate: `0 ${up ? -6 : 6}px` }, { translate: '0 0' }], 520, { delay: 220, iterations: 2, easing: 'ease-in-out' }); T._gd = say;
       clearTimeout(T._gdt); T._gdt = setTimeout(() => { if (T._gd === say) guide(); }, 900); /* the desk may still be rising: stand again on where the key came to rest */ } };
@@ -379,7 +383,7 @@ export function mountScreen(host, o = {}) {
 
   const PX = promoPanel({ root, C, me: () => ME, human: (a) => human(a), poster }); if (HELD) { if (HELD.C === C) { promoNotice(root, HELD.evs, C.ES); marketImpact(HELD.evs); } HELD = null; } /* DEC-057: extra auction and substation pick over the table */
   /* ---------- the turn loop: rivals act until it is your turn or the phase is over ---------- */
-  let alive = true, busy = false, mine = false, hold = null; let render = () => {}; const pre = {}, post = {}; const phEv = []; let briefed = false; let gate = null; /* a pause a phase asks for before your turn */
+  let alive = true, busy = false, waitGo = false, hold = null; let render = () => {}; const pre = {}, post = {}; const phEv = []; let briefed = false; let gate = null; /* a pause a phase asks for before your turn */
   async function act(a) { const s0 = D.speed; if (a.pid !== ME && fast()) D.speed = 4; if (a.pid !== ME) T.undo = null;
     const px = /^(XRAISE|XDROP|SUBPICK)$/.test(a.type); /* promo actions skip the phase's own animations */
     const trig = endgameCheck(E, C.ES, a); /* asked before the move: does it end the game? */
@@ -419,11 +423,11 @@ export function mountScreen(host, o = {}) {
   function stepTap(pid) { return new Promise(res => { const p = C.ES.players[pid]; const b = h('button', 'step9', `<span class="lbl">Next move</span><b>${nameOf(p.co)}</b>${coMark(p.co, 30)}`);
     b.style.setProperty('--c', CO_BH[p.co].col); stage.appendChild(b); A(b, [{ transform: 'translateY(12px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220);
     const done = (v) => { b.remove(); T.step = null; res(v); }; b.onclick = () => done(alive); T.step = () => done(alive); setTimeout(() => b.focus({ preventScroll: true }), 30); }); }
-  async function human(a, split = null) { if (busy || !alive) return false; const a0 = { ...a, pid: ME }; const v = E.validate(C.ES, a0); const key = F.lastKey();
+  async function human(a, split = null) { if (!alive) return false; if (busy) { flash('The others are still moving.'); F.refuse(F.lastKey() || commit.querySelector('.go')); return false; } /* a tap is answered, never dropped in silence */ const a0 = { ...a, pid: ME }; const v = E.validate(C.ES, a0); const key = F.lastKey();
     if (!v.ok) { flash(v.reason); F.refuse(key || commit.querySelector('.go')); return false; }
     { const k = key && root.contains(key) ? key : commit.querySelector('.go'); setTimeout(() => F.confirm(k, a.type), F.still() ? 0 : F.MS.press); } busy = true; T.split = split; /* where your fuel lies after this move */ /* LS02: press first, then the light */ commit.querySelectorAll('button').forEach(b => b.disabled = true);
     const snap = { ES: C.ES, n: C.log.length, m: C.acts?.length, split: structuredClone(C.split) }; /* DEC-077: your last move can be taken back until a rival has moved after it */
-    mine = true; try { await act(a0); T.undo = snap; } catch (e) { console.error(e); } finally { busy = false; mine = false; } loop(); return true; }
+    try { await act(a0); T.undo = snap; } catch (e) { console.error(e); } finally { busy = false; } loop(); return true; }
   /* round 9: when a phase ends the screen stays: a bar says it is done and Continue goes on to the next phase's poster
      (which then plays by itself). With "Next phase: automatic" it continues after a moment. */
   const R0 = C.ES.round; const DONE = { auction: 'Every company has its plants', resources: 'Everyone has bought fuel', build: 'Everyone has built', power: 'Everyone is paid' };
@@ -432,7 +436,7 @@ export function mountScreen(host, o = {}) {
     if (phase === 'resources' && nx === 'build' && !gate && !T.undo) { o.onDone?.(nx); return; } /* DEC-077: unless your purchase can still be taken back */ /* rivals bought after you: their takes stay up until you Continue */
     const nextName = nx === 'over' ? 'the final count' : C.ES.round !== R0 ? `round ${C.ES.round}` : PHASES.find(p => p.id === nx)?.name;
     /* LS27: the key moves first; then the plate beside it names the next step in its own frame; then the table changes */
-    let gone = false, tm = null; const go = () => { if (gone) return; gone = true; clearTimeout(tm); const st = commit.querySelector('.endph');
+    let gone = false, tm = null; const go = () => { if (gone) return; gone = true; waitGo = false; clearTimeout(tm); const st = commit.querySelector('.endph');
       if (st && !D.reduced) { st.innerHTML = `<span class="lbl">Next</span><b>${nx === 'over' ? 'Final count' : nextName[0].toUpperCase() + nextName.slice(1)}</b>`; F.relabel(st); setTimeout(() => o.onDone?.(nx), 200); } else o.onDone?.(nx); };
     const sum = gate ? null : SUM[phase]?.(nx); if (sum) showCard(sum);
     /* user, 15 Dec: four rows on a full-width desk is too empty; in Resources the summary becomes a side panel and the map slides in beside it */
@@ -440,6 +444,7 @@ export function mountScreen(host, o = {}) {
     /* Continue shows first and the next screen is built after it has painted: built first, your old key stood greyed out for
        seconds on the iPad and read as "I can't confirm" (user, 16 Dec). A tap during the build is handled when it ends */
     setTimeout(() => { if (gone) return; if (root.classList.contains('fsum')) reframe(); /* building ahead freezes this board: frame it first, at its final size */ o.onReady?.(); }, root.classList.contains('fsum') && !D.reduced ? 1200 : D.reduced ? 50 : 600);
+    waitGo = true; /* from here the move is applied and the state is final: the screen only waits for your tap, so a rebuild may go ahead */
     commit.className = 'commit endc'; commit.innerHTML = `<div class="endph" role="status"><span class="lbl">${PHASES[ph].name} done</span><b>${DONE[phase]}</b></div><button class="btn go endph-go" aria-label="Continue to ${nextName}">${prefs.auto ? '<i class="g-tm"></i>' : ''}<span>${nx === 'over' ? 'Final count' : nextName[0].toUpperCase() + nextName.slice(1)}</span>${arrow}</button>`;
     A(commit, [{ transform: 'translateY(16px)', opacity: .35 }, { transform: 'none', opacity: 1 }], 240);
     /* round 18 (q23, DEC-077): when your move ended the phase, no rival has moved since: it can still be taken back */
@@ -448,7 +453,7 @@ export function mountScreen(host, o = {}) {
     const b = commit.querySelector('.endph-go'); b.onclick = go; setTimeout(() => b.focus({ preventScroll: true }), 40); setTimeout(() => F.blink2(b), 420);
     b.querySelector('.g-tm')?.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 2200, easing: 'linear', fill: 'both' });
     tm = prefs.auto ? setTimeout(go, 2200) : null; T.endGo = go; }
-  T.human = human; T.settling = () => mine || !alive; /* YOUR move is still being applied (a rivals' loop is safe to abandon: it stops when the screen is gone, and waiting for it froze the table up to 12 s): game.js waits with a rebuild after a lost 3D context (GM-144) */
+  T.human = human; T.settling = () => (busy || !alive) && !waitGo; /* a move or a phase hand-over is still running (a rival abandoned mid-turn leaves nobody to move, so the whole loop is waited for, up to 12 s, under the "Restoring the board" notice): game.js waits with a rebuild after a lost 3D context (GM-144) */
 
   /* ================= AUCTION ================= */
   if (phase === 'auction') {

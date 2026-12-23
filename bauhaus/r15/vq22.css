@@ -79,3 +79,7 @@
 .ws13-pc:has(.ws13-p:nth-child(4)) .ps13:not(:has(.ps17-r:nth-child(3))) { height: 34px; }
 .ws13-pc .ws13-p .ps13.ps17:has(.ps17-r:nth-child(3)) { height: 72px; } /* the 2x2 warehouse stepper: 36px rows, was 60px (22px buttons) with four or more plants */
 .ws13-pc .ws13-p .ps13.ps17:has(.ps17-r:nth-child(3)) .ps17-r { align-self: stretch; }
+
+/* recovery after a lost 3D context: taps are refused visibly, never swallowed by a screen that is about to be replaced */
+.rec21 { position: absolute; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 28px; background: rgba(0,0,0,.001); font: 600 14px/1 var(--font-ui, system-ui); letter-spacing: .04em; color: #fff; pointer-events: auto; }
+.rec21::before { content: ''; position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: 240px; height: 40px; border-radius: 8px; background: rgba(28,30,36,.86); z-index: -1; }

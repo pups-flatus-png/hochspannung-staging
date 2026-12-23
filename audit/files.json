@@ -1,5 +1,5 @@
 {
- "build": "1798015665a",
+ "build": "1798040482a",
  "note": "every runtime file of this staging build with the first 16 hex of its SHA-256 (the source bundle zip holds the same files)",
  "files": {
   ".nojekyll": {
@@ -87,8 +87,8 @@
    "sha256_16": "ad0548b4d2b4a693"
   },
   "bauhaus/r15/game.js": {
-   "bytes": 18974,
-   "sha256_16": "993d82611d7278f4"
+   "bytes": 19798,
+   "sha256_16": "9e5699b6def58330"
   },
   "bauhaus/r15/geo11.js": {
    "bytes": 2738,
@@ -107,8 +107,8 @@
    "sha256_16": "ffb5257677981b75"
   },
   "bauhaus/r15/i18n.js": {
-   "bytes": 68397,
-   "sha256_16": "0526070d327db515"
+   "bytes": 68462,
+   "sha256_16": "450d160259abc019"
   },
   "bauhaus/r15/intro17.js": {
    "bytes": 21689,
@@ -287,8 +287,8 @@
    "sha256_16": "9198bf39a3ac36d0"
   },
   "bauhaus/r15/screen.js": {
-   "bytes": 209609,
-   "sha256_16": "8696f4bb5fc2ff90"
+   "bytes": 210751,
+   "sha256_16": "7a7984c561990cfa"
   },
   "bauhaus/r15/setup17.css": {
    "bytes": 3334,
@@ -327,8 +327,8 @@
    "sha256_16": "53d39e7e78bb7a00"
   },
   "bauhaus/r15/vq22.css": {
-   "bytes": 8460,
-   "sha256_16": "7637a31e2de3cc63"
+   "bytes": 9054,
+   "sha256_16": "8d3600dafd6dff2e"
   },
   "bauhaus/r15/warm15.js": {
    "bytes": 835,
@@ -408,7 +408,7 @@
   },
   "staging-info.json": {
    "bytes": 177,
-   "sha256_16": "ebd29e9723ef0678"
+   "sha256_16": "2637828bcab6bfcf"
   },
   "studio/data-de.js": {
    "bytes": 16561,
@@ -447,8 +447,8 @@
    "sha256_16": "fbade9eee3f12e7c"
   },
   "version15.js": {
-   "bytes": 718,
-   "sha256_16": "ff131dc6f725246f"
+   "bytes": 1030,
+   "sha256_16": "52c404f5bebd2c70"
   }
  }
 }
