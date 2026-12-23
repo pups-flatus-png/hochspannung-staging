@@ -1,0 +1,52 @@
+/* GM-141 (DEC-220): Power your cities as V4b "Wiring". Plants are modules (up to 3 side by side) or rows (4+; 6+ tighter) on the real plant art;
+   firebox goes dark when a plant burns, switch + wire, wires meet in one bus above the income staircase. Overrides pw128 / r16 tiles. */
+.screen.ph-power .pv-ttl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.screen.ph-power .pv-ttl .d-h { flex: 1 1 auto; } .screen.ph-power .pv-ttl .pw15-foot { flex: 0 1 auto; display: flex; gap: 6px; margin: 0; }
+.screen.ph-power .pv-ttl .pw15-foot > button { min-height: 36px; padding: 0 10px; font-size: 13px; }
+.screen.ph-power .dec:has(.pv) .d-p { display: none; }
+.screen.ph-power .pw.pv { position: relative; gap: 8px; padding: 2px 0 0; }
+.screen.ph-power .pw.pv-mod { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.screen.ph-power .pw.pv-row { display: flex; flex-direction: column; gap: 6px; }
+.screen.ph-power .pw.pv-row.dense { gap: 4px; }
+.screen.ph-power .pw.pv .pv-p { all: unset; box-sizing: border-box; cursor: pointer; display: flex !important; height: auto !important; min-height: 0 !important; flex-direction: column; align-items: stretch; background: var(--paper2, #E3E0D7); text-align: left; min-width: 0; position: relative; }
+.screen.ph-power .pw.pv .pv-p:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.screen.ph-power .pw.pv .pv-p.dead { opacity: .45; filter: grayscale(1); }
+.screen.ph-power .pw.pv .pv-t { height: 54px; display: block; }
+.screen.ph-power .pw.pv .pv-t .po-n { position: absolute; left: 7px; top: 3px; font: 700 26px/1 var(--f-d, inherit); color: var(--k); }
+.screen.ph-power .pw.pv .pv-p.on .pv-t { outline: 3px solid var(--yellow); outline-offset: -3px; }
+.screen.ph-power .pw.pv .pv-sp { font: 600 12px/1 var(--f-t, inherit); padding: 5px 7px; border-bottom: 1.5px solid #cfcbc1; white-space: nowrap; }
+.screen.ph-power .pw.pv .pv-fb { display: flex; align-items: flex-end; gap: 4px; height: 32px; margin: 6px; padding: 0 5px 6px; background: #d8d5cc; box-shadow: none; position: relative; transition: background .25s; overflow: hidden; }
+.screen.ph-power .pw.pv .pv-fb i { width: 16px; height: 16px; flex: none; }
+.screen.ph-power .pw.pv .pv-fb i.e { display: none; }
+.screen.ph-power .pw.pv .pv-fb i.on { transform: none; box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .45), inset -2px -2px 3px rgba(0, 0, 0, .45), 2px 3px 3px rgba(0, 0, 0, .35); } /* burning = a solid lump in a dark firebox, not a ringed eye */
+.screen.ph-power .pw.pv .pv-fb em { align-self: center; font: 700 11px/1 var(--f-t, inherit); letter-spacing: .06em; text-transform: uppercase; padding-bottom: 5px; }
+.screen.ph-power .pw.pv .pv-fb em.pv-no { color: var(--red); }
+.screen.ph-power .pw.pv .pv-p.on .pv-fb:has(i) { background: var(--ink); }
+.screen.ph-power .pw.pv .pv-p.on .pv-fb:has(i)::after { content: ''; position: absolute; left: 5px; right: 5px; bottom: 2px; height: 4px; background: var(--yellow); }
+.screen.ph-power .pw.pv .pv-p.on .pv-fb i[data-r="coal"] { background: linear-gradient(135deg, #a4a4a4, #6a6a6a 55%, #4a4a4a); }
+.screen.ph-power .pw.pv .pv-bn { min-height: 12px; font: 700 10px/12px var(--f-t, inherit); letter-spacing: .06em; color: var(--red); text-align: center; }
+.screen.ph-power .pw.pv .pv-sw { align-self: center; width: 32px; height: 50px; border: 3px solid var(--ink); background: #d8d5cc; position: relative; box-sizing: border-box; }
+.screen.ph-power .pw.pv .pv-sw i { position: absolute; left: 2px; right: 2px; top: 2px; height: 20px; background: var(--ink); transition: top .25s cubic-bezier(.2, .8, .2, 1); }
+.screen.ph-power .pw.pv .pv-p.on .pv-sw i { top: 22px; background: var(--yellow); box-shadow: inset 0 0 0 2px var(--ink); }
+.screen.ph-power .pw.pv .pv-wr { align-self: center; width: calc(3px + var(--w, 1) * 1px); height: 16px; background: #b5b1a7; transition: background .2s; }
+.screen.ph-power .pw.pv .pv-p.on .pv-wr { background: var(--yellow); }
+.screen.ph-power .pw.pv-mod .pv-bus { grid-column: 1 / -1; height: 5px; margin: 0 calc(100% * (3 - var(--n, 3)) / 3 + 100% / 6) 0 calc(100% / 6); background: #b5b1a7; position: relative; }
+.screen.ph-power .pw.pv-mod .pv-bus::after { content: ''; position: absolute; left: 50%; top: 5px; width: 5px; height: 14px; margin-left: -2.5px; background: inherit; }
+.screen.ph-power .pw.pv-mod { padding-bottom: 14px; }
+.screen.ph-power .pw.pv .pv-bus.lit { background: var(--yellow); }
+/* rows */
+.screen.ph-power .pw.pv-row .pv-p { display: grid !important; grid-template-columns: 52px 62px minmax(0, 1fr) 44px 18px !important; gap: 8px; align-items: center; padding-right: 0; }
+.screen.ph-power .pw.pv-row .pv-t { height: 48px; }
+.screen.ph-power .pw.pv-row .pv-t .po-n { font-size: 22px; }
+.screen.ph-power .pw.pv-row .pv-sp { padding: 0; border: 0; font-size: 12px; }
+.screen.ph-power .pw.pv-row .pv-fb { margin: 0; height: 32px; }
+.screen.ph-power .pw.pv-row .pv-bn { display: none; }
+.screen.ph-power .pw.pv-row .pv-sw { width: 44px; height: 24px; }
+.screen.ph-power .pw.pv-row .pv-sw i { top: 2px; left: 2px; right: auto; width: 16px; height: 14px; transition: left .25s cubic-bezier(.2, .8, .2, 1); }
+.screen.ph-power .pw.pv-row .pv-p.on .pv-sw i { top: 2px; left: 20px; }
+.screen.ph-power .pw.pv-row .pv-wr { width: 100%; height: calc(2px + var(--w, 1) * 1px); }
+.screen.ph-power .pw.pv-row .pv-bus { position: absolute; right: 6px; top: 10px; bottom: 8px; width: 6px; height: auto; margin: 0; background: linear-gradient(to bottom, var(--yellow) var(--p, 0%), #b5b1a7 0); }
+.screen.ph-power .pw.pv-row.dense .pv-p { grid-template-columns: 40px 56px minmax(0, 1fr) 44px 18px !important; }
+.screen.ph-power .pw.pv-row.dense .pv-t { height: 38px; } .screen.ph-power .pw.pv-row.dense .pv-t .motif { display: none; } .screen.ph-power .pw.pv-row.dense .pv-t { background: var(--bg); }
+.screen.ph-power .pw.pv-row.dense .pv-t .po-n { font-size: 20px; top: 7px; } .screen.ph-power .pw.pv-row.dense .pv-fb { height: 26px; } .screen.ph-power .pw.pv-row.dense .pv-fb i { width: 13px; height: 13px; }
+.screen.ph-power .pw.pv-row .pv-bus.lit { background: linear-gradient(to bottom, var(--yellow) var(--p, 0%), #b5b1a7 0); }

@@ -57,15 +57,7 @@
 .rs19 .m19 .you > .mine-r:not(.pop19):has(> .po:nth-child(4)) { min-width: 704px; }
 .rs19 .m19 .you > .mine-r:not(.pop19):has(> .po:nth-child(5)) { min-width: 100%; }
 
-/* Power screen with four or more plants (Australia, 5-6 players): the 47px row gave its whole height to the storage and the switch, the plant card collapsed to 0px and its number
-   disappeared. The row is now two columns: the plant number on its colour, beside it the fuel stored and the cities it can light. */
-.screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw-r.pwt { display: grid !important; grid-template-columns: 46px minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr) auto !important; gap: 2px 6px !important; padding: 3px 5px 3px 3px !important; height: 52px !important; align-items: stretch; }
-.screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw-r.pwt > .po.sm { grid-column: 1; grid-row: 1 / 3; height: 100% !important; min-height: 0 !important; }
-.screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw-r.pwt > .po.sm > .po-top { height: 100%; }
-.screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw-r.pwt > .po.sm > .po-top > svg { display: none; }
-.screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw-r.pwt > .po.sm > .po-top > .po-n { position: static; display: grid; place-items: center; width: 100%; height: 100%; font-size: 22px; }
-.screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw-r.pwt > .pw-st { grid-column: 2; grid-row: 1; min-height: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; align-self: center; }
-.screen.ph-power .dec:has(.pw-r:nth-child(4)) .pw-r.pwt > .pw15-sw { grid-column: 2; grid-row: 2; height: 16px !important; align-self: end; }
+/* Power screen with four or more plants: now rows in pw141.css (GM-141, DEC-220). */
 
 /* Uranium sale panel (Australia): icon + text + two 92px buttons + the price ladder summed to 360px in a 281px column, so "Hold" sat behind a sideways scrollbar. Icon and text now share
    the first row, the two decisions take equal halves of the second, the ladder and the sale line follow at full width. */
