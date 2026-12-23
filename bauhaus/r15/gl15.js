@@ -159,7 +159,7 @@ void main(){
   if(abs(mode-10.)<.5){ /* supply halo: warm light spilling over the trench lips, following the current's front */
     float f=vEx.z, t=vLocal.x; float lit=1.-smoothstep(f-.06,f,t), head=exp(-pow((t-f)*12.,2.))*step(f,1.05);
     float k=1.-smoothstep(.0,1.,abs(vLocal.z)/.065); k*=k; k*=smoothstep(.0,.04,t)*smoothstep(1.,.96,t); if(vT.a>.2) k*=smoothstep(vT.g*.8,vT.g*1.2,abs(t-vT.r)); /* tint carries a hole: the spill passes under a cost terminal, not over it */
-    vec3 e=vEx.x*(mix(AMB,pcol,.45)*lit*2.+pcol*head*3.5); o=vec4(e*clamp(k*(lit*.55+head*.5),0.,1.)*1.1*uGS,1.); return; } /* spill off the lips: reflected light */
+    vec3 e=vEx.x*((pk>.5?pcol:AMB)*lit*2.+pcol*head*3.5); o=vec4(e*clamp(k*(lit*.55+head*.5),0.,1.)*1.1*uGS,1.); return; } /* spill off the lips: reflected light */
   if(abs(mode-9.)<.5&&uGlowPass>.5){ /* the supply current, emission only (its body is drawn in the scene pass): it fills in the
        direction of flow (vLocal.x 0→1) behind a hot head; an amber-white core with a hint of the owner */
     float f=vEx.z, t=vLocal.x; float lit=1.-smoothstep(f-.05,f,t), head=exp(-pow((t-f)*14.,2.))*step(f,1.05);
