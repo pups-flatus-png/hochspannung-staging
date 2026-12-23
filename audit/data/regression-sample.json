@@ -1,5 +1,5 @@
 {
- "build": "1797978867a",
+ "build": "1798012381a",
  "level": "normal",
  "note": "generated when this staging build was made: all 19 maps, 2-6 players, 2 seeds each (a third with every promo card). Re-run any row with GMAudit.sim.playGame(cfg).",
  "summary": {
@@ -14,7 +14,7 @@
   },
   "idleEndings": 0,
   "aiMsPerMove": 0,
-  "worstMoveMs": 2,
+  "worstMoveMs": 1,
   "winnerSeatCounts": {
    "0": 53,
    "1": 51,
