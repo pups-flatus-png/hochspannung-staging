@@ -11,7 +11,7 @@ import { PAL, CO_BH, coMark, MODE } from './tokens.js';
 import { MAPS, LANDS } from './maps.js';
 import { abilityIc, TAG } from './screen.js';
 import { mountMenu, panel, readStats } from './home.js';
-import { PROMOS, RULES_N } from '../../engine/engine.js';
+import { PROMOS, RULES_N, MAP_RULES } from '../../engine/engine.js';
 import { SCEN, scenOf } from './scen18.js';
 import { TUTORIAL } from './tutorial.js';
 import { promoCard } from './promo15.js';
@@ -309,8 +309,8 @@ export function mountStart(host, o = {}) {
   const adjLoad = (id) => ADJ[id] ? Promise.resolve(false) : fetch(new URL(`./maps/${id}.json`, import.meta.url)).then(r => r.json()).then(j => { ADJ[id] = adjFrom(j); return true; }).catch(() => false);
   /* enough cities to reach the end count (UK: three small regions can fall short) */
   const roomy = (set) => MAPS[mapI].c.filter(c => set.has(c[2])).length >= RULES_N[setup.players].end;
-  const linked = (set) => { const a = [...set], R = ADJ[MAPS[mapI].id]; if (a.length < 2 || !R) return true; const seen = new Set([a[0]]), q = [a[0]]; while (q.length) { const r = q.shift(); for (const n of R[r] || []) if (set.has(n) && !seen.has(n)) { seen.add(n); q.push(n); } } return seen.size === a.length; };
-  const randRegions = (m, n) => { const keys = Object.keys(m.regs), R = ADJ[m.id] || {}; for (let t = 0; t < 60; t++) { const out = [keys[Math.floor(Math.random() * keys.length)]];
+  const linked = (set) => { const a = [...set], R = ADJ[MAPS[mapI].id]; if (a.length < 2 || !R || MAP_RULES[MAPS[mapI].id]?.regionsAny) return true; /* Australia: regions need not touch (engine regionsAny) */ const seen = new Set([a[0]]), q = [a[0]]; while (q.length) { const r = q.shift(); for (const n of R[r] || []) if (set.has(n) && !seen.has(n)) { seen.add(n); q.push(n); } } return seen.size === a.length; };
+  const randRegions = (m, n) => { const keys = Object.keys(m.regs), R = MAP_RULES[m.id]?.regionsAny ? {} : ADJ[m.id] || {}; for (let t = 0; t < 60; t++) { const out = [keys[Math.floor(Math.random() * keys.length)]];
       while (out.length < n) { const fr = [...new Set(out.flatMap(r => [...(R[r] || keys)]))].filter(r => !out.includes(r) && keys.includes(r)); if (!fr.length) break; out.push(fr[Math.floor(Math.random() * fr.length)]); }
       if (out.length === n && roomy(new Set(out))) return new Set(out); } return regionsFor(m, setup.players); };
   function openSetup() { const sh = h('div', 'setup su10 su11'); sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'New game');
