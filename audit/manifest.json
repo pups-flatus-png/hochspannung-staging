@@ -2,9 +2,9 @@
  "schema": 1,
  "name": "Grid Master Audit Mode",
  "channel": "staging",
- "build": "1798114409a",
- "builtAt": "2026-12-24T12:17:18.936Z",
- "sourceCommit": "410264c",
+ "build": "1798118323a",
+ "builtAt": "2026-12-24T13:37:07.660Z",
+ "sourceCommit": "4df4711",
  "base": "https://pups-flatus-png.github.io/hochspannung-staging/",
  "entry": "https://pups-flatus-png.github.io/hochspannung-staging/audit/",
  "manifest": "https://pups-flatus-png.github.io/hochspannung-staging/audit/manifest.json",
@@ -264,6 +264,21 @@
     "call": "visual.sweep({maps,players,promos,lang,phases,rounds,view,flat,limit})",
     "returns": "{counts,clean,untranslatedGerman,rows}",
     "note": "covering sample or the full matrix of states; ~4 s per state, use limit; the node tool tools/gm-visual.mjs in the source bundle runs the whole matrix in parallel"
+   },
+   {
+    "call": "fidelity.scene({scene,map,co,net,light,chroma,round,grain,'L.<look>':v},{compare?,pictures?})",
+    "returns": "{summary|companies|framing|anim, clip, frame, diagnostics:{look,gpu,quality}, reference:{meanAbs,pctOver24}}",
+    "note": "one deterministic scene on the production renderer (fidelity.html, 1180x820 at 1x): scene lines|pieces|board|anim, net A|B|C, light day|power; L.* overrides one renderer value to isolate it (e.g. 'L.halo':'1,1,1')"
+   },
+   {
+    "call": "fidelity.run({quick?,only?})",
+    "returns": "{counts,balance,findings,results}",
+    "note": "the scene matrix judged by fidelity-rules.js: six companies under identical camera/geometry/light, halo hue and balance, clipping, aliasing, framing of all maps, activation frames, and pixel difference to the approved references"
+   },
+   {
+    "call": "fidelity.matrix({quick}) / rules() / references() / recorded()",
+    "returns": "scene list / thresholds / approved reference index / the report recorded for this build",
+    "note": "game screens and the phase transition are filmed by node tools/gm-fidelity.mjs (screenshots need the browser tool); their pictures are in fidelity/"
    }
   ],
   "probe": {
@@ -431,7 +446,7 @@
   "data/visual/summary.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/summary.json"
  },
  "downloads": {
-  "sourceAndTestHarness": "https://pups-flatus-png.github.io/hochspannung-staging/audit/bundle/gm2-audit-source-1798114409a.zip",
+  "sourceAndTestHarness": "https://pups-flatus-png.github.io/hochspannung-staging/audit/bundle/gm2-audit-source-1798118323a.zip",
   "fileHashes": "https://pups-flatus-png.github.io/hochspannung-staging/audit/files.json",
   "stagingInfo": "https://pups-flatus-png.github.io/hochspannung-staging/staging-info.json"
  },

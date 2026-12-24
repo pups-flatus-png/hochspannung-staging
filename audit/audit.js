@@ -2,6 +2,7 @@
    tool can call it with `await GMAudit.x(...)` and read the result. Sections: engine · ai · sim · ui · visual · perf · diag. audit/manifest.json describes them. */
 import { makeAudit, ROOT, AI_VERSIONS } from './boot.js';
 import { MAPS, LEVELS, PHASES, PROMO_KEYS } from './core.js';
+import { matrix as fidMatrix, judge as fidJudge, refName, DIFF } from './fidelity-rules.js';
 
 const A = await makeAudit();
 const VIEWS = { 'ipad-landscape': [1180, 820], 'ipad-pro-11': [1194, 834], 'ipad-pro-13': [1366, 1024], 'ipad-9in': [1024, 768], 'ipad-mini': [1133, 744], 'ipad-portrait': [820, 1180] };
@@ -121,6 +122,26 @@ const visual = {
     ui.close(); return { build: ROOT.href, renderer: flat ? 'flat' : '3d', counts, clean: counts.states > 0 && counts.clean === counts.states, untranslatedGerman: [...miss].slice(0, 200), rows };
   },
 };
+/* ---- fidelity: rendered visual quality. Deterministic scenes on the production renderer (fidelity.html: same board, shaders, bloom and
+   grading as the game), measured from their own pixels and compared with approved reference pictures (fidelity/ref/). Same scenes and rules
+   as node tools/gm-fidelity.mjs, which also films real game screens and the phase transition. A rule passing is not a verdict on craft: look at the pictures. */
+const fidelity = {
+  matrix: (o = {}) => fidMatrix(o).filter((s) => !s.kind), /* game-screen scenes need a browser tool's screenshot: use ui.open or the Node tool */
+  rules: () => ({ diff: DIFF, source: 'fidelity-rules.js' }),
+  references: () => fetch(new URL('fidelity/ref/index.json', import.meta.url)).then((r) => (r.ok ? r.json() : { missing: true })),
+  recorded: () => fetch(new URL('fidelity/report.json', import.meta.url)).then((r) => (r.ok ? r.json() : { missing: true })),
+  /* one scene: {scene, map, co, net, light, chroma, round, grain, 'L.halo': '1,1,1', ...}; {pictures:true} returns the PNG data URLs too */
+  async scene(q = {}, { compare = 'on', pictures = false, id } = {}) { const qs = new URLSearchParams({ dpr: 1, ...q }); ui.close(); const f = document.createElement('iframe'); f.title = 'fidelity scene';
+    Object.assign(f.style, { width: '1180px', height: '820px', border: '1px solid #888' }); document.getElementById('gamehost').replaceChildren(f); f.src = new URL('fidelity.html?' + qs, import.meta.url).href;
+    const ok = await until(() => f.contentWindow?.__fid?.result, 60000); if (!ok) return { ok: false, outcome: 'timeout', spec: q };
+    const w = f.contentWindow, r = JSON.parse(JSON.stringify(w.__fid.result)); r.id = id || [q.scene, q.map, q.light, q.net, q.co].filter(Boolean).join('-');
+    const ref = new URL('fidelity/ref/' + refName(r.id, compare), import.meta.url).href; r.reference = (await fetch(ref, { method: 'HEAD' }).then((x) => x.ok, () => false)) ? { file: refName(r.id, compare), ...(await w.__fid.diff(ref, compare)) } : { file: refName(r.id, compare), missing: true };
+    if (pictures) r.pictures = w.__fid.png; return r; },
+  /* the matrix (quick: 18 scenes, ~4 s each) -> judged report: counts, six-company balance tables, findings */
+  async run({ quick = true, only = '.', onProgress } = {}) { const S = fidelity.matrix({ quick }).filter((s) => new RegExp(only).test(s.id)), res = [];
+    for (const [i, s] of S.entries()) { res.push(await fidelity.scene(s.q, { compare: s.compare, id: s.id })); onProgress?.(i + 1, S.length); }
+    ui.close(); return fidJudge(res, { build: self.GM2_BUILD, browser: navigator.userAgent }); },
+};
 const P = () => frame?.contentWindow?.__gmaudit;
 const perf = {
   stats: (since) => clean(P().stats(since)), reset: () => P().reset(),
@@ -159,6 +180,6 @@ async function selfTest({ ui: withUi = false } = {}) {
   const failed = out.filter((x) => !x.ok).length; return { build: self.GM2_BUILD, ok: failed === 0 && out.length > 0, outcome: failed ? 'failed' : 'passed', passed: out.length - failed, failed, tests: out };
 }
 
-window.GMAudit = { schema: 1, build: self.GM2_BUILD, engine, ai, sim, ui, visual, perf, diag, selfTest, ready: true };
+window.GMAudit = { schema: 1, build: self.GM2_BUILD, engine, ai, sim, ui, visual, fidelity, perf, diag, selfTest, ready: true };
 document.documentElement.dataset.auditReady = '1';
 document.dispatchEvent(new CustomEvent('gmaudit-ready'));
