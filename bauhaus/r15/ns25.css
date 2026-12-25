@@ -46,6 +46,12 @@
 .screen.ph-power .dec:has(.um17) .um17 { padding: 6px 10px; row-gap: 5px; margin-top: 4px; }
 .screen.ph-power .dec:has(.um17) .um19-r > span { padding: 2px 0 1px; gap: 0; } .screen.ph-power .dec:has(.um17) .um19-r b { font-size: 12px; }
 .screen.ph-power .dec:has(.um17) .um17 .um17-b { height: 48px; }
+/* the two uranium spaces of a price stand side by side (one row, not two), and four plants close up: the sale fits with any hand */
+.screen.ph-power .dec:has(.um17) .um17 .um19-r > span > span { flex-direction: row; } .screen.ph-power .dec:has(.um17) .um17 .um19-r i + i { border-left: 1px solid var(--ink); }
+.screen.ph-power .dec:has(.um17):has(.pw-r:nth-child(4)) .pw { gap: 4px; }
+/* the rod sits on the Sell key itself; the heading row it had only repeated what the footer says (the group keeps its spoken name) */
+.screen.ph-power .dec:has(.um17) { padding-block: 6px; } .screen.ph-power .dec:has(.um17) .um17 > .um17-t { display: none; } .screen.ph-power .dec:has(.um17) .um17 > .um17-b { grid-row: 1; }
+.screen.ph-power .dec:has(.um17) .um17 > .um17-i { grid-area: 1 / 1; z-index: 1; justify-self: start; align-self: center; margin-left: 6px; pointer-events: none; } .screen.ph-power .dec:has(.um17) .um17 > .um17-b.sell { padding-left: 22px; }
 .screen.ph-power .dec:has(.um17):has(.pw-r:nth-child(5)) .pw { gap: 4px; } .screen.ph-power .dec:has(.um17):has(.pw-r:nth-child(5)) .pw-r, .screen.ph-power .dec:has(.um17):has(.pw-r:nth-child(5)) .pw-r .po.sm { height: 44px !important; }
 /* the strip keeps the company name whole: chips fold to their icons (as in the auction, r16.css), the cash tile stays */
 .screen:is(.ph-build, .ph-power) .you:not(:has(.mat-bm)) > .pxc16 li button > span { display: none; } .screen:is(.ph-build, .ph-power) .you:not(:has(.mat-bm)) > .pxc16 li button { min-width: 44px; justify-content: center; }
@@ -101,15 +107,17 @@
 .screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19-r i { height: 12px; } .screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19-r b { padding: 1px 4px; }
 
 
-/* five rivals (six players): the cards keep their grammar but give back the paddings that five of them cannot afford */
-.screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c + .rs6-c) { gap: 4px; }
-.screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c + .rs6-c) > .rs6-c { padding: 4px 8px; }
-.screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c + .rs6-c) > .rs6-c .rs6-h .mark { width: 22px !important; height: 22px !important; font-size: 22px !important; }
-.screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c + .rs6-c) > .rs6-c .rs6-p.rs6-p { grid-auto-rows: 20px; gap: 2px; }
-.screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c + .rs6-c) > .rs6-c .rs6-h { min-height: 0; } .screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c + .rs6-c) > .rs6-c .rs6-h b { line-height: 1.05; font-size: 16px; }
-.screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c + .rs6-c) > .rs6-c .rs6-p.rs6-p { gap: 1px; }
+/* the buying-order number has its own corner: it never sits on the company mark */
+.rs14.rv-strip .rs6-h { padding-left: 14px; }
+/* five rivals (six players): name, cash and purchase stand beside the plants instead of above them, so three plants fit in full height */
+.screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c + .rs6-c) { gap: 5px; }
+.screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c + .rs6-c) > .rs6-c { grid-template: minmax(0, 1fr) auto / 118px minmax(0, 1fr); gap: 0 10px; padding: 4px 8px 9px 28px; align-content: stretch; }
+.screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c + .rs6-c) .rs6-h { grid-template-columns: auto minmax(0, 1fr); gap: 2px 7px; padding-left: 0; align-content: center; min-height: 0; }
+.screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c + .rs6-c) .rs6-h .mark { width: 26px !important; height: 26px !important; font-size: 26px !important; }
+.screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c + .rs6-c) .rs6-h .num { grid-column: 1 / -1; justify-self: start; }
+.screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c + .rs6-c) .rs6-b { grid-column: 1; min-height: 0; padding: 0; gap: 2px 0; flex-wrap: wrap; } .screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c + .rs6-c) .rs6-b:empty { display: none; } .screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c + .rs6-c) .rs6-b .lbl { display: none; }
+.screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c + .rs6-c) .rs6-p.rs6-p { grid-column: 2; grid-row: 1 / -1; grid-auto-rows: 24px; gap: 2px; align-content: center; max-height: none; }
 .rs19 .dec:has(> .rv-strip > .rs6-c + .rs6-c + .rs6-c + .rs6-c + .rs6-c) .cash19 .rf14-cash { padding-top: 8px; padding-bottom: 8px; gap: 1px 14px; }
-.screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c + .rs6-c) > .rs6-c { padding-top: 3px; padding-bottom: 3px; } .screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c + .rs6-c) > .rs6-c .rs6-p.rs6-p { grid-auto-rows: 19px; }
 /* a hybrid plant keeps its steppers on a row of their own under the name (the warehouse keeps its block on the right); long names wrap instead of running under the status badge */
 .screen.ph-resources .desk.ws13on .ws13-pc:has(.ws13-p:nth-child(4)) .ws13-pb .ws13-pt { white-space: normal; line-height: 1.1; }
 .screen.ph-resources .desk.ws13on .ws13-pc:has(.ws13-p:nth-child(4)) .ws13-p:not([data-n="w"]):has(.ps17) .ps13.ps17 { grid-column: 2 / 4; grid-row: 2; width: auto; height: 36px; margin: 0 8px 6px; }

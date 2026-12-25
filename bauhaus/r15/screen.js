@@ -629,7 +629,7 @@ export function mountScreen(host, o = {}) {
       await A(fly, [{ transform: 'none' }, { transform: 'translateY(-10px) scale(1.04) rotate(-1.5deg)', offset: .2 }, { transform: `translate(${dx * .6}px, ${dy * .6 - 14}px) scale(1.04)`, offset: .62 }, { transform: `translate(${dx}px, ${dy}px) scale(${s})` }], 900, { easing: F.EZ.out });
       fly.remove(); gear.forEach(e => A(e, [{ opacity: 1 }, { opacity: 0 }], 280).then(() => e.remove())); A(sl, [{ boxShadow: '0 12px 0 -2px rgba(22,22,22,.22)', background: PAL.yellow }, { boxShadow: '0 0 0 0 rgba(22,22,22,0)', background: '' }], 260, { easing: F.EZ.out });
       T.sweep16 = ev.plant; T.new21 = ev.plant; }
-    async function sold(ev) { const card = dec.querySelector(`.mk[data-n="${ev.plant}"]`); const co = St().players[ev.pid].co; if (!card) return;
+    async function sold(ev) { const card = dec.querySelector(`.mk[data-n="${ev.plant}"]`); const co = St().players[ev.pid].co; if (!card) return; card.inert = true; /* sold: its picture flies off, so the place left behind takes no tap and is not read out (GM-146b) */
       if (ev.pid === ME) return soldMine(ev, card, co);
       const [x0, y0, w0, h0] = rootLoc(card); const tag = h('div', 'sold-tag sold7', `${coMark(co, 40)}<span>${ev.pid === ME ? 'You buy' : nameOf(co) + ' buys'}</span><b class="num">${eur(ev.price)}</b>`); tag.style.setProperty('--c', CO_BH[co].col); root.appendChild(tag);
       Object.assign(tag.style, { left: (x0 + 6) + 'px', top: (y0 + h0 * .16) + 'px', width: (w0 - 12) + 'px' }); tag.setAttribute('role', 'status');

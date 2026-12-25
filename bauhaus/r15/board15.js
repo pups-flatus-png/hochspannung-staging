@@ -27,6 +27,7 @@ const LOOK = { ldir: nrm([.55, -.78, -.42]), key: [1.75, 1.52, 1.2], sky: [.86, 
 /* the prototype's chosen set-up: Studio light (architectural product photography: a big soft key raking in from the side,
    the room held low so the electrical light has headroom), the Synthesis material family, the Chromatic Edition in its
    Architectural Bauhaus pigments. Region order follows DE.regions; a seventh pigment for Europe and North America */
+const HALO0 = [1, .62, .3]; /* gl15.js FS_DOWN default: the wide bloom warmer than its white-hot core */
 const LIGHT0 = { ldir: nrm([.78, -.5, -.38]), key: [2.35, 2.2, 2.02], sky: [.72, .76, .82], ground: [.36, .36, .36], amb: .3, board: .92, expo: .9, bloom: .5, elec: 1, bloomTh: 3.2, vig: .2, bg: [.1, .12, .14], lift: [.004, .004, .005], gain: [1, .99, .97], wrap: .1, lightSize: .2 };
 const MAT = { n: 'Synthesis', board: '#E6DECE', found: '#F3EEE4', strip: '#E9E3D6', chan: '#302F2E', stud: '#F0EBE2', rough: [.48, .4, .3], metal: [0, .45], wrap: .18 };
 const CHROMS = { /* round 16 (DEC-034): the three Chromatic editions are a game option (Settings); A stays the default */
@@ -322,7 +323,10 @@ const K = .52, FOV = .32;
 const box2 = (pts, m) => { const xs = pts.map(p => p[0]), zs = pts.map(p => p[1]); return { x0: Math.min(...xs) - m, x1: Math.max(...xs) + m, z0: Math.min(...zs) - m, z1: Math.max(...zs) + m }; };
 const LIM = box2(DE.cities.map(c => P[c.id]), 1.2), DMAX = Math.max(LIM.x1 - LIM.x0, LIM.z1 - LIM.z0) / (2 * Math.tan(FOV / 2)) * 1.1;
 const fit = (pts, aspect, pitch, pad, minSpan) => { const b = box2(pts, pad), span = Math.max(minSpan, (b.x1 - b.x0) / aspect, (b.z1 - b.z0) * Math.sin(pitch) + .9 * K);
-  return { tx: (b.x0 + b.x1) / 2, tz: (b.z0 + b.z1) / 2 + .7 * K, ty: 0, fov: FOV, pitch, yaw: 0, dist: 1.05 * span / (2 * Math.tan(FOV / 2)) }; };
+  const tx = (b.x0 + b.x1) / 2, tz = (b.z0 + b.z1) / 2 + .7 * K, ta = Math.tan(FOV / 2) * aspect;
+  /* perspective: a city nearer the camera spreads wider than the target plane says (fidelity audit 23 Dec: Lisbon and the Spanish west coast fell off screen) */
+  const tv = Math.tan(FOV / 2), near = Math.max(...pts.map(p => { const dz = p[1] - tz; return Math.max((Math.abs(p[0] - tx) + pad) * 1.05 / ta, (Math.abs(dz) * Math.sin(pitch) + pad) * 1.05 / tv) + dz * Math.cos(pitch); }));
+  return { tx, tz, ty: 0, fov: FOV, pitch, yaw: 0, dist: Math.max(1.05 * span / (2 * Math.tan(FOV / 2)), near) }; };
 export function createBoard(canvas, view, opt = {}) {
 const R = createRenderer(canvas, { shadowSize: matchMedia('(pointer: coarse)').matches ? 2048 : 4096, /* 16 MB instead of 64 on an iPad, and a quarter of the fill */ maxDpr: 2, /* native on a Retina iPad; the governor trims only motion (gl15.js) */ persist: new URLSearchParams(location.search).get('persist') !== '0' && !opt.preserve, preserve: !!opt.preserve }); R.look = LOOK; R.cam.fov = FOV;
 CHROM = CHROMS[opt.chroma?.()] || CHROMS.A;
@@ -975,11 +979,13 @@ const W = { R, K, FOV, onFrame: null, netSet: new Set(), inPlay: regOk,
   glowAll(ids, co) { const p = PID[co]; if (p == null) return Promise.resolve(); return power(p, ids, ids.slice(0, 1), null, true); },
   /* power phase (user, 10 Dec; lighter after round 18 q05): the room falls to early evening, a warmer, lower key under a blue-grey sky; the lit network carries the scene.
      DEC-118: its halo is narrow here (bloom .5 -> .11, light pass halved), so a lit ceramic city keeps its edges; other phases keep the full light, which the affordable cities' light pool needs (DEC-039) */
-  mono(on, ms = 700) { const L0 = LIGHT0, f0 = { key: LOOK.key.slice(), sky: LOOK.sky.slice(), ground: LOOK.ground.slice(), amb: LOOK.amb, board: LOOK.board, vig: LOOK.vig ?? .2, bloom: LOOK.bloom, elec: LOOK.elec };
-    const f1 = on ? { key: L0.key.map((v, i) => v * [.8, .7, .58][i]), sky: L0.sky.map((v, i) => lerp(v, [.42, .48, .66][i], .55)), ground: L0.ground.map(v => v * .78), amb: (L0.amb ?? .3) * .9, board: (L0.board ?? 1) * .86, vig: (L0.vig ?? .2) + .06, bloom: .11, elec: .5 } /* q05 (DEC-063): early evening, a touch darker and warmer; everything stays readable */
-      : { key: L0.key, sky: L0.sky, ground: L0.ground, amb: L0.amb, board: L0.board ?? 1, vig: L0.vig ?? .2, bloom: L0.bloom, elec: L0.elec };
+  /* fidelity audit 23 Dec: the bloom's warm tint (HALO0) multiplied every company's light, so Petronord's blue line bloomed magenta and EcoStar's green
+     yellow. At dusk all network light is company light: the bloom keeps its hue (neutral tint, same luminance); by day the amber lights keep their warm bloom */
+  mono(on, ms = 700) { const L0 = LIGHT0, f0 = { key: LOOK.key.slice(), sky: LOOK.sky.slice(), ground: LOOK.ground.slice(), amb: LOOK.amb, board: LOOK.board, vig: LOOK.vig ?? .2, bloom: LOOK.bloom, elec: LOOK.elec, halo: (LOOK.halo || HALO0).slice() };
+    const f1 = on ? { key: L0.key.map((v, i) => v * [.8, .7, .58][i]), sky: L0.sky.map((v, i) => lerp(v, [.42, .48, .66][i], .55)), ground: L0.ground.map(v => v * .78), amb: (L0.amb ?? .3) * .9, board: (L0.board ?? 1) * .86, vig: (L0.vig ?? .2) + .06, bloom: .11, elec: .5, halo: [.68, .68, .68] } /* q05 (DEC-063): early evening, a touch darker and warmer; everything stays readable */
+      : { key: L0.key, sky: L0.sky, ground: L0.ground, amb: L0.amb, board: L0.board ?? 1, vig: L0.vig ?? .2, bloom: L0.bloom, elec: L0.elec, halo: HALO0 };
     const mix3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
-    return tween(D.reduced ? 0 : ms * 1.6, k => { LOOK.key = mix3(f0.key, f1.key, k); LOOK.sky = mix3(f0.sky, f1.sky, k); LOOK.ground = mix3(f0.ground, f1.ground, k); LOOK.amb = lerp(f0.amb, f1.amb, k); LOOK.board = lerp(f0.board, f1.board, k); LOOK.vig = lerp(f0.vig, f1.vig, k); LOOK.bloom = lerp(f0.bloom, f1.bloom, k); LOOK.elec = lerp(f0.elec, f1.elec, k); R.invalidate(); }, { ease: 'inout', hold: R.hold }); },
+    return tween(D.reduced ? 0 : ms * 1.6, k => { LOOK.key = mix3(f0.key, f1.key, k); LOOK.sky = mix3(f0.sky, f1.sky, k); LOOK.ground = mix3(f0.ground, f1.ground, k); LOOK.amb = lerp(f0.amb, f1.amb, k); LOOK.board = lerp(f0.board, f1.board, k); LOOK.vig = lerp(f0.vig, f1.vig, k); LOOK.bloom = lerp(f0.bloom, f1.bloom, k); LOOK.elec = lerp(f0.elec, f1.elec, k); LOOK.halo = mix3(f0.halo, f1.halo, k); R.invalidate(); }, { ease: 'inout', hold: R.hold }); },
   /* DEC-172: where every standing building's roof is on screen, for its company's shape */
   roofs: () => pieces.filter(q => q.city && !q.place && q.a > .9).map(q => { const s = R.project([q.x, q.y + .085, q.z]); return { co: view.players[q.p].co, x: s.x, y: s.y, z: s.z }; }),
   setSpot(co) { const p = co == null ? null : PID[co]; pieces.forEach(q => { q.spot = p != null && q.p === p; q.it.ex[2] = q.spot ? .45 : 0; }); R.invalidate(); },

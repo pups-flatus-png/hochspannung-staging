@@ -49,7 +49,7 @@ uniform float uRegOn[8]; uniform vec2 uRegDim; uniform float uLiftOn;
 uniform sampler2D uText; uniform vec3 uInk, uInkHot, uPlate, uInk2;
 uniform vec3 uEye, uLdir, uKey, uSky, uGround, uEmitCol, uWater, uSeam; uniform vec3 uPCol[6]; uniform vec4 uShock; uniform float uBoard, uWrap, uShadowOn, uAmb, uShK, uEnc, uChD, uPen, uSearch, uTime, uSBias, uPenMin;
 uniform sampler2DShadow uShadow; uniform sampler2D uShadowRaw;
-uniform vec4 uPL[4]; uniform vec3 uPLCol; uniform float uMat, uGlowPass, uGS; uniform vec2 uSeamK; uniform vec4 uRect, uRectL, uSpot; uniform vec4 uMatA, uMatB, uMatC; uniform vec3 uRegC[8];
+uniform vec4 uPL[4]; uniform vec3 uPLCol; uniform float uMat, uGlowPass, uGS, uCoreOwn; uniform vec2 uSeamK; uniform vec4 uRect, uRectL, uSpot; uniform vec4 uMatA, uMatB, uMatC; uniform vec3 uRegC[8];
 ${COMMON}
 out vec4 o;
 /* mineral board materials, world-space so the grain keeps one physical scale everywhere (a plinth is ~0.22 units, a grain
@@ -163,7 +163,7 @@ void main(){
   if(abs(mode-9.)<.5&&uGlowPass>.5){ /* the supply current, emission only (its body is drawn in the scene pass): it fills in the
        direction of flow (vLocal.x 0→1) behind a hot head; an amber-white core with a hint of the owner */
     float f=vEx.z, t=vLocal.x; float lit=1.-smoothstep(f-.05,f,t), head=exp(-pow((t-f)*14.,2.))*step(f,1.05);
-    vec3 core=mix(vec3(1.,.8,.55)*1.6,pcol,.25); float sg=max(.0016,fwidth(vLocal.z)*1.3), pf=vLocal.y<.01?exp(-pow(vLocal.z/sg,2.))*.0016/sg:1.; /* y<.01: the trench wire, not an overhead span or drop (same mode) */ /* a Gaussian across the wire, never narrower than ~a pixel: no hard edge to stair-step */
+    vec3 core=mix(vec3(1.,.8,.55)*1.6,pcol,uCoreOwn); /* owner's share of the wire's light (.25; Design Review Studio proposal, not changed in play) */ float sg=max(.0016,fwidth(vLocal.z)*1.3), pf=vLocal.y<.01?exp(-pow(vLocal.z/sg,2.))*.0016/sg:1.; /* y<.01: the trench wire, not an overhead span or drop (same mode) */ /* a Gaussian across the wire, never narrower than ~a pixel: no hard edge to stair-step */
     o=vec4(vEx.x*(core*lit*6.5+mix(pcol,vec3(1.),.3)*head*9.)*pf*uGS,1.); if(vT.a>.2&&vLocal.y<.01) o.rgb*=smoothstep(vT.g*.55,vT.g*.95,abs(t-vT.r)); return; } /* the cost terminal's hole is the trench wire's alone: an overhead cable's tint is its company colour */
   if(abs(mode-5.)<.5){ /* the board: ivory composite, engraved channels from the distance field, region seams */
     float f=groove(vW.xz); bool top=vW.y>-.003&&n.y>.7, floor_=vW.y<-uChD+.003&&n.y>.7, wall=n.y<.7&&f<.012;
@@ -500,7 +500,7 @@ function renderer(canvas, opt, gl) {
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.useProgram(P.p); const u = P.u;
     gl.uniformMatrix4fv(u.uVP, false, R.vp); gl.uniformMatrix4fv(u.uLVP, false, lvp); gl.uniform1f(u.uNOff, 2.5 * span / SHN);
     gl.uniform3fv(u.uEye, eye); gl.uniform3fv(u.uLdir, ld); gl.uniform3fv(u.uKey, L.key); gl.uniform3fv(u.uSky, L.sky); gl.uniform3fv(u.uGround, L.ground);
-    gl.uniform1f(u.uBoard, L.board ?? 1); gl.uniform1f(u.uMat, L.mat ?? 5); gl.uniform4fv(u.uMatA, L.matA || [.9, .87, .8, .48]); gl.uniform4fv(u.uMatB, L.matB || [.19, .19, .19, .34]); gl.uniform4fv(u.uMatC, L.matC || [.4, 0, 0, .4]); gl.uniform3fv(u.uRegC, L.regC || new Array(24).fill(1)); gl.uniform2fv(u.uSeamK, L.seamK || [.0034, .035]); gl.uniform1f(u.uGlowPass, 0); gl.uniform1f(u.uGS, GS); gl.uniform4fv(u.uRect, R.rect); gl.uniform4fv(u.uRectL, R.rectL); gl.uniform4fv(u.uSpot, R.spot); gl.uniform1f(u.uWrap, L.wrap); gl.uniform1f(u.uShadowOn, 1); gl.uniform1f(u.uAmb, L.amb); gl.uniform3fv(u.uEmitCol, L.emit.map(v => v * (L.elec ?? 1))); gl.uniform4fv(u.uShock, L.shock || [0, 0, 0, 0]); if (L.pcol) gl.uniform3fv(u.uPCol, L.pcol); gl.uniform1f(u.uShK, L.shadowK ?? .0);
+    gl.uniform1f(u.uBoard, L.board ?? 1); gl.uniform1f(u.uMat, L.mat ?? 5); gl.uniform4fv(u.uMatA, L.matA || [.9, .87, .8, .48]); gl.uniform4fv(u.uMatB, L.matB || [.19, .19, .19, .34]); gl.uniform4fv(u.uMatC, L.matC || [.4, 0, 0, .4]); gl.uniform3fv(u.uRegC, L.regC || new Array(24).fill(1)); gl.uniform2fv(u.uSeamK, L.seamK || [.0034, .035]); gl.uniform1f(u.uGlowPass, 0); gl.uniform1f(u.uGS, GS); gl.uniform1f(u.uCoreOwn, L.coreOwn ?? .25); gl.uniform4fv(u.uRect, R.rect); gl.uniform4fv(u.uRectL, R.rectL); gl.uniform4fv(u.uSpot, R.spot); gl.uniform1f(u.uWrap, L.wrap); gl.uniform1f(u.uShadowOn, 1); gl.uniform1f(u.uAmb, L.amb); gl.uniform3fv(u.uEmitCol, L.emit.map(v => v * (L.elec ?? 1))); gl.uniform4fv(u.uShock, L.shock || [0, 0, 0, 0]); if (L.pcol) gl.uniform3fv(u.uPCol, L.pcol); gl.uniform1f(u.uShK, L.shadowK ?? .0);
     gl.uniform3fv(u.uWater, L.water); gl.uniform3fv(u.uSeam, L.seam); gl.uniform1f(u.uEnc, 1); gl.uniform1f(u.uChD, L.chD); gl.uniform1f(u.uTime, t / 1000);
     /* penumbra: light size (world units of blur per unit of occluder distance) over the shadow map's world extent */
     const depthRange = 16 - .5, ls = L.lightSize ?? .06; gl.uniform1f(u.uPen, ls * depthRange / (2 * span));
