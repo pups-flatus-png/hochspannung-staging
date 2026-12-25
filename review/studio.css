@@ -117,3 +117,14 @@ td, th { border-bottom: 1px solid #cfcbc0; padding: 8px 10px; text-align: left; 
 .ledger td { font-size: 18px; padding: 10px 16px; }
 @media (max-width: 900px) { body { grid-template-columns: 120px minmax(0, 1fr); } .why, .motion { grid-template-columns: 1fr; } .pins-l { columns: 1; } }
 @media (prefers-reduced-motion: reduce) { .unit, .sw { transition: none; } }
+
+.ur6 { display: grid; place-items: center; gap: 8px; align-content: center; }
+.ur6-t { width: min(300px, 40%); display: flex; flex-direction: column; border: 3px solid var(--ink); background: var(--paper); }
+.ur6-h { display: flex; align-items: center; background: var(--ink); color: var(--white); gap: 12px; padding-right: 10px; } .ur6-h span { display: grid; place-items: center; width: 54px; height: 54px; background: var(--yellow); } .ur6-h svg { width: 28px; height: 28px; } .ur6-h b { font-size: 24px; }
+.ur6-d { display: grid; justify-items: center; align-content: center; width: 170px; aspect-ratio: 1; margin: 18px auto; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 3px var(--ink); } .ur6-d small, .ur6-f small { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; } .ur6-d b { font-size: 60px; line-height: 1; }
+.ur6-r { display: flex; flex-direction: column; margin: 0 10px 12px; border-bottom: 2px solid var(--ink); }
+.ur6-r button { display: flex; flex-direction: row-reverse; padding: 0; border: 2px solid var(--ink); border-bottom: 0; background: var(--white); font: inherit; cursor: pointer; }
+.ur6-r b { flex: none; width: 52px; display: grid; place-items: center; background: var(--ink); color: var(--white); font-size: 17px; } .ur6-r .now b { background: var(--red); } .ur6-r .nx b { box-shadow: inset -5px 0 0 var(--red); }
+.ur6-r i { flex: 1; display: grid; place-items: center; height: 38px; border-left: 2px solid var(--ink); } .ur6-r i:first-of-type { border-left: 0; } .ur6-r i:not(.full) { background: repeating-linear-gradient(135deg, transparent 0 4px, #d8d5cc 4px 5px); } .ur6-r .now { background: var(--yellow); } .ur6-r i svg { width: 26px; height: 26px; }
+.ur6-f { display: flex; justify-content: space-between; align-items: end; gap: 8px; padding: 8px 10px; background: var(--red); color: var(--white); } .ur6-f b { font-size: 30px; }
+.ur6-n { margin: 0; font-size: 13px; color: var(--mute); }

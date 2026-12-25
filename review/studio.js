@@ -199,7 +199,22 @@ function portfolioScreen(root) {
   draw();
 }
 
+/* S6: the uranium sale panel as a Bauhaus gauge (built in game as screen.js umTile + pw141.css) */
+function uraniumScreen(root) {
+  root.className = 'st ur6'; const P = [2, 3, 4, 5, 6, 7]; let units = [2, 2, 1, 0, 0, 0], sel = 2;
+  const rod = (on) => `<svg viewBox="0 0 24 27"><rect x="8" y="5" width="8" height="17" fill="${on ? '#D62F1F' : 'none'}" ${on ? '' : 'stroke="#aaa" stroke-width="1.5"'}/><circle cx="12" cy="5" r="4" fill="${on ? '#D62F1F' : 'none'}" ${on ? '' : 'stroke="#aaa" stroke-width="1.5"'}/></svg>`;
+  function draw() {
+    const now = (() => { const i = units.findLastIndex((x) => x < 2); return i < 0 ? 0 : P[i]; })(), nx = P[Math.min(5, P.indexOf(now) + 1)] || 0;
+    root.innerHTML = `<div class="ur6-t"><div class="ur6-h"><span>${rod(1)}</span><b>Uranium</b></div><div class="ur6-d"><small>Sells now at</small><b>${now ? '€' + now : '—'}</b></div>
+      <div class="ur6-r">${P.map((p, i) => `<button data-i="${i}" class="${p === now ? 'now' : ''}${p === nx && nx !== now ? ' nx' : ''}"><b>€${p}</b>${[0, 1].map((j) => `<i class="${j < units[i] ? 'full' : ''}">${rod(j < units[i])}</i>`).join('')}</button>`).reverse().join('')}</div>
+      <div class="ur6-f"><small>Next round, if nobody sells</small><b>${nx ? '€' + nx : '—'}</b></div></div><p class="ur6-n">Tap a row to load or unload a rod.</p>`;
+    $$('[data-i]', root).forEach((b) => (b.onclick = () => { const i = +b.dataset.i; units[i] = (units[i] + 1) % 3; draw(); }));
+  }
+  draw();
+}
+
 const SCREENS = [
+  { id: 'S6', pri: 'p1', title: 'Uranium sale panel: a Bauhaus price gauge', shot: 'uranium', build: uraniumScreen, now: 'Six thin full-height columns with tiny rods at the top and the prices lost in the bars; two plain sentences carry the price. Most of the tile is empty, and the numbers that matter are small.', next: 'Ink head with a yellow rod block; a yellow disc holds the price now; a vertical gauge, best price on top, one row per price with two rod slots filled from the left (solid red rod = unit, hatched = free); the next-round price row is marked red; a red strip forecasts the next round.', trade: 'Gain: the price you sell at is the largest number in the tile, and the gauge reads at a glance. Cost: the panel is narrow, so rows are the only layout that fits; Power phase keeps a compact column ladder. Approved 25 Dec (DEC-201). Built in game (screen.js umRail/umTile, pw141.css); not yet checked on the iPad.' },
   { id: 'S5', pri: 'p1', title: 'Dense portfolio: open one plant at a time', shot: 'portfolio', build: portfolioScreen, now: 'With four or more plants the cards share one row and their fuel tokens shrink to about 20 px wide. They are touchable (the hit area is padded) but hard to read and to hit precisely, and the same card also carries the plant number, type and output.', next: 'Keep the row as an overview with small progress dots, and open the tapped plant into a drawer with 64 px tokens and its fuel type. Nothing shrinks; one plant is large at a time.', trade: 'Gain: every token is a full-size target, readable at arm’s length on an iPad. Cost: filling four plants takes one extra tap per plant, and the drawer needs the lower third of the screen that the rival list uses today.' },
   { id: 'S1', pri: 'p1', title: 'Building: price and name on the city', shot: 'build', build: buildScreen, now: 'The list names cities, the board shows bare numbers. You match the two by memory, and the list shows three or four at a time.', next: 'Name and total price stand on each reachable city. The desk becomes one bottom rail: cash after, chosen cities with their breakdown, one key.', trade: 'The board grows from 57 % to the full width. Needs collision handling for plates in dense regions (Ruhr, Randstad) before it ships.' },
   { id: 'S2', title: 'Fuel: the price ladder is the control', shot: 'resources', build: resourceScreen, now: 'Price ladders are pictures; buying happens on 35 × 31 px plus and minus keys beside each plant. Rivals take a third of the screen.', next: 'Tap the last unit you want on a ladder. Plants fill and turn yellow as their need is met. Each unit is about 36 × 74 px, more than twice the area of today’s keys.', trade: 'Fewer taps and no second place to look. Rivals’ stores move behind a key; hybrid plants need the existing split logic.' },
@@ -276,6 +291,30 @@ function motionLab() {
 }
 
 /* ================= board & materials ================= */
+/* V4 (fidelity audit 23 Dec): how much of the company's colour the current's own light carries. Live = the real renderer (../audit/fidelity.html:
+   identical network, camera and dusk light, only the company and this one value change); the strip below is the same scene for all six companies. */
+const V4 = { dirs: [['25', 'Amber-white current (current)', .25], ['5', 'Shared', .5], ['8', 'Owner light', .8]], cos: [['kohle', 'Brown'], ['eco', 'Green'], ['petro', 'Blue'], ['atom', 'Yellow'], ['netz', 'Red'], ['recy', 'Orange']],
+  hueErr: { 25: [11, 44, 9, 7, 12, 16], 5: [9, 29, 3, 7, 9, 13], 8: [6, 11, 1, 7, 5, 10] }, light: { 25: 100, 5: 88, 8: 73 } };
+function lineCard() {
+  const p = { id: 'V4', pri: 'p1', title: 'Powered line: whose light is it?', now: 'The wire glows amber-white with a quarter of the company’s colour. Measured on the real renderer, Green’s added light reads 44° toward yellow (the other five stay within 16°): Green and Yellow networks look alike at dusk.',
+    next: 'Let the company carry more of the wire’s light, keeping the white-hot centre: “Shared” (half) or “Owner light” (four fifths). Amber stays the colour of electricity on neutral things (terminals, plinths, the light pool).',
+    trade: 'Owner light separates the six companies best (every hue within 11°) but the network loses about a quarter of its glow and the warm “electric” cast of the power phase; Shared is the middle (Green 29°, 12 % less glow). A one-value change in gl15.js (uCoreOwn).' };
+  ALL.push(p);
+  const card = h(`<section class="card" id="V4"><header><h3><span class="tag p1">V4</span>${p.title}</h3><div style="display:flex;gap:10px;flex-wrap:wrap">
+    <div class="seg" role="group" aria-label="Direction">${V4.dirs.map(([k, n], i) => `<button data-d="${k}" aria-pressed="${!i}">${n}</button>`).join('')}</div>
+    <div class="seg" role="group" aria-label="Company">${V4.cos.map(([c, n], i) => `<button data-c="${c}" aria-pressed="${i === 1}">${n}</button>`).join('')}</div></div></header>
+    <div class="fit" style="aspect-ratio:1180/820"><iframe title="Powered network on the real renderer" style="position:absolute;inset:0;width:1180px;height:820px;border:0;transform-origin:0 0"></iframe></div>
+    <div style="display:grid;grid-template-columns:110px repeat(6,1fr);gap:4px;padding:10px 14px;align-items:center" class="v4s"></div></section>`);
+  let d = '25', co = 'eco'; const fr = $('iframe', card), fit = $('.fit', card), strip = $('.v4s', card);
+  new ResizeObserver(() => (fr.style.transform = `scale(${fit.clientWidth / 1180})`)).observe(fit);
+  const live = () => { const v = V4.dirs.find((x) => x[0] === d)[2]; fr.src = `../audit/fidelity.html?scene=lines&map=de&net=C&light=power&dpr=1&co=${co}&L.coreOwn=${v}`; };
+  const row = (k, label) => `<b style="font-size:13px">${label}<br><small style="font-weight:400">light ${V4.light[k]} %</small></b>` + V4.cos.map(([c, n], i) => `<figure style="margin:0"><img src="shots/v4-${k}-${c}.jpg" alt="${n} network, ${label}" style="width:100%;display:block"><figcaption style="font-size:12px">${n} · ${V4.hueErr[k][i]}° off</figcaption></figure>`).join('');
+  const draw = () => { strip.innerHTML = row('25', 'Current') + (d === '25' ? '' : row(d, V4.dirs.find((x) => x[0] === d)[1])); live(); };
+  $$('[data-d]', card).forEach((b) => (b.onclick = () => { d = b.dataset.d; $$('[data-d]', card).forEach((y) => y.setAttribute('aria-pressed', y === b)); draw(); }));
+  $$('[data-c]', card).forEach((b) => (b.onclick = () => { co = b.dataset.c; $$('[data-c]', card).forEach((y) => y.setAttribute('aria-pressed', y === b)); live(); }));
+  card.append(why(p), h('<p style="padding:0 14px;font-size:13px">Recommendation: <b>Shared</b>. It fixes the one company that drifts (Green) without draining the power phase’s warmth; “Owner light” is the purer Bauhaus answer if the network should read as six materials rather than one electricity. Degrees: hue of the light added around the wire against the company colour, measured by <code>GMAudit.fidelity</code>.</p>'), verdict(p));
+  const io = new IntersectionObserver((es) => { if (es[0].isIntersecting && !fr.getAttribute('src')) draw(); }); io.observe(card); onLeave(() => io.disconnect());
+  return card; }
 function boardLab() {
   const C = game('PHASE_4_BUILD_CITIES', 5);
   const make = (p, opts) => { ALL.push(p);
@@ -289,6 +328,7 @@ function boardLab() {
     io.observe(card); onLeave(() => io.disconnect()); void C;
     return card; };
   return [
+    lineCard(),
     make({ id: 'V1', title: 'Board edition: which pigments', now: 'Bauhaus pigments by default; two other editions sit in Settings.', next: 'Pick the house edition. Judge ownership contrast first: companies must win over regions (GM-77).', trade: 'No cost: all three exist in the game.' }, [{ name: 'Bauhaus (current)', chroma: 'A' }, { name: 'Mineral', chroma: 'B' }, { name: 'Porcelain', chroma: 'C' }]),
     make({ id: 'V2', pri: 'p1', title: 'Camera: the table from where you sit', now: 'A fixed oblique view; far cities are smaller and plates crowd at the back.', next: 'Either a near-plan view (reading) or a low architect’s view (object). One of them per phase could be right.', trade: 'Plan view reads best, the low view shows material and weight but hides cities behind pieces.' }, [{ name: 'Current', cam: (B) => B.W.frameAll(B.asp()) }, { name: 'Plan', cam: (B) => B.W.frameTop(B.asp()) }, { name: 'Architect', cam: (B) => ({ ...B.W.frameAll(B.asp()), pitch: .6, yaw: -.35 }) }]),
     make({ id: 'V3', title: 'Daylight through the game', now: 'The sun travels over a seven-round cycle; the change is subtle.', next: 'Compare the three moments and say whether the travel should be stronger.', trade: 'Stronger light reads as time passing; it must never tint ownership colours.' }, [{ name: 'Morning (round 1)', round: 1 }, { name: 'Noon (round 4)', round: 4 }, { name: 'Evening (round 7)', round: 7 }]),

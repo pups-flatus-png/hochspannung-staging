@@ -1,5 +1,5 @@
 {
- "build": "1798118323a",
+ "build": "1798188597a",
  "note": "every runtime file of this staging build with the first 16 hex of its SHA-256 (the source bundle zip holds the same files)",
  "files": {
   ".nojekyll": {
@@ -33,186 +33,6 @@
   "audit/core.js": {
    "bytes": 21316,
    "sha256_16": "b659931c2e169676"
-  },
-  "audit/fidelity/report.json": {
-   "bytes": 66596,
-   "sha256_16": "0e98b32a2a610a5c"
-  },
-  "audit/fidelity/run/anim-de-power-C-atom.frames0.png": {
-   "bytes": 1942482,
-   "sha256_16": "f4b1325e814ea8b5"
-  },
-  "audit/fidelity/run/anim-de-power-C-atom.frames1.png": {
-   "bytes": 1942698,
-   "sha256_16": "0c1516ce64f5f32b"
-  },
-  "audit/fidelity/run/anim-de-power-C-atom.frames2.png": {
-   "bytes": 1944169,
-   "sha256_16": "d000dc77a5a6686a"
-  },
-  "audit/fidelity/run/anim-de-power-C-atom.frames3.png": {
-   "bytes": 1944532,
-   "sha256_16": "37a773e152d18ac4"
-  },
-  "audit/fidelity/run/anim-de-power-C-atom.frames4.png": {
-   "bytes": 1944560,
-   "sha256_16": "90d28244afd84c51"
-  },
-  "audit/fidelity/run/anim-de-power-C-atom.frames5.png": {
-   "bytes": 1944668,
-   "sha256_16": "2b90ba46af52f77b"
-  },
-  "audit/fidelity/run/anim-de-power-C-atom.frames6.png": {
-   "bytes": 1944668,
-   "sha256_16": "2b90ba46af52f77b"
-  },
-  "audit/fidelity/run/anim-de-power-C-atom.frames7.png": {
-   "bytes": 1944668,
-   "sha256_16": "2b90ba46af52f77b"
-  },
-  "audit/fidelity/run/anim-de-power-C-atom.off.png": {
-   "bytes": 1942482,
-   "sha256_16": "f4b1325e814ea8b5"
-  },
-  "audit/fidelity/run/board-de-day.off.png": {
-   "bytes": 1748004,
-   "sha256_16": "d794ddfb66d3368a"
-  },
-  "audit/fidelity/run/board-eu-day.off.png": {
-   "bytes": 1937136,
-   "sha256_16": "19c97549762ff58a"
-  },
-  "audit/fidelity/run/board-kr-day.off.png": {
-   "bytes": 1285842,
-   "sha256_16": "1fd271aba02556ad"
-  },
-  "audit/fidelity/run/index.html": {
-   "bytes": 3130,
-   "sha256_16": "16f251f139dd4cb3"
-  },
-  "audit/fidelity/run/lines-de-power-A-atom-dpr2.off.png": {
-   "bytes": 2972974,
-   "sha256_16": "6d7975475dc15b51"
-  },
-  "audit/fidelity/run/lines-de-power-A-atom-dpr2.on.png": {
-   "bytes": 2977936,
-   "sha256_16": "3462ec07c4986054"
-  },
-  "audit/fidelity/run/lines-de-power-C-atom-dpr2.off.png": {
-   "bytes": 2985592,
-   "sha256_16": "505734941e85db02"
-  },
-  "audit/fidelity/run/lines-de-power-C-atom-dpr2.on.png": {
-   "bytes": 2988148,
-   "sha256_16": "9488fc24d2b7c3dd"
-  },
-  "audit/fidelity/run/lines-de-power-C-atom.off.png": {
-   "bytes": 1942945,
-   "sha256_16": "6f15095571c5bb86"
-  },
-  "audit/fidelity/run/lines-de-power-C-atom.on.png": {
-   "bytes": 1944719,
-   "sha256_16": "de55b5e34cf39a09"
-  },
-  "audit/fidelity/run/lines-de-power-C-eco.off.png": {
-   "bytes": 1942158,
-   "sha256_16": "f5b5a44f15b0de95"
-  },
-  "audit/fidelity/run/lines-de-power-C-eco.on.png": {
-   "bytes": 1944607,
-   "sha256_16": "6eff383006e35830"
-  },
-  "audit/fidelity/run/lines-de-power-C-kohle.off.png": {
-   "bytes": 1940963,
-   "sha256_16": "738a48e16de880a3"
-  },
-  "audit/fidelity/run/lines-de-power-C-kohle.on.png": {
-   "bytes": 1943467,
-   "sha256_16": "dbbb73a5baf59fcc"
-  },
-  "audit/fidelity/run/lines-de-power-C-netz.off.png": {
-   "bytes": 1940559,
-   "sha256_16": "754a27136ec30ab1"
-  },
-  "audit/fidelity/run/lines-de-power-C-netz.on.png": {
-   "bytes": 1942563,
-   "sha256_16": "c42020ac4862a406"
-  },
-  "audit/fidelity/run/lines-de-power-C-petro.off.png": {
-   "bytes": 1943019,
-   "sha256_16": "f5c2f3d2021e16e9"
-  },
-  "audit/fidelity/run/lines-de-power-C-petro.on.png": {
-   "bytes": 1945517,
-   "sha256_16": "718bdaf97a3939d5"
-  },
-  "audit/fidelity/run/lines-de-power-C-recy.off.png": {
-   "bytes": 1942039,
-   "sha256_16": "80bf20e7a778ec4d"
-  },
-  "audit/fidelity/run/lines-de-power-C-recy.on.png": {
-   "bytes": 1944199,
-   "sha256_16": "6f745dbc0141a028"
-  },
-  "audit/fidelity/run/pieces-de-day.off.png": {
-   "bytes": 1986797,
-   "sha256_16": "0ae18828784c36ae"
-  },
-  "audit/fidelity/run/pieces-de-day.on.png": {
-   "bytes": 1987363,
-   "sha256_16": "de4f9092298d00d0"
-  },
-  "audit/fidelity/run/pieces-de-power.off.png": {
-   "bytes": 1962340,
-   "sha256_16": "6f5c630d5d34720c"
-  },
-  "audit/fidelity/run/pieces-de-power.on.png": {
-   "bytes": 1962683,
-   "sha256_16": "2c7061b53561ad00"
-  },
-  "audit/fidelity/run/report.json": {
-   "bytes": 66596,
-   "sha256_16": "0e98b32a2a610a5c"
-  },
-  "audit/fidelity/run/screen-de-auction.shot.png": {
-   "bytes": 603653,
-   "sha256_16": "54cffd4b44ed36eb"
-  },
-  "audit/fidelity/run/screen-de-power.shot.png": {
-   "bytes": 931227,
-   "sha256_16": "e1ef7d42ed89d3a6"
-  },
-  "audit/fidelity/run/transition-de-power.frames0.png": {
-   "bytes": 810674,
-   "sha256_16": "934a227052678933"
-  },
-  "audit/fidelity/run/transition-de-power.frames1.png": {
-   "bytes": 823397,
-   "sha256_16": "806982ec315ba8b1"
-  },
-  "audit/fidelity/run/transition-de-power.frames2.png": {
-   "bytes": 1173185,
-   "sha256_16": "0e0a514104d6f9f2"
-  },
-  "audit/fidelity/run/transition-de-power.frames3.png": {
-   "bytes": 860622,
-   "sha256_16": "7027ed87da70d72e"
-  },
-  "audit/fidelity/run/transition-de-power.frames4.png": {
-   "bytes": 110423,
-   "sha256_16": "b3c6bf2e4a97b28f"
-  },
-  "audit/fidelity/run/transition-de-power.frames5.png": {
-   "bytes": 78031,
-   "sha256_16": "aa04054adbcad787"
-  },
-  "audit/fidelity/run/transition-de-power.frames6.png": {
-   "bytes": 77557,
-   "sha256_16": "33a14af2c14e8314"
-  },
-  "audit/fidelity/run/transition-de-power.frames7.png": {
-   "bytes": 912997,
-   "sha256_16": "c45cc403353e16e6"
   },
   "audit/fidelity-rules.js": {
    "bytes": 7730,
@@ -427,8 +247,8 @@
    "sha256_16": "54fe21371061eb23"
   },
   "bauhaus/r15/pw141.css": {
-   "bytes": 6456,
-   "sha256_16": "9efc16f48656527b"
+   "bytes": 11037,
+   "sha256_16": "a6c18312d3c1c033"
   },
   "bauhaus/r15/r11.css": {
    "bytes": 12290,
@@ -479,8 +299,8 @@
    "sha256_16": "9198bf39a3ac36d0"
   },
   "bauhaus/r15/screen.js": {
-   "bytes": 210886,
-   "sha256_16": "45a8ce5a92675032"
+   "bytes": 210973,
+   "sha256_16": "01c01255496d7293"
   },
   "bauhaus/r15/setup17.css": {
    "bytes": 3334,
@@ -600,7 +420,7 @@
   },
   "staging-info.json": {
    "bytes": 177,
-   "sha256_16": "cf55f3c3da58a887"
+   "sha256_16": "f96f8ac0fc1d8a9b"
   },
   "studio/data-de.js": {
    "bytes": 16561,
@@ -639,8 +459,8 @@
    "sha256_16": "fbade9eee3f12e7c"
   },
   "version15.js": {
-   "bytes": 1001,
-   "sha256_16": "a553b8bab47a7679"
+   "bytes": 1149,
+   "sha256_16": "ebdf3c6535dfb588"
   }
  }
 }
