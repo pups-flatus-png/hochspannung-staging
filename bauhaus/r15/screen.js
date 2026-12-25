@@ -1148,7 +1148,7 @@ export function mountScreen(host, o = {}) {
 
   /* ---------- DOM overlays over the world ---------- */
   /* sizes are read once per label and the frame once per call: reading them between the writes made the browser lay the page out again for every label, in every frame */
-  const bw0 = (e) => e._bw ||= e.offsetWidth, bh0 = (e) => e._bh ||= e.offsetHeight;
+  const bw0 = (e) => { if (e._bt !== e.textContent) { e._bt = e.textContent; e._bw = e._bh = 0; } return e._bw ||= e.offsetWidth; } /* the German text arrives after the English one was measured */, bh0 = (e) => e._bh ||= e.offsetHeight;
   const shapes = h('div', 'shp77'); shapes.setAttribute('aria-hidden', 'true'); regs.after(shapes);
   function place() { const ww = world.clientWidth, wh = world.clientHeight;
     { const rs = W.roofs(); while (shapes.children.length > rs.length) shapes.lastChild.remove(); /* DEC-172: owners are told apart by shape as well as colour */
