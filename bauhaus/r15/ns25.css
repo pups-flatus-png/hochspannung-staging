@@ -177,6 +177,10 @@
 .sm13:has(.sm13-r:nth-child(5)) > .sm13-p { display: none; } /* "Take a look, then tap Continue": the key says it */
 .sm13-pls:has(> :nth-child(4)) { flex-wrap: nowrap; gap: 5px; } .sm13-pls:has(> :nth-child(4)) .sm13-pl > b { min-width: 34px; padding: 0 4px; font-size: 18px; } .sm13-pls:has(> :nth-child(4)) .sm13-pl > span { padding: 0 5px; gap: 2px; }
 .sm13-pls:has(> :nth-child(5)) { gap: 4px; } .sm13-pls:has(> :nth-child(5)) .sm13-pl > b { min-width: 30px; padding: 0 3px; } .sm13-pls:has(> :nth-child(5)) .sm13-pl > span { padding: 0 3px; } .sm13-pls:has(> :nth-child(5)) .sm13-ar { display: none; } .sm13-pls:has(> :nth-child(5)) .sm13-pl > span > b:nth-last-child(2) { margin-left: 4px; }
+/* six plants (Australia's mines, promo cards): two rows of three at full size */
+.screen .desk.sum13:has(.sm13-pls > :nth-child(6)) > .you { display: none; }
+.sm13-pls:has(> :nth-child(6)) { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 11px 6px; }
+.sm13-pls:has(> :nth-child(6)) .sm13-pl > b { min-width: 44px; padding: 0 6px; font-size: 20px; } .sm13-pls:has(> :nth-child(6)) .sm13-pl > span { padding: 0 9px; gap: 3px; } .sm13-pls:has(> :nth-child(6)) .sm13-ar { display: inline; }
 /* the round table: from four companies on, the column heads stand once, over the first card */
 .screen.ph-power .sm13:has(.sm13-tr:nth-child(4)) > .sm13-p { display: none; }
 .sm13-t:has(.sm13-tr:nth-child(4)) { grid-auto-rows: auto; }

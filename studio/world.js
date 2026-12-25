@@ -250,15 +250,15 @@ export function attachCamera(R, el, o = {}) {
   let touched = false; const ptrs = new Map(); let last = null;
   const clamp = (v, [a, b]) => Math.min(b, Math.max(a, v));
   const soft = (v, [a, b]) => v < a ? a - (a - v) * .35 : v > b ? b + (v - b) * .35 : v; // rubber band while dragging
-  let running = false;
+  let running = false, flight = 0;
   function loop() { running = true; const k = .22; let moving = false;
     for (const key of ['tx', 'tz', 'dist', 'yaw', 'pitch']) { const d = tgt[key] - cam[key]; if (Math.abs(d) > 1e-4) { cam[key] += d * k; moving = true; } else cam[key] = tgt[key]; }
     R.invalidate(); if (moving || ptrs.size) requestAnimationFrame(loop); else running = false; o.onMove && o.onMove(); }
   const kick = () => { if (!running) requestAnimationFrame(loop); };
   const C = { tgt, get touched() { return touched; }, resetTouched() { touched = false; },
     set(v, instant) { Object.assign(tgt, v); if (instant) Object.assign(cam, v); kick(); R.invalidate(); },
-    fly(v, ms = 1100) { if (touched) return Promise.resolve(false); const from = { ...cam }; const stop = R.hold();
-      return tween(D.reduced ? 0 : ms, (k) => { if (touched) return; for (const key in v) { cam[key] = lerp(from[key], v[key], k); tgt[key] = cam[key]; } }, { ease: 'inout' }).then(() => { stop(); return true; }); },
+    fly(v, ms = 1100) { if (touched) return Promise.resolve(false); const from = { ...cam }, id = ++flight; const stop = R.hold(); /* a new flight takes over: two at once fought, and the older one could win */
+      return tween(D.reduced ? 0 : ms, (k) => { if (touched || id !== flight) return; for (const key in v) { cam[key] = lerp(from[key], v[key], k); tgt[key] = cam[key]; } }, { ease: 'inout' }).then(() => { stop(); return true; }); },
     settle() { tgt.dist = clamp(tgt.dist, lim.dist); tgt.pitch = clamp(tgt.pitch, lim.pitch); tgt.tx = clamp(tgt.tx, lim.x); tgt.tz = clamp(tgt.tz, lim.z); if (Math.abs(tgt.yaw) < .18) tgt.yaw = 0; kick(); },
     enabled: true, gesture: null };
   const panBy = (dx, dy) => { const r = el.getBoundingClientRect(); const s = cam.dist * .0016 * (900 / Math.max(500, r.height)); const c = Math.cos(cam.yaw), sn = Math.sin(cam.yaw);

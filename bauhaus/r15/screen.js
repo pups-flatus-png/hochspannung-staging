@@ -1008,7 +1008,7 @@ export function mountScreen(host, o = {}) {
       for (const x of todo) { const route = x.route || []; const ids = [...new Set(route.flat())]; if (todo.length > 1) await near(ids.length ? ids : [x.city], 500); /* one city: picking it already framed it, so the build follows without a second camera move */
         await lay(co, x.city, route); built.push(x); shown.add(x.city); bump(ME, St().players[ME].cities.length + built.length); }
       you.querySelector('[data-cash]').innerHTML = eur(left()); await wait(D.reduced ? 0 : 500);
-      await wait(250); busyB = false; render(); if (!sel.length) overview(); /* the next city is already picked: the camera stays with it */ }
+      await wait(250); busyB = false; render(); overview(); }
     async function done() { if (busyB) return; const list = built.map(x => x.city);
       { const a = { type: 'BUILD', pid: ME, cities: list }, trig = endgameCheck(E, C.ES, a); if (trig?.kind === 'idle') { busyB = true; const go = await endNotice(root, C, trig, { own: true, ES: E.apply(C.ES, a).state }); busyB = false; if (!go) return; } }
       sel = []; focus = null; pins.replaceChildren(); tags.replaceChildren(); W.clearPreview(); W.mark?.([]); setReach(null); nameInfo = {}; drawNames(); human({ type: 'BUILD', cities: list }); }
