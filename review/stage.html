@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><script>/* STAGING: own save data on the shared origin; ?audit pages keep theirs apart (aud:) */(()=>{const P=/[?&]audit\b/.test(location.search)?'aud:':'stg:',s=Storage.prototype,g=s.getItem,t=s.setItem,r=s.removeItem;s.getItem=function(k){return g.call(this,P+k)};s.setItem=function(k,v){return t.call(this,P+k,v)};s.removeItem=function(k){return r.call(this,P+k)}})()</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Grid Master · Studio stage</title>
+<link rel="stylesheet" href="stage.css"></head>
+<body><div id="table"></div><div id="over"></div><div id="cap" role="status"></div><div id="hud" hidden></div>
+<script type="importmap">{"imports":{"../studio/data-de.js":"../bauhaus/r15/mapdata.js"}}</script>
+<script src="../version15.js"></script><script src="clock.js"></script><script type="module" src="stage.js"></script>
+</body></html>

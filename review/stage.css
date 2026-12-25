@@ -1,0 +1,14 @@
+@font-face { font-family: Jost; src: url(../fonts/jost-var.woff2); font-weight: 100 900; }
+:root { --ink: #161616; --paper: #EEEDE8; --white: #FAF9F5; --red: #D62F1F; --yellow: #F2BB00; }
+* { box-sizing: border-box; } html, body { margin: 0; height: 100%; overflow: hidden; background: #22303b; font: 16px/1.35 Jost, Futura, sans-serif; color: var(--ink); }
+#table, #over { position: absolute; inset: 0; } #table canvas { display: block; width: 100%; height: 100%; touch-action: none; } #over { pointer-events: none; overflow: hidden; }
+.pl { position: absolute; left: 0; top: 0; display: flex; border: 2px solid var(--ink); background: var(--white); font-weight: 600; font-size: 15px; line-height: 28px; white-space: nowrap; } .pl span { padding: 0 8px; } .pl b { padding: 0 8px; background: var(--ink); color: var(--white); }
+#cap { position: absolute; left: 16px; bottom: 16px; padding: 8px 14px; background: var(--ink); color: var(--white); font-weight: 600; } #cap:empty { display: none; }
+#hud { position: absolute; right: 12px; top: 12px; padding: 8px 12px; background: var(--ink); color: var(--white); font-size: 14px; font-variant-numeric: tabular-nums; white-space: pre; }
+/* phase change: the desk is a picture of the real screen, cut into five slats */
+.desk { position: absolute; left: 0; top: 0; bottom: 0; perspective: 1800px; } .slat { position: absolute; left: 0; width: 100%; height: 20.15%; transform-style: preserve-3d; } .slat i { position: absolute; inset: 0; background-repeat: no-repeat; backface-visibility: hidden; }
+.slat i:last-child { right: auto; width: 40.8vw; transform: rotateX(180deg); } .desk { overflow: visible; } .slab { position: absolute; inset: 0; background-repeat: no-repeat; box-shadow: 14px 0 34px #0007; }
+.post { position: absolute; inset: 0; background-color: var(--paper); }
+.end { position: absolute; background: var(--ink); } .end.y { background: var(--yellow); color: var(--ink); display: grid; align-content: center; padding: 0 4%; } .end.y b { font-size: min(9vw, 84px); line-height: .95; font-weight: 800; } .end.y span { font-size: min(3vw, 26px); font-weight: 600; }
+.nm { position: absolute; left: 4%; bottom: 7%; color: var(--white); } .nm b { display: block; font-size: min(12vw, 120px); line-height: .92; font-weight: 800; } .nm span { font-size: min(3.2vw, 28px); font-weight: 600; } .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+button { display: none !important; } /* the camera's recentre key belongs to the game */
