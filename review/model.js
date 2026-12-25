@@ -103,6 +103,7 @@ void main(){ vec3 N=normalize(vN),E=normalize(uEye-vW),A=vCol.rgb; float id=vM.x
   else if(id<2.5){ A*=1.+uGrain*((g-.5)*.05+(f-.5)*.05); N=normalize(N+(vec3(n3(vW*60.),n3(vW*60.+9.),n3(vW*60.+17.))-.5)*.035*uGrain); rough=.42; spec=.045; }
   else if(id<3.5){ A=vec3(.018,.02,.024); rough=.16; spec=.06; em=vec3(1.,.60,.24)*vCol.a; }
   else { rough=.36; spec=.05; A*=1.+uGrain*(f-.5)*.08; }
+  if(vM.z>.5&&N.y>.9){ vec2 iu=vM.z>1.5?(vec2(mod(vM.w,8.),floor(vM.w/8.))+clamp(vL.xz+.5,.004,.996))/8.:(vW.xz-uBox.xy)*uBox.zw; A=mix(A,vec3(.014,.013,.012),texture(uInk,iu).r*uInkA); } /* 1: printed where it lies; 2: printed on the piece itself, from its own cell, so it travels along */
   if(id>1.5&&(id<2.5||id>3.5)) em=vCol.rgb*vCol.a;
   vec3 off=vW+N*.018; vec2 tu=(vW.xz-uTopB.xy)*uTopB.zw; float ndl=max(dot(N,uSun),0.),sh=ndl<=0.?0.:uP.x>.5?soft(toSh(uSunVP,off)):bil(uSh,toSh(uSunVP,off));
   vec3 bounce=vec3(0.); float occ=0.; for(int i=0;i<4;i++){ float r=.09*exp2(float(i)),lod=log2(r*uTopB.z*1024.)+.3; vec4 t=textureLod(uTop,tu+N.xz*r*1.1*uTopB.zw,lod); bounce+=t.rgb*(i<3?.34:.5); occ+=clamp((t.a-vW.y)/(r*1.5),0.,1.)*.30+(1.-abs(N.y))*clamp(1.-(vW.y-t.a)/r,0.,1.)*.07; }
@@ -122,6 +123,7 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); vec2 sz=vec2(textureSize(uA,0)),uv=
   vec2 q=(uv-.5)*vec2(sz.x/sz.y,1.); c*=uExp*(1.-uVig*dot(q,q)); c=neutral(max(c,0.)); c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c)); o=vec4(c+(h3(vec3(gl_FragCoord.xy,3.))-.5)/255.,1.); }`;
 
 /* ---------- the renderer ---------- */
+export { prism, ring };
 export function createModel(canvas, land, scene, o = {}) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!gl) throw new Error('no WebGL 2'); gl.getExtension('EXT_color_buffer_float'); gl.getExtension('EXT_color_buffer_half_float'); gl.getExtension('OES_texture_float_linear');
   const full = !!gl.getExtension('EXT_color_buffer_float'), AC = new AbortController(), prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
@@ -138,13 +140,13 @@ export function createModel(canvas, land, scene, o = {}) {
   mesh('box', prism([[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]])); for (const k in FOOT) mesh(k, prism(FOOT[k], k === 'circle')); mesh('disc', prism(ring(160), true)); land.regs.forEach((r, i) => mesh('reg' + i, slabMesh(r.loops)));
   /* put(mesh, position, size, colour, { emission, id, arris, frame:[x,y,z axes] }) */
   const I3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], put = (name, p, s, col, x = {}) => { const m = M[name]; if ((m.c + 1) * 24 > m.a.length) { const n = new Float32Array(m.a.length * 2); n.set(m.a); m.a = n; } const F = x.frame || I3, a = m.a; let k = m.c++ * 24;
-    for (let i = 0; i < 3; i++) { a[k++] = F[i][0]; a[k++] = F[i][1]; a[k++] = F[i][2]; a[k++] = p[i]; } a[k++] = s[0]; a[k++] = s[1]; a[k++] = s[2]; a[k++] = x.arris ?? 0; a[k++] = col[0]; a[k++] = col[1]; a[k++] = col[2]; a[k++] = x.em ?? 0; a[k++] = x.id ?? 2; a[k++] = x.fade ?? 0; a[k++] = 0; a[k] = 0; };
+    for (let i = 0; i < 3; i++) { a[k++] = F[i][0]; a[k++] = F[i][1]; a[k++] = F[i][2]; a[k++] = p[i]; } a[k++] = s[0]; a[k++] = s[1]; a[k++] = s[2]; a[k++] = x.arris ?? 0; a[k++] = col[0]; a[k++] = col[1]; a[k++] = col[2]; a[k++] = x.em ?? 0; a[k++] = x.id ?? 2; a[k++] = x.fade ?? 0; a[k++] = x.ink ?? 0; a[k] = x.cell ?? 0; };
 
   const B = land.box, ink = Object.assign(document.createElement('canvas'), { width: 4096, height: 4096 }), inkT = tex(1, 1, gl.R8, gl.RED, gl.UNSIGNED_BYTE, gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR, new Uint8Array(1));
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); const sdfT = tex(land.NX, land.NZ, gl.R8, gl.RED, gl.UNSIGNED_BYTE, gl.LINEAR, gl.LINEAR, Uint8Array.from(land.D, (v) => Math.max(0, Math.min(255, v / .25 * 255))));
   /* lettering is printed on the stone, in the stone's own coordinates */
   function print(items) { const c = ink.getContext('2d', { willReadFrequently: true }), sx = 4096 / (B[2] - B[0]), sz = 4096 / (B[3] - B[1]); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, 4096, 4096); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    for (const t of items) { c.setTransform(sx, 0, 0, sz, (t.x - B[0]) * sx, (t.z - B[1]) * sz); const k = t.size / 100; c.scale(k, k); c.font = `${t.w || 600} 100px Futura, Jost, 'Century Gothic', sans-serif`; c.letterSpacing = (t.track || 0) + 'px'; c.fillText(t.t, 0, 0); }
+    for (const t of items) { if (t.cell != null) c.setTransform(512 / t.cw, 0, 0, 512 / t.cd, (t.cell % 8 + .5 + t.x / t.cw) * 512, (Math.floor(t.cell / 8) + .5 + t.z / t.cd) * 512); else c.setTransform(sx, 0, 0, sz, (t.x - B[0]) * sx, (t.z - B[1]) * sz); c.textAlign = t.align || 'center'; const k = t.size / 100; c.scale(k, k); c.font = `${t.w || 600} 100px Futura, Jost, 'Century Gothic', sans-serif`; c.letterSpacing = (t.track || 0) + 'px'; c.fillText(t.t, 0, 0); }
     const px = c.getImageData(0, 0, 4096, 4096).data, r = new Uint8Array(4096 * 4096); for (let i = 0; i < r.length; i++) r[i] = px[i * 4]; gl.bindTexture(gl.TEXTURE_2D, inkT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 4096, 4096, 0, gl.RED, gl.UNSIGNED_BYTE, r); gl.generateMipmap(gl.TEXTURE_2D);
     const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8); touch(); }
 
@@ -178,7 +180,7 @@ export function createModel(canvas, land, scene, o = {}) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.useProgram(PO.p); bind(PO.u.uA, 0, T.live.t); bind(PO.u.uB, 1, T.a.t); bind(PO.u.uGl, 2, T.live.t); const k = live ? 0 : Math.min(1, Math.max(0, (n - 6) / 26)); gl.uniform1f(PO.u.uK, k * k * (3 - 2 * k)); gl.uniform1f(PO.u.uExp, L.exp); gl.uniform1f(PO.u.uVig, L.vig); gl.uniform1f(PO.u.uBloom, L.bloom); gl.drawArrays(gl.TRIANGLES, 0, 3); drawn++; }
   let R2 = null; const mk2 = () => { if (R2) { gl.deleteTexture(R2.t); gl.deleteFramebuffer(R2.f); } const t = tex(W, H, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, gl.NEAREST, gl.NEAREST); return { t, f: fbo(t), w: W, h: H }; };
   const loop = () => { if (dead) return; requestAnimationFrame(loop); if (window.CLOCK?.seeking || !T || gl.isContextLost()) return; if (dirty || holds) { dirty = false; draw(true); api.onFrame?.(); } else if (n < SAMPLES) draw(false); };
-  const api = { gl, cam, look: L, print, resize, touch, invalidate: touch, signal: AC.signal, hold: () => { holds++; let d = false; return () => { if (!d) { d = true; holds--; touch(); } }; }, get developed() { return n / SAMPLES; }, get drawn() { return drawn; }, get instances() { return Object.values(M).reduce((s, m) => s + m.c, 0); },
+  const api = { gl, cam, look: L, print, mesh, put, resize, touch, invalidate: touch, onFrame: null, signal: AC.signal, hold: () => { holds++; let d = false; return () => { if (!d) { d = true; holds--; touch(); } }; }, get developed() { return n / SAMPLES; }, get drawn() { return drawn; }, get instances() { return Object.values(M).reduce((s, m) => s + m.c, 0); },
     project(p) { const m = view().vp, w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15], x = (m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w, y = (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w, r = canvas.getBoundingClientRect(); return { x: (x * .5 + .5) * r.width, y: (.5 - y * .5) * r.height, w }; },
     destroy() { dead = true; AC.abort(); gl.getExtension('WEBGL_lose_context')?.loseContext(); } };
   resize(); loop(); return api;

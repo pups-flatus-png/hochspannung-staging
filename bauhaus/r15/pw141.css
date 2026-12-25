@@ -55,7 +55,7 @@
 
 /* Uranium sale panel, Bauhaus rebuild: ink head with a yellow rod block, a yellow disc holding the price now, a six-step
    ladder of two-slot fuel-rod columns (filled from the bottom), and a red forecast strip. The same rail and footer are
-   reused compactly in the Power phase (.um17). */
+   reused in the Power dock (.um20). */
 .um19 { display: flex; flex-direction: column; padding: 0; gap: 0; border: 3px solid var(--ink); background: var(--paper); overflow: hidden; }
 .um19-h { gap: 2px 10px; padding: 0 8px 0 0; background: var(--ink); color: var(--white); align-items: center; flex-wrap: nowrap; }
 .um19-m { display: grid; place-items: center; align-self: stretch; width: 50px; min-height: 50px; background: var(--yellow); flex: none; }
@@ -86,18 +86,6 @@
 .um19 .f-b { order: 3; grid-template-columns: 1fr auto; align-items: end; gap: 6px; padding: 8px 10px; background: var(--red); color: var(--white); }
 .um19 .f-b > b { font-size: 30px; }
 /* Power phase: rail and footer sit inside the sale panel's grid */
-.um17 > .um19-r { margin-top: 4px; }
-.um17 > .um19-f { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.um17 .f-a, .um17 .f-b { padding: 4px 8px; align-items: baseline; grid-template-columns: 1fr auto; }
-.um17 .f-a { background: var(--yellow); box-shadow: inset 0 0 0 2px var(--ink); }
-.um17 .f-b { background: var(--red); color: var(--white); }
-.um17 .f-a > b, .um17 .f-b > b { font-size: 22px; }
-.um17 .um19-r i { aspect-ratio: auto; height: 20px; }
-.um17 .um19-r i svg { width: 13px; height: 13px; }
-.um17 .um19-r b { padding: 4px 0 3px; font-size: 11px; }
-.um17 .um19-r > span.nx b { padding-bottom: 6px; box-shadow: inset 0 -3px 0 var(--red); }
-.um17 .f-a > span, .um17 .f-b > span { font-size: 9px; }
-.um17 .f-a > b, .um17 .f-b > b { font-size: 18px; }
 /* tile: the ladder reads as a vertical gauge, best price on top, one row per price with its two rod slots */
 .um19 > .um19-r { display: flex; flex-direction: column-reverse; align-items: stretch; margin: 0 10px 12px; border-bottom: 2px solid var(--ink); }
 .um19 > .um19-r > span { display: flex; flex-direction: row-reverse; border: 2px solid var(--ink); border-bottom: 0; }
@@ -110,3 +98,27 @@
 .um19 > .um19-r > span.nx b { box-shadow: inset -5px 0 0 var(--red); padding: 0 5px 0 0; }
 .um19 .f-a { max-width: 150px; }
 .um19 .f-a > b { font-size: 54px; }
+/* Resources: the gauge takes the height the fuel rows leave; the price disc stays the largest figure */
+.screen.ph-resources .desk.ws13on .um19 { flex: 1 1 0; min-height: 0; padding: 0; gap: 0; justify-content: flex-start; }
+.screen.ph-resources .desk.ws13on .um19 > .um19-h { min-height: 32px; } .screen.ph-resources .desk.ws13on .um19 .um19-m { width: 36px; min-height: 32px; } .screen.ph-resources .desk.ws13on .um19 .um19-h b { font-size: 18px; }
+.screen.ph-resources .desk.ws13on .um19 .f-a { flex: none; width: 92px; margin: 8px auto; } .screen.ph-resources .desk.ws13on .um19 .f-a > b { font-size: 36px; line-height: 1; } .screen.ph-resources .desk.ws13on .um19 .f-a > span { font-size: 9px; }
+.screen.ph-resources .desk.ws13on .um19 > .um19-r { flex: 1 1 0; min-height: 0; margin: 0 8px 6px; } .screen.ph-resources .desk.ws13on .um19 > .um19-r > span { flex: 1 1 0; min-height: 0; padding: 0; gap: 0; }
+.screen.ph-resources .desk.ws13on .um19 > .um19-r i { height: auto; align-self: stretch; } .screen.ph-resources .desk.ws13on .um19 > .um19-r i svg { width: 15px; height: 15px; } .screen.ph-resources .desk.ws13on .um19 > .um19-r b { font-size: 14px; }
+.screen.ph-resources .desk.ws13on .um19 .f-b { flex: none; padding: 4px 10px; } .screen.ph-resources .desk.ws13on .um19 .f-b > b { font-size: 22px; }
+/* a price tray is open above: the disc lies flat so the six rows stay */
+.screen.ph-resources .desk.ws13on .ws13:has(.ws13-r.open) .um19 .f-a { width: auto; max-width: none; aspect-ratio: auto; border-radius: 0; margin: 4px 8px; padding: 2px 8px; grid-template-columns: 1fr auto; align-items: center; justify-items: start; }
+.screen.ph-resources .desk.ws13on .ws13:has(.ws13-r.open) .um19 .f-a > b { font-size: 22px; }
+/* Power (DEC-223, S8): the sale is a dock on the map side, the same gauge lying down */
+.um20 { position: absolute; left: 352px; right: 12px; bottom: 12px; z-index: 6; display: flex; justify-content: center; pointer-events: none; }
+.um20-p { pointer-events: auto; display: grid; grid-template-columns: 76px 84px 300px 104px 96px 96px; gap: 8px; align-items: stretch; height: 92px; padding: 0 8px 0 0; background: var(--paper); border: 3px solid var(--ink); box-shadow: 5px 5px 0 rgba(22, 22, 22, .25); }
+.um20-h { display: grid; place-content: center; justify-items: center; gap: 6px; background: var(--ink); color: var(--white); } .um20-h svg { background: var(--yellow); padding: 4px; } .um20-h b { font: 700 14px/1 var(--f-d); }
+.um20 .um19-f { display: contents; }
+.um20 .um19-f > i { display: none; }
+.um20 .f-a { grid-area: 1 / 2; align-self: center; width: 84px; aspect-ratio: 1; border-radius: 50%; background: var(--yellow); box-shadow: inset 0 0 0 3px var(--ink); display: grid; place-content: center; justify-items: center; gap: 2px; text-align: center; }
+.um20 .f-a > b { font-size: 30px; line-height: 1; } .um20 .f-a > span { font-size: 9px; max-width: 66px; }
+.um20 .um19-r { grid-area: 1 / 3; margin: 0; align-self: center; } .um20 .um19-r > span { padding: 0; } .um20 .um19-r > span > span { flex-direction: row; }
+.um20 .um19-r i { aspect-ratio: auto; height: 42px; } .um20 .um19-r i + i { border-left: 1px solid var(--ink); } .um20 .um19-r i svg { width: 17px; height: 17px; } .um20 .um19-r b { font-size: 15px; }
+.um20 .f-b { grid-area: 1 / 4; margin: 8px 0; display: grid; place-content: center; justify-items: center; gap: 3px; text-align: center; padding: 2px 4px; background: var(--red); color: var(--white); }
+.um20 .f-b > b { font-size: 24px; line-height: 1; } .um20 .f-b > span { font-size: 9px; }
+.um20 .um17-b { grid-row: 1; height: 68px; align-self: center; }
+.um20-h { grid-area: 1 / 1; } .um20 .um17-b.sell { grid-column: 5; } .um20 .um17-b.hold { grid-column: 6; }

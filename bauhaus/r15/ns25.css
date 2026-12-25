@@ -42,43 +42,23 @@
 .screen:is(.ph-build, .ph-power) .you:not(:has(.mat-bm)) { padding-top: 10px; padding-bottom: 10px; row-gap: 8px; }
 
 /* NS-02 power with a uranium sale: the answer panel and the plant rows share the column without scrolling (the title line of the sale panel goes, the sell price stays on its key) */
-.screen.ph-power .dec:has(.um17) .um17-t small { display: none; } .screen.ph-power .dec:has(.um17) .um17-t { align-self: center; }
-.screen.ph-power .dec:has(.um17) .um17 { padding: 6px 10px; row-gap: 5px; margin-top: 4px; }
-.screen.ph-power .dec:has(.um17) .um19-r > span { padding: 2px 0 1px; gap: 0; } .screen.ph-power .dec:has(.um17) .um19-r b { font-size: 12px; }
-.screen.ph-power .dec:has(.um17) .um17 .um17-b { height: 48px; }
 /* the two uranium spaces of a price stand side by side (one row, not two), and four plants close up: the sale fits with any hand */
-.screen.ph-power .dec:has(.um17) .um17 .um19-r > span > span { flex-direction: row; } .screen.ph-power .dec:has(.um17) .um17 .um19-r i + i { border-left: 1px solid var(--ink); }
-.screen.ph-power .dec:has(.um17):has(.pw-r:nth-child(4)) .pw { gap: 4px; }
 /* the rod sits on the Sell key itself; the heading row it had only repeated what the footer says (the group keeps its spoken name) */
-.screen.ph-power .dec:has(.um17) { padding-block: 6px; } .screen.ph-power .dec:has(.um17) .um17 > .um17-t { display: none; } .screen.ph-power .dec:has(.um17) .um17 > .um17-b { grid-row: 1; }
-.screen.ph-power .dec:has(.um17) .um17 > .um17-i { grid-area: 1 / 1; z-index: 1; justify-self: start; align-self: center; margin-left: 6px; pointer-events: none; } .screen.ph-power .dec:has(.um17) .um17 > .um17-b.sell { padding-left: 22px; }
-.screen.ph-power .dec:has(.um17):has(.pw-r:nth-child(5)) .pw { gap: 4px; } .screen.ph-power .dec:has(.um17):has(.pw-r:nth-child(5)) .pw-r, .screen.ph-power .dec:has(.um17):has(.pw-r:nth-child(5)) .pw-r .po.sm { height: 44px !important; }
 /* the strip keeps the company name whole: chips fold to their icons (as in the auction, r16.css), the cash tile stays */
 .screen:is(.ph-build, .ph-power) .you:not(:has(.mat-bm)) > .pxc16 li button > span { display: none; } .screen:is(.ph-build, .ph-power) .you:not(:has(.mat-bm)) > .pxc16 li button { min-width: 44px; justify-content: center; }
 .screen:is(.ph-build, .ph-power) .you:not(:has(.mat-bm)) .mat-id b { overflow: visible; text-overflow: clip; }
 .screen.ph-power .you:not(:has(.mat-bm)) { padding-top: 6px; padding-bottom: 6px; }
 /* five plants and a uranium sale: the heading goes, the two buttons under it keep their words (the phase tab already says Strom) */
-.screen.ph-power .dec:has(.um17):has(.pw-r:nth-child(5)) .pv-ttl .d-h { display: none; }
-.screen.ph-power .dec:has(.um17):has(.pw-r:nth-child(5)) { padding-top: 6px; padding-bottom: 6px; gap: 4px; }
-.screen.ph-power .dec:has(.um17):has(.pw-r:nth-child(5)) .um17 { padding: 4px 8px; row-gap: 4px; margin-top: 2px; }
-.screen.ph-power .dec:has(.um17):has(.pw-r:nth-child(5)) .um19-r i svg { width: 11px; height: 11px; } .screen.ph-power .dec:has(.um17):has(.pw-r:nth-child(5)) .um17 .um17-b { height: 44px; }
 .screen.ph-power .you:not(:has(.mat-bm)) { row-gap: 4px; }
 
 /* NS-03 resources with a uranium market and/or four or more plant cards (Australia 6p, Benelux, Baden-Wuerttemberg): the same grammar, budgeted by content.
-   Fuel tiles lose their fourth row, the uranium tile uses the compact rail + two-figure strip of the Power panel (um17) instead of the price disc,
+   Fuel tiles lose their fourth row, the uranium gauge takes the height the fuel rows leave (pw141.css),
    plant cards lie flat: art | name, rule, slots | stepper, so every card keeps its own quantity keys. */
 .screen.ph-resources .desk.ws13on .ws13:has(.um19) .ws13-col:not(.ws13-pc) { gap: 6px; }
 .screen.ph-resources .desk.ws13on .ws13:has(.um19) .ws13-r { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "h q" "t t" "l l"; gap: 4px 8px; padding: 6px 10px; align-items: center; flex: 0 0 auto; }
 .screen.ph-resources .desk.ws13on .ws13:has(.um19) .ws13-r .ws13-rf { display: contents; }
 .screen.ph-resources .desk.ws13on .ws13:has(.um19) .ws13-r .ws13-rh { grid-area: h; } .screen.ph-resources .desk.ws13on .ws13:has(.um19) .ws13-r .ws13-tray { grid-area: t; }
-.screen.ph-resources .desk.ws13on .ws13:has(.um19) .ws13-r .qty { grid-area: q; } .screen.ph-resources .desk.ws13on .ws13:has(.um19) .ws13-r .ws13-rl, .screen.ph-resources .desk.ws13on .ws13:has(.um19) .ws13-r .ws13-x { grid-area: l; }
-.screen.ph-resources .desk.ws13on .ws13:has(.um19) .ws13-col > .um19 { flex: 1 1 auto; min-height: 0; padding: 0; gap: 0; justify-content: flex-start; }
-.screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19 > .um19-h { min-height: 36px; } .screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19-m { width: 40px; min-height: 36px; }
-.screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19 > .um19-r { order: 0; margin: 6px 10px 0; } .screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19-r i { aspect-ratio: auto; height: 18px; } .screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19-r b { padding: 3px 0 2px; font-size: 11px; }
-.screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19 > .um19-f { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 10px 8px; }
-.screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19 .f-a, .screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19 .f-b { order: 0; margin: 0; width: auto; max-width: none; aspect-ratio: auto; border-radius: 0; padding: 4px 8px; display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
-.screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19 .f-a { box-shadow: inset 0 0 0 2px var(--ink); } .screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19 .f-a > b, .screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19 .f-b > b { font-size: 20px; }
-.screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19 .f-a > span, .screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19 .f-b > span { font-size: 9px; }
+.screen.ph-resources .desk.ws13on .ws13:has(.um19) .ws13-r .qty { grid-area: q; } .screen.ph-resources .desk.ws13on .ws13:has(.um19) .ws13-r .ws13-rl { grid-area: l; } .screen.ph-resources .desk.ws13on .ws13:has(.um19) .ws13-r .ws13-x { grid-column: 1 / -1; }
 /* plant cards lie flat when there are four or more */
 .screen.ph-resources .desk.ws13on .ws13-pc:has(.ws13-p:nth-child(4)) { gap: 6px; justify-content: flex-start; }
 .screen.ph-resources .desk.ws13on .ws13-pc:has(.ws13-p:nth-child(4)) > .ws13-p { flex: 0 0 auto; max-height: none; grid-template-columns: 46px minmax(0, 1fr) auto; min-height: 0; }
@@ -99,12 +79,8 @@
 .screen.ph-resources .desk.ws13on .ws13:has(.um19) .ws13-r { padding: 4px 10px; gap: 2px 8px; }
 .screen.ph-resources .desk.ws13on .ws13:has(.um19) .ws13-tray { padding: 3px; gap: 3px; } .screen.ph-resources .desk.ws13on .ws13:has(.um19) .ws13-tray i { height: 22px; } .screen.ph-resources .desk.ws13on .ws13:has(.um19) .ws13-tray .np14 { height: 28px; }
 .screen.ph-resources .desk.ws13on .ws13:has(.um19) .ws13-rh { min-height: 0; line-height: 1; }
-.screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19-r > span { flex-direction: row; } .screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19-r i { height: 14px; } .screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19-r i svg { width: 11px; height: 11px; } .screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19-r b { padding: 2px 4px; }
-.screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19 > .um19-h { min-height: 30px; } .screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19-m { width: 34px; min-height: 30px; } .screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19-h b { font-size: 18px; }
-.screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19 > .um19-f { margin: 4px 8px 6px; }
 .screen.ph-resources .desk.ws13on .ws13:has(.um19) { margin-top: 4px; }
 .screen.ph-resources .desk.ws13on .ws13:has(.um19) .ws13-tray { margin-top: 11px; } /* the price ticks sit on the tray's top edge: they keep their own line, clear of the fuel name */
-.screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19-r i { height: 12px; } .screen.ph-resources .desk.ws13on .ws13:has(.um19) .um19-r b { padding: 1px 4px; }
 
 
 /* the buying-order number has its own corner: it never sits on the company mark */
@@ -141,6 +117,8 @@
 .screen.ph-resources .desk.ws13on .ws13-pc { grid-column: 1; grid-row: 1; }
 .screen.ph-resources .desk.ws13on .ws13-r { cursor: pointer; }
 .screen.ph-resources .desk.ws13on .ws13-r:not(.open) .ws13-tray { display: none; }
+/* the open tray stays inside the 208px shelf: nine columns that may shrink, a second row keeps room for its price ticks */
+.screen.ph-resources .desk.ws13on .ws13 .ws13-r.open .ws13-tray { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 14px 2px; padding-inline: 2px; } .screen.ph-resources .desk.ws13on .ws13 .ws13-r.open .ws13-tray i svg { max-width: 100%; }
 .screen.ph-resources .desk.ws13on .u2-sl { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .screen.ph-resources .desk.ws13on .u2-g { display: grid; gap: 2px; justify-items: start; } .screen.ph-resources .desk.ws13on .u2-g small { font: 600 11px var(--f-t); color: var(--grey); }
 .screen.ph-resources .desk.ws13on .u2-g .ws13-sl { flex-wrap: nowrap; }
@@ -177,6 +155,8 @@
 .sm13:has(.sm13-r:nth-child(5)) > .sm13-p { display: none; } /* "Take a look, then tap Continue": the key says it */
 .sm13-pls:has(> :nth-child(4)) { flex-wrap: nowrap; gap: 5px; } .sm13-pls:has(> :nth-child(4)) .sm13-pl > b { min-width: 34px; padding: 0 4px; font-size: 18px; } .sm13-pls:has(> :nth-child(4)) .sm13-pl > span { padding: 0 5px; gap: 2px; }
 .sm13-pls:has(> :nth-child(5)) { gap: 4px; } .sm13-pls:has(> :nth-child(5)) .sm13-pl > b { min-width: 30px; padding: 0 3px; } .sm13-pls:has(> :nth-child(5)) .sm13-pl > span { padding: 0 3px; } .sm13-pls:has(> :nth-child(5)) .sm13-ar { display: none; } .sm13-pls:has(> :nth-child(5)) .sm13-pl > span > b:nth-last-child(2) { margin-left: 4px; }
+/* the fuel summary beside the map: your band is off as on every map; on Korea's two-market desk with two companies it stayed and pushed the panel under the board */
+.screen.ph-resources .desk.sum13 { grid-template-columns: minmax(0, 1fr); } .screen.ph-resources .desk.sum13 > .you { display: none; }
 /* six plants (Australia's mines, promo cards): two rows of three at full size */
 .screen .desk.sum13:has(.sm13-pls > :nth-child(6)) > .you { display: none; }
 .sm13-pls:has(> :nth-child(6)) { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 11px 6px; }
@@ -190,3 +170,5 @@
 .sm13-t:has(.sm13-tr:nth-child(5)) .sm13-tr { padding-block: 4px; gap: 2px 8px; }
 .sm13-t:has(.sm13-tr:nth-child(5)) .sm13-kv { padding-top: 2px; }
 .sm13-kv { grid-template-columns: 58fr 66fr 50fr 56fr; } .sm13-td small { letter-spacing: 0; } .sm13-td { flex-wrap: nowrap; } .sm13-td:has(small) { flex-wrap: wrap; }
+/* three promo chips leave no room for the company name, only its first letter: the mark says it */
+.screen:is(.ph-build, .ph-power) .you:not(:has(.mat-bm)):has(> .pxc16 li:nth-child(3)) .mat-id b { display: none; }

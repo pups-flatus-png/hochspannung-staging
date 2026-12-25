@@ -1,0 +1,8 @@
+/* today's board under the refined one; the divider cuts the upper one */
+#old, #new, #hold { position: absolute; inset: 0; } #hold { touch-action: none; cursor: grab; } #hold:active { cursor: grabbing; } .cam-ov { display: none !important; }
+[data-mode="both"] #new { clip-path: inset(0 0 0 var(--cut)); } [data-mode="old"] #new, [data-mode="new"] #old { visibility: hidden; }
+#wipe { position: absolute; top: 0; bottom: 0; left: var(--cut); width: 48px; margin-left: -24px; cursor: ew-resize; touch-action: none; } #wipe::before { content: ""; position: absolute; left: 22.5px; width: 3px; top: 0; bottom: 0; background: var(--white); }
+#wipe i { position: absolute; left: 2px; top: calc(50% - 22px); width: 44px; height: 44px; border-radius: 50%; background: var(--white); border: var(--line); } #wipe i::before, #wipe i::after { content: ""; position: absolute; top: 13px; border: 7px solid transparent; } #wipe i::before { left: 1px; border-right-color: var(--ink); } #wipe i::after { right: 1px; border-left-color: var(--ink); }
+body:not([data-mode="both"]) #wipe { display: none; } #mode button { font-size: 18px; padding: 0 16px; } #mode button[aria-pressed="true"] { background: var(--yellow); color: var(--ink); }
+#drawer li { margin: 0 0 6px; } #drawer ul { margin: 0; padding-left: 18px; } .tag { pointer-events: none; }
+@media (max-height: 740px) { #drawer:has(.rows) { width: 470px; } #drawer .rows { grid-template-columns: 1fr 1fr; } }
