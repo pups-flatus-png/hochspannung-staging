@@ -71,11 +71,14 @@ export function mountGame(host, o = {}) {
     if (olds) { const nEl = cur.root || host.lastElementChild; nEl.style.position = 'absolute'; nEl.style.left = '0'; nEl.style.top = '0'; nEl.style.zIndex = '2'; const ez = 'cubic-bezier(.7, 0, .2, 1)', ms = 760;
       const an = push === 'under' ? [nEl.animate([], { duration: 1400 })] /* DEC-136: the last table stays until the ending's colours cover it */
         : push === 'gate' ? [nEl.animate([{ translate: '-100% 0' }, { translate: '0 0' }], { duration: ms, easing: ez }), ] /* DEC-111: only the poster moves; the table under it stays where it is */
+        : push === 'clear' ? clear(prev.root, nEl) /* DEC-223 (T1 "Clear table", at half speed): the desk slides under the table, the next one comes out */
         : push === 'in' ? [nEl.animate([{ translate: '0 -100%' }, { translate: '0 0' }], { duration: ms, easing: ez }), ]
         : olds.map(e => e.animate([{ translate: '0 0' }, { translate: push === 'away' ? '100% 0' : '0 100%' }] /* GM-38: back to the menu the table slides off to the right, the menu stands still */, { duration: ms, easing: ez, fill: 'forwards' })); /* 'out': only the poster moves, as in DEC-111 */
       Promise.all(an.map(x => x.finished.catch(() => {}))).then(() => { prev?.destroy?.(); olds.forEach(e => e.remove()); nEl.style.zIndex = ''; }); }
     if (push && D.reduced && !o.preserve) (cur.root || host.lastElementChild)?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 120 }); /* GM-38: reduced motion fades where the others move */
     cur.begin?.(); return cur; };
+  const clear = (from, to) => { const ez = 'cubic-bezier(.7, 0, .2, 1)', off = 'translateX(-104%)', a = from.querySelector('.desk'), b = to.querySelector('.desk'); from.style.zIndex = '3'; from.style.pointerEvents = 'none';
+    return [a?.animate([{ transform: 'none' }, { transform: off }], { duration: 760, easing: ez, fill: 'forwards' }), from.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, delay: 760, fill: 'forwards' }), b?.animate([{ transform: off }, { transform: 'none' }], { duration: 920, delay: 1120, easing: ez, fill: 'backwards' })].filter(Boolean); };
   /* a fuel move between plants is kept at once; the rest of the save stays as the phase left it */
   const onSplit = () => { const s = LS.get('gm2-14-save'); if (s) LS.set('gm2-14-save', { ...s, split: C.split }); };
   const screenOpts = (r0, hold, gate) => ({ C, onSplit, prefs, mode: cfg.mode, tutorial: cfg.tutorial, preserve: o.preserve, gate: gate === false ? false : o.gate, hold,
@@ -83,7 +86,7 @@ export function mountGame(host, o = {}) {
   /* build the coming phase's screen hidden behind what is on screen; the round poster already names the phase, so the screen after it has no gate */
   function prebuild(afterPoster) { if (o.preserve || !C || T.pre || phaseOf(C.ES) === 'over') return; if (!afterPoster && C.ES.round !== T.r0) return;
     cur?.R?.still?.(); /* one live 3D board at a time: two of them made the iPad drop the page */
-    let sc; try { sc = mountScreen(host, screenOpts(C.ES.round, true, afterPoster ? false : undefined)); } catch (e) { console.error(e); return; } /* phase() tries again and can tell the player */
+    let sc; try { sc = mountScreen(host, screenOpts(C.ES.round, true, false)); } catch (e) { console.error(e); return; } /* phase() tries again and can tell the player */
     Object.assign(sc.root.style, { position: 'absolute', left: '0', top: '0', zIndex: '0', visibility: 'hidden' }); host.prepend(sc.root); T.pre = sc; T.preFor = phaseOf(C.ES); }
   function start() { MODE.classic = (C && cfg ? cfg.mode : LS.get('gm2-14-save')?.cfg?.mode) === 'classic'; swap('start', () => mountStart(host, { still: o.still, prefs, menu: T.played, poster: T.opening, setup: undefined, /* user, 10 Dec: New game always starts at step 1, nothing carried over from the last game */ resume: resumeInfo(), onQuit: () => quit(), onResume: () => { if (C && phaseOf(C.ES) !== 'over' || load()) resume(); }, onPrefs: () => LS.set('gm2-14-prefs', prefs), onPlay: (s) => newGame(s) }), T.kind && T.kind !== 'start' ? 'away' : null); warm(); }
   /* the board's shared geometry is built off the main thread, so the home menu answers from the first tap */
@@ -105,7 +108,7 @@ export function mountGame(host, o = {}) {
        geometry is ready by then, otherwise after it: never during it, which made the flaps stutter (DEC-032) */
     const r1 = C.ES.round === 1 && !at, t0 = performance.now(), poster = cur; Promise.all([warm(), new Promise(r => setTimeout(r, D.reduced ? 0 : r1 ? 700 : 950))]).then(() => performance.now() - t0 > 850 ? poster.drawn : null).then(() => { if (T.kind === 'round') prebuild(true); ready(); }); }
   function phase(fromPoster) { const r0 = C.ES.round; T.r0 = r0; save(); T.played = true; const usePre = T.pre && T.preFor === phaseOf(C.ES);
-    try { swap(phaseOf(C.ES), usePre ? 'pre' : () => mountScreen(host, screenOpts(r0, false, fromPoster ? false : undefined)), fromPoster ? 'out' : T.kind && T.kind !== 'start' && T.kind !== 'round' ? 'gate' : null); } catch (e) { console.error(e); fail(); } }
+    try { swap(phaseOf(C.ES), usePre ? 'pre' : () => mountScreen(host, screenOpts(r0, false, false)), fromPoster ? 'out' : T.kind && T.kind !== 'start' && T.kind !== 'round' ? 'clear' : null); } catch (e) { console.error(e); fail(); } }
   /* a screen that cannot go on says so instead of standing still; the game itself is safe in the engine's state */
   function fail() { if (!C || host.querySelector('.fl20')) return; save(); const g = document.createElement('div'); g.className = 'bh3 bh4 fl20'; g.setAttribute('role', 'alertdialog'); g.setAttribute('aria-label', 'The table stopped');
     g.innerHTML = `<div><span class="lbl">Round ${C.ES.round}</span><h2>The table stopped</h2><p>Your game is saved and it is still your move. Try again, or play on without the 3D picture.</p><button class="btn go">Try again</button><button class="btn ghost">Play without the 3D board</button></div>`;

@@ -11,26 +11,26 @@ import { CO_BH } from '../bauhaus/r15/tokens.js';
 
 const q = new URLSearchParams(location.search), arg = (k, d) => q.get(k) ?? d, $ = (s) => document.querySelector(s);
 const table = $('#table'), over = $('#over'), cap = $('#cap'), hud = $('#hud'), CITY = Object.fromEntries(DE.cities.map((c) => [c.id, c]));
-const ex = arg('ex', 'build'), P = { depth: { build: .6, power: .85, finale: .9 }[ex] ?? .5, lean: .5, pace: 1, hold: .8, sun: .35, warm: .5, pig: .8, turn: .72, tilt: .4 }; for (const [k, v] of q) if (k.startsWith('p.')) P[k.slice(2)] = +v;
-const N = +arg('players', 4), ROUND = +arg('round', ex === 'finale' ? 99 : 5);
+const ex = arg('ex', 'build'), kind = { mboard: 'light', mbuild: 'build', mpower: 'power', mopen: 'open', mwin: 'finale' }[ex] || ex /* model-scenes.js: the same moments on the model board */, P = { depth: { build: .6, power: .85, finale: .9 }[kind] ?? .5, lean: .5, pace: 1, hold: .8, sun: .35, warm: .5, pig: .8, turn: .72, tilt: .4 }; for (const [k, v] of q) if (k.startsWith('p.')) P[k.slice(2)] = +v;
+const N = +arg('players', 4), ROUND = +arg('round', kind === 'finale' ? 99 : 5);
 const wait = (ms) => tween(1, () => {}, { delay: ms, hold: S0.W.R.hold }), lerp = (a, b, k) => a + (b - a) * k, asp = () => S0.box.clientWidth / S0.box.clientHeight;
 
 /* ---------- the game behind the picture ---------- */
 const C = createController({ players: N, humans: [], seed: 4242, level: 'normal' }), AI = createAI(C.E);
-{ const want = { build: 'PHASE_4_BUILD_CITIES', power: 'PHASE_5_BUREAUCRACY', phase: 'PHASE_4_BUILD_CITIES', plants: 'PHASE_2_SELECT_PLANT', desk: 'PHASE_3_BUY_RESOURCES', hand: 'PHASE_3_BUY_RESOURCES', light: 'PHASE_5_BUREAUCRACY', view: 'PHASE_5_BUREAUCRACY', open: 'PHASE_5_BUREAUCRACY' }[ex]; let g = 0;
-  while (C.ES.fsm !== 'GAME_OVER' && !(C.ES.fsm === want && C.ES.round >= ROUND && (ex !== 'build' || C.E.queries.buildOptions(C.ES, C.ES.players[C.E.actor(C.ES)]).length)) && g++ < 9000) C.ES = C.E.apply(C.ES, AI.decide(C.ES, C.E.actor(C.ES))).state; }
+{ const want = { build: 'PHASE_4_BUILD_CITIES', power: 'PHASE_5_BUREAUCRACY', phase: 'PHASE_4_BUILD_CITIES', plants: 'PHASE_2_SELECT_PLANT', desk: 'PHASE_3_BUY_RESOURCES', hand: 'PHASE_3_BUY_RESOURCES', light: 'PHASE_5_BUREAUCRACY', view: 'PHASE_5_BUREAUCRACY', open: 'PHASE_5_BUREAUCRACY' }[kind]; let g = 0;
+  while (C.ES.fsm !== 'GAME_OVER' && !(C.ES.fsm === want && C.ES.round >= ROUND && (kind !== 'build' || C.E.queries.buildOptions(C.ES, C.ES.players[C.E.actor(C.ES)]).some((x) => ex !== 'mbuild' || (!x.jump && !x.flat && x.cost <= C.ES.players[C.E.actor(C.ES)].money)))) && g++ < 9000) C.ES = C.E.apply(C.ES, AI.decide(C.ES, C.E.actor(C.ES))).state; }
 const ES = C.ES, V = C.view(), me = Math.max(0, C.E.actor(ES) ?? 0), co = (i) => V.players[i].co, name = (i) => ({ kohle: 'Brown', eco: 'Green', petro: 'Blue', atom: 'Yellow', netz: 'Red', recy: 'Orange' })[co(i)] || CO_BH[co(i)].name;
 const RANK = [...ES.players].sort((a, b) => (b.lastPowered || 0) - (a.lastPowered || 0) || b.money - a.money || b.cities.length - a.cities.length).map((p) => p.id), WIN = ES.ranking?.[0]?.pid ?? ES.ranking?.[0]?.id ?? (typeof ES.ranking?.[0] === 'number' ? ES.ranking[0] : RANK[0]);
-const OPTS = ex === 'build' ? C.E.queries.buildOptions(ES, ES.players[me]).map((x) => ({ ...x, path: x.jump || x.flat ? [] : C.E.queries.linkPath(ES, ES.players[me], x.city) })).filter((x) => x.path.length).slice(0, 6) : [];
+const OPTS = kind === 'build' ? C.E.queries.buildOptions(ES, ES.players[me]).map((x) => ({ ...x, path: x.jump || x.flat ? [] : C.E.queries.linkPath(ES, ES.players[me], x.city) })).filter((x) => x.path.length && (ex !== 'mbuild' || x.cost <= ES.players[me].money)).slice(0, 6) : [];
 
 /* ---------- the board, fresh for every take ---------- */
 let S0 = { box: table }, BASE = null, picked = OPTS[0]?.city, plates = [];
 const place = () => plates.forEach(([el, id]) => { const s = S0.W.project(id); el.style.transform = `translate(${s.x}px,${s.y - 12}px) translate(-50%,-100%)`; });
-function mount() { S0.W?.R.destroy(); table.replaceChildren(document.createElement('canvas')); table.style.cssText = ''; over.replaceChildren(); over.style.cssText = ''; cap.textContent = ''; plates = []; over.className = ''; D.speed = P.pace; D.active.clear(); if (EX[ex].mount) return EX[ex].mount(treat);
+function mount() { S0.W?.R.destroy(); table.replaceChildren(document.createElement('canvas')); table.style.cssText = ''; over.replaceChildren(); over.style.cssText = ''; cap.textContent = ''; plates = []; over.className = ''; D.speed = P.pace; for (const r of D.active) r.dead = true; /* a take that was cut short must not go on moving the next one */ D.active.clear(); if (EX[ex].mount && EX[ex].mount(treat) !== false) return;
   if (BASE) Object.assign(S0.W.R.look, structuredClone(BASE));
   const W = createBoard($('#table canvas'), V, { owners: ES.owners, me, chroma: () => 'A', net: () => 'C' }), cv = $('#table canvas'); if (BASE) Object.assign(W.R.look, structuredClone(BASE)); else BASE = structuredClone(Object.fromEntries(Object.entries(W.R.look).filter(([, v]) => typeof v !== 'function')));
   const cam = attachCamera(W.R, cv, { lim: W.lim, onMove: () => place(), claim: (e) => W.claim(e) }); S0 = { box: table, W, cam }; W.R.resize(); cam.set(HOME(), true); }
-const HOME = () => { const { W } = S0; return EX[ex].home ? EX[ex].home() : ex === 'build' ? W.frameIds([...ES.players[me].cities, ...OPTS.map((x) => x.city)], asp()) : ex === 'power' ? { ...W.frameAll(asp()), pitch: .6, yaw: -.35 } : ex === 'phase' ? beside(W.frameAll(asp() * (1 - WA / 100)), WA) : W.frameAll(asp()); };
+const HOME = () => { const { W } = S0; return EX[ex].home ? EX[ex].home() : kind === 'build' ? W.frameIds([...ES.players[me].cities, ...OPTS.map((x) => x.city)], asp()) : kind === 'power' ? { ...W.frameAll(asp()), pitch: .6, yaw: -.35 } : ex === 'phase' ? beside(W.frameAll(asp() * (1 - WA / 100)), WA) : W.frameAll(asp()); };
 /* the board fills the window and the desk lies over it, so nothing is resized while things move; the camera keeps the map in the middle of what is left */
 const beside = (f, w) => ({ ...f, tx: f.tx - f.dist * Math.tan(S0.W.FOV / 2) * asp() * w / 100 });
 const fly = (v, ms, ease = 'inout') => { const { W, cam } = S0, f = { ...W.R.cam }; return tween(ms, (k) => { for (const n in v) if (typeof v[n] === 'number') W.R.cam[n] = cam.tgt[n] = lerp(f[n], v[n], k); W.R.invalidate(); place(); }, { ease, hold: W.R.hold }); };
@@ -87,7 +87,7 @@ const TO = () => beside(S0.W.frameIds([...net(me), ...C.E.queries.buildOptions(E
 const nameUp = () => { const e = el('nm', `<b>${name(WIN)}</b><span>${ES.players[WIN].lastPowered || net(WIN).length} cities supplied</span>`); tween(620, (k) => (e.style.clipPath = `inset(0 ${100 * (1 - k)}% 0 0)`), { ease: 'inout', hold: S0.W.R.hold }); };
 
 /* ---------- the player ---------- */
-let treat = +arg('treat', 0); if (!EX[ex]) { await document.fonts.load('700 104px Jost').catch(() => {}); Object.assign(EX, (await import('./scenes.js')).default({ S0: new Proxy({}, { get: (_, k) => S0[k], set: (_, k, v) => { S0[k] = v; return true; } }), C, ES, V, P, DE, CO_BH, me, co, name, net, fly, el, wait, lerp, tween, asp, table, over, cap, room, lit, base: () => BASE, treat: () => treat, play: () => play(), reset: () => { plates = []; } })); }
+let treat = +arg('treat', 0); if (!EX[ex]) { Object.assign(EX, (await import(ex === kind ? './scenes.js' : './model-scenes.js')).default({ S0: new Proxy({}, { get: (_, k) => S0[k], set: (_, k, v) => { S0[k] = v; return true; } }), C, ES, V, P, DE, CO_BH, me, co, name, net, fly, el, wait, lerp, tween, asp, table, over, cap, room, lit, base: () => BASE, treat: () => treat, play: () => play(), EX, OPTS, WIN, RANK, picked: () => picked, pick: (c) => { picked = c; }, busy: () => state === 'playing', reset: () => { plates = []; } })); }
 let t0 = 0, take = 0, state = 'idle', fr = []; const dur = {};
 const idle = () => { take++; state = 'idle'; mount(); EX[ex].idle?.(treat); };
 function play() { const id = ++take; mount(); EX[ex].idle?.(treat); EX[ex].begin?.(); cap.textContent = ''; state = 'playing'; fr = []; t0 = CLOCK.t; CLOCK.paused = false;

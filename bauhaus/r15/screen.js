@@ -981,9 +981,12 @@ export function mountScreen(host, o = {}) {
       setReach(new Set([...St().players[ME].cities, ...built.map(x => x.city), ...sel.map(x => x.city), ...opts.filter(x => x.cost <= l).map(x => x.city)])); drawNames(); }
     /* lay one route and its city on the map, with the camera close; nothing is sent to the rules until Done */
     async function lay(co, city, path) { nameInfo = {}; drawNames(); /* round 16 (DEC-033): no names while a city is built; the build itself has the stage */
-      if (!path.length) await W.build(co, null, city);
-      for (const [x, y] of path) { const L = W.lines.find(l => (l.a === x && l.b === y) || (l.a === y && l.b === x)); const last = y === city;
-        if (L && L.co) { if (last) await W.build(co, null, y); continue; } await W.build(co, x, y, last); } }
+      /* DEC-223 (N1 "Line first"): the route shows, the wire arrives, then the city it was built for, and the current runs into it: cause before effect */
+      if (path.length) { W.preview(path); await wait(D.reduced ? 0 : fast() ? 120 : 420); }
+      let last = null;
+      for (const [x, y] of path) { const L = W.lines.find(l => (l.a === x && l.b === y) || (l.a === y && l.b === x)); if (L && L.co) continue; await W.build(co, x, y, false); last = [x, y]; }
+      W.clearPreview(); await wait(D.reduced ? 0 : 60); await W.build(co, null, city);
+      if (last) await W.flow(last, co, { [last[0]]: 0 }); }
     const bump = (pid, n) => { liveC[pid] = n; drawOrder(); const d = pid === ME && you.querySelector('[data-cities]'); if (d) { d.textContent = n; A(d, [{ transform: 'scale(1.5)', color: PAL.red }, { transform: 'none' }], 420); }
       const b = ob.querySelector(`.pl[data-pid="${pid}"] [title="Cities"]`); if (b) A(b, [{ transform: 'scale(1.6)', background: PAL.yellow }, { transform: 'none', background: 'transparent' }], 520); };
     let endOk = false;
@@ -1118,7 +1121,8 @@ export function mountScreen(host, o = {}) {
         /* LS10: the figure and the bar are one value: both move on the same 240 ms curve */
         const v0 = step.v ?? PAY[0], v1 = PAY[i], f0 = step.f ?? 0, f1 = i / nAll; step.v = v1; step.f = f1; tween(D.reduced ? 0 : 240, k => { cash.innerHTML = '+' + eur(Math.round(v0 + (v1 - v0) * k)); bar.style.transform = `scaleX(${(f0 + (f1 - f0) * k).toFixed(3)})`; }, { ease: 'out' }); };
       step(0);
-      const f = ids.length ? W.frameIds(ids, asp()) : null; if (f) await cam.fly({ ...f, yaw: -.9, pitch: .5, dist: f.dist * .75 }, 1100);
+      const f = ids.length ? W.frameIds(ids, asp()) : null; /* DEC-223 (V6 "Table edge", for payday only: far cities are small targets this low, so deciding keeps the usual view): you look across your network from the table's edge */
+      if (f) await cam.fly({ ...f, fov: .52, yaw: .26, pitch: .47, dist: f.dist * Math.tan(W.FOV / 2) / Math.tan(.26) * 1.05 }, 1100);
       /* round 11: every plant burns at the same moment, and the grid lights as one flow outward from your first city */
       const plants = (fired?.plants || []).slice().sort((x, y) => x - y);
       const P = St().players[ME]; const adj = {}; (P.links || []).forEach(([a, b]) => { (adj[a] ??= []).push(b); (adj[b] ??= []).push(a); });
