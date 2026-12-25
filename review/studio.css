@@ -156,3 +156,5 @@ td, th { border-bottom: 1px solid #cfcbc0; padding: 8px 10px; text-align: left; 
 /* wipe: today and a proposal on top of each other, both running on the same clock */
 .glass.over { position: relative; } .glass.over figure { grid-area: 1 / 1; } .glass.over figure:nth-child(2) { clip-path: inset(0 0 0 var(--x, 50%)); } .glass.over figure:nth-child(2) figcaption { left: auto; right: 0; } .glass.over::after { content: ''; position: absolute; top: 0; bottom: 0; left: var(--x, 50%); width: 3px; margin-left: -1px; background: var(--white); pointer-events: none; }
 .seam { position: absolute; z-index: 2; left: -22px; right: -22px; bottom: 18px; width: calc(100% + 44px); height: 44px; margin: 0; appearance: none; background: none; pointer-events: none; } .seam::-webkit-slider-thumb { appearance: none; width: 44px; height: 44px; background: var(--white); border: 2px solid var(--ink); pointer-events: auto; cursor: ew-resize; }
+/* the room of new boards (atelier/) takes the whole stage */
+#main:has(> .room) { padding: 0; } #main > .card.room { display: block; } .room iframe { width: 100%; height: 100%; border: 0; display: block; }

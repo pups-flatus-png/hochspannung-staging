@@ -74,10 +74,11 @@ export function mountGame(host, o = {}) {
         : push === 'clear' ? clear(prev.root, nEl) /* DEC-223 (T1 "Clear table", at half speed): the desk slides under the table, the next one comes out */
         : push === 'in' ? [nEl.animate([{ translate: '0 -100%' }, { translate: '0 0' }], { duration: ms, easing: ez }), ]
         : olds.map(e => e.animate([{ translate: '0 0' }, { translate: push === 'away' ? '100% 0' : '0 100%' }] /* GM-38: back to the menu the table slides off to the right, the menu stands still */, { duration: ms, easing: ez, fill: 'forwards' })); /* 'out': only the poster moves, as in DEC-111 */
-      Promise.all(an.map(x => x.finished.catch(() => {}))).then(() => { prev?.destroy?.(); olds.forEach(e => e.remove()); nEl.style.zIndex = ''; }); }
+      const done = Promise.all(an.map(x => x.finished.catch(() => {}))); if (push === 'clear') { const me = cur; nEl.style.pointerEvents = 'none'; Promise.race([done, new Promise(r => setTimeout(r, 2600))]).then(() => { nEl.style.pointerEvents = ''; if (cur === me) me.begin?.(); }); } /* nobody moves or is paid before the new desk lies on the table */
+      done.then(() => { prev?.destroy?.(); olds.forEach(e => e.remove()); nEl.style.zIndex = ''; }); }
     if (push && D.reduced && !o.preserve) (cur.root || host.lastElementChild)?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 120 }); /* GM-38: reduced motion fades where the others move */
-    cur.begin?.(); return cur; };
-  const clear = (from, to) => { const ez = 'cubic-bezier(.7, 0, .2, 1)', off = 'translateX(-104%)', a = from.querySelector('.desk'), b = to.querySelector('.desk'); from.style.zIndex = '3'; from.style.pointerEvents = 'none';
+    if (!(olds && push === 'clear')) cur.begin?.(); return cur; };
+  const clear = (from, to) => { const ez = 'cubic-bezier(.7, 0, .2, 1)', off = 'translateX(-104%)', a = from.querySelector('.desk'), b = to.querySelector('.desk'); Object.assign(from.style, { zIndex: '3', pointerEvents: 'none', background: 'var(--paper)' }); /* opaque: desks differ in width, and the next table must not show beside this one */
     return [a?.animate([{ transform: 'none' }, { transform: off }], { duration: 760, easing: ez, fill: 'forwards' }), from.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, delay: 760, fill: 'forwards' }), b?.animate([{ transform: off }, { transform: 'none' }], { duration: 920, delay: 1120, easing: ez, fill: 'backwards' })].filter(Boolean); };
   /* a fuel move between plants is kept at once; the rest of the save stays as the phase left it */
   const onSplit = () => { const s = LS.get('gm2-14-save'); if (s) LS.set('gm2-14-save', { ...s, split: C.split }); };
@@ -108,7 +109,7 @@ export function mountGame(host, o = {}) {
        geometry is ready by then, otherwise after it: never during it, which made the flaps stutter (DEC-032) */
     const r1 = C.ES.round === 1 && !at, t0 = performance.now(), poster = cur; Promise.all([warm(), new Promise(r => setTimeout(r, D.reduced ? 0 : r1 ? 700 : 950))]).then(() => performance.now() - t0 > 850 ? poster.drawn : null).then(() => { if (T.kind === 'round') prebuild(true); ready(); }); }
   function phase(fromPoster) { const r0 = C.ES.round; T.r0 = r0; save(); T.played = true; const usePre = T.pre && T.preFor === phaseOf(C.ES);
-    try { swap(phaseOf(C.ES), usePre ? 'pre' : () => mountScreen(host, screenOpts(r0, false, false)), fromPoster ? 'out' : T.kind && T.kind !== 'start' && T.kind !== 'round' ? 'clear' : null); } catch (e) { console.error(e); fail(); } }
+    try { swap(phaseOf(C.ES), usePre ? 'pre' : () => mountScreen(host, screenOpts(r0, true, false)), fromPoster ? 'out' : T.kind && T.kind !== 'start' && T.kind !== 'round' ? 'clear' : null); } catch (e) { console.error(e); fail(); } }
   /* a screen that cannot go on says so instead of standing still; the game itself is safe in the engine's state */
   function fail() { if (!C || host.querySelector('.fl20')) return; save(); const g = document.createElement('div'); g.className = 'bh3 bh4 fl20'; g.setAttribute('role', 'alertdialog'); g.setAttribute('aria-label', 'The table stopped');
     g.innerHTML = `<div><span class="lbl">Round ${C.ES.round}</span><h2>The table stopped</h2><p>Your game is saved and it is still your move. Try again, or play on without the 3D picture.</p><button class="btn go">Try again</button><button class="btn ghost">Play without the 3D board</button></div>`;

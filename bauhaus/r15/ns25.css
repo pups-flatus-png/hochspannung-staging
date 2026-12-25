@@ -133,3 +133,56 @@
 .screen.ph-auction .mk-now:has(.mk:nth-child(5)) .po-foot:has(.po-in i) :is(.po-in, .po-out) b { font-size: 18px; } .screen .mk-fr .po-foot:has(.po-in i) :is(.po-in, .po-out) b { font-size: 16px; }
 .screen.ph-auction .mk-now:has(.mk:nth-child(5)) .po-foot:has(.po-in i) { gap: 1px; padding-left: 3px; padding-right: 3px; }
 .screen.ph-auction .mk-now:has(.mk:nth-child(5)) .po-foot:has(.po-in i) .po-out .city-ic, .screen .mk-fr .po-foot:has(.po-in i) .po-out .city-ic { width: 12px; height: 12px; } .screen.ph-auction .mk-now:has(.mk:nth-child(5)) .po-foot:has(.po-in i) :is(.po-in, .po-out) { gap: 1px; }
+
+/* DEC-223 (U2 "Plants lead"): plants first and wide, the market a low shelf beside them; the price sits in the slot you fill */
+.screen.ph-resources .desk.ws13on .ws13 { grid-template-columns: minmax(0, 1fr) 208px; column-gap: 10px; }
+.screen.ph-resources .desk.ws13on .ws13-ln { display: none; }
+.screen.ph-resources .desk.ws13on .ws13-col:not(.ws13-pc) { grid-column: 2; grid-row: 1; }
+.screen.ph-resources .desk.ws13on .ws13-pc { grid-column: 1; grid-row: 1; }
+.screen.ph-resources .desk.ws13on .ws13-r { cursor: pointer; }
+.screen.ph-resources .desk.ws13on .ws13-r:not(.open) .ws13-tray { display: none; }
+.screen.ph-resources .desk.ws13on .u2-sl { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.screen.ph-resources .desk.ws13on .u2-g { display: grid; gap: 2px; justify-items: start; } .screen.ph-resources .desk.ws13on .u2-g small { font: 600 11px var(--f-t); color: var(--grey); }
+.screen.ph-resources .desk.ws13on .u2-g .ws13-sl { flex-wrap: nowrap; }
+.screen.ph-resources .desk.ws13on .ws13-p .ws13-sl > * { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; color: var(--ink); }
+.screen.ph-resources .desk.ws13on .ws13-p .ws13-sl button.cart { background: var(--yellow); outline: 2px dashed var(--ink); outline-offset: -2px; }
+.screen.ph-resources .desk.ws13on .ws13-p .ws13-sl button.nx { background: var(--white); box-shadow: inset 0 0 0 2px var(--ink); font-size: 16px; }
+.screen.ph-resources .desk.ws13on .ws13-pc .ws13-p .ws13-sl button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+/* four plants or a warehouse: two columns of cards, this round above the reserve */
+.screen.ph-resources .desk.ws13on .ws13-pc:has(.ws13-p:nth-child(4)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 5px; }
+.screen.ph-resources .desk.ws13on .ws13-pc:has(.ws13-p:nth-child(4)) > :not(.ws13-p) { grid-column: 1 / -1; }
+.screen.ph-resources .desk.ws13on .ws13-pc:has(.ws13-p:nth-child(4)) .ws13-p { grid-template-columns: 40px minmax(0, 1fr); align-content: start; }
+.screen.ph-resources .desk.ws13on .ws13-pc:has(.ws13-p:nth-child(4)) .ws13-p .u2-sl { gap: 2px; flex-direction: column; }
+.screen.ph-resources .desk.ws13on .ws13-pc:has(.ws13-p:nth-child(4)) .ws13-p .u2-g { gap: 0; }
+.screen.ph-resources .desk.ws13on .ws13-pc:has(.ws13-p:nth-child(4)) .ws13-p .ws13-sl > * { width: 36px; height: 36px; }
+.screen.ph-resources .desk.ws13on .ws13-pc:has(.ws13-p:nth-child(4)) .ws13-p .ps13.ps17 { grid-column: 1 / -1; margin: 0 4px 4px; }
+
+/* three rows of cards must fit (five plants, or four with a warehouse): the row's name stands beside its slots; the warehouse keys get a row of their own */
+.screen.ph-resources .desk.ws13on .ws13-pc:has(.ws13-p:nth-child(4)) .ws13-p .u2-g { grid-template-columns: 58px auto; align-items: center; } .screen.ph-resources .desk.ws13on .ws13-pc:has(.ws13-p:nth-child(4)) .ws13-p .u2-g small { line-height: 1.05; }
+.screen.ph-resources .desk.ws13on .ws13-pc:has(.ws13-p:nth-child(4)) .ws13-p[data-n="w"] .ws13-pa { grid-area: 1 / 1; } .screen.ph-resources .desk.ws13on .ws13-pc:has(.ws13-p:nth-child(4)) .ws13-p[data-n="w"] .ws13-pb { grid-area: 1 / 2; }
+.screen.ph-resources .desk.ws13on .ws13-pc:has(.ws13-p:nth-child(4)) .ws13-p[data-n="w"] .ps13.ps17:has(.ps17-r:nth-child(3)) { grid-row: 2; width: auto; }
+.screen.ph-resources .desk.ws13on .ws13-pc:has(.ws13-p:nth-child(4)) .ws13-p { grid-template-rows: 1fr auto; align-content: stretch; } .screen.ph-resources .desk.ws13on .ws13-pc:has(.ws13-p:nth-child(4)) .ws13-p[data-n="w"] .ws13-pa svg { width: 34px; height: 34px; } /* the colour strip runs the card's full height, so number and drawing never meet */
+/* an odd warehouse takes the whole last row, its keys beside its store */
+.screen.ph-resources .desk.ws13on .ws13-pc:has(.ws13-p:nth-child(4)) .ws13-p[data-n="w"]:nth-child(odd):last-child { grid-column: 1 / -1; grid-template-columns: 40px minmax(0, 1fr) 236px; } .screen.ph-resources .desk.ws13on .ws13-pc:has(.ws13-p:nth-child(4)) .ws13-p[data-n="w"]:nth-child(odd):last-child .ps13.ps17:has(.ps17-r:nth-child(3)) { grid-area: 1 / 3; align-self: center; margin: 4px; }
+
+/* a rival with five plants (promo cards): the plant rows close up, their type stays (GM-155) */
+.screen.ph-resources.rs19 .desk .rs14.rv-strip:has(> .rs6-c + .rs6-c + .rs6-c + .rs6-c):has(.rs6-p > :nth-child(5)) .rs6-p.rs6-p { grid-auto-rows: 20px; gap: 3px; }
+
+/* ---------- phase summaries: every company in view (GM-154) ---------- */
+/* your plants and cash stand in the list, in your own row: from three companies on, your mat gives its height to the list */
+.screen .desk.sum13:has(:is(.sm13-r, .sm13-tr):nth-child(3)) > .you { display: none; }
+.screen.ph-auction .desk.sum13 > .commit.endc .endph .lbl { display: none; } /* the headline says it */
+.sm13:has(> .sm13-au > .sm13-r:nth-child(5)) > .sm13-k { display: none; }
+.sm13-au:has(.sm13-r:nth-child(5)) .sm13-r { padding-block: 5px; gap: 3px 12px; }
+.sm13:has(.sm13-r:nth-child(5)) > .sm13-p { display: none; } /* "Take a look, then tap Continue": the key says it */
+.sm13-pls:has(> :nth-child(4)) { flex-wrap: nowrap; gap: 5px; } .sm13-pls:has(> :nth-child(4)) .sm13-pl > b { min-width: 34px; padding: 0 4px; font-size: 18px; } .sm13-pls:has(> :nth-child(4)) .sm13-pl > span { padding: 0 5px; gap: 2px; }
+.sm13-pls:has(> :nth-child(5)) { gap: 4px; } .sm13-pls:has(> :nth-child(5)) .sm13-pl > b { min-width: 30px; padding: 0 3px; } .sm13-pls:has(> :nth-child(5)) .sm13-pl > span { padding: 0 3px; } .sm13-pls:has(> :nth-child(5)) .sm13-ar { display: none; } .sm13-pls:has(> :nth-child(5)) .sm13-pl > span > b:nth-last-child(2) { margin-left: 4px; }
+/* the round table: from four companies on, the column heads stand once, over the first card */
+.screen.ph-power .sm13:has(.sm13-tr:nth-child(4)) > .sm13-p { display: none; }
+.sm13-t:has(.sm13-tr:nth-child(4)) { grid-auto-rows: auto; }
+.sm13-t:has(.sm13-tr:nth-child(4)) .sm13-tr + .sm13-tr .sm13-td small { display: none; }
+.screen.ph-power .sm13:has(.sm13-tr:nth-child(5)) { gap: 8px; } .screen.ph-power .sm13:has(.sm13-tr:nth-child(5)) .ic18 { height: 100px; } /* room for bars that can be compared */
+.sm13-t:has(.sm13-tr:nth-child(5)) { gap: 5px; }
+.sm13-t:has(.sm13-tr:nth-child(5)) .sm13-tr { padding-block: 4px; gap: 2px 8px; }
+.sm13-t:has(.sm13-tr:nth-child(5)) .sm13-kv { padding-top: 2px; }
+.sm13-kv { grid-template-columns: 58fr 66fr 50fr 56fr; } .sm13-td small { letter-spacing: 0; } .sm13-td { flex-wrap: nowrap; } .sm13-td:has(small) { flex-wrap: wrap; }

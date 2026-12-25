@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="en"><head><script>/* STAGING: own save data on the shared origin; ?audit pages keep theirs apart (aud:) */(()=>{const P=/[?&]audit\b/.test(location.search)?'aud:':'stg:',s=Storage.prototype,g=s.getItem,t=s.setItem,r=s.removeItem;s.getItem=function(k){return g.call(this,P+k)};s.setItem=function(k,v){return t.call(this,P+k,v)};s.removeItem=function(k){return r.call(this,P+k)}})()</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Grid Master · Board and materials</title><link rel="stylesheet" href="room.css"></head>
+<body><div id="stage"><canvas id="c" aria-label="The board. Drag to turn it, pinch to come closer, tap a city to look at it."></canvas></div>
+<header id="top"></header><nav id="desk" aria-label="Tools"></nav><aside id="drawer" hidden></aside><footer id="foot"></footer><p id="say" role="status"></p>
+<script type="module" src="room.js"></script></body></html>
