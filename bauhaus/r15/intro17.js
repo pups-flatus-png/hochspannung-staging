@@ -123,7 +123,7 @@ function throwSwitch(host, onPlay, onMove) {
   host.appendChild(b); const fill = b.children[0], slab = b.children[2], trav = bw - SW - 8; slab.style.font = FONT(800, bh * .6);
   let sx = 0, sv = 0, tg = 0, drag = false, ox = 0, past = false, thrown = false, raf = 0, last = 0, mx = 0, k = 1;
   const paint = () => { slab.style.transform = `translateX(${sx * trav}px)`; fill.style.width = (sx * trav + SW + 4) + 'px'; onMove && onMove(sx); };
-  const step = (now) => { const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const step = (now) => { const dt = Math.min(.05, Math.max(0, now - last) / 1000); last = now;
     for (let n = Math.ceil(dt * 240), h = dt / n; n--;) { sv += (-230 * (sx - tg) - 24 * sv) * h; sx += sv * h;
       if (sx > 1) { sx = 1; if (sv > 1.2 && !thrown) { thrown = true; setTimeout(onPlay, 160); } sv = -sv * .28; } if (sx < 0) { sx = 0; sv = -sv * .28; } }
     paint(); raf = Math.abs(sv) > .002 || Math.abs(sx - tg) > .0008 ? requestAnimationFrame(step) : 0; };

@@ -1,56 +1,127 @@
 {
- "build": "1797951815a",
- "note": "Recorded run of tools/gm-visual.mjs before staging. flat board = standard DOM screens without the WebGL map; 3D = GPU headless Chrome (Apple Metal). Desktop Chrome only, never an iPad.",
+ "build": "1798238734a",
+ "recordedAt": "2026-12-25T23:11:49.717Z",
+ "runId": "20261225T224541-a1e7b2",
+ "note": "Recorded run of tools/gm-visual.mjs --full-matrix on exactly this build. Flat board = the DOM screens without the WebGL map. Desktop headless Chrome only, never an iPad.",
+ "columns": [
+  "map",
+  "players",
+  "promos",
+  "phase",
+  "round",
+  "lang",
+  "viewport",
+  "level",
+  "seed",
+  "outcome",
+  "defects (0 = none)"
+ ],
  "fullMatrixFlat": {
-  "states": 2090,
-  "reached": 2063,
-  "unreachable": 27,
+  "configs": 380,
+  "states": 18240,
+  "reached": 18024,
+  "unreachable": 216,
   "failed": 0,
-  "defectStates": 0,
-  "configs": 190,
+  "defects": 0,
   "maps": 19,
   "players": "2-6",
   "rules": "classic (rounds 2, 6) and all promo cards (rounds 5, 8), end at game over",
-  "languages": "en and de rotating per configuration",
-  "viewports": "1180x820, 1194x834, 1024x768, 1366x1024 rotating",
+  "languages": "en and de, both for every configuration",
+  "viewports": "1180x820, 1194x834, 1024x768, 1366x1024, all four on every state",
   "unreachableNote": "the table ended before that round; counted as not covered, never as passed"
  },
- "reproductionScenariosBefore_build_1797945269a": {
-  "states": 26,
-  "reached": 26,
-  "unreachable": 0,
-  "failed": 0,
-  "defectStates": 18
- },
- "reproductionScenariosAfter_flat": {
-  "states": 26,
-  "reached": 26,
-  "unreachable": 0,
-  "failed": 0,
-  "defectStates": 0
- },
- "reproductionScenarios3D_after": {
-  "states": 26,
-  "reached": 26,
-  "unreachable": 0,
-  "failed": 0,
-  "defectStates": 0
- },
- "untranslatedGermanAfterFix": [
-  "(region and city names are map data and not counted: e.g. \"East coast\", \"Baltic states\", \"Northern & eastern Sweden\", about 150 English region names across the maps)"
+ "defectBuckets": {},
+ "untranslatedGerman": [
+  "Überspringen (19 maps)",
+  "Rio de Janeiro (1 maps)",
+  "'s-Hertogenbosch (1 maps)",
+  "Ústí n. L. (1 maps)",
+  "Frankfurt (O.) (1 maps)"
  ],
  "advisorySmallDrawnTargets": {
-  "auction | ": 179,
-  "bid | ": 154,
-  "bid | on": 282,
-  "resources | on": 236,
-  "resources | ": 794,
-  "build | st16": 293,
-  "build | on": 1042,
-  "build | ": 112,
-  "power | ": 99,
-  "auction | on": 436,
-  "power | pw20-best": 67
+  "auction | on": 3784,
+  "bid | on": 2752,
+  "resources | rf10 lv16": 660,
+  "resources | nx br16": 2408,
+  "resources | on": 1034,
+  "resources | nx": 600,
+  "build | st16": 758,
+  "build | ": 2246,
+  "build | mat-mk": 758,
+  "power | pw20-best": 2160,
+  "power | pw22-all": 2176,
+  "power | mat-mk": 722,
+  "power | pw-r pwt pv-p dead": 8,
+  "power | pw-r pwt pv-p": 52,
+  "auction | ": 1552,
+  "bid | ": 1432,
+  "resources | ": 1490,
+  "power | ": 1344,
+  "rules | ": 6896,
+  "auction | menu-b": 144,
+  "rules | on": 640,
+  "power | menu-b": 30,
+  "rules | menu-b": 138,
+  "resources | mat-mk": 40,
+  "resources | po md": 114,
+  "resources | btn ghost": 40
  },
- "germanUiStringsFixedThisBuild": "about 60 UI strings and patterns (seating compass, bid steppers, seat states, fuel steppers, cities-lit line, stage line, plant labels); regression test engine/i18n.test.mjs"
+ "earlier": [
+  {
+   "build": "1797951815a",
+   "note": "Recorded run of tools/gm-visual.mjs before staging. flat board = standard DOM screens without the WebGL map; 3D = GPU headless Chrome (Apple Metal). Desktop Chrome only, never an iPad.",
+   "fullMatrixFlat": {
+    "states": 2090,
+    "reached": 2063,
+    "unreachable": 27,
+    "failed": 0,
+    "defectStates": 0,
+    "configs": 190,
+    "maps": 19,
+    "players": "2-6",
+    "rules": "classic (rounds 2, 6) and all promo cards (rounds 5, 8), end at game over",
+    "languages": "en and de rotating per configuration",
+    "viewports": "1180x820, 1194x834, 1024x768, 1366x1024 rotating",
+    "unreachableNote": "the table ended before that round; counted as not covered, never as passed"
+   },
+   "reproductionScenariosBefore_build_1797945269a": {
+    "states": 26,
+    "reached": 26,
+    "unreachable": 0,
+    "failed": 0,
+    "defectStates": 18
+   },
+   "reproductionScenariosAfter_flat": {
+    "states": 26,
+    "reached": 26,
+    "unreachable": 0,
+    "failed": 0,
+    "defectStates": 0
+   },
+   "reproductionScenarios3D_after": {
+    "states": 26,
+    "reached": 26,
+    "unreachable": 0,
+    "failed": 0,
+    "defectStates": 0
+   },
+   "untranslatedGermanAfterFix": [
+    "(region and city names are map data and not counted: e.g. \"East coast\", \"Baltic states\", \"Northern & eastern Sweden\", about 150 English region names across the maps)"
+   ],
+   "advisorySmallDrawnTargets": {
+    "auction | ": 179,
+    "bid | ": 154,
+    "bid | on": 282,
+    "resources | on": 236,
+    "resources | ": 794,
+    "build | st16": 293,
+    "build | on": 1042,
+    "build | ": 112,
+    "power | ": 99,
+    "auction | on": 436,
+    "power | pw20-best": 67
+   },
+   "germanUiStringsFixedThisBuild": "about 60 UI strings and patterns (seating compass, bid steppers, seat states, fuel steppers, cities-lit line, stage line, plant labels); regression test engine/i18n.test.mjs"
+  }
+ ]
 }

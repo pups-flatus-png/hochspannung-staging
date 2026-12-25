@@ -407,5 +407,26 @@
     0.067
    ]
   }
+ },
+ "releaseCampaign": {
+  "date": "2026-12-26",
+  "build": "1798238734a",
+  "sourceCommit": "f537d00",
+  "engine": "desktop headless Chrome 159 and desktop WebKit 26.4; never an iPad",
+  "onThisBuild": {
+   "layoutMatrix": "18,240 states: 18,024 reached, 216 unreachable (not passed), 0 failed, 0 defects; record in visual/summary.json",
+   "endOfBuildScreens": "3040 states: 3032 reached, 8 unreachable (not passed), 0 failed, 0 defects",
+   "permanentLayoutCases": "54/54 states clean",
+   "fidelity3D": "85 scenes, 0 failed, 3 defects (Green glow 44-53 degrees toward yellow, open decision V4 / GM-146), advisories listed in the fidelity report; no approved reference pictures exist, judged by rules only",
+   "gmTestUi": "all passed (70/70 engine and map tests, 19 maps boot, hot-seat on de, ind, na, service worker, PLAY with a late first frame)",
+   "webkitLayout": "80 screens (au and de, 6 players, en and de, 1180x820 and 1024x768, 3 rounds): 0 defects"
+  },
+  "onEarlierBuilds": {
+   "1798238232a": "Australia played through, 2-6 players, classic and promo cards: 10/10 games clean",
+   "1798235440a": "auction, fuel and round summaries: 9,120 states, 8,936 reached, 184 unreachable, 0 defects; interaction games on all 19 maps 19/19; WebKit games 3/3",
+   "1798227580a": "190/190 playthroughs (19 maps, 2-6 players, classic and promo cards); stress 3/3 with 32 of 32 lost 3D contexts recovered, heap at most 80 MB; frames p95 16.7-16.8 ms, tap p95 35-47 ms, 79 ms at 4x CPU slowdown"
+  },
+  "gameChangesSince1798235440a": "the page arrows leave when Build ends (ns25.css); the PLAY switch accepts a late first frame (home.js, intro17.js)",
+  "notCovered": "no physical iPad; layout matrix runs on the flat board, 3D is sampled; the first-game tips are not measured (GM-152); six companies with a six-plant row were never reached"
  }
 }

@@ -138,7 +138,7 @@ export function mountPoster(root, o = {}) {
   const slab = $('.h9-slab'), fill = $('.h9-fill'); let sx = 0, sv = 0, tg = 0, drag = false, ox = 0, past = false, thrown = false, raf = 0, last = 0;
   const trav = () => play.clientWidth - slab.offsetWidth - 8;
   const paint = () => { slab.style.transform = `translateX(${sx * trav()}px)`; fill.style.width = (sx * trav() + slab.offsetWidth) + 'px'; };
-  const step = (now) => { const dt = Math.min(.05, (now - last) / 1000); last = now; for (let n = Math.ceil(dt * 240), h = dt / n; n--;) { sv += (-230 * (sx - tg) - 24 * sv) * h; sx += sv * h; if (sx > 1) { sx = 1; if (sv > 1.2 && !thrown) { thrown = true; play.classList.add('go'); setTimeout(() => o.onPlay?.(), 160); } sv = -sv * .28; } if (sx < 0) { sx = 0; sv = -sv * .28; } }
+  const step = (now) => { const dt = Math.min(.05, Math.max(0, now - last) / 1000); last = now; for (let n = Math.ceil(dt * 240), h = dt / n; n--;) { sv += (-230 * (sx - tg) - 24 * sv) * h; sx += sv * h; if (sx > 1) { sx = 1; if (sv > 1.2 && !thrown) { thrown = true; play.classList.add('go'); setTimeout(() => o.onPlay?.(), 160); } sv = -sv * .28; } if (sx < 0) { sx = 0; sv = -sv * .28; } }
     paint(); if (Math.abs(sv) > .002 || Math.abs(sx - tg) > .0008) raf = requestAnimationFrame(step); else raf = 0; };
   const run = () => { if (D.reduced) { sx = tg; sv = 0; paint(); if (tg === 1 && !thrown) { thrown = true; o.onPlay?.(); } return; } if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
   const aim = (e) => { const p = Math.min(1.15, Math.max(0, (e.clientX - play.getBoundingClientRect().left - ox) / (trav() * (play.getBoundingClientRect().width / play.offsetWidth)))); if (!past && p > .42) past = true; tg = past ? p : Math.min(p, .33); };

@@ -172,3 +172,5 @@
 .sm13-kv { grid-template-columns: 58fr 66fr 50fr 56fr; } .sm13-td small { letter-spacing: 0; } .sm13-td { flex-wrap: nowrap; } .sm13-td:has(small) { flex-wrap: wrap; }
 /* three promo chips leave no room for the company name, only its first letter: the mark says it */
 .screen:is(.ph-build, .ph-power) .you:not(:has(.mat-bm)):has(> .pxc16 li:nth-child(3)) .mat-id b { display: none; }
+/* Build is over: nothing can be picked any more, so the pager gives its row to the list above the taller Continue bar */
+.screen.ph-build .desk:has(> .commit.endc) .pg25 { display: none; }
