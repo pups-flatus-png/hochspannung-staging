@@ -1,5 +1,5 @@
 {
- "build": "1798188597a",
+ "build": "1798191807a",
  "note": "every runtime file of this staging build with the first 16 hex of its SHA-256 (the source bundle zip holds the same files)",
  "files": {
   ".nojekyll": {
@@ -23,8 +23,8 @@
    "sha256_16": "3ea1a6a6f6599f8a"
   },
   "audit/audit.js": {
-   "bytes": 24436,
-   "sha256_16": "f93bab3add6c4514"
+   "bytes": 25018,
+   "sha256_16": "6419c78c60828ea3"
   },
   "audit/boot.js": {
    "bytes": 681,
@@ -55,8 +55,8 @@
    "sha256_16": "c9aed9fac4ed3339"
   },
   "audit/visual-measure.js": {
-   "bytes": 8647,
-   "sha256_16": "2bf984d1340e6d1e"
+   "bytes": 12448,
+   "sha256_16": "b71eb61b218d0cd5"
   },
   "audit-probe.js": {
    "bytes": 13105,
@@ -119,8 +119,8 @@
    "sha256_16": "ffb5257677981b75"
   },
   "bauhaus/r15/i18n.js": {
-   "bytes": 68549,
-   "sha256_16": "09c4aadc94e7e0c9"
+   "bytes": 68600,
+   "sha256_16": "0e659ae289703e5c"
   },
   "bauhaus/r15/intro17.js": {
    "bytes": 21689,
@@ -218,6 +218,10 @@
    "bytes": 13335,
    "sha256_16": "daaeedf40ea465f1"
   },
+  "bauhaus/r15/ns25.css": {
+   "bytes": 18057,
+   "sha256_16": "7c8937eff44c656d"
+  },
   "bauhaus/r15/page.css": {
    "bytes": 3219,
    "sha256_16": "a258758a4d89e09b"
@@ -225,6 +229,10 @@
   "bauhaus/r15/page.js": {
    "bytes": 9090,
    "sha256_16": "95a24a7f2aff8358"
+  },
+  "bauhaus/r15/pager25.js": {
+   "bytes": 1681,
+   "sha256_16": "69717661cb1efbd5"
   },
   "bauhaus/r15/plan15.js": {
    "bytes": 6477,
@@ -235,8 +243,8 @@
    "sha256_16": "e4d14b6fb297dc1c"
   },
   "bauhaus/r15/promo15.js": {
-   "bytes": 18922,
-   "sha256_16": "22c5c8c20f1e775e"
+   "bytes": 19128,
+   "sha256_16": "4e9fa2db18d81962"
   },
   "bauhaus/r15/promo16.css": {
    "bytes": 7460,
@@ -299,8 +307,8 @@
    "sha256_16": "9198bf39a3ac36d0"
   },
   "bauhaus/r15/screen.js": {
-   "bytes": 210973,
-   "sha256_16": "01c01255496d7293"
+   "bytes": 212207,
+   "sha256_16": "fccbf013b6b8ae2c"
   },
   "bauhaus/r15/setup17.css": {
    "bytes": 3334,
@@ -395,8 +403,8 @@
    "sha256_16": "c4d3deb734a27e6d"
   },
   "game15.html": {
-   "bytes": 3711,
-   "sha256_16": "74f0aaba9a6ce6f2"
+   "bytes": 3763,
+   "sha256_16": "04106f9f2a3bf889"
   },
   "icons/g-180.png": {
    "bytes": 2897,
@@ -419,8 +427,8 @@
    "sha256_16": "8c24ee4fcf8f0d02"
   },
   "staging-info.json": {
-   "bytes": 177,
-   "sha256_16": "f96f8ac0fc1d8a9b"
+   "bytes": 178,
+   "sha256_16": "f7a4d1aa833ca81a"
   },
   "studio/data-de.js": {
    "bytes": 16561,
@@ -451,16 +459,16 @@
    "sha256_16": "d6d62d71155e356c"
   },
   "sw-manifest15.js": {
-   "bytes": 2519,
-   "sha256_16": "7c25eaa19923e1ac"
+   "bytes": 2569,
+   "sha256_16": "aea58d9774f8ee84"
   },
   "sw15.js": {
    "bytes": 1558,
    "sha256_16": "fbade9eee3f12e7c"
   },
   "version15.js": {
-   "bytes": 1149,
-   "sha256_16": "ebdf3c6535dfb588"
+   "bytes": 1364,
+   "sha256_16": "a703671d1c850a0c"
   }
  }
 }

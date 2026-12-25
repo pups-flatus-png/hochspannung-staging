@@ -96,7 +96,8 @@ export function promoNotice(host, evs, S) { const facts = factsOf(evs, S).filter
   const li = el.lastElementChild.previousElementSibling.lastElementChild, pc = li.querySelector('.px16'); (pc && PROMOS[pc.dataset.k].kind === 'ev' ? drop : arrive)(pc); li.animate([{ opacity: 0 }, { opacity: 1 }], { duration: rm() ? 1 : 240, fill: 'backwards' }); }
 /* this round and the one before, newest first */
 export function promoHistory(log, S) { const rows = log.filter(x => x.round >= S.round - 1).flatMap(x => factsOf(x.ev, S).map(f => ({ ...f, round: x.round })));
-  return rows.length ? `<div class="rl19-pc pn19-h"><b>What the cards did</b><ul>${rows.reverse().map(f => `<li class="pn19-r"><span class="lbl">Round ${f.round}</span></li>${factHTML(f, S)}`).join('')}</ul></div>` : ''; }
+  rows.reverse(); const more = Math.max(0, rows.length - 3); /* no-scroll: the banner shows the latest three facts; the table log keeps the rest */
+  return rows.length ? `<div class="rl19-pc pn19-h"><b>What the cards did</b><ul>${rows.slice(0, 3).map(f => `<li class="pn19-r"><span class="lbl">Round ${f.round}</span></li>${factHTML(f, S)}`).join('')}</ul>${more ? `<span>${more} earlier in the log</span>` : ''}</div>` : ''; }
 
 /* the extra auction and the substation pick: a panel over the table while the card is open.
    draw() returns true while a promo decision is pending (so the phase screen does not draw its own controls). */

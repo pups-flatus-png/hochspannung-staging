@@ -23,6 +23,7 @@ import { mountTransfer } from './transfer15.js';
 import { lessons } from './tutorial.js'; /* GM-97 */
 import { watchRoll } from './roll15.js';
 import { endgameCheck, endNotice } from './ending.js'; /* DEC-136: the warning before your move ends the game, the notice when a rival ends it */
+import { pageList } from './pager25.js'; /* no-scroll lists: explicit pages */
 import { eventHeld, promoPanel, promoChips, promoNotice, promoHistory, pn, promoList, promoInfo, sign as promoSign } from './promo15.js'; /* DEC-057: promo cards */ /* DEC-051: the active map's special rules for the Rules banner */
 let HELD = null; /* promo events drawn at the end of Power, shown once the next phase's screen exists */
 
@@ -936,11 +937,13 @@ export function mountScreen(host, o = {}) {
         <ul class="rd-l">${got.map(x => `<li><i></i><span>${cityName(x.city)}</span><b class="num">${eur(x.cost)}</b></li>`).join('')}</ul>
         <div class="rd-pl">${p.plants.map(n => `<span><small>Plant</small><b class="num">${pn(n)}</b></span>`).join('')}</div></div>`; };
     const showDossier = (...x) => { const el = dec.querySelector('.bld-w'); if (el) el.outerHTML = dossier(...x); };
+    const pg25 = { page: 0 }; /* options page; a pick moves the chosen city to the top, so it resets */
     render = () => { const s = St(), a = E.actor(s), mine = a === ME;
       if (!mine) { pins.replaceChildren(); tags.replaceChildren(); setReach(null); nameInfo = {}; drawNames(); dec.innerHTML = `${head(`${nameOf(s.players[a].co)} builds`)}${dossier(a)}`; waiting(a); return; }
       recompute(); const l = left(); const reach = opts.filter(x => x.cost <= l).length; const tot = sel.reduce((a2, x) => a2 + x.cost, 0);
-      dec.innerHTML = `${head(built.length ? `${built.length} built · go on or finish` : 'Grow your grid', sel.length ? null : 'Tap cities on the map or in the list. You can choose several.')}${stepInst()}<div class="budget"><span class="lbl">Budget</span><b class="num" data-roll="budget">${eur(l)}</b>${sel.length ? `<span class="tot15" aria-live="polite"><small>${sel.length} ${sel.length === 1 ? 'city' : 'cities'} · total</small><b class="num" data-roll="tot">${eur(tot)}</b></span>` : `<span>${reach} ${reach === 1 ? 'city' : 'cities'} within reach</span>`}</div>${step2Note()}
+      dec.innerHTML = `${head(built.length ? `${built.length} built · go on or finish` : 'Grow your grid', sel.length ? null : 'Tap cities on the map or here. Pick several.')}${stepInst()}<div class="budget"><span class="lbl">Budget</span><b class="num" data-roll="budget">${eur(l)}</b>${sel.length ? `<span class="tot15" aria-live="polite"><small>${sel.length} ${sel.length === 1 ? 'city' : 'cities'} · total</small><b class="num" data-roll="tot">${eur(tot)}</b></span>` : `<span>${reach} ${reach === 1 ? 'city' : 'cities'} within reach</span>`}</div>${step2Note()}
         <ol class="opts">${[...sniped18.map(x => `<li class="sn18" style="--c:${CO_BH[x.co].col}"><s>${cityName(x.city)}</s><span>taken by ${nameOf(x.co)}</span></li>`), ...built.map((x, i) => row(x, i)), ...sel.map(x => row(x, -1, true)), ...opts.filter(x => !sel.some(y => y.city === x.city)).map(x => row(x, -1)), ...closed().map(lockRow)].join('')}</ol>`;
+      pageList(dec.querySelector('.opts'), pg25, 'Cities');
       dec.querySelectorAll('.op:not(.on):not(.lk18)').forEach(b => b.onclick = () => pick(b.dataset.c));
       dec.querySelectorAll('.lk18').forEach(b => b.onclick = () => lockWhy(b.dataset.lk));
       { const st = dec.querySelector('.st16'), lim = Q.rules(St()).s2, n = St().step || 1; const say = () => flash(n === 1 ? `Stage 1: each city takes one company. Stage 2 starts when a company reaches ${lim} cities.` : n === 2 ? 'Stage 2: each city takes up to two companies. Stage 3 starts when the Stage 3 card appears in the plant market.' : 'Stage 3: each city takes up to three companies.');
@@ -955,7 +958,7 @@ export function mountScreen(host, o = {}) {
     /* placement close-up: low and from the side, like the placement prototype; the frame's screen-up offset turns with the yaw */
     const side = (f, k) => { const y = -.5, o = .7 * W.K, cz = f.tz - o; return { ...f, tx: f.tx + Math.sin(y) * o, tz: cz + Math.cos(y) * o, yaw: y, pitch: .6, dist: Math.max(4.6 * W.K, f.dist * k) }; };
     const near = async (ids, ms = 750) => { await cam.fly(side(W.frameIds(ids, asp()), .45), ms); };
-    function pick(id) { if (busyB) return;
+    function pick(id) { if (busyB) return; pg25.page = 0;
       if (sel.some(x => x.city === id)) { reprice(sel.map(x => x.city).filter(c => c !== id)); focus = sel.at(-1)?.city || null; showSel(); render(); if (!sel.length) { W.clearPreview(); overview(); } return; }
       const x = opts.find(c => c.city === id); if (!x || x.cost > left()) { flash('Not enough money for that city'); refuse(id, x); return; }
       sel.push({ ...x, route: routes[id] || [] }); focus = id; showSel(); render();
@@ -1151,11 +1154,17 @@ export function mountScreen(host, o = {}) {
     { const rs = W.roofs(); while (shapes.children.length > rs.length) shapes.lastChild.remove(); /* DEC-172: owners are told apart by shape as well as colour */
       rs.forEach((r, i) => { const e = shapes.children[i] || shapes.appendChild(document.createElement('i')); if (e._co !== r.co) { e._co = r.co; e.innerHTML = shapeSVG(CO_BH[r.co].mark, CO_BH[r.co].col, 17); }
         e.style.transform = `translate(${r.x}px, ${r.y}px)`; e.style.visibility = r.z > -1 && r.z < 1 ? '' : 'hidden'; }); }
+    /* VI-02: link costs are the board's numbers; a region name or city plate never prints over one (the cost discs are obstacles like cities) */
+    const cd = (T._mids ??= W.geom().mids).filter(([a, b]) => W.inPlay(a) && W.inPlay(b)).map(([, , m]) => W.projectLine({ mid: m })), cdR = cd.length ? Math.abs(W.R.project([T._mids[0][2][0] + W.geom().CT.r, 0, T._mids[0][2][1]]).x - W.projectLine({ mid: T._mids[0][2] }).x) + 2 : 0;
     { const cp = DE.cities.filter(c => W.inPlay(c.id)).map(c => W.projectBase(c.id)); /* a region name never prints across a city: if it would, it is left out at this zoom */
-      regs.querySelectorAll('.reg').forEach(e => { const r = W.regionLabels[+e.dataset.i]; const p = W.projectRegion(r), q = W.R.project([r.p[0] + .1, r.d, r.p[1]]), pad = Math.abs(q.x - p.x); e.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`;
-        const hw = bw0(e) / 2 + pad, hh = bh0(e) / 2 + pad; e.style.visibility = cp.some(c => Math.abs(c.x - p.x) < hw && Math.abs(c.y - p.y) < hh) ? 'hidden' : ''; }); }
+      regs.querySelectorAll('.reg').forEach(e => { const r = W.regionLabels[+e.dataset.i]; const p = W.projectRegion(r), q = W.R.project([r.p[0] + .1, r.d, r.p[1]]), pad = Math.abs(q.x - p.x);
+        const hw = bw0(e) / 2 + pad, hh = bh0(e) / 2 + pad, hit = (x, y) => cp.some(c => Math.abs(c.x - x) < hw && Math.abs(c.y - y) < hh) || cd.some(c => Math.abs(c.x - x) < hw + cdR && Math.abs(c.y - y) < hh + cdR);
+        /* the name slides to the nearest free spot (a line up or down, half a name sideways); with none it is left out at this zoom */
+        const at = [[0, 0], [0, -2 * hh], [0, 2 * hh], [-hw, 0], [hw, 0], [-hw, -2 * hh], [hw, -2 * hh], [-hw, 2 * hh], [hw, 2 * hh]].map(([dx, dy]) => [p.x + dx, p.y + dy]).find(([x, y]) => !hit(x, y));
+        e.style.transform = `translate(${at ? at[0] : p.x}px, ${at ? at[1] : p.y}px) translate(-50%, -50%)`; e.style.visibility = at ? '' : 'hidden'; }); }
     { const boxes = [...regs.querySelectorAll('.reg')].map(e => { const r = W.projectRegion(W.regionLabels[+e.dataset.i]); const bw = bw0(e), bh = bh0(e); return { x: r.x - bw / 2, y: r.y - bh / 2, w: bw, h: bh }; });
       const strip = world.querySelector('.rs6'); if (strip) boxes.push({ x: strip.offsetLeft, y: strip.offsetTop, w: strip.offsetWidth, h: strip.offsetHeight });
+      for (const c of cd) boxes.push({ x: c.x - cdR, y: c.y - cdR, w: 2 * cdR, h: 2 * cdR });
       const els = [...names.children].sort((a, b) => b._pri - a._pri);
       for (const e of els) { const p = W.projectBase(e.dataset.c); const bw = e._w || 60, bh = e._h || 20; let ok = null; if (!(p.z > -1 && p.z < 1) || p.x < 0 || p.y < 0 || p.x > ww || p.y > wh) { e.hidden = true; continue; }
         for (const [x, y] of [[p.x + 13, p.y - bh / 2 + 4], [p.x - 13 - bw, p.y - bh / 2 + 4], [p.x - bw / 2, p.y + 14], [p.x - bw / 2, p.y - bh - 30]]) {

@@ -97,7 +97,7 @@ const ui = {
 /* ---- perf: measured by the probe inside the game page (see stats().unsupported for what no browser can tell) ---- */
 
 /* ---- visual: rendered-geometry regression on the live game screen (same probe as tools/gm-visual.mjs; the probe source is audit/visual-measure.js) ----
-   A defect is a measured fact on the real DOM: a critical control, plant figure or text less than visible, a hit area covered by something that is not a modal, a plant card whose number overlaps its footer.
+   A defect is a measured fact on the real DOM: a critical control, plant figure or text less than visible, a hit area covered by something that is not a modal, a plant card whose number overlaps its footer. NO-SCROLL (CLAUDE.md, 25 Dec): any gameplay panel that scrolls or hides overflow is a defect (`noScroll`), and glyphs on a plant footer may not intersect (`footLap`).
    Intentional scrolling and modal layers are not reported. "unreachable", "timeout" and "failed" are never counted as clean. */
 let probeSrc = null;
 const probe = async () => (probeSrc ||= await fetch(new URL('visual-measure.js', import.meta.url)).then((r) => (r.ok ? r.text() : Promise.reject(new Error('visual-measure.js missing')))));
@@ -108,7 +108,9 @@ const visual = {
     const src = await probe(), r = JSON.parse(w.eval(`(() => { ${src}; const r = measure(); r.defects = classify(r); r.i18nMiss = [...(self.I18N_MISS || [])]; return JSON.stringify({ fsm: r.fsm, round: r.round, actor: r.actor, defects: r.defects, i18nMiss: r.i18nMiss, root: r.root }); })()`));
     const n = Object.entries(r.defects).filter(([k]) => k !== 'advisory').reduce((a, [, v]) => a + v.length, 0); /* advisory (small drawn targets) is reported, never failed */ return { ok: true, outcome: n ? 'defects' : 'clean', defectCount: n, advisoryCount: r.defects.advisory.length, ...r }; },
   /* open one state and measure it: check({map, players, at, r, lang, promos, view, flat}) */
-  async check(o = {}) { const r = await ui.open({ flat: true, ...o }); if (!r.ok) return { ok: false, outcome: r.outcome, open: r, config: o }; return { config: o, ...(await visual.measure()) }; },
+  async check(o = {}) { const rules = o.at === 'rules'; /* at:'rules' = the map-rules / promo banner of round 1, opened over the auction */ const r = await ui.open({ flat: true, ...o, ...(rules ? { at: 'auction', r: 1 } : {}) }); if (!r.ok) return { ok: false, outcome: r.outcome, open: r, config: o };
+    if (rules) { const d = frame.contentWindow.document; for (let t = 0; t < 20 && !d.querySelector('.rules17p:not(.out15)'); t++) { if (t === 2) d.querySelector('.rules17:not([aria-expanded="true"])')?.click(); await sleep(100); } await sleep(700); }
+    return { config: o, ...(await visual.measure()) }; },
   /* a covering sample or the whole matrix: sweep({maps, players, promos:[false,true], lang:['en','de'], phases, rounds:{classic:[2,6], promos:[5,8]}, view, flat, limit}) -> counts + every defect row.
      Every state boots a game (about 4 s): the full matrix takes hours here, use `limit` or node tools/gm-visual.mjs (in the source bundle) for the whole thing. */
   async sweep({ maps = MAPS, players = [2, 3, 4, 5, 6], promos = [false, true], lang = ['en', 'de'], phases = Object.keys(PHASES), rounds = { classic: [2, 6], promos: [5, 8] }, view = 'ipad-pro-11', flat = true, limit = Infinity } = {}) {
