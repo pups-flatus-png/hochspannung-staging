@@ -85,9 +85,9 @@ uniform float uInkA,uGrain,uFar,uShR;
 ${NOISE}
 float tap(sampler2D s,vec3 q){ return q.z-.0004>texture(s,q.xy).r?0.:1.; }
 vec3 toSh(mat4 m,vec3 p){ vec4 q=m*vec4(p,1.); return q.xyz*.5+.5; }
-float bil(sampler2D s,vec3 q){ vec2 sz=vec2(textureSize(s,0)),f=fract(q.xy*sz-.5),b=(floor(q.xy*sz-.5)+.5)/sz,t=1./sz; return mix(mix(tap(s,vec3(b,q.z)),tap(s,vec3(b+vec2(t.x,0),q.z)),f.x),mix(tap(s,vec3(b+vec2(0,t.y),q.z)),tap(s,vec3(b+t,q.z)),f.x),f.y); }
+float bil(sampler2D s,vec3 q){ if(max(abs(q.x-.5),abs(q.y-.5))>.495) return 1.; vec2 sz=vec2(textureSize(s,0)),f=fract(q.xy*sz-.5),b=(floor(q.xy*sz-.5)+.5)/sz,t=1./sz; return mix(mix(tap(s,vec3(b,q.z)),tap(s,vec3(b+vec2(t.x,0),q.z)),f.x),mix(tap(s,vec3(b+vec2(0,t.y),q.z)),tap(s,vec3(b+t,q.z)),f.x),f.y); }
 /* moving picture: look for what blocks the light, then blur by its distance (contact stays sharp) */
-float soft(vec3 q){ float rot=h3(vec3(gl_FragCoord.xy,1.))*6.283,avg=0.,n=0.; float R=uP.z*.9/uShR;
+float soft(vec3 q){ if(max(abs(q.x-.5),abs(q.y-.5))>.495) return 1.; float rot=h3(vec3(gl_FragCoord.xy,1.))*6.283,avg=0.,n=0.; float R=uP.z*.9/uShR;
   for(int i=0;i<10;i++){ float r=sqrt((float(i)+.5)/10.),a=float(i)*2.4+rot; float d=texture(uSh,q.xy+vec2(cos(a),sin(a))*r*R).r; if(d<q.z-.0006){ avg+=d; n+=1.; } } if(n<.5) return 1.;
   float w=clamp((q.z-avg/n)*40.*uP.z/uShR,1.2/float(textureSize(uSh,0).x),R),s=0.; for(int i=0;i<16;i++){ float r=sqrt((float(i)+.5)/16.),a=float(i)*2.4+rot; s+=tap(uSh,vec3(q.xy+vec2(cos(a),sin(a))*r*w,q.z)); } return s/16.; }
 void main(){ vec3 N=normalize(vN),E=normalize(uEye-vW),A=vCol.rgb; float id=vM.x,rough=.62,spec=.035; vec3 em=vec3(0.);
