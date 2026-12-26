@@ -7,7 +7,6 @@
    Everything drawn in code. Reduced motion shows finished states and never loops. */
 import { saveDiag } from './diag15.js';
 import { D } from '../../studio/director.js';
-import { GERMANY as DE } from './mapdata.js';
 import { CO_BH, coMark, MAP } from './tokens.js';
 import { confirm2 } from './screen.js';
 import { statsHTML, sharedHTML } from './stats13.js';
@@ -138,13 +137,13 @@ export function mountPoster(root, o = {}) {
   const slab = $('.h9-slab'), fill = $('.h9-fill'); let sx = 0, sv = 0, tg = 0, drag = false, ox = 0, past = false, thrown = false, raf = 0, last = 0;
   const trav = () => play.clientWidth - slab.offsetWidth - 8;
   const paint = () => { slab.style.transform = `translateX(${sx * trav()}px)`; fill.style.width = (sx * trav() + slab.offsetWidth) + 'px'; };
-  const step = (now) => { const dt = Math.min(.05, Math.max(0, now - last) / 1000); last = now; for (let n = Math.ceil(dt * 240), h = dt / n; n--;) { sv += (-230 * (sx - tg) - 24 * sv) * h; sx += sv * h; if (sx > 1) { sx = 1; if (sv > 1.2 && !thrown) { thrown = true; play.classList.add('go'); setTimeout(() => o.onPlay?.(), 160); } sv = -sv * .28; } if (sx < 0) { sx = 0; sv = -sv * .28; } }
+  const step = (now) => { const dt = Math.min(.05, Math.max(0, now - last) / 1000); last = now; for (let n = Math.ceil(dt * 240), h = dt / n; n--;) { sv += (-230 * (sx - tg) - 24 * sv) * h; sx += sv * h; if (sx > 1) { sx = 1; if (!thrown) { thrown = true; play.classList.add('go'); setTimeout(() => o.onPlay?.(), 160); } sv = -sv * .28; } if (sx < 0) { sx = 0; sv = -sv * .28; } }
     paint(); if (Math.abs(sv) > .002 || Math.abs(sx - tg) > .0008) raf = requestAnimationFrame(step); else raf = 0; };
   const run = () => { if (D.reduced) { sx = tg; sv = 0; paint(); if (tg === 1 && !thrown) { thrown = true; o.onPlay?.(); } return; } if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
   const aim = (e) => { const p = Math.min(1.15, Math.max(0, (e.clientX - play.getBoundingClientRect().left - ox) / (trav() * (play.getBoundingClientRect().width / play.offsetWidth)))); if (!past && p > .42) past = true; tg = past ? p : Math.min(p, .33); };
   play.addEventListener('pointerdown', (e) => { if (!st.done || thrown) return; drag = true; play.setPointerCapture(e.pointerId); const b = slab.getBoundingClientRect(); ox = Math.min(Math.max(e.clientX - b.left, 10), b.width - 10); past = false; aim(e); run(); });
   play.addEventListener('pointermove', (e) => { if (drag) { aim(e); run(); } });
-  const lift = (e) => { if (!drag) return; drag = false; tg = sx > .96 ? 1 : 0; run(); };
+  const lift = (e) => { if (!drag) return; drag = false; tg = sx > .96 ? 1.1 : 0; run(); };
   play.addEventListener('pointerup', lift); play.addEventListener('pointercancel', lift);
   play.onclick = (e) => { if (!st.done) return st.skip?.(); if (thrown) return; if (e.detail === 0) { past = true; tg = 1.1; run(); } };
   el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !st.done) { e.preventDefault(); st.skip?.(); } });
@@ -153,49 +152,43 @@ export function mountPoster(root, o = {}) {
 }
 
 /* ---------- 2. the menu map: the real German grid (cities, every link) with pulses running on it ---------- */
-/* Germany and its grid as a small picture (DEC-121) */
-function mapArt(w, h) {
-  const all = [...DE.cities.map(c => [c.x, c.y]), ...DE.land.flat()], xs = all.map(p => p[0]), ys = all.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const s = Math.min(w / (x1 - x0), h / (y1 - y0)), X = (x, y) => `${f1((w - (x1 - x0) * s) / 2 + (x - x0) * s)} ${f1((h - (y1 - y0) * s) / 2 + (y - y0) * s)}`, P = Object.fromEntries(DE.cities.map(c => [c.id, X(c.x, c.y)]));
-  return `<path d="${DE.land.map(pl => 'M' + pl.map(([x, y]) => X(x, y)).join('L') + 'Z').join('')}" fill="${HC.paper}"/><path d="${DE.edges.map(([a, b]) => `M${P[a]}L${P[b]}`).join('')}" stroke="${HC.ink}" stroke-width="1.6" fill="none"/><path d="${DE.cities.map(c => `M${P[c.id]}m-4 -4h8v8h-8z`).join('')}" fill="${HC.red}"/>`;
-}
-
-/* DEC-118 (round 19, question 2): the menu is three doors, each a large picture: New game, Quick start, Challenges.
-   Help, statistics and settings are small signs at the top; a saved game is one bar below. No large map. */
+/* DEC-231: the menu stands in the opening's night. Three wells, each with a solid object, are pictures of the opening's own scene (tools/render-opening.mjs --menu 9 10 11);
+   words and keys are live and lie where the camera sees them. A held key shows the picture in which every key is down, cut to that key, so its shadow is true.
+   Help, statistics and settings are small keys at the top (DEC-118); a saved game is one ivory key below. */
+const pic = (f) => new URL(f, import.meta.url).href;
+const NIGHT = { plain: [pic('./night/menu-b0.jpg'), pic('./night/menu-b0-down.jpg')], saved: [pic('./night/menu-b1.jpg'), pic('./night/menu-b1-down.jpg')], open: [pic('./night/menu-b2.jpg'), pic('./night/menu-b2-down.jpg')] };
+/* the scene's resting camera: a box on the table (plan units, face z above it) to stage pixels */
+const spot = (x, y, z) => { const D0 = 30.5, a = 1.12, t = 4.1 / 30, c = Math.cos(a), n = Math.sin(a), dy = y - 4.22, d = D0 - dy * c - z * n; return [W / 2 + (x - 5.9) / d / t * H / 2, H / 2 + (dy * n - z * c) / d / t * H / 2]; };
+const place = (x, y, w, h, z = .2) => { const a = spot(x, y, z), b = spot(x + w, y, z), c = spot(x, y + h, z), d = spot(x + w, y + h, z), l = f1(Math.min(a[0], c[0])), t = f1(a[1]); return `left:${l}px;top:${t}px;width:${f1(Math.max(b[0], d[0]) - l)}px;height:${f1(c[1] - t)}px;--x:${l}px;--y:${t}px`; };
 export function mountMenu(root, o = {}) {
-  const el = document.createElement('div'); el.className = 'h8-menu m20'; const rs = o.resume, done = readStats()?.scen || {};
+  const el = document.createElement('div'); el.className = 'h8-menu m20'; const rs = o.resume, done = readStats()?.scen || {}; let open = false;
   const ic = { how: '<path d="M4 4H11Q13 4 13 6V20Q13 18 11 18H4Z M22 4H15Q13 4 13 6V20Q13 18 15 18H22Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>',
     stats: '<path d="M4 21V13M10 21V7M16 21V10M22 21V3" stroke="currentColor" stroke-width="3.2"/>',
     settings: '<path d="M3 7H23M3 17H23" stroke="currentColor" stroke-width="2.4"/><rect x="6" y="3" width="7" height="8" fill="currentColor"/><rect x="14" y="13" width="7" height="8" fill="currentColor"/>' };
-  const sign = (k, t) => `<button data-go="${k}" aria-label="${t}"><svg viewBox="0 0 26 24" width="34" height="32" aria-hidden="true">${ic[k]}</svg></button>`;
-  const pic = (bg, d) => `<svg viewBox="24 0 300 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="-200" y="-200" width="740" height="700" fill="${bg}"/>${d}</svg>`;
-  const door = (cls, art, t, s) => `<button class="m20-d ${cls}">${art}<span><b>${t}</b><small>${s}</small></span></button>`;
-  el.innerHTML = `<header class="m20-h"><div class="h9-mt"><h1 aria-label="Grid Master">${o.logo ? `<span class="g16" aria-hidden="true">${o.logo}</span><span aria-hidden="true">rid Master</span>` : 'Grid Master'}</h1><i class="h8-rule" aria-hidden="true"></i></div>
-      <div class="m20-u">${sign('how', 'How to play')}${sign('stats', 'Statistics')}${sign('settings', 'Settings')}</div></header>
-    <nav class="m20-n" aria-label="Main menu">
-      ${door('m20-new', pic(HC.blue, `<g transform="translate(74 40)">${mapArt(200, 220)}</g>`), 'New game', 'Map, rivals, regions')}
-      ${door('h18-quick', pic(HC.yellow, `<path d="M102 56L262 150L102 244Z" fill="${HC.ink}"/>`), 'Quick start', 'Random map, players and rivals')}
-      <div class="m20-c">${door('m20-ch', pic(HC.ink, `<circle cx="106" cy="150" r="66" fill="${HC.red}"/><path d="M172 216L240 84L308 216Z" fill="${HC.paper}"/>`), 'Challenges', 'Today’s game and 3 scenarios')}
-        <div class="m20-s" hidden><header><b>Challenges</b><button class="m20-x" aria-label="Close">×</button></header>
-          <button class="h18-daily"><b>Daily challenge</b><small>${o.daily.label}</small>${o.daily.today ? `<small>${o.daily.today}</small>` : ''}</button>
-          ${SCEN.map(x => `<button data-sc="${x.id}"><b>${x.name}</b>${done[x.id]?.ok ? '<em>Done</em>' : ''}<small>${x.text}</small></button>`).join('')}</div></div>
-    </nav>
-    ${rs ? `<div class="m20-r"><button class="m20-go" style="--c:${CO_BH[rs.co].col}">${coMark(rs.co, 40)}<b><span>Continue</span> · <span>Round ${rs.round}</span></b><small>${rs.map ? `<span>${rs.map}</span> · ` : ''}<span>${rs.cities} ${rs.cities === 1 ? 'city' : 'cities'}</span> · <span class="num">€${rs.cash}</span></small><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M3 12H20M14 5.5L20.5 12L14 18.5" fill="none" stroke="currentColor" stroke-width="3"/></svg></button>
-      <button class="h9-quit">Abandon this game</button></div>` : ''}`;
-  root.appendChild(el);
-  const $ = (s) => el.querySelector(s), $$ = (s) => [...el.querySelectorAll(s)];
-  $$('[data-go]').forEach(b => b.onclick = () => o.onGo?.(b.dataset.go)); $$('[data-sc]').forEach(b => b.onclick = () => o.onScen?.(b.dataset.sc));
-  $('.m20-new').onclick = () => o.onNew?.(); $('.h18-quick').onclick = () => o.onQuick?.(); $('.h18-daily').onclick = () => o.onDaily?.();
-  if (rs) { $('.m20-go').onclick = () => o.onResume?.(); confirm2($('.h9-quit'), 'Tap again to abandon it', () => o.onQuit?.()); }
-  /* the third door opens upward and shows its four games; the other two stay where they are */
-  const ch = $('.m20-ch'), sh = $('.m20-s'), E = 'cubic-bezier(.7,0,.2,1)';
-  const open = () => { sh.hidden = false; ch.inert = true; $('.m20-x').focus({ preventScroll: true }); if (!D.reduced) sh.animate([{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0)' }], { duration: 400, easing: E }); };
-  const shut = async () => { if (!D.reduced) await sh.animate([{ clipPath: 'inset(0)' }, { clipPath: 'inset(100% 0 0 0)' }], { duration: 280, easing: E }).finished.catch(() => {}); sh.hidden = true; ch.inert = false; ch.focus({ preventScroll: true }); };
-  ch.onclick = open; $('.m20-x').onclick = shut; sh.onkeydown = (e) => { if (e.key === 'Escape') shut(); };
-  /* Mechanical (DEC-118): move, hold; a short knock when a door stands */
-  if (!D.reduced && !o.still) $$('.m20-h, .m20-n > *, .m20-r').forEach((it, i) => it.animate([{ transform: 'translateY(40px)', opacity: 0, easing: E }, { transform: 'translateY(-3px)', opacity: 1, offset: .8 }, { transform: 'none', opacity: 1 }], { duration: 500, delay: (o.delay || 0) + 60 + i * 90, fill: 'backwards' }));
+  const key = (cls, at, words, more = '') => `<button class="m20-k ${cls}" style="${at}" ${more}><span>${words}</span></button>`, svg = (d) => `<svg viewBox="0 0 26 24" width="30" height="28" aria-hidden="true">${d}</svg>`;
+  const well = (i, cls, t, s) => key('m20-d ' + cls, place(.6 + i * 3.62, 1.95, 3.36, (rs && !open ? 6.42 : 7.72) - 1.95, -.1), `<b>${t}</b><small>${s}</small>`);
+  const sign = (k, i, t) => key('m20-i', place(9.46 + i * .72, .4, .58, .58), svg(ic[k]), `data-go="${k}" aria-label="${t}"`), game = (i, words, more) => key('m20-g', i ? place(7.96, 3.26 + i * 1.12, 3.12, 1) : place(7.96, 2.76, 3.12, 1.5), words, more);
+  const html = () => `<h1>Grid Master</h1><div class="m20-u">${sign('how', 0, 'How to play')}${sign('stats', 1, 'Statistics')}${sign('settings', 2, 'Settings')}</div>
+    <nav class="m20-n" aria-label="Main menu">${well(0, 'm20-new', 'New game', 'Map, rivals, regions')}${well(1, 'h18-quick', 'Quick start', 'Random map, players and rivals')}${open ? '' : well(2, 'm20-ch', 'Challenges', 'Today’s game and 3 scenarios')}</nav>
+    ${open ? `<div class="m20-s" role="group" aria-label="Challenges"><b class="m20-t" style="${place(8.06, 2.05, 2.1, .56, 0)}">Challenges</b>${key('m20-i m20-x', place(10.52, 2.05, .56, .56), svg('<path d="M6 5L20 19M20 5L6 19" stroke="currentColor" stroke-width="2.6"/>'), 'aria-label="Close"')}
+      ${game(0, `<b>Daily challenge</b><small>${o.daily.label}</small>${o.daily.today ? `<small>${o.daily.today}</small>` : ''}`, 'data-daily')}${SCEN.map((x, i) => game(i + 1, `<b>${x.name}</b>${done[x.id]?.ok ? '<em>Done</em>' : ''}<small>${x.text}</small>`, `data-sc="${x.id}"`)).join('')}</div>` : ''}
+    ${rs && !open ? `<div class="m20-r">${key('m20-go', place(.6, 6.72, 7.9, .84), `${coMark(rs.co, 46)}<b>Continue</b><small><span>Round ${rs.round}</span> · ${rs.map ? `<span>${rs.map}</span> · ` : ''}<span>${rs.cities} ${rs.cities === 1 ? 'city' : 'cities'}</span> · <span class="num">€${rs.cash}</span></small>`)}
+      <button class="h9-quit" style="${place(8.8, 6.88, 2.7, .52, 0)}">Abandon this game</button></div>` : ''}`;
+  const art = () => NIGHT[open ? 'open' : rs ? 'saved' : 'plain'], load = async (src) => { const i = Object.assign(new Image(), { alt: '', className: 'm20-p', src }); await i.decode().catch(() => {}); return i; };
+  const keys = document.createElement('div'); let shown = null; el.append(keys); root.appendChild(el);
+  const lay = (focus) => { el.style.setProperty('--down', `url(${art()[1]})`); keys.innerHTML = html(); const q = keys.querySelector('.h9-quit'); if (q) confirm2(q, 'Tap again to abandon it', () => o.onQuit?.()); if (focus) keys.querySelector(focus)?.focus({ preventScroll: true }); };
+  /* the third well opens and shows its four games; a wipe from the top, then the words */
+  const turn = async (on) => { if (open === on) return; open = on; keys.inert = true; const i = await load(art()[0]); if (open !== on || !el.isConnected) return; const old = shown; keys.inert = false; el.insertBefore(shown = i, keys); lay(on ? '.m20-x' : '.m20-ch');
+    if (D.reduced) return old?.remove(); keys.animate([{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }], { duration: 400 });
+    await i.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0)' }], { duration: 320, easing: 'cubic-bezier(.7,0,.2,1)' }).finished.catch(() => {}); old?.remove(); };
+  keys.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.matches('.h9-quit')) return; const c = b.classList;
+    if (b.dataset.go) o.onGo?.(b.dataset.go); else if (b.dataset.sc) o.onScen?.(b.dataset.sc); else if ('daily' in b.dataset) o.onDaily?.();
+    else if (c.contains('m20-new')) o.onNew?.(); else if (c.contains('h18-quick')) o.onQuick?.(); else if (c.contains('m20-go')) o.onResume?.(); else if (c.contains('m20-ch')) turn(true); else if (c.contains('m20-x')) turn(false); };
+  keys.onkeydown = (e) => { if (e.key === 'Escape' && open) turn(false); };
+  lay(); const ready = load(art()[0]).then((i) => { if (!shown) el.prepend(shown = i); for (const src of [art()[1], ...NIGHT.open]) new Image().src = src; });
+  if (!D.reduced && !o.still) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: o.delay || 0, easing: 'ease-out', fill: 'backwards' });
   el.classList.add('ready');
-  return { el, destroy: () => el.remove() };
+  return { el, ready, destroy: () => el.remove() };
 }
 
 /* ---------- panels over the menu: how to play, statistics, settings ---------- */

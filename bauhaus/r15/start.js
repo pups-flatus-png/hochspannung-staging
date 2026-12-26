@@ -232,7 +232,6 @@ export function mountStart(host, o = {}) {
   /* round 8: the first visit opens on the poster (it powers up out of the dark, then waits for PLAY); PLAY raises a red
      curtain onto the menu. Coming back from a game goes straight to the menu. */
   const still = !!(o.still || D.reduced); let live = true; let poster = null, menu = null;
-  const logo = logoMark(64);
   /* round 18 (q34, q38; DEC-083, DEC-086): Quick start skips the setup;
      the Daily challenge is the same start for the whole day: map, rivals and every draw come from the date */
   const others = (me) => Object.keys(CO_BH).filter(k => k !== me);
@@ -249,7 +248,7 @@ export function mountStart(host, o = {}) {
   const dRes = (r) => r ? (r.win ? `won in round ${r.round}` : `${r.rank}. place, ${r.cities} cities`) : null;
   const dInfo = () => { const D0 = readStats()?.daily || {}, ks = Object.keys(D0).filter(k => k !== dKey).sort(), prev = ks.length ? D0[ks[ks.length - 1]] : null;
     return { label: `${day.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} · ${dMap.name} · 3 Expert rivals`, today: D0[dKey] ? `Today: ${dRes(D0[dKey])}${prev ? ` · last time: ${dRes(prev)}` : ''}` : prev ? `Last time: ${dRes(prev)}` : '' }; };
-  const makeMenu = (delay = 0) => { menu = mountMenu(root, { still: o.still, delay, logo, resume: rs, daily: dInfo(), onQuick: quick, onDaily: daily, onScen: scen, onTutorial: tut, onNew: () => openSetup(), onResume: () => o.onResume?.(), onQuit: () => o.onQuit?.(),
+  const makeMenu = (delay = 0) => { menu = mountMenu(root, { still: o.still, delay, resume: rs, daily: dInfo(), onQuick: quick, onDaily: daily, onScen: scen, onTutorial: tut, onNew: () => openSetup(), onResume: () => o.onResume?.(), onQuit: () => o.onQuit?.(),
     onGo: (k) => { T.panel = panel(root, k, { onTutorial: tut, prefs: o.prefs, onChange: (k2, v) => { if (k2 === 'level') setup.level = v; o.onPrefs?.(k2, v); } }); } }); T.menu = menu; return menu; };
   if (o.poster || (!HOME.seen && !o.menu)) { HOME.seen = true;
     const [mount, morph] = o.prefs?.opening === 6 ? [mountIntro, morphIntro] : [mountPrint, morphPrint]; /* DEC-119 */

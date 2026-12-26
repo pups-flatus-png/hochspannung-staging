@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><script>/* STAGING: own save data on the shared origin; ?audit pages keep theirs apart (aud:) */(()=>{const P=/[?&]audit\b/.test(location.search)?'aud:':'stg:',s=Storage.prototype,g=s.getItem,t=s.setItem,r=s.removeItem;s.getItem=function(k){return g.call(this,P+k)};s.setItem=function(k,v){return t.call(this,P+k,v)};s.removeItem=function(k){return r.call(this,P+k)}})()</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Grid Master · Menu studies</title>
+<style>@font-face{font-family:Barlow;src:url(../fonts/barlow-latin-600-normal.woff2) format('woff2');font-weight:600}
+html,body{margin:0;height:100%;overflow:hidden;background:#0f1218}#s{position:absolute;width:1180px;height:820px;left:50%;top:50%;transform-origin:0 0;overflow:hidden;color:#EDE8DC;user-select:none;-webkit-user-select:none}
+#s>*{position:absolute}#s>.full,#s>.full>*{position:absolute;inset:0;width:100%;height:100%;display:block}#s>.full{pointer-events:none}#keys{inset:0}#keys[hidden]{display:none}
+.k{position:absolute;padding:0;margin:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer;touch-action:manipulation;border-radius:9px;-webkit-tap-highlight-color:transparent}
+.k:focus-visible{outline:3px solid #FFB463;outline-offset:3px}.k>span{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 24px;box-sizing:border-box}.k[data-down]>span{transform:translateY(8px)}
+.k b{font:700 31px/1.05 Futura,'Futura PT','Century Gothic',sans-serif;letter-spacing:-.01em}.k small{font:600 17px/1.22 Barlow,'Avenir Next',sans-serif;color:#C9C4B6}
+.ivory{color:#161616}.ivory small{color:#4A463E}.k.row>span{flex-direction:row;align-items:center;gap:16px;justify-content:flex-start}.k div{display:grid;gap:5px}.k i{display:grid;place-items:center;width:46px;height:46px;border-radius:5px;color:#fff;font:700 20px/1 Futura,'Futura PT',sans-serif}
+.k.game b{font-size:21px}.k.game small{font-size:15px}.k.game>span{gap:3px;padding:0 20px}.k.icon>span{align-items:center;padding:0}.k.well>span{justify-content:flex-end;padding:0 22px 24px}.k.well b{font-size:30px}:lang(de) .k.well b{font-size:27px}
+.k.txt b{font:600 17px/1 Barlow,sans-serif;letter-spacing:0;color:#C9C4B6;border-bottom:1.5px solid #6d6a62;padding-bottom:4px}.k.txt>span{align-items:flex-start;padding:0}
+h2{margin:0;font:700 26px/1 Futura,'Futura PT','Century Gothic',sans-serif}#dark{background:#07080b}
+#hud{position:fixed;right:8px;top:8px;font:12px/1.4 ui-monospace,monospace;background:#000c;color:#fff;padding:6px 8px;white-space:pre}#hud[hidden]{display:none}</style></head>
+<body><div id="s"><div class="full" id="pics"></div><div class="full" id="press"></div><nav id="keys" aria-label="Main menu"></nav><div class="full" id="dark" style="opacity:0"></div></div><div id="hud" hidden></div>
+<script type="importmap">{"imports":{"../studio/data-de.js":"../bauhaus/r15/mapdata.js"}}</script>
+<script src="clock.js"></script><script type="module" src="menus.js"></script></body></html>

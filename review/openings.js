@@ -39,8 +39,9 @@ const VS = `#version 300 es
 void main(){ gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0.,1.); }`;
 const FS = (n) => `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
-#define SCENE ${n}
-uniform sampler2D uA,uB; uniform vec2 uRes,uJit; uniform vec3 uEye,uR,uU,uF,uSun,uSunC,uSky,uHor,uRed,uSw,uBg; uniform vec4 uQ,uRnd,uK; uniform float uTan,uStill,uTop,uSunS,uRedR,uRedS; out vec4 o;
+#define SCENE ${n > 5 ? 2 : n}
+#define MENU ${n < 6 ? 0 : n < 9 ? 1 : 2}
+uniform sampler2D uA,uB; uniform vec2 uRes,uJit; uniform vec3 uEye,uR,uU,uF,uSun,uSunC,uSky,uHor,uRed,uSw,uBg; uniform vec4 uQ,uRnd,uK,uM,uN; uniform float uTan,uStill,uTop,uSunS,uRedR,uRedS; out vec4 o;
 float h2(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
 float fb(vec2 p){ return n2(p)*.5+n2(p*2.1+7.)*.3+n2(p*4.3+3.)*.2; }
@@ -61,8 +62,21 @@ vec2 map(vec3 p){ vec4 a=A(p.xy),b=B(p.xy); float in_=smoothstep(.022,-.022,a.b)
   vec2 r=vec2((p.z-h)*.72,1.); r=mn(r,vec2(ext(a.r,p.z,.24,.035),2.)); r=mn(r,vec2(ext(b.g-.058,p.z+.115,.20,.016),2.)); r=mn(r,vec2(slab(p,.17,.035),4.)); return mn(r,vec2(red(p,.035),3.)); }
 #elif SCENE==2
 /* Night shift: graphite table, ivory letters, the towns are small houses with a lit window band */
+#if MENU==0
 vec2 map(vec3 p){ vec4 a=A(p.xy),b=B(p.xy); float in_=smoothstep(.02,-.02,a.b),h=.12*in_-.05*groove(a.g,.012,.026)*in_-.08*smoothstep(.02,-.02,track(p.xy));
   vec2 r=vec2((p.z-h)*.66,1.); r=mn(r,vec2(ext(a.r,p.z,.26,.03),2.)); r=mn(r,vec2(ext(b.g-.058,p.z-.05,.17+.20*fract(b.b*7.3),.008),5.)); r=mn(r,vec2(slab(p,.17,.035),4.)); return mn(r,vec2(red(p,.03),3.)); }
+#else
+/* the menu (exhibit E6). uM: how far the name has slid up, PLAY sunk (0 to 1), time of the keys' rise (s), keys held down (0 or 1); uN: first row, row pitch, wells from y to y */
+float rise(float y){ float i=y<1.2?3.:clamp(floor((y-uN.x)/uN.y),0.,4.),t=clamp((uM.z-.09*i)/.36,0.,1.); return t*t*(3.-2.*t); }
+float well(vec2 p){ vec2 c=vec2(.6+1.68+clamp(floor((p.x-.47)/3.62),0.,2.)*3.62,(uN.z+uN.w)*.5); return rbox(p-c,vec2(1.68,(uN.w-uN.z)*.5),.06); }
+vec2 map(vec3 p){ vec4 a=A(p.xy),b=B(p.xy); float in_=smoothstep(.02,-.02,a.b),h=.12*in_-.05*groove(a.g,.012,.026)*in_-.08*(1.-uM.y)*smoothstep(.02,-.02,track(p.xy)),fl=0.,k=rise(p.y);
+#if MENU==2
+  fl=p.y>1.6?-.16-.10*uM.w:0.; h+=fl*smoothstep(.02,-.02,well(p.xy)); a.r=min(a.r,9.);
+#endif
+  h-=.10*smoothstep(.012,-.012,b.a-.03)*min(1.,k*5.);
+  vec2 r=vec2((p.z-h)*.66,1.); r=mn(r,vec2(ext(A(p.xy+vec2(0.,p.y<6.4?uM.x:0.)).r,p.z-fl,.26,.03),2.)); r=mn(r,vec2(ext(b.g-(MENU>1?.036:.058),p.z-.05-fl,MENU>1?.17:.17+.20*fract(b.b*7.3),.008),5.));
+  if(uM.y<.999) r=mn(r,vec2(slab(p+vec3(0,0,uM.y*.3),.17,.035),4.)); r=mn(r,vec2(ext(b.a,p.z+.28-.24*k+.10*uM.w,.24,.03),4.3)); return mn(r,vec2(red(p,.03),3.)); }
+#endif
 #elif SCENE==3
 /* Red city: the name is the architecture. Ground, walls and roofs are one pigment */
 float tall(vec2 p){ return uQ.x*1.02; }
@@ -94,6 +108,9 @@ vec3 alb(vec3 p,vec3 n,float id,out float ro){ ro=.8; vec2 q=p.xy+p.z*.7; float 
   a=vec3(.76,.725,.655)*mix(.86,1.,smoothstep(-.10,-.02,p.z))*(1.+(c-.5)*.09+(f-.5)*.07+(g-.5)*.04); a*=mix(1.,.74,step(.965,h2(floor(q*42.)))*step(.45,f));
 #elif SCENE==2
   a=vec3(.052,.054,.058)*(1.+(c-.5)*.3+(f-.5)*.35); if(id>1.5&&id<2.5||id>3.5) a=vec3(.78,.74,.66)*(1.+(f-.5)*.05); if(id>4.5) a=vec3(.20,.195,.185);
+#if MENU>0
+  if(id>4.1&&id<4.5&&(p.y<1.2||p.y>uN.x+uN.y)) a=vec3(.105,.108,.114)*(1.+(c-.5)*.2+(f-.5)*.25); /* one ivory key: the one you most likely want */
+#endif
 #elif SCENE==3
   a=vec3(.56,.034,.014)*(1.+(c-.5)*.16+(f-.5)*.12); if(id>1.5&&id<2.5) a=vec3(.62,.042,.018)*(1.+(c-.5)*.12+(f-.5)*.08); if(id>3.5) a=vec3(.84,.80,.72);
 #elif SCENE==4
@@ -103,7 +120,7 @@ vec3 alb(vec3 p,vec3 n,float id,out float ro){ ro=.8; vec2 q=p.xy+p.z*.7; float 
 #endif
   if(id>2.5&&id<3.5){ a=vec3(.68,.045,.020)*(1.+(f-.5)*.08+(c-.5)*.05); ro=.42; }
   /* engraving: words on slab and housing, one coat of ink */
-  vec2 s=p.xy; bool sl=id>3.5&&id<4.5; if(sl) s.x-=uK.x; bool on=abs(p.x-uSw.x-(sl?uK.x:0.))<uK.w&&abs(p.y-uSw.y)<uK.z; if((sl||(id<1.5&&!on))&&n.z>.7){ float k=smoothstep(.006,-.006,B(s).r);
+  vec2 s=p.xy; bool sl=id>3.5&&id<4.2; if(sl) s.x-=uK.x; bool on=abs(p.x-uSw.x-(sl?uK.x:0.))<uK.w&&abs(p.y-uSw.y)<uK.z; if((sl||(id<1.5&&!on))&&n.z>.7){ float k=smoothstep(.006,-.006,B(s).r)*(1.-uM.y);
 #if SCENE==4
     a=mix(a,sl?vec3(.8,.78,.74):vec3(.07),k);
 #elif SCENE==2
@@ -156,6 +173,8 @@ const chev = (g, s) => { const x = s.c[0] - s.w + 2 * s.L - .34, y = s.c[1]; g.l
 const titleL = (g, x, y1, w) => { const z = fitW(g, 'MASTER', w, { ls: -1 }); word(g, 'GRID', x, y1, z, { ls: -1 }); word(g, 'MASTER', x, y1 + z * .84, z, { ls: -1 }); };
 const land3 = (t, a, b, z0, z1) => { const k = FALL(sp(t, a, b)), r = t - b, bounce = r > 0 && r < .16 ? .035 * Math.sin(r / .16 * Math.PI) : 0; return lerp(z0, z1, k) + bounce; };
 
+const round = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); }, signs = (g) => { for (let i = 0; i < 3; i++) round(g, 9.46 + i * .72, .4, .58, .58, .07); };
+const KEYS = { 3: [3.36, 1.42, 1.2], 4: [3.3, 1.1, .92], 5: [3.0, .92, .8] }; /* first key, pitch, height; with 5 the first row is only the close key */
 const SC = [null,
   { name: 'Cast', end: 4.6, sw: SW(.62, 6.86), top: .3, build() { const c = this.c = country(6.55, .72, 4.6, 6.76); return { a: [sdf((g) => titleL(g, .58, 4.98, 5.2)), ...lines(c.segs), sdf(c.land, 8)], b: [sdf((g) => { label(g, this.sw); chev(g, this.sw); }), ...lines(c.towns, .3, true), null] }; },
     pose(t, s) { const k = SOFT(sp(t, .15, 3.5)), z = land3(t, 2.75, 3.3, 5, .1); return { cam: flat, sun: sun(lerp(-1.95, -.86, k), lerp(.045, .50, k)), sunC: lamp([2.95, 2.62, 2.18], lerp(.0, 1, DRAW(sp(t, .1, 1.5)))), sunS: .055, sky: lamp([.21, .24, .29], lerp(.12, 1, k)), hor: lamp([.16, .15, .14], lerp(.12, 1, k)), red: [...this.c.src, z], rs: .2, rr: 0, top: z > .4 ? 5.4 : .34, exp: .80, vig: .22, bg: [.6, .57, .5] }; } },
@@ -172,6 +191,15 @@ const SC = [null,
       const E = (l) => l.map(([a, b, , , k = 0]) => [[(a[0] + 2.7) * .8, a[1] * .8], [(b[0] + 2.7) * .8, b[1] * .8], 0, 0, k * .8]);
       return { a: [sdf((g) => titleL(g, .58, 1.92, 5.4)), null, null, null], b: [sdf((g) => { label(g, this.sw); chev(g, this.sw); }), lines(E([...m1.o, ...m2.o]), .3)[0], lines(E(wire), .3)[0], null] }; },
     pose(t, s) { const k = SOFT(sp(t, 0, 4.3)), z = land3(t, 2.9, 3.4, 4, .2); return { cam: flat, sun: sun(lerp(-1.75, -1.02, k), lerp(.16, .46, k)), sunC: mix3([3.2, 1.35, .62], [3.15, 2.42, 1.66], SOFT(sp(t, 0, 3.6))), sunS: .03, sky: mix3([.22, .24, .38], [.25, .31, .44], k), hor: [.17, .17, .21], q: [lerp(-1.5, -.26, k) - .5 * s, lerp(1.6, -.1, k), 0, 0], red: [10.15, 6.3, z], rs: .2, rr: 0, top: z > .5 ? 4.5 : .44, exp: .86, vig: .5, bg: [.6, .5, .4] }; } },
+  /* the menu in Night shift's world, exhibit E6. Only tools/render-opening.mjs --menu draws these; menus.js shows the pictures. A, same table: 6 without, 7 with a saved game, 8 the challenges */
+  ...[3, 4, 5].map((rows) => { const [y0, step, h] = KEYS[rows], N = () => SC[2]; return { name: 'Same table ' + rows, end: 1.35, sw: SW(.62, 6.86), build() { const c = this.c = country(6.35, .55, 5, 7.1); return { a: [sdf((g) => titleL(g, .58, 4.98, 5.1)), ...lines(c.segs), sdf(c.land, 8)], b: [sdf((g) => { label(g, this.sw); chev(g, this.sw); }), ...lines(c.towns, .4, true), sdf((g) => { for (let i = 0; i < rows; i++) if (rows !== 5 || i) round(g, .6, y0 + i * step, 5.1, h, .07); else round(g, 5.14, y0 + .04, .56, .56, .07); signs(g); })] }; },
+    pose(t, s) { N().c = this.c; const o = N().pose(9, 1); return { ...o, s: 1, m: [3.4 * MECH(sp(t, .08, .92)), MECH(sp(t, 0, .34)), t - .58, this.down || 0], n: [y0 - (step - h) / 2, step, 0, 0] }; } }; }),
+  /* B, three wells: 9 without, 10 with a saved game, 11 the challenges in the third well */
+  ...[0, 1, 2].map((v) => { const bot = v === 1 ? 6.42 : 7.72, my = (1.95 + bot) / 2 - .42, X = (i) => .6 + 1.68 + i * 3.62; return { name: 'Three wells ' + v, end: 1.35, sw: SW(.62, 6.86), build() { const hh = v === 1 ? 2.9 : 3.7, c = this.c = country(X(0) - 1.3, my - hh / 2, 2.6, hh); return {
+      a: [sdf((g) => { word(g, 'GRID MASTER', .58, 1.18, .92, { ls: -1 }); const z = v === 1 ? .95 : 1.12; g.beginPath(); for (const d of [-.62, .28]) { g.moveTo(X(1) + (d - .28) * z, my - z); g.lineTo(X(1) + (d + .12) * z, my - z); g.lineTo(X(1) + (d + .82) * z, my); g.lineTo(X(1) + (d + .12) * z, my + z); g.lineTo(X(1) + (d - .28) * z, my + z); g.lineTo(X(1) + (d + .42) * z, my); g.closePath(); } g.fill();
+        if (v < 2) for (const [x, y, n] of [[-.5, -.55, 1], [.5, -.55, 0], [-.5, .55, 0], [.5, .55, 0]]) { g.beginPath(); if (n) g.arc(X(2) + x * z, my + y * z, .36 * z, 0, 7); else g.rect(X(2) + (x - .32) * z, my + (y - .32) * z, .64 * z, .64 * z); g.fill(); } }), ...lines(c.segs), sdf(c.land, 4)],
+      b: [null, ...lines(c.towns, .4, true), sdf((g) => { signs(g); if (v === 1) round(g, .6, 6.72, 7.9, .84, .07); if (v === 2) { round(g, X(2) + 1.0, 2.05, .56, .56, .07); for (let i = 0; i < 4; i++) round(g, X(2) - 1.56, i ? 3.26 + i * 1.12 : 2.76, 3.12, i ? 1 : 1.5, .07); } })] }; },
+    pose() { const N = SC[2]; N.c = this.c; const o = N.pose(9, 1); return { ...o, red: [this.c.src[0], this.c.src[1], .0], rs: .085, m: [0, 1, 9, this.down || 0], n: [v === 1 ? 6.6 : -9, 1, 1.95, bot] }; } }; }),
 ];
 
 /* ---------- renderer ---------- */
@@ -190,12 +218,12 @@ const project = (c, p) => { const { e, f, r, u } = basis(c), d = p.map((v, i) =>
 const bind = (u, i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u, i); }, tri = () => gl.drawArrays(gl.TRIANGLES, 0, 3), into = (f) => { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, cv.width, cv.height); };
 function draw(i, o, live) { const m = make(i), s = SC[i].sw, u = m.pr.u, k = live ? 0 : n + 1, r = [.7548777, .5698403, .8191725, .6710436].map((v) => (v * k + .5) % 1), b = basis(o.cam); let L = o.sun; if (!live) { const a = 6.2832 * r[2], q = Math.sqrt(r[3]) * o.sunS, x = [Math.cos(a) * q, Math.sin(a) * q, 0], w = L[0] * x[0] + L[1] * x[1]; L = L.map((v, j) => v + x[j] - v * w); const l = Math.hypot(...L); L = L.map((v) => v / l); }
   into(live ? T[0].f : T[3].f); gl.useProgram(m.pr.p); bind(u.uA, 0, m.a); bind(u.uB, 1, m.b); gl.uniform2f(u.uRes, cv.width, cv.height); gl.uniform2f(u.uJit, live ? 0 : r[0] - .5, live ? 0 : r[1] - .5); for (const [a, v] of [['uEye', b.e], ['uR', b.r], ['uU', b.u], ['uF', b.f], ['uSun', L], ['uSunC', o.sunC], ['uSky', o.sky], ['uHor', o.hor], ['uRed', o.red], ['uSw', [...s.c, s.r]], ['uBg', o.bg]]) gl.uniform3fv(u[a], v);
-  const ra = 6.2832 * r[2], rq = Math.sqrt(r[3]); gl.uniform4fv(u.uQ, o.q || [0, 0, 0, 0]); gl.uniform4f(u.uRnd, r[0], r[1], Math.cos(ra) * rq, Math.sin(ra) * rq); gl.uniform4f(u.uK, (o.s || 0) * 2 * (s.L - s.w), s.L, s.h, s.w); for (const [a, v] of [['uTan', o.cam.tan], ['uStill', live ? 0 : 1], ['uTop', o.top], ['uSunS', o.sunS], ['uRedR', o.rr], ['uRedS', o.rs]]) gl.uniform1f(u[a], v); tri();
+  const ra = 6.2832 * r[2], rq = Math.sqrt(r[3]); gl.uniform4fv(u.uQ, o.q || [0, 0, 0, 0]); gl.uniform4fv(u.uM, o.m || [0, 0, 0, 0]); gl.uniform4fv(u.uN, o.n || [0, 1, 0, 0]); gl.uniform4f(u.uRnd, r[0], r[1], Math.cos(ra) * rq, Math.sin(ra) * rq); gl.uniform4f(u.uK, (o.s || 0) * 2 * (s.L - s.w), s.L, s.h, s.w); for (const [a, v] of [['uTan', o.cam.tan], ['uStill', live ? 0 : 1], ['uTop', o.top], ['uSunS', o.sunS], ['uRedR', o.rr], ['uRedS', o.rs]]) gl.uniform1f(u[a], v); tri();
   if (live) n = 0; else { into(T[2].f); gl.useProgram(PA.p); bind(PA.u.uA, 0, T[1].t); bind(PA.u.uB, 1, T[3].t); gl.uniform1f(PA.u.uK, 1 / k); tri(); [T[1], T[2]] = [T[2], T[1]]; n = k; }
   into(null); gl.useProgram(PO.p); bind(PO.u.uA, 0, T[0].t); bind(PO.u.uB, 1, T[1].t); const f = clamp((n - 10) / 34); gl.uniform1f(PO.u.uK, f * f * (3 - 2 * f)); gl.uniform1f(PO.u.uExp, o.exp); gl.uniform1f(PO.u.uVig, o.vig); tri(); }
 
 /* ---------- the take: opening, rest, throw, hand-over to the menu ---------- */
-let treat = clamp(+(q.get('treat') ?? 1), 0, 5) | 0, state = 'idle', t0 = 0, S = 0, out = -1, frames = [], shot = null, last = '';
+let treat = clamp(+(q.get('treat') ?? 1), 0, SC.length - 1) | 0, state = 'idle', t0 = 0, S = 0, out = -1, frames = [], shot = null, last = '';
 const now = () => CLOCK.t, END = () => (treat ? SC[treat].end : .4), time = () => (state === 'idle' || still ? END() : Math.min(END(), (now() - t0) / 1000 * P.pace));
 const OUT = .62; /* s: the slab has hit the stop; the scene leaves, the square goes on alone */
 const pic = new Image(); pic.src = 'shots/nowopen.jpg'; pic.onload = () => (dirty = true);
@@ -222,6 +250,6 @@ CLOCK.onReal = (d) => { if (state === 'playing' && !CLOCK.paused && frames.lengt
 window.STAGE = { play, idle: () => { reset(); state = 'done'; t0 = now() - 1e6; }, seek, throwIt, params: P, step: (d = 1) => { CLOCK.paused = true; const t = now() - t0; return d > 0 ? CLOCK.ahead(1000 / 60) : seek(Math.max(0, t - 1000 / 60)); },
   set(o) { if (o.params) Object.assign(P, o.params); if (o.hud != null) hud.hidden = !o.hud; if (o.rate) CLOCK.rate = o.rate; if (o.paused != null) CLOCK.paused = o.paused; if (o.treat != null) { treat = o.treat; CLOCK.paused = false; play(); } },
   get state() { return { state, seeking, t: Math.min(now() - t0, END() * 1000 / P.pace), dur: END() * 1000 / P.pace, paused: CLOCK.paused, light: n / SAMPLES, out: out >= 0 }; }, /* tools/render-opening.mjs: one finished picture at time t (s), slab at s, with spp samples spread over the shutter */
-  shot(t, s = 0, spp = 48, shutter = 0, box = null, gone = false) { if (box) { const k = cv.width / W; gl.enable(gl.SCISSOR_TEST); gl.scissor(box[0] * k, cv.height - (box[1] + box[3]) * k, box[2] * k, box[3] * k); } else gl.disable(gl.SCISSOR_TEST); state = 'film'; CLOCK.paused = true; n = 0; make(treat); for (let j = 0; j < spp; j++) { const o = { ...SC[treat].pose(t + shutter * (j / spp - .5), s), s }; if (gone) o.red = [o.red[0], o.red[1], -9]; draw(treat, o, false); if (j % 4 === 3) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); /* small batches: the GPU watchdog drops the context otherwise */ } if (gl.isContextLost()) throw new Error('context lost'); return cv; }, place: (t, s, p) => { const o = SC[treat].pose(t, s); return project(o.cam, p || o.red); },
+  shot(t, s = 0, spp = 48, shutter = 0, box = null, gone = false) { if (box) { const k = cv.width / W; gl.enable(gl.SCISSOR_TEST); gl.scissor(box[0] * k, cv.height - (box[1] + box[3]) * k, box[2] * k, box[3] * k); } else gl.disable(gl.SCISSOR_TEST); state = 'film'; CLOCK.paused = true; n = 0; make(treat); SC[treat].down = STAGE.down; for (let j = 0; j < spp; j++) { const o = { ...SC[treat].pose(t + shutter * (j / spp - .5), s), s }; if (gone) o.red = [o.red[0], o.red[1], -9]; draw(treat, o, false); if (j % 4 === 3) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); /* small batches: the GPU watchdog drops the context otherwise */ } if (gl.isContextLost()) throw new Error('context lost'); return cv; }, place: (t, s, p) => { const o = SC[treat].pose(t, s); return project(o.cam, p || o.red); },
   report: () => ({ frames: frames.length, p50: pct(frames, .5), p95: pct(frames, .95), max: Math.max(0, ...frames), work95: 0, slow: frames.filter((x) => x > 25).length }), debug: () => SC };
 await document.fonts?.ready; addEventListener('resize', size); size(); play(); loop(); document.documentElement.dataset.ready = '1';

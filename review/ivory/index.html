@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><script>/* STAGING: own save data on the shared origin; ?audit pages keep theirs apart (aud:) */(()=>{const P=/[?&]audit\b/.test(location.search)?'aud:':'stg:',s=Storage.prototype,g=s.getItem,t=s.setItem,r=s.removeItem;s.getItem=function(k){return g.call(this,P+k)};s.setItem=function(k,v){return t.call(this,P+k,v)};s.removeItem=function(k){return r.call(this,P+k)}})()</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Grid Master · Ivory Atelier</title><link rel="stylesheet" href="ivory.css"></head>
+<body>
+<nav id="nav" aria-label="Phases"></nav>
+<main id="stage"><canvas id="gl"></canvas><div id="veil"></div><div id="over"></div><div id="hud"></div><button id="close">Back to the atelier</button></main>
+<aside id="side"></aside>
+<div id="five" role="group" aria-label="Five proposals"></div>
+<section id="all" hidden></section>
+<script type="module" src="ivory.js"></script>
+</body></html>

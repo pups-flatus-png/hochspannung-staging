@@ -1,5 +1,5 @@
 {
- "build": "1798287856a",
+ "build": "1798292791a",
  "note": "every runtime file of this staging build with the first 16 hex of its SHA-256 (the source bundle zip holds the same files)",
  "files": {
   ".nojekyll": {
@@ -115,16 +115,16 @@
    "sha256_16": "9a3feabb9cad93a2"
   },
   "bauhaus/r15/home.js": {
-   "bytes": 33913,
-   "sha256_16": "7f806ed9e3ecf4fe"
+   "bytes": 34317,
+   "sha256_16": "44048ba99818a25a"
   },
   "bauhaus/r15/i18n.js": {
    "bytes": 70677,
    "sha256_16": "84c2e18cecf8cbdc"
   },
   "bauhaus/r15/intro17.js": {
-   "bytes": 14640,
-   "sha256_16": "2b50c190e5966306"
+   "bytes": 7333,
+   "sha256_16": "bb5f320b473a58c6"
   },
   "bauhaus/r15/lp131.css": {
    "bytes": 3737,
@@ -230,6 +230,30 @@
    "bytes": 3181229,
    "sha256_16": "e970dbd67c38b8c4"
   },
+  "bauhaus/r15/night/menu-b0-down.jpg": {
+   "bytes": 248173,
+   "sha256_16": "b70bb48c0e132c0e"
+  },
+  "bauhaus/r15/night/menu-b0.jpg": {
+   "bytes": 251056,
+   "sha256_16": "ce298bda789d2f5b"
+  },
+  "bauhaus/r15/night/menu-b1-down.jpg": {
+   "bytes": 238209,
+   "sha256_16": "6e64f2b7c4350ac0"
+  },
+  "bauhaus/r15/night/menu-b1.jpg": {
+   "bytes": 239416,
+   "sha256_16": "ce0d951cf8af8117"
+  },
+  "bauhaus/r15/night/menu-b2-down.jpg": {
+   "bytes": 256123,
+   "sha256_16": "8bee446e242b51a4"
+  },
+  "bauhaus/r15/night/menu-b2.jpg": {
+   "bytes": 257100,
+   "sha256_16": "21e450e4260a9ac7"
+  },
   "bauhaus/r15/night/switch.jpg": {
    "bytes": 489237,
    "sha256_16": "ab4f9daf24090f4d"
@@ -295,8 +319,8 @@
    "sha256_16": "8de1cf557ae523b3"
   },
   "bauhaus/r15/r16.css": {
-   "bytes": 88826,
-   "sha256_16": "a77eb42f92ed80bb"
+   "bytes": 87391,
+   "sha256_16": "aa315633a0d58650"
   },
   "bauhaus/r15/r9.css": {
    "bytes": 131297,
@@ -335,8 +359,8 @@
    "sha256_16": "933595236f19d3fa"
   },
   "bauhaus/r15/start.js": {
-   "bytes": 68186,
-   "sha256_16": "75d3e6de360cd654"
+   "bytes": 68151,
+   "sha256_16": "efd9938747160b2a"
   },
   "bauhaus/r15/stats13.js": {
    "bytes": 21253,
@@ -444,7 +468,7 @@
   },
   "staging-info.json": {
    "bytes": 178,
-   "sha256_16": "a57e3164fd0669e5"
+   "sha256_16": "a158956a1ac9d84e"
   },
   "studio/data-de.js": {
    "bytes": 16561,
@@ -475,16 +499,16 @@
    "sha256_16": "012e1dcd4b3c9056"
   },
   "sw-manifest15.js": {
-   "bytes": 2691,
-   "sha256_16": "daf0424784028dec"
+   "bytes": 2904,
+   "sha256_16": "1af4eef5ffb8dc26"
   },
   "sw15.js": {
    "bytes": 1558,
    "sha256_16": "fbade9eee3f12e7c"
   },
   "version15.js": {
-   "bytes": 382,
-   "sha256_16": "d1ad8245dc3f4901"
+   "bytes": 385,
+   "sha256_16": "f37054530569906f"
   }
  }
 }
