@@ -92,8 +92,9 @@ void mineral(vec2 p, float k, float flat_, inout vec3 n, inout vec3 alb, inout f
     vec3 m1=hc<.3?vec3(.7,.69,.68):hc<.55?vec3(1.07,.97,.82):hc<.8?vec3(.82,.82,.83):vec3(1.07,1.06,1.04);
     vec3 m2=hc2<.4?vec3(.76,.75,.74):hc2<.7?vec3(1.05,.98,.88):vec3(.9,.9,.9);
     alb*=mix(vec3(1.),m1,a1*.55*k)*mix(vec3(1.),m2,a2*.45*k)*(1.+(c1-.5)*.02*k); rough=clamp(rough-a1*.05+(c2-.5)*.05,.15,.9); }
-  else { /* sprayed and stoved satin enamel over a steel sheet: the faint orange-peel of the coat, nothing else */
+  else if(M==4){ /* sprayed and stoved satin enamel over a steel sheet: the faint orange-peel of the coat, nothing else */
     vec2 oq=p*130.; g=vec2(vnoise(oq)-.5,vnoise(oq+4.)-.5)*.018*fade(oq*.4); alb*=1.+(c1-.5)*.01*k; rough=clamp(rough+(c2-.5)*.04,.15,.9); }
+  if(M==6){ rough=uMatA.w; alb*=1.+(c1-.5)*.012*k; g=vec2(0.); }
   n=normalize(n+(t*g.x+b*g.y)*flat_*k); }
 const vec2 PD[16]=vec2[](vec2(-.94,-.4),vec2(.95,-.77),vec2(-.09,-.93),vec2(.34,.29),vec2(-.92,.46),vec2(-.82,-.15),vec2(-.38,.28),vec2(-.27,-.76),
   vec2(.97,.19),vec2(.44,-.88),vec2(.54,.79),vec2(-.24,.97),vec2(.14,-.25),vec2(.76,-.25),vec2(-.6,.73),vec2(.2,.65));
@@ -163,7 +164,7 @@ void main(){
   if(abs(mode-9.)<.5&&uGlowPass>.5){ /* the supply current, emission only (its body is drawn in the scene pass): it fills in the
        direction of flow (vLocal.x 0→1) behind a hot head; an amber-white core with a hint of the owner */
     float f=vEx.z, t=vLocal.x; float lit=1.-smoothstep(f-.05,f,t), head=exp(-pow((t-f)*14.,2.))*step(f,1.05);
-    vec3 core=mix(vec3(1.,.8,.55)*1.6,pcol,uCoreOwn); /* owner's share of the wire's light (.25; Design Review Studio proposal, not changed in play) */ float sg=max(.0016,fwidth(vLocal.z)*1.3), pf=vLocal.y<.01?exp(-pow(vLocal.z/sg,2.))*.0016/sg:1.; /* y<.01: the trench wire, not an overhead span or drop (same mode) */ /* a Gaussian across the wire, never narrower than ~a pixel: no hard edge to stair-step */
+    vec3 core=mix(vec3(1.,.8,.55)*1.6,pcol,uCoreOwn); /* owner's share of the wire's light (Shared, DEC-230: was .25) */ float sg=max(.0016,fwidth(vLocal.z)*1.3), pf=vLocal.y<.01?exp(-pow(vLocal.z/sg,2.))*.0016/sg:1.; /* y<.01: the trench wire, not an overhead span or drop (same mode) */ /* a Gaussian across the wire, never narrower than ~a pixel: no hard edge to stair-step */
     o=vec4(vEx.x*(core*lit*6.5+mix(pcol,vec3(1.),.3)*head*9.)*pf*uGS,1.); if(vT.a>.2&&vLocal.y<.01) o.rgb*=smoothstep(vT.g*.55,vT.g*.95,abs(t-vT.r)); return; } /* the cost terminal's hole is the trench wire's alone: an overhead cable's tint is its company colour */
   if(abs(mode-5.)<.5){ /* the board: ivory composite, engraved channels from the distance field, region seams */
     float f=groove(vW.xz); bool top=vW.y>-.003&&n.y>.7, floor_=vW.y<-uChD+.003&&n.y>.7, wall=n.y<.7&&f<.012;
@@ -182,13 +183,14 @@ void main(){
          microtexture (its ratio to the plain body) on top of it. Ivory keeps a whisper of a cast per region */
       vec3 body=max(uMatA.rgb*(vCol.r/.863),vec3(1e-3)), tex=alb/body; alb*=1.+(h21(vec2(vReg,3.7))-.5)*uSeamK.y*(1.-uMatC.z);
       alb=mix(alb,uRegC[int(vReg+.5)]*(vCol.r/.863)*tex,uMatC.z*(uLiftOn>.5?uRegOn[int(vReg+.5)]:1.)); } /* out of play: no pigment, plain ivory body */
+    if((floor_||wall)&&vReg>-.5&&uLiftOn>.5) alb=mix(uMatA.rgb*.8,alb,uRegOn[int(vReg+.5)]);
     if(floor_){ ao*=mix(.5,.85,smoothstep(.0,.012,-f)); }
     if(wall){ ao*=mix(.45,.95,clamp((vW.y+uChD)/uChD,0.,1.)); }
     if(!top&&!floor_&&!wall){ ao*=mix(.7,1.,smoothstep(-.14,-.0,vW.y)); } /* board edge falling to the water */
     alb*=uBoard; spec=1.; rough=mr; } /* the board's value is set per lighting set-up: it recedes so the pieces lead */
   if(abs(mode-3.)<.5){ /* deep, desaturated water: slow broad swell in the normal, dark under the coast, a faint sky sheen */
     vec2 q=vW.xz; float w1=fbm(q*1.3+vec2(uTime*.01,0.)), w2=fbm(q*5.+vec2(0.,uTime*.015));
-    n=normalize(vec3((w1-.5)*.12+(w2-.5)*.05,1.,(w2-.5)*.12)); alb=uWater*(.92+w1*.12); spec=1.; rough=.2; }
+    n=normalize(vec3((w1-.5)*.12+(w2-.5)*.05,1.,(w2-.5)*.12)); n=normalize(vec3(n.x*.25,1.,n.z*.25)); alb=uWater*(.84+w1*.03); spec=.6; rough=.5; }
   if(abs(mode-4.)<.5||abs(mode-6.)<.5){ /* matte ceramic / pigment: barely-there grain and speckle, no gloss */
     vec2 q=vLocal.xz*7.+vLocal.y*3.; float vn=vnoise(q), vn2=vnoise(vLocal.xz*31.+vLocal.y*17.);
     alb*=1.+(vn-.5)*.025+(vn2-.5)*.02; spec=1.; rough=mode>5.5?.42:uMatC.x; /* dense honed ceramic: no pores, no grain squares */
@@ -219,7 +221,7 @@ void main(){
   vec3 F0=mix(vec3(.04),alb,metal), F=F0+(1.-F0)*pow(1.-VoH,5.); float Fv=.04+.96*pow(1.-NoV,5.)*(1.-rough*.7);
   vec3 hemi=mix(lin(uGround),lin(uSky),n.y*.5+.5)*uAmb;
   vec3 col=alb*(1.-metal*.88)*(1.-Fv*spec)*(hemi*ao+uKey*diff*mix(uShK,1.,s)*mix(1.,ao,.5));
-  col+=uKey*(D*Gv*Gl*F/(4.*NoV))*s*spec;
+  col+=min(uKey*(D*Gv*Gl*F/(4.*NoV))*s*spec,vec3(.8));
   vec3 rf=reflect(-v,n); col+=mix(lin(uGround),lin(uSky),smoothstep(-.2,.6,rf.y))*uAmb*mix(vec3(Fv),F0*2.5,metal)*ao*spec*.6; /* soft environment sheen */
   if(uSpot.w>0.) col*=1.-uSpot.w*smoothstep(uSpot.z,uSpot.z*4.,distance(vW.xz,uSpot.xy)); /* the room light falls away from the site; its own lights below are not dimmed */
   for(int i=0;i<4;i++){ vec4 pl=uPL[i]; if(pl.w<=0.) continue; vec3 d=vec3(pl.x,pl.y,pl.z)-vW; float dd=dot(d,d);
@@ -247,7 +249,7 @@ void main(){
   vec3 ec=pk>.5?pcol:lin(mix(uEmitCol,vCol.rgb,step(.5,vTm)));
   col+=ec*vEmit*vEx.x*(1.-step(.5,vTm))*5.;
   col=mix(col,ec*vEx.x*3.,clamp(vEmit*vEx.x,0.,1.)*step(.5,vTm));
-  o=vec4(col/(1.+col),alpha); }`; /* always Reinhard-encoded so the MSAA resolve averages tonemapped-ish values: no bright-edge aliasing */
+  col=clamp(col,0.,40.); o=vec4(col/(1.+col),alpha); }`; /* always Reinhard-encoded so the MSAA resolve averages tonemapped-ish values: no bright-edge aliasing */
 
 const VS_SH = `#version 300 es
 layout(location=0) in vec3 aPos; layout(location=3) in float aEmit; layout(location=4) in vec4 iM0; layout(location=5) in vec4 iM1; layout(location=6) in vec4 iM2; layout(location=7) in vec4 iM3; layout(location=9) in vec4 iEx;
@@ -255,7 +257,7 @@ uniform mat4 uLVP; ${LIFT} out float vA; out float vM; out vec3 vW;
 void main(){ vA=iEx.y; vM=iEx.w; vec4 w=mat4(iM0,iM1,iM2,iM3)*vec4(aPos,1.); vW=w.xyz; float lf=0.; if(uLiftOn>.5&&abs(iEx.w-3.)>.5) lf=uLift[int(regionAt(w.xz,iM3.xz,aEmit)+.5)]; gl_Position=uLVP*(w+vec4(0.,lf,0.,0.)); }`;
 const FS_SH = `#version 300 es
 precision highp float; in float vA; in float vM; in vec3 vW; ${COMMON} out vec4 o;
-void main(){ if(vA<.6||vM>8.5) discard; if(abs(vM-5.)<.5&&vW.y>-.003&&groove(vW.xz)<0.) discard; o=vec4(1.); }`;
+void main(){ if(vA<.6||vM>8.5||abs(vM-4.3)<.05) discard; if(abs(vM-5.)<.5&&vW.y>-.003&&groove(vW.xz)<0.) discard; o=vec4(1.); }`;
 
 /* ---------- post: half-res depth of field, quarter-res bloom, filmic composite ---------- */
 const VS_FS = `#version 300 es
@@ -500,7 +502,7 @@ function renderer(canvas, opt, gl) {
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.useProgram(P.p); const u = P.u;
     gl.uniformMatrix4fv(u.uVP, false, R.vp); gl.uniformMatrix4fv(u.uLVP, false, lvp); gl.uniform1f(u.uNOff, 2.5 * span / SHN);
     gl.uniform3fv(u.uEye, eye); gl.uniform3fv(u.uLdir, ld); gl.uniform3fv(u.uKey, L.key); gl.uniform3fv(u.uSky, L.sky); gl.uniform3fv(u.uGround, L.ground);
-    gl.uniform1f(u.uBoard, L.board ?? 1); gl.uniform1f(u.uMat, L.mat ?? 5); gl.uniform4fv(u.uMatA, L.matA || [.9, .87, .8, .48]); gl.uniform4fv(u.uMatB, L.matB || [.19, .19, .19, .34]); gl.uniform4fv(u.uMatC, L.matC || [.4, 0, 0, .4]); gl.uniform3fv(u.uRegC, L.regC || new Array(24).fill(1)); gl.uniform2fv(u.uSeamK, L.seamK || [.0034, .035]); gl.uniform1f(u.uGlowPass, 0); gl.uniform1f(u.uGS, GS); gl.uniform1f(u.uCoreOwn, L.coreOwn ?? .25); gl.uniform4fv(u.uRect, R.rect); gl.uniform4fv(u.uRectL, R.rectL); gl.uniform4fv(u.uSpot, R.spot); gl.uniform1f(u.uWrap, L.wrap); gl.uniform1f(u.uShadowOn, 1); gl.uniform1f(u.uAmb, L.amb); gl.uniform3fv(u.uEmitCol, L.emit.map(v => v * (L.elec ?? 1))); gl.uniform4fv(u.uShock, L.shock || [0, 0, 0, 0]); if (L.pcol) gl.uniform3fv(u.uPCol, L.pcol); gl.uniform1f(u.uShK, L.shadowK ?? .0);
+    gl.uniform1f(u.uBoard, L.board ?? 1); gl.uniform1f(u.uMat, L.mat ?? 5); gl.uniform4fv(u.uMatA, L.matA || [.9, .87, .8, .48]); gl.uniform4fv(u.uMatB, L.matB || [.19, .19, .19, .34]); gl.uniform4fv(u.uMatC, L.matC || [.4, 0, 0, .4]); gl.uniform3fv(u.uRegC, L.regC || new Array(24).fill(1)); gl.uniform2fv(u.uSeamK, L.seamK || [.0034, .035]); gl.uniform1f(u.uGlowPass, 0); gl.uniform1f(u.uGS, GS); gl.uniform1f(u.uCoreOwn, L.coreOwn ?? .5); gl.uniform4fv(u.uRect, R.rect); gl.uniform4fv(u.uRectL, R.rectL); gl.uniform4fv(u.uSpot, R.spot); gl.uniform1f(u.uWrap, L.wrap); gl.uniform1f(u.uShadowOn, 1); gl.uniform1f(u.uAmb, L.amb); gl.uniform3fv(u.uEmitCol, L.emit.map(v => v * (L.elec ?? 1))); gl.uniform4fv(u.uShock, L.shock || [0, 0, 0, 0]); if (L.pcol) gl.uniform3fv(u.uPCol, L.pcol); gl.uniform1f(u.uShK, L.shadowK ?? .0);
     gl.uniform3fv(u.uWater, L.water); gl.uniform3fv(u.uSeam, L.seam); gl.uniform1f(u.uEnc, 1); gl.uniform1f(u.uChD, L.chD); gl.uniform1f(u.uTime, t / 1000);
     /* penumbra: light size (world units of blur per unit of occluder distance) over the shadow map's world extent */
     const depthRange = 16 - .5, ls = L.lightSize ?? .06; gl.uniform1f(u.uPen, ls * depthRange / (2 * span));

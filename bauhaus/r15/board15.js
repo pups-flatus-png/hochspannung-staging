@@ -20,7 +20,7 @@ const sstep = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 
 const C = { water: '#2F4656', ivory: '#DCD0B8', ivoryWall: '#C5B79D', floor: '#4E463B', chWall: '#6F6453', seam: '#93856C', found: '#E8DFCC', socket: '#D4CAB6',
   stud: '#E2D6BC', gold: '#F2C14E', amber: '#FFB24A', filament: '#7A6440' };
 const nrm = (v) => { const l = Math.hypot(...v); return v.map(q => q / l); };
-const CH = { w: .0095, d: .018, rT: .03, wc: .0055 }; /* channel half-width, depth, terminal socket radius */
+const CH = { w: .0068, d: .014, rT: .0125, wc: .0050 }; /* channel half-width, depth, terminal socket radius */
 const LOOK = { ldir: nrm([.55, -.78, -.42]), key: [1.75, 1.52, 1.2], sky: [.86, .89, .95], ground: [.62, .54, .44], amb: .62, wrap: .12, shadowK: 0,
   lightSize: .16, shadowReach: 1.2, shadowBias: .0012, shadowFit: .62, /* a studio softbox ~9° across: high up the penumbra outgrows the building and its shadow thins and spreads; standing, it is crisp. Reach covers the full lift */ emit: hex(C.amber).slice(0, 3), plCol: hex('#FFA040').slice(0, 3), water: hex(C.water).slice(0, 3), seam: hex(C.seam).slice(0, 3),
   chD: CH.d, bg: [.16, .22, .27], expo: .74, lift: [.018, .013, .006], gain: [1.0, .975, .92], vig: .26, grain: .012, dof: .6, bloom: .75, bloomTh: 2.2 };
@@ -28,15 +28,16 @@ const LOOK = { ldir: nrm([.55, -.78, -.42]), key: [1.75, 1.52, 1.2], sky: [.86, 
    the room held low so the electrical light has headroom), the Synthesis material family, the Chromatic Edition in its
    Architectural Bauhaus pigments. Region order follows DE.regions; a seventh pigment for Europe and North America */
 const HALO0 = [1, .62, .3]; /* gl15.js FS_DOWN default: the wide bloom warmer than its white-hot core */
-const LIGHT0 = { ldir: nrm([.78, -.5, -.38]), key: [2.35, 2.2, 2.02], sky: [.72, .76, .82], ground: [.36, .36, .36], amb: .3, board: .92, expo: .9, bloom: .5, elec: 1, bloomTh: 3.2, vig: .2, bg: [.1, .12, .14], lift: [.004, .004, .005], gain: [1, .99, .97], wrap: .1, lightSize: .2 };
+const LIGHT0 = { ldir: nrm([.78, -.5, -.38]), key: [1.58, 1.52, 1.43], sky: [.86, .89, .95], ground: [.5, .48, .46], amb: .44, board: .98, expo: .86, bloom: .5, elec: 1, bloomTh: 50, vig: .08, bg: [.1, .12, .14], lift: [.004, .004, .005], gain: [1, .99, .97], wrap: .1, lightSize: .09 };
 const MAT = { n: 'Synthesis', board: '#E6DECE', found: '#F3EEE4', strip: '#E9E3D6', chan: '#302F2E', stud: '#F0EBE2', rough: [.48, .4, .3], metal: [0, .45], wrap: .18 };
 const CHROMS = { /* round 16 (DEC-034): the three Chromatic editions are a game option (Settings); A stays the default */
-  A: { pal: ['#A48A69', '#994C38', '#648395', '#789387', '#B49A52', '#9B808C', '#7E8466', '#8C7A6B'], rough: .5 },
+  A: { pal: ['#A98C66', '#964735', '#5C8096', '#6F9080', '#A38C54', '#9A7F8B', '#7D8462', '#8C7867'], rough: .66 },
   B: { pal: ['#A2927C', '#93604F', '#6F848F', '#81938A', '#AC9C6E', '#968790', '#858A74', '#907F71'], rough: .62 },
   C: { pal: ['#A8865A', '#A3412A', '#527D97', '#68967F', '#BD9A3E', '#A07188', '#7A845C', '#8E7660'], rough: .3 } };
 let CHROM = CHROMS.A;
-LOOK.pig = 1; LOOK.elec = 1; LOOK.mat = 5; LOOK.chroma = 1;
-Object.assign(LOOK, LIGHT0); LOOK.seamK = [.007, .07]; LOOK.regDim = [.7, .96]; /* round 16 (DEC-034): a sunk region loses its pigment; round 19 (DEC-094): it stays light ivory, set apart by its depth, not darkness, so the board stands off the sea */ /* a precision-cut joint between regional slabs */
+LOOK.pig = 1; LOOK.elec = 1; LOOK.chroma = 1;
+/* DEC-227: one clear key, short clean shadows, open shade; mat 6 is the plain mineral surface */
+Object.assign(LOOK, LIGHT0, { mat: 6, grain: .003, dof: 0, shadowK: 0 }); LOOK.seamK = [.007, .07]; LOOK.regDim = [.7, .9]; /* round 16 (DEC-034): a sunk region loses its pigment; round 19 (DEC-094): it stays light ivory, set apart by its depth, not darkness, so the board stands off the sea */ /* a precision-cut joint between regional slabs */
 const MODE = { glyph: 15, paint: 0, water: 3, ceramic: 4, board: 5, piece: 6, contact: 7, pool: 8, filament: 9, halo: 10, dock: 11, beam: 12, glow: 13, ring: 14 };
 const ex = (m, a = 1, e = 0, z = 0) => [e, a, z, m];
 
@@ -181,7 +182,7 @@ const P = Object.fromEntries(DE.cities.map(c => [c.id, sh(P0[c.id])]));
 const CITY = Object.fromEntries(DE.cities.map(c => [c.id, c]));
 const ADJ = {}; DE.edges.forEach(([a, b, w]) => { (ADJ[a] ??= []).push([b, w]); (ADJ[b] ??= []).push([a, w]); });
 const ekey = (a, b) => a < b ? a + '|' + b : b + '|' + a;
-const FY = .03; /* foundation top: the diorama stands its cities on deeper plinths */
+const FY = .038; /* foundation top: the diorama stands its cities on deeper plinths */
 /* the city as a compact cluster that grows with every company that connects it, small to large: the 1st takes the annex,
    the 2nd a hall, the 3rd the landmark. Size is the order, readable without a legend; earlier buildings step aside (never
    shrink) to make room, always keeping 1st front-right, 2nd front-left, 3rd at the back. Footprint [w, d, z-offset] */
@@ -204,7 +205,10 @@ const dp = (p, eps) => { const keep = new Uint8Array(p.length); keep[0] = keep[p
     if (md > eps) { keep[mi] = 1; st.push([a, mi], [mi, b]); } } return p.filter((_, i) => keep[i]); };
 /* every map but Germany stores closed rings (last point = first); Douglas–Peucker then sees a zero-length chord and keeps 2 points */
 const open = (p) => p.length > 1 && p[0][0] === p.at(-1)[0] && p[0][1] === p.at(-1)[1] ? p.slice(0, -1) : p;
-const LAND = DE.land.map(open).map(poly => { const q = poly.map(([x, y]) => sh(warp([wx(x), wz(y)]))); return COMP === 'B' ? chaikin(dp(q, .05)) : COMP === 'S' ? chaikin(chaikin(dp(q, .025))) : chaikin(chaikin(q)); }).filter(p => p.length > 3 && Math.abs(area2(p)) > .02);
+const fillet = (p, R) => p.flatMap((q, i) => { const a = p[(i + p.length - 1) % p.length], b = p[(i + 1) % p.length], la = Math.hypot(a[0] - q[0], a[1] - q[1]), lb = Math.hypot(b[0] - q[0], b[1] - q[1]);
+  const u = [(a[0] - q[0]) / la, (a[1] - q[1]) / la], v = [(b[0] - q[0]) / lb, (b[1] - q[1]) / lb], half = Math.acos(cl(u[0] * v[0] + u[1] * v[1], -1, 1)) / 2, d = Math.min(R / Math.max(.05, Math.tan(half)), la * .48, lb * .48);
+  return Array.from({ length: 9 }, (_, k) => { const t = k / 8, s = 1 - t, A = [q[0] + u[0] * d, q[1] + u[1] * d], B = [q[0] + v[0] * d, q[1] + v[1] * d]; return [s * s * A[0] + 2 * s * t * q[0] + t * t * B[0], s * s * A[1] + 2 * s * t * q[1] + t * t * B[1]]; }); });
+const LAND = DE.land.map(open).map(poly => { const q = poly.map(([x, y]) => sh(warp([wx(x), wz(y)]))); return COMP === 'B' ? chaikin(dp(q, .05)) : COMP === 'S' ? fillet(dp(q, .075), .13) : chaikin(chaikin(q)); }).filter(p => p.length > 3 && Math.abs(area2(p)) > .02);
 /* a city must stand on the coast as drawn here (abstracted, rounded), not only on the raw outline: pull any that fall outside it, or too near its edge, back in */
 for (const id in P) { const q = keepInside(P[id], LAND, .05); P[id][0] = q[0]; P[id][1] = q[1]; }
 /* the board's edge: a quarter-round over a deep ceramic wall, normals smoothed around the outline so the coast reads as one
@@ -237,10 +241,11 @@ const rfBuild = () => { const CELL = .006, xs = LAND.flat().map(q => q[0]), zs =
   cx.fillStyle = '#fff'; cx.beginPath(); for (const poly of LAND) { poly.forEach(([x, z], i) => cx[i ? 'lineTo' : 'moveTo']((x - x0) / CELL + .5, (z - z0) / CELL + .5)); cx.closePath(); } cx.fill();
   const px = cx.getImageData(0, 0, NX, NZ).data, land = new Float32Array(NX * NZ), reg = new Int8Array(NX * NZ), reg2 = new Int8Array(NX * NZ), sd = new Float32Array(NX * NZ);
   const cs = DE.cities.map(c => [P[c.id][0], P[c.id][1], REGK.indexOf(c.reg)]);
+  const SOFT = 9, sw = new Float64Array(REGK.length), sx = new Float64Array(REGK.length), sz = new Float64Array(REGK.length);
   for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const k = j * NX + i, x = x0 + i * CELL, z = z0 + j * CELL; land[k] = (px[k * 4 + 3] / 255 - .5) * CELL;
-    let d1 = 1e9, c1 = null; for (const c of cs) { const d = (c[0] - x) ** 2 + (c[1] - z) ** 2; if (d < d1) { d1 = d; c1 = c; } }
-    let d2 = 1e9, c2 = null; for (const c of cs) { if (c[2] === c1[2]) continue; const d = (c[0] - x) ** 2 + (c[1] - z) ** 2; if (d < d2) { d2 = d; c2 = c; } }
-    reg[k] = c1[2]; reg2[k] = c2[2]; sd[k] = (d2 - d1) / (2 * Math.hypot(c1[0] - c2[0], c1[1] - c2[1])); } /* distance to the nearest regional border */
+    sw.fill(0); sx.fill(0); sz.fill(0); for (const c of cs) { const dx = x - c[0], dz = z - c[1], d = Math.sqrt(dx * dx + dz * dz) + 1e-6, w = Math.exp(-SOFT * d), r = c[2]; sw[r] += w; sx[r] += w * dx / d; sz[r] += w * dz / d; }
+    let a = 0, b = -1; for (let r = 1; r < sw.length; r++) if (sw[r] > sw[a]) a = r; for (let r = 0; r < sw.length; r++) if (r !== a && (b < 0 || sw[r] > sw[b])) b = r;
+    reg[k] = a; reg2[k] = b; sd[k] = sw[b] > 0 ? Math.log(sw[a] / sw[b]) / SOFT / Math.max(.35, Math.hypot(sx[a] / sw[a] - sx[b] / sw[b], sz[a] / sw[a] - sz[b] / sw[b])) : 1; } /* distance to the nearest regional border */
   return { CELL, x0, z0, NX, NZ, land, reg, reg2, sd }; };
 /* marching squares on min(land, inside-region − t): closed loops, chained edge to edge */
 function regionLoops(r, t) { RF ??= rfBuild(); const { CELL, x0, z0, NX, NZ, land, reg, reg2, sd } = RF, f = new Float32Array(NX * NZ);
@@ -332,7 +337,7 @@ const R = createRenderer(canvas, { shadowSize: matchMedia('(pointer: coarse)').m
 CHROM = CHROMS[opt.chroma?.()] || CHROMS.A;
 /* round 16 (DEC-034): daylight by round. The studio key travels over a short day: low and a touch warm from one side in the
    early rounds, higher and neutral mid-game, low and warm from the other side late; a cycle of seven rounds; DEC-196 V3: the travel is stronger (wider sweep, lower dawn and dusk, a warmer key; ownership colours stay untouched) */
-{ const t = ((Math.max(1, view.round || 1) - 1) % 7) / 6, az = Math.atan2(-.38, .78) + (t - .5) * 1.8, el = .3 + .34 * Math.sin(Math.PI * t), w = 1 - Math.sin(Math.PI * t);
+{ const t = ((Math.max(1, view.round || 1) - 1) % 7) / 6, az = Math.atan2(-.38, .78) + (t - .5) * 1.8, el = .62 + .24 * Math.sin(Math.PI * t), w = 1 - Math.sin(Math.PI * t);
   LOOK.ldir = nrm([Math.cos(az) * Math.cos(el), -Math.sin(el), Math.sin(az) * Math.cos(el)]); LOOK.key = LIGHT0.key.map((v, i) => v * [1, 1 - .05 * w, 1 - .15 * w][i]); }
 const mk = (g) => R.mesh(g.out()), mkO = (o) => R.mesh(o);
 /* players: the board indexes them by seat; their colours feed the shader's player lights (6 seats) */
@@ -361,31 +366,29 @@ R.add(mkO(CHD.bridge), M4.id(), [1, 1, 1, 0], ex(MODE.ceramic));
 R.setGroove(...CHD.groove, 0, 1);
 /* round 19: unit bars in 48 pieces, so a line crossing into a sunk region follows the board instead of sloping through it */
 const bars = (h, d, col, g = new G(), N = 48) => { for (let i = 0; i < N; i++) g.put(box(1 / N, h, d, col), (i + .5) / N, 0, 0); return g; };
-const M_INLAY = mk((() => { const g = bars(.005, .014, [1, 1, 1, 1]); g.e = g.e.map(() => .6); return g; })());
+const M_INLAY = mk((() => { const g = bars(.005, .0126, [1, 1, 1, 1]); g.e = g.e.map(() => .6); return g; })());
 /* the glow that spills over the channel lips onto the board: a soft strip just above the surface, much wider than the cut */
 const M_HALO = mk((() => { const g = new G(), N = 48; for (let i = 0; i < N; i++) g.quad([i / N, 0, -.065], [i / N, 0, .065], [(i + 1) / N, 0, .065], [(i + 1) / N, 0, -.065], [1, 1, 1, 0]); return g; })());
 /* the luminous core: a slim bar riding at the channel's upper edge, shown only while current flows */
 const M_FIL = mk(bars(.002, .009, c4(C.filament))); /* a narrow core, high in the cut, so it reads as a wire of light */
 const FIL_Y = -.0032;
-const M_STUD = mk((() => { const rO = CH.rT - .0006, rI = CH.rT - .0092, t = CH.d - .0045, w = CH.d - .0115, b = CH.d - .0068;
-  const prof = [[rO, 0], [rO, t - .0016], [rO - .0014, t], [rI + .0014, t], [rI, t - .0016], [rI, w], [.0098, w], [.0098, b - .0016], [.0082, b], [0, b]];
-  /* collar and boss in the stud's ivory, the well dark; the well's floor ring and the boss bevel carry the light */
-  return lathe(prof, 40, (k) => k >= 4 && k <= 5 ? c4(C.floor) : [1, 1, 1, 1], new G(), false, (k) => k === 5 ? 1 : k === 7 ? .7 : 0); })());
+/* a small flat stop at each end of a line (DEC-227) */
+const M_STUD = mk(lathe([[.0105, 0], [.0105, CH.d - .0012], [.0093, CH.d], [0, CH.d]], 32, () => [1, 1, 1, 1], new G(), false, () => 0));
 const M_SPARK = mk(new G().put(box(1, .006, .009, c4('#FFE2B0'), 1), .5, 0, 0));
 const TERM = {};
 const stationEdge = (id, ux, uz) => { const f = F[id], t = Math.min(f.w / 2 / Math.max(Math.abs(ux), 1e-6), (uz > 0 ? f.d / 2 + f.sd : f.d / 2) / Math.max(Math.abs(uz), 1e-6)); return [P[id][0] + f.sx + ux * t, P[id][1] + uz * t]; };
 for (const k in EDGE) { const E = EDGE[k];
   const tr = (T, U, d) => { const l = Math.hypot(U[0] - T[0], U[1] - T[1]); return [T[0] + (U[0] - T[0]) / l * d, T[1] + (U[1] - T[1]) / l * d]; }, IA = tr(E.TA, E.TB, CH.rT - .001), IB = tr(E.TB, E.TA, CH.rT - .001);
-  E.inlay = Object.assign(R.add(M_INLAY, segM(IA[0], IA[1], IB[0], IB[1], -.0105), /* raised to mid-depth so ownership reads at play pitch */ [1, 1, 1, 0], ex(MODE.ceramic)), { visible: false });
+  E.inlay = Object.assign(R.add(M_INLAY, segM(IA[0], IA[1], IB[0], IB[1], -.0065), /* raised to mid-depth so ownership reads at play pitch */ [1, 1, 1, 0], ex(MODE.ceramic)), { visible: false });
   E.fil = Object.assign(R.add(M_FIL, segM(E.TA[0], E.TA[1], E.TB[0], E.TB[1], FIL_Y), [1, 1, 1, 0], ex(MODE.filament, 1, 0, 1)), { visible: false });
   E.halo = Object.assign(R.add(M_HALO, E.fil.m, [1, 1, 1, 0], ex(MODE.halo, .99, 0, 0)), { visible: false });
   Object.assign(E, { ry: -Math.atan2(E.TB[1] - E.TA[1], E.TB[0] - E.TA[0]), building: false });
-  for (const id of [E.a, E.b]) { const T = E.ends[id]; (TERM[id] ??= []).push(TERM[k + '>' + id] = R.add(M_STUD, M4.trs(T[0], -CH.d, T[1]), [1, 1, 1, 0], ex(MODE.ceramic))); } }
+  for (const id of [E.a, E.b]) { const T = E.ends[id]; (TERM[id] ??= []).push(TERM[k + '>' + id] = R.add(M_STUD, M4.trs(T[0], -CH.d, T[1]), [1, 1, 1, 0], ex(MODE.ceramic))); TERM[k + '>' + id].visible = regOk(id); } }
 /* ---------- network style (Settings → Grid): A embedded channels, B power lines in a neutral finish, C power lines in the
    colour of the company that first built them (default). From the placement prototype: Disc masts, two sagging cables per
    span, a drop onto a terminal bar at each plinth. The channels stay in every style as the network of potential routes */
 let NET = { A: 'A', B: 'B', C: 'C' }[opt.net?.()] || 'C';
-const PY = { h: .118, low: .062, arm: .02, sag: .018, base: .003 }, cy0 = (h) => h - .017; /* low: the masts of a single-span link (GM-27) */
+const PY = { h: .1, low: .056, arm: .015, sag: .018, base: .003 }, cy0 = (h) => h - .017; /* low: the masts of a single-span link (GM-27) */
 const cableY = (t, h) => cy0(h) - PY.sag * h / PY.h * 4 * t * (1 - t);
 function spanG(h) { const g = new G(), r = .0017, Wc = [1, 1, 1, 1], N = 14;
   for (const zs of [-PY.arm, PY.arm]) for (let j = 0; j < N; j++) { const x0 = j / N, x1 = (j + 1) / N, y0 = cableY(x0, h), y1 = cableY(x1, h);
@@ -398,7 +401,7 @@ function spanHaloG(h) { const g = new G(), w = .055, N = 14;
 function discG(h) { const g = new G(), T = [1, 1, 1, 1], Dk = c4(C.socket);
   g.put(lathe([[0, 0], [.011, 0], [.011, .0035], [.0085, .0055], [.0058, .009], [.0044, h - .007], [0, h - .007]], 20, () => Dk, new G(), true), 0, 0, 0);
   g.put(lathe([[0, 0], [.0044, 0], [.0044, h - .012], [0, h - .012]], 20, () => T, new G(), true), 0, .008, 0);
-  g.put(lathe([[0, 0], [.027, 0], [.027, .0028], [.0255, .0042], [0, .0042]], 40, () => T, new G(), true), 0, h - .0065, 0);
+  g.put(lathe([[0, 0], [.0205, 0], [.0205, .0028], [.019, .0042], [0, .0042]], 40, () => T, new G(), true), 0, h - .0065, 0);
   for (const s of [-1, 1]) g.put(lathe([[0, 0], [.0024, 0], [.0024, .0105], [0, .0105]], 10, () => Dk, new G(), true), 0, cy0(h) + .0005, s * PY.arm);
   return g; }
 const DROP_Y = FY - PY.base + .007;
@@ -432,7 +435,7 @@ for (const k in EDGE) { const E = EDGE[k];
 function overheadState(k) { const E = EDGE[k], o = S.edges[k], built = !!o?.length && !E.pending;
   if (!built) E.builder = null; else if (E.builder == null) E.builder = o[0];
   if (E.building) return; const show = NET !== 'A' && built, first = NET === 'C' && E.builder != null ? c4(own15(E.builder), 1) : null;
-  E.pyl.forEach((q, i) => { q.visible = show; q.tint = first || NEUTRAL.pylon; q.m = M4.trs(E.pts[i][0], PY.base, E.pts[i][1], E.ry); q.ex[2] = 0; });
+  E.pyl.forEach((q, i) => { q.visible = show; q.tint = first || NEUTRAL.pylon; q.m = M4.trs(E.pts[i][0], PY.base, E.pts[i][1], E.ry); q.ex[2] = 0; q.ex[3] = MODE.ceramic + .3; /* + .3: casts no shadow (gl15.js FS_SH) */ });
   E.cab.forEach((c, i) => { c.visible = show; c.tint = first || NEUTRAL.cable; if (!show) E.chalo[i].visible = false; }); Object.values(E.drop).forEach(Dr => showDrop(Dr, show, first)); }
 const COST = 'B'; /* cost terminals: the link cost on a disc at the channel's midpoint */
 const CT = { r: .027, h: .0072, aw: .062, ad: .036, ah: .0014 };
@@ -725,7 +728,7 @@ function letterL({ sel, busy, lock, z, kv, ppw, bbox, free, taken, onPath, mine,
     const p0 = R.project(base), pu = R.project(add(base, U, .05)), pd = R.project(add(base, Dn, .05)); if (p0.z > 1) { ease1('L' + id, 0); continue; }
     const ppwL = Math.hypot(pu.x - p0.x, pu.y - p0.y) / .05, fs = Math.max(.05, Math.hypot(pd.x - p0.x, pd.y - p0.y) / .05 / ppwL);
     const kvs = scr ? 1 : lerp(1, 1 / Math.max(fs, .3), TL.comp), fy = fs * kvs, hFor = (px) => Math.min(.3, px / (ppwL * fy)); /* screen-sized up to the overview; collision, not shrinking, thins them out */
-    const nm = runOf('name', TL.cs === 'title' ? CITY[id].name : CITY[id].name.toUpperCase()); fScale(nm, Math.min(hFor(isSel ? TL.selPx : TL.namePx), FY * .68, f.w * .94 * nm.h / nm.w) / nm.h); /* DEC-044: lettered to fit the podium's front face */
+    const nm = runOf('name', TL.cs === 'title' ? CITY[id].name : CITY[id].name.toUpperCase()); fScale(nm, Math.min(hFor(isSel ? TL.selPx : TL.namePx), FY * .74, f.w * .92 * nm.h / nm.w) / nm.h); /* DEC-044: lettered to fit the podium's front face */
     const nPx = nm.h * ppwL * fy; if (nPx < TL.minPx && !isSel && TL.pos !== 'face') { ease1('L' + id, 0); continue; } /* LOD: too small to read is not drawn; lettered on the podium the name always stays (user, 10 Dec) */
     const pr = null; /* DEC-035/038: no prices on the plates; the Build list carries them */ void buy;
     if (pr) fScale(pr, hFor(TL.pricePx * (isSel ? 1.15 : 1)) / pr.h);
@@ -945,7 +948,7 @@ const W = { R, K, FOV, onFrame: null, netSet: new Set(), inPlay: regOk,
   regionLabels: REGK.map(reg => ({ reg, name: DE.regions[reg].name, on: view.regions.includes(reg), p: labelSpot(reg), d: 0 })),
   project: (id) => R.project([P[id][0], FY + .1, P[id][1]]), projectBase: (id) => R.project([P[id][0], 0, P[id][1]]),
   projectLine: (L) => R.project([L.mid[0], 0, L.mid[1]]), projectRegion: (r) => R.project([r.p[0], r.d, r.p[1]]),
-  frameAll: (aspect, bot = 0) => { const f = fit(DE.cities.filter(c => regOk(c.id)).map(c => P[c.id]), aspect / (1 - bot), .9, .3 * K, 6 * K); f.tz -= .7 * K; if (!bot) return f;
+  frameAll: (aspect, bot = 0) => { const own = DE.cities.filter(c => regOk(c.id)).map(c => P[c.id]), f = fit(own, aspect / (1 - bot), .9, .3 * K, 6 * K), g = fit([...own, ...LAND.flat().filter(q => INPLAY[REGK.indexOf(regAt(q[0], q[1]))])], aspect / (1 - bot), .9, .06, 6 * K); for (const k of ['tx', 'tz', 'dist']) f[k] = lerp(f[k], g[k], .35); f.tz -= .7 * K; if (!bot) return f;
     const span = f.dist * 2 * Math.tan(FOV / 2) / 1.05; f.dist /= (1 - bot); f.tz += (span / (1 - bot) * bot / 2) / Math.sin(f.pitch); return f; },
   /* the plan view over the board (plan15.js) */
   plan: () => ({ P, land: LAND, cities: DE.cities.filter(c => regOk(c.id)).map(c => c.id), edges: Object.values(EDGE).filter(E => regOk(E.a) && regOk(E.b)).map(E => [E.a, E.b]) }),

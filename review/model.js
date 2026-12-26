@@ -102,9 +102,10 @@ void main(){ vec3 N=normalize(vN),E=normalize(uEye-vW),A=vCol.rgb; float id=vM.x
   else if(id<1.5){ A*=1.+uGrain*((n3(vW*vec3(.7,1.,.7))-.5)*.10+(f-.5)*.07); rough=.9; spec=.02; }
   else if(id<2.5){ A*=1.+uGrain*((g-.5)*.05+(f-.5)*.05); N=normalize(N+(vec3(n3(vW*60.),n3(vW*60.+9.),n3(vW*60.+17.))-.5)*.035*uGrain); rough=.42; spec=.045; }
   else if(id<3.5){ A=vec3(.018,.02,.024); rough=.16; spec=.06; em=vec3(1.,.60,.24)*vCol.a; }
+  else if(id>4.2){ /* satin metal, turned or brushed: a dark body that lives from what it mirrors */ float br=n3(vW*vec3(18.,240.,240.)); rough=.30; spec=.55; vec3 r=reflect(-E,N); em=A*(mix(uHor*.35,uSkyC*1.5+uWinC*.6,smoothstep(-.25,.9,r.y))+uWinC*1.6*pow(max(dot(r,uWinD)*.5+.5,0.),6.))*(.88+.24*br); A*=.34; }
   else { rough=.36; spec=.05; A*=1.+uGrain*(f-.5)*.08; }
-  if(vM.z>.5&&N.y>.9){ vec2 iu=vM.z>1.5?(vec2(mod(vM.w,8.),floor(vM.w/8.))+clamp(vL.xz+.5,.004,.996))/8.:(vW.xz-uBox.xy)*uBox.zw; A=mix(A,vec3(.014,.013,.012),texture(uInk,iu).r*uInkA); } /* 1: printed where it lies; 2: printed on the piece itself, from its own cell, so it travels along */
-  if(id>1.5&&(id<2.5||id>3.5)) em=vCol.rgb*vCol.a;
+  if(vM.z>.5&&N.y>(vM.z>1.5?.25:.9)){ vec2 iu=vM.z>1.5?(vec2(mod(vM.w,8.),floor(vM.w/8.))+clamp(vL.xz+.5,.004,.996))/8.:(vW.xz-uBox.xy)*uBox.zw; A=mix(A,vec3(.014,.013,.012),texture(uInk,iu).r*uInkA); } /* 1: printed where it lies; 2: printed on the piece itself, from its own cell, so it travels along */
+  if(id>1.5&&(id<2.5||(id>3.5&&id<4.2))) em=vCol.rgb*vCol.a;
   vec3 off=vW+N*.018; vec2 tu=(vW.xz-uTopB.xy)*uTopB.zw; float ndl=max(dot(N,uSun),0.),sh=ndl<=0.?0.:uP.x>.5?soft(toSh(uSunVP,off)):bil(uSh,toSh(uSunVP,off));
   vec3 bounce=vec3(0.); float occ=0.; for(int i=0;i<4;i++){ float r=.09*exp2(float(i)),lod=log2(r*uTopB.z*1024.)+.3; vec4 t=textureLod(uTop,tu+N.xz*r*1.1*uTopB.zw,lod); bounce+=t.rgb*(i<3?.34:.5); occ+=clamp((t.a-vW.y)/(r*1.5),0.,1.)*.30+(1.-abs(N.y))*clamp(1.-(vW.y-t.a)/r,0.,1.)*.07; }
   vec3 amb; if(uP.x>.5){ float ao=1.-min(occ,.86); vec3 H=mix(uHor,uSkyC,.55+.45*N.y); amb=(H*(.5+.5*N.y)*1.02+uWinC*max(dot(N,uWinD)*.75+.25,0.)*.40)*ao; }

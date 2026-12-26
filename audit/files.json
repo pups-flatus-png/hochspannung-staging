@@ -1,5 +1,5 @@
 {
- "build": "1798238734a",
+ "build": "1798284939a",
  "note": "every runtime file of this staging build with the first 16 hex of its SHA-256 (the source bundle zip holds the same files)",
  "files": {
   ".nojekyll": {
@@ -35,712 +35,712 @@
    "sha256_16": "b659931c2e169676"
   },
   "audit/fidelity/report.json": {
-   "bytes": 372595,
-   "sha256_16": "9fca2cababd4bce6"
+   "bytes": 372685,
+   "sha256_16": "43968270a319ee71"
   },
   "audit/fidelity/run/anim-de-power-C-atom.frames0.png": {
-   "bytes": 1942603,
-   "sha256_16": "a3692c37ce4b7a29"
+   "bytes": 408911,
+   "sha256_16": "19237a7e4bebcb0b"
   },
   "audit/fidelity/run/anim-de-power-C-atom.frames1.png": {
-   "bytes": 1942530,
-   "sha256_16": "7621924d00267ebb"
+   "bytes": 421292,
+   "sha256_16": "ae297319cf9f8eb4"
   },
   "audit/fidelity/run/anim-de-power-C-atom.frames2.png": {
-   "bytes": 1943146,
-   "sha256_16": "b06e0acaedf081d9"
+   "bytes": 437673,
+   "sha256_16": "3e7219effaa1b9aa"
   },
   "audit/fidelity/run/anim-de-power-C-atom.frames3.png": {
-   "bytes": 1944039,
-   "sha256_16": "b666dc629a57584c"
+   "bytes": 446472,
+   "sha256_16": "50899275a8c46490"
   },
   "audit/fidelity/run/anim-de-power-C-atom.frames4.png": {
-   "bytes": 1944104,
-   "sha256_16": "dd6f7d6ada52010f"
+   "bytes": 449126,
+   "sha256_16": "cb4748f2a3357e88"
   },
   "audit/fidelity/run/anim-de-power-C-atom.frames5.png": {
-   "bytes": 1944165,
-   "sha256_16": "5c280389e0d21ee1"
+   "bytes": 449280,
+   "sha256_16": "c9ef6598e4a23b86"
   },
   "audit/fidelity/run/anim-de-power-C-atom.frames6.png": {
-   "bytes": 1944165,
-   "sha256_16": "5c280389e0d21ee1"
+   "bytes": 449280,
+   "sha256_16": "c9ef6598e4a23b86"
   },
   "audit/fidelity/run/anim-de-power-C-atom.frames7.png": {
-   "bytes": 1944165,
-   "sha256_16": "5c280389e0d21ee1"
+   "bytes": 449280,
+   "sha256_16": "c9ef6598e4a23b86"
   },
   "audit/fidelity/run/anim-de-power-C-atom.off.png": {
-   "bytes": 1942603,
-   "sha256_16": "a3692c37ce4b7a29"
+   "bytes": 408911,
+   "sha256_16": "19237a7e4bebcb0b"
   },
   "audit/fidelity/run/anim-de-power-C-kohle.frames0.png": {
-   "bytes": 1941200,
-   "sha256_16": "59efcc6736ea1eda"
+   "bytes": 408699,
+   "sha256_16": "bf714d85b09f67cb"
   },
   "audit/fidelity/run/anim-de-power-C-kohle.frames1.png": {
-   "bytes": 1941160,
-   "sha256_16": "a163fbe26a75da3f"
+   "bytes": 419997,
+   "sha256_16": "662857c1e876e81e"
   },
   "audit/fidelity/run/anim-de-power-C-kohle.frames2.png": {
-   "bytes": 1941844,
-   "sha256_16": "06074d27b5486df9"
+   "bytes": 435755,
+   "sha256_16": "9dd1199ddf9f2391"
   },
   "audit/fidelity/run/anim-de-power-C-kohle.frames3.png": {
-   "bytes": 1942554,
-   "sha256_16": "72449ff308c7baf8"
+   "bytes": 443031,
+   "sha256_16": "541dcf6b8d88f2c8"
   },
   "audit/fidelity/run/anim-de-power-C-kohle.frames4.png": {
-   "bytes": 1943232,
-   "sha256_16": "d9dbabe8096187e3"
+   "bytes": 446392,
+   "sha256_16": "2779d8311fcafb47"
   },
   "audit/fidelity/run/anim-de-power-C-kohle.frames5.png": {
-   "bytes": 1943198,
-   "sha256_16": "eaa9e254d844326b"
+   "bytes": 446288,
+   "sha256_16": "a998ceda925e345a"
   },
   "audit/fidelity/run/anim-de-power-C-kohle.frames6.png": {
-   "bytes": 1943198,
-   "sha256_16": "eaa9e254d844326b"
+   "bytes": 446288,
+   "sha256_16": "a998ceda925e345a"
   },
   "audit/fidelity/run/anim-de-power-C-kohle.frames7.png": {
-   "bytes": 1943198,
-   "sha256_16": "eaa9e254d844326b"
+   "bytes": 446288,
+   "sha256_16": "a998ceda925e345a"
   },
   "audit/fidelity/run/anim-de-power-C-kohle.off.png": {
-   "bytes": 1941200,
-   "sha256_16": "59efcc6736ea1eda"
+   "bytes": 408699,
+   "sha256_16": "bf714d85b09f67cb"
   },
   "audit/fidelity/run/anim-de-power-C-petro.frames0.png": {
-   "bytes": 1942963,
-   "sha256_16": "45b40bb45d2b56da"
+   "bytes": 409373,
+   "sha256_16": "1184037a05cf73ec"
   },
   "audit/fidelity/run/anim-de-power-C-petro.frames1.png": {
-   "bytes": 1943224,
-   "sha256_16": "b772cbfb6c504a23"
+   "bytes": 421988,
+   "sha256_16": "0a8ffd96367d7631"
   },
   "audit/fidelity/run/anim-de-power-C-petro.frames2.png": {
-   "bytes": 1944192,
-   "sha256_16": "d1551fffcafee591"
+   "bytes": 437825,
+   "sha256_16": "2b3b42e0d52969fb"
   },
   "audit/fidelity/run/anim-de-power-C-petro.frames3.png": {
-   "bytes": 1945445,
-   "sha256_16": "25d44d538431dcf4"
+   "bytes": 447735,
+   "sha256_16": "9b8c12067c4b8149"
   },
   "audit/fidelity/run/anim-de-power-C-petro.frames4.png": {
-   "bytes": 1945670,
-   "sha256_16": "a07a19aa563fe50b"
+   "bytes": 450078,
+   "sha256_16": "2c0fdbd7f1c8605b"
   },
   "audit/fidelity/run/anim-de-power-C-petro.frames5.png": {
-   "bytes": 1945780,
-   "sha256_16": "0f61b05b0722cfe8"
+   "bytes": 449944,
+   "sha256_16": "dce00f584b1519b4"
   },
   "audit/fidelity/run/anim-de-power-C-petro.frames6.png": {
-   "bytes": 1945780,
-   "sha256_16": "0f61b05b0722cfe8"
+   "bytes": 449944,
+   "sha256_16": "dce00f584b1519b4"
   },
   "audit/fidelity/run/anim-de-power-C-petro.frames7.png": {
-   "bytes": 1945780,
-   "sha256_16": "0f61b05b0722cfe8"
+   "bytes": 449944,
+   "sha256_16": "dce00f584b1519b4"
   },
   "audit/fidelity/run/anim-de-power-C-petro.off.png": {
-   "bytes": 1942963,
-   "sha256_16": "45b40bb45d2b56da"
+   "bytes": 409373,
+   "sha256_16": "1184037a05cf73ec"
   },
   "audit/fidelity/run/board-au-day.off.png": {
-   "bytes": 1352815,
-   "sha256_16": "aa8798e0d9261685"
+   "bytes": 292618,
+   "sha256_16": "eb24f65489d3335f"
   },
   "audit/fidelity/run/board-br-day.off.png": {
-   "bytes": 1727941,
-   "sha256_16": "f88a27b1a9b9a48a"
+   "bytes": 364571,
+   "sha256_16": "e3ab686b21f41eae"
   },
   "audit/fidelity/run/board-bw-day.off.png": {
-   "bytes": 1921824,
-   "sha256_16": "d0b5f980bb90383b"
+   "bytes": 429971,
+   "sha256_16": "3ae6bf88fd70d725"
   },
   "audit/fidelity/run/board-bx-day.off.png": {
-   "bytes": 1720812,
-   "sha256_16": "40a0384deb9f3ff8"
+   "bytes": 339441,
+   "sha256_16": "b971781a03100214"
   },
   "audit/fidelity/run/board-ce-day.off.png": {
-   "bytes": 1774077,
-   "sha256_16": "e28bacc4b019520b"
+   "bytes": 426052,
+   "sha256_16": "8e6ed04a248ae1a6"
   },
   "audit/fidelity/run/board-cn-day.off.png": {
-   "bytes": 1746279,
-   "sha256_16": "8b16760b1bfeff4c"
+   "bytes": 367945,
+   "sha256_16": "563f6abf80bfcab8"
   },
   "audit/fidelity/run/board-de-day.off.png": {
-   "bytes": 1747882,
-   "sha256_16": "2938b66681403418"
+   "bytes": 346152,
+   "sha256_16": "90e8579907007634"
   },
   "audit/fidelity/run/board-es-day.off.png": {
-   "bytes": 1909240,
-   "sha256_16": "0a36be9fe0347ffb"
+   "bytes": 453003,
+   "sha256_16": "99ca8cb7594dacf3"
   },
   "audit/fidelity/run/board-eu-day.off.png": {
-   "bytes": 1928563,
-   "sha256_16": "8e7cd85df7f6b397"
+   "bytes": 493718,
+   "sha256_16": "7cded7f7bc458130"
   },
   "audit/fidelity/run/board-fr-day.off.png": {
-   "bytes": 1881098,
-   "sha256_16": "28c392b8e8a2864f"
+   "bytes": 428430,
+   "sha256_16": "260ee59f2383d46e"
   },
   "audit/fidelity/run/board-ind-day.off.png": {
-   "bytes": 1708462,
-   "sha256_16": "eb2835342586dc20"
+   "bytes": 321434,
+   "sha256_16": "b1c3a08e90a59b5d"
   },
   "audit/fidelity/run/board-it-day.off.png": {
-   "bytes": 837471,
-   "sha256_16": "174014fbc1090da8"
+   "bytes": 302223,
+   "sha256_16": "1fb7bdbdd8d13091"
   },
   "audit/fidelity/run/board-jp-day.off.png": {
-   "bytes": 815918,
-   "sha256_16": "ad59df00a8c2d67b"
+   "bytes": 284271,
+   "sha256_16": "a11942d4d9778e26"
   },
   "audit/fidelity/run/board-kr-day.off.png": {
-   "bytes": 1285732,
-   "sha256_16": "2b27eb53d667bc71"
+   "bytes": 284473,
+   "sha256_16": "e28505521e067dd7"
   },
   "audit/fidelity/run/board-na-day.off.png": {
-   "bytes": 1937408,
-   "sha256_16": "6b60b394f12a8ee6"
+   "bytes": 451351,
+   "sha256_16": "dd05aec50c070051"
   },
   "audit/fidelity/run/board-ne-day.off.png": {
-   "bytes": 1772286,
-   "sha256_16": "e1dd2dd64218d827"
+   "bytes": 428775,
+   "sha256_16": "6d7714983216ed66"
   },
   "audit/fidelity/run/board-qc-day.off.png": {
-   "bytes": 1466285,
-   "sha256_16": "6377f3a2dce0647f"
+   "bytes": 333223,
+   "sha256_16": "d17ae34ba6d26b3f"
   },
   "audit/fidelity/run/board-ru-day.off.png": {
-   "bytes": 1421179,
-   "sha256_16": "4b1517cdefe514bb"
+   "bytes": 395936,
+   "sha256_16": "73f84e708ec6b749"
   },
   "audit/fidelity/run/board-uk-day.off.png": {
-   "bytes": 1422443,
-   "sha256_16": "80245fbaeea91a30"
+   "bytes": 354082,
+   "sha256_16": "7484bf36238e7ecd"
   },
   "audit/fidelity/run/index.html": {
-   "bytes": 14595,
-   "sha256_16": "76ad4f1dc1d648d5"
+   "bytes": 14609,
+   "sha256_16": "75f4d449027e3174"
   },
   "audit/fidelity/run/lines-de-power-A-atom-dpr2.off.png": {
-   "bytes": 2973176,
-   "sha256_16": "02fe7d94558dcbed"
+   "bytes": 565882,
+   "sha256_16": "70b63f2c5c52544d"
   },
   "audit/fidelity/run/lines-de-power-A-atom-dpr2.on.png": {
-   "bytes": 2978109,
-   "sha256_16": "ef8bff71fbe5d8b8"
+   "bytes": 591104,
+   "sha256_16": "49d18a7632d95313"
   },
   "audit/fidelity/run/lines-de-power-A-atom.off.png": {
-   "bytes": 1934112,
-   "sha256_16": "a0241d225b5b4a63"
+   "bytes": 400035,
+   "sha256_16": "4d776ef0e785f2af"
   },
   "audit/fidelity/run/lines-de-power-A-atom.on.png": {
-   "bytes": 1936743,
-   "sha256_16": "66a6fb5663a9d2d4"
+   "bytes": 416361,
+   "sha256_16": "9c40f0e74a75543b"
   },
   "audit/fidelity/run/lines-de-power-A-eco.off.png": {
-   "bytes": 1934148,
-   "sha256_16": "e82f97f8af64af08"
+   "bytes": 400039,
+   "sha256_16": "b7fc1486a589ead1"
   },
   "audit/fidelity/run/lines-de-power-A-eco.on.png": {
-   "bytes": 1936506,
-   "sha256_16": "7eee4ed7a1c13eb6"
+   "bytes": 414912,
+   "sha256_16": "08e5f82689008bc0"
   },
   "audit/fidelity/run/lines-de-power-A-kohle.off.png": {
-   "bytes": 1933703,
-   "sha256_16": "30e566bac802826d"
+   "bytes": 399678,
+   "sha256_16": "f3544659527660c3"
   },
   "audit/fidelity/run/lines-de-power-A-kohle.on.png": {
-   "bytes": 1935848,
-   "sha256_16": "b759377882a0c290"
+   "bytes": 414288,
+   "sha256_16": "d14c4865bc6e5abf"
   },
   "audit/fidelity/run/lines-de-power-A-netz.off.png": {
-   "bytes": 1932770,
-   "sha256_16": "d555627f31cf67b1"
+   "bytes": 399395,
+   "sha256_16": "ecf4499d7e248098"
   },
   "audit/fidelity/run/lines-de-power-A-netz.on.png": {
-   "bytes": 1935304,
-   "sha256_16": "4709fa8ed7ce4ba0"
+   "bytes": 416425,
+   "sha256_16": "30549defc60dd876"
   },
   "audit/fidelity/run/lines-de-power-A-petro.off.png": {
-   "bytes": 1934673,
-   "sha256_16": "fa94cd7f2d0ada4f"
+   "bytes": 400198,
+   "sha256_16": "d534a4feb62a53df"
   },
   "audit/fidelity/run/lines-de-power-A-petro.on.png": {
-   "bytes": 1939214,
-   "sha256_16": "1f317ea61de78691"
+   "bytes": 417921,
+   "sha256_16": "226fbd089a3c69e8"
   },
   "audit/fidelity/run/lines-de-power-A-recy.off.png": {
-   "bytes": 1934150,
-   "sha256_16": "3a81d2d0e6cef9af"
+   "bytes": 399877,
+   "sha256_16": "0305448ae49692b6"
   },
   "audit/fidelity/run/lines-de-power-A-recy.on.png": {
-   "bytes": 1936771,
-   "sha256_16": "15752d48c433ee56"
+   "bytes": 417368,
+   "sha256_16": "fc9c65dd8cab74af"
   },
   "audit/fidelity/run/lines-de-power-B-atom.off.png": {
-   "bytes": 1941614,
-   "sha256_16": "7600c94b21b82ad2"
+   "bytes": 405822,
+   "sha256_16": "8b11368b543587c2"
   },
   "audit/fidelity/run/lines-de-power-B-atom.on.png": {
-   "bytes": 1944174,
-   "sha256_16": "c62578d556de8f65"
+   "bytes": 449385,
+   "sha256_16": "cee04b7c161485e7"
   },
   "audit/fidelity/run/lines-de-power-B-eco.off.png": {
-   "bytes": 1941462,
-   "sha256_16": "7a61883b5d88183f"
+   "bytes": 406146,
+   "sha256_16": "72dbf9cd7eec0aa6"
   },
   "audit/fidelity/run/lines-de-power-B-eco.on.png": {
-   "bytes": 1943925,
-   "sha256_16": "ce7c0b15f5094209"
+   "bytes": 449088,
+   "sha256_16": "421e968a9f238b29"
   },
   "audit/fidelity/run/lines-de-power-B-kohle.off.png": {
-   "bytes": 1941066,
-   "sha256_16": "5af8d1e61e5c1a61"
+   "bytes": 405476,
+   "sha256_16": "7a7826a2e9cc42c0"
   },
   "audit/fidelity/run/lines-de-power-B-kohle.on.png": {
-   "bytes": 1943129,
-   "sha256_16": "bfe18cff683baf5d"
+   "bytes": 447021,
+   "sha256_16": "593e4840476bcfb9"
   },
   "audit/fidelity/run/lines-de-power-B-netz.off.png": {
-   "bytes": 1940336,
-   "sha256_16": "5e53733f88a960ed"
+   "bytes": 405552,
+   "sha256_16": "7f231cd53b25a8d4"
   },
   "audit/fidelity/run/lines-de-power-B-netz.on.png": {
-   "bytes": 1942342,
-   "sha256_16": "bb6c9cba84a9504d"
+   "bytes": 449567,
+   "sha256_16": "377366ceb3d7dc9e"
   },
   "audit/fidelity/run/lines-de-power-B-petro.off.png": {
-   "bytes": 1941488,
-   "sha256_16": "1369534cc5f1a148"
+   "bytes": 405903,
+   "sha256_16": "e31a0650191a10ad"
   },
   "audit/fidelity/run/lines-de-power-B-petro.on.png": {
-   "bytes": 1945634,
-   "sha256_16": "3fbc81ccec283044"
+   "bytes": 450352,
+   "sha256_16": "ee02117ece06edcd"
   },
   "audit/fidelity/run/lines-de-power-B-recy.off.png": {
-   "bytes": 1941606,
-   "sha256_16": "5289f6896942495a"
+   "bytes": 406024,
+   "sha256_16": "1ef94f87a3f0147d"
   },
   "audit/fidelity/run/lines-de-power-B-recy.on.png": {
-   "bytes": 1943998,
-   "sha256_16": "6004d97729c76075"
+   "bytes": 450998,
+   "sha256_16": "dbafc83cbd637db8"
   },
   "audit/fidelity/run/lines-de-power-C-atom-dpr2.off.png": {
-   "bytes": 2985734,
-   "sha256_16": "03e794283e63cd2e"
+   "bytes": 574707,
+   "sha256_16": "5c9d031198f63a62"
   },
   "audit/fidelity/run/lines-de-power-C-atom-dpr2.on.png": {
-   "bytes": 2987902,
-   "sha256_16": "6c2931b0851f0f4c"
+   "bytes": 636643,
+   "sha256_16": "b5d295275a9cff7e"
   },
   "audit/fidelity/run/lines-de-power-C-atom.off.png": {
-   "bytes": 1942814,
-   "sha256_16": "4c07ab7e1461b101"
+   "bytes": 406124,
+   "sha256_16": "7916b24b7b71dc0b"
   },
   "audit/fidelity/run/lines-de-power-C-atom.on.png": {
-   "bytes": 1944033,
-   "sha256_16": "65ff43c1a0a1ad07"
+   "bytes": 449524,
+   "sha256_16": "d098ba42715cd961"
   },
   "audit/fidelity/run/lines-de-power-C-eco.off.png": {
-   "bytes": 1942240,
-   "sha256_16": "8f5f64eed577be63"
+   "bytes": 405683,
+   "sha256_16": "5ff204629e30f0af"
   },
   "audit/fidelity/run/lines-de-power-C-eco.on.png": {
-   "bytes": 1943902,
-   "sha256_16": "813a6dc9b07d12e2"
+   "bytes": 448898,
+   "sha256_16": "f3a13f131169f9a5"
   },
   "audit/fidelity/run/lines-de-power-C-kohle.off.png": {
-   "bytes": 1940578,
-   "sha256_16": "84f6db01581922c5"
+   "bytes": 405563,
+   "sha256_16": "432deb4676001407"
   },
   "audit/fidelity/run/lines-de-power-C-kohle.on.png": {
-   "bytes": 1943082,
-   "sha256_16": "2d8ff951136c475b"
+   "bytes": 447244,
+   "sha256_16": "833577097faed159"
   },
   "audit/fidelity/run/lines-de-power-C-netz.off.png": {
-   "bytes": 1940462,
-   "sha256_16": "53cfe8360c9ebb5e"
+   "bytes": 405337,
+   "sha256_16": "8d7e24862671c72d"
   },
   "audit/fidelity/run/lines-de-power-C-netz.on.png": {
-   "bytes": 1941826,
-   "sha256_16": "c704cc145bfc125b"
+   "bytes": 449385,
+   "sha256_16": "d82429f36fed4b97"
   },
   "audit/fidelity/run/lines-de-power-C-petro.off.png": {
-   "bytes": 1942883,
-   "sha256_16": "54572707a7624991"
+   "bytes": 406391,
+   "sha256_16": "2092f996f4885e21"
   },
   "audit/fidelity/run/lines-de-power-C-petro.on.png": {
-   "bytes": 1945663,
-   "sha256_16": "2babd63fedee25c1"
+   "bytes": 450654,
+   "sha256_16": "3a3495c8794248cf"
   },
   "audit/fidelity/run/lines-de-power-C-recy.off.png": {
-   "bytes": 1941964,
-   "sha256_16": "9e1801167ab73234"
+   "bytes": 405889,
+   "sha256_16": "e13bfb36ba573870"
   },
   "audit/fidelity/run/lines-de-power-C-recy.on.png": {
-   "bytes": 1943980,
-   "sha256_16": "cc633d8a0a24b939"
+   "bytes": 450770,
+   "sha256_16": "66ecdb60e4409649"
   },
   "audit/fidelity/run/lines-eu-power-A-atom.off.png": {
-   "bytes": 1969580,
-   "sha256_16": "ff10aff8c6a7d23f"
+   "bytes": 558101,
+   "sha256_16": "e85d0fb141c80567"
   },
   "audit/fidelity/run/lines-eu-power-A-atom.on.png": {
-   "bytes": 1970651,
-   "sha256_16": "d9b2bc731f4a44b7"
+   "bytes": 571031,
+   "sha256_16": "f9f748f9b63ab997"
   },
   "audit/fidelity/run/lines-eu-power-A-eco.off.png": {
-   "bytes": 1969690,
-   "sha256_16": "0a806217d7af4b36"
+   "bytes": 558003,
+   "sha256_16": "7d84095989d5bd60"
   },
   "audit/fidelity/run/lines-eu-power-A-eco.on.png": {
-   "bytes": 1970967,
-   "sha256_16": "59fb8dcb1265dd8c"
+   "bytes": 571430,
+   "sha256_16": "c456e30ca199be8c"
   },
   "audit/fidelity/run/lines-eu-power-A-kohle.off.png": {
-   "bytes": 1969290,
-   "sha256_16": "2ff68f5839b52acf"
+   "bytes": 558169,
+   "sha256_16": "6ca67ba3063676d7"
   },
   "audit/fidelity/run/lines-eu-power-A-kohle.on.png": {
-   "bytes": 1970436,
-   "sha256_16": "95935929388a371a"
+   "bytes": 569489,
+   "sha256_16": "d8b8866ae35cc86a"
   },
   "audit/fidelity/run/lines-eu-power-A-netz.off.png": {
-   "bytes": 1968800,
-   "sha256_16": "52f6b8f6bb30dc95"
+   "bytes": 557535,
+   "sha256_16": "e433f096eed3f5ee"
   },
   "audit/fidelity/run/lines-eu-power-A-netz.on.png": {
-   "bytes": 1969798,
-   "sha256_16": "7fcfe6d8e5acbd56"
+   "bytes": 571204,
+   "sha256_16": "2804abd553ab8f1a"
   },
   "audit/fidelity/run/lines-eu-power-A-petro.off.png": {
-   "bytes": 1969919,
-   "sha256_16": "5c0a74ed069a0d61"
+   "bytes": 558137,
+   "sha256_16": "7110aa6574b7eecc"
   },
   "audit/fidelity/run/lines-eu-power-A-petro.on.png": {
-   "bytes": 1971829,
-   "sha256_16": "3b2e0da082bd48f9"
+   "bytes": 572501,
+   "sha256_16": "0817f9f842f8a6c1"
   },
   "audit/fidelity/run/lines-eu-power-A-recy.off.png": {
-   "bytes": 1969504,
-   "sha256_16": "6d2039cf1f5de5e5"
+   "bytes": 558342,
+   "sha256_16": "f3908537ee246884"
   },
   "audit/fidelity/run/lines-eu-power-A-recy.on.png": {
-   "bytes": 1970750,
-   "sha256_16": "b11d5c628c033de6"
+   "bytes": 572164,
+   "sha256_16": "ef0f3f35a42c80aa"
   },
   "audit/fidelity/run/lines-eu-power-B-atom.off.png": {
-   "bytes": 1974534,
-   "sha256_16": "806d7de41f59082d"
+   "bytes": 562492,
+   "sha256_16": "4b8a3952a5c0da77"
   },
   "audit/fidelity/run/lines-eu-power-B-atom.on.png": {
-   "bytes": 1974605,
-   "sha256_16": "cd073b232fc68179"
+   "bytes": 592042,
+   "sha256_16": "725aadc4142cb753"
   },
   "audit/fidelity/run/lines-eu-power-B-eco.off.png": {
-   "bytes": 1974418,
-   "sha256_16": "96fbb0ae9b97ad28"
+   "bytes": 562495,
+   "sha256_16": "319529f247e17daa"
   },
   "audit/fidelity/run/lines-eu-power-B-eco.on.png": {
-   "bytes": 1974542,
-   "sha256_16": "c8137117e0caeebe"
+   "bytes": 592385,
+   "sha256_16": "a1d848a51128fe05"
   },
   "audit/fidelity/run/lines-eu-power-B-kohle.off.png": {
-   "bytes": 1974046,
-   "sha256_16": "ab9de081a66a2320"
+   "bytes": 562509,
+   "sha256_16": "8a4cedf14a9612d4"
   },
   "audit/fidelity/run/lines-eu-power-B-kohle.on.png": {
-   "bytes": 1973779,
-   "sha256_16": "0022768e3ca30ac5"
+   "bytes": 591350,
+   "sha256_16": "d500b94bc1307d9a"
   },
   "audit/fidelity/run/lines-eu-power-B-netz.off.png": {
-   "bytes": 1973479,
-   "sha256_16": "bf9be75f5685c49c"
+   "bytes": 561802,
+   "sha256_16": "60249176a362d9e9"
   },
   "audit/fidelity/run/lines-eu-power-B-netz.on.png": {
-   "bytes": 1973054,
-   "sha256_16": "6c9e9a2e8032d2c2"
+   "bytes": 591976,
+   "sha256_16": "71792d832ac78c3e"
   },
   "audit/fidelity/run/lines-eu-power-B-petro.off.png": {
-   "bytes": 1974511,
-   "sha256_16": "913bd837fa1a4c26"
+   "bytes": 562521,
+   "sha256_16": "450da6af282d221a"
   },
   "audit/fidelity/run/lines-eu-power-B-petro.on.png": {
-   "bytes": 1975133,
-   "sha256_16": "938d6a0e5f65c8ca"
+   "bytes": 593336,
+   "sha256_16": "a11f875580d165cf"
   },
   "audit/fidelity/run/lines-eu-power-B-recy.off.png": {
-   "bytes": 1974524,
-   "sha256_16": "e820364cd5e598cc"
+   "bytes": 562442,
+   "sha256_16": "bab466ef56cd82fb"
   },
   "audit/fidelity/run/lines-eu-power-B-recy.on.png": {
-   "bytes": 1974289,
-   "sha256_16": "339d34bb1713ce7c"
+   "bytes": 592602,
+   "sha256_16": "80f7db06ba9bf295"
   },
   "audit/fidelity/run/lines-eu-power-C-atom.off.png": {
-   "bytes": 1974814,
-   "sha256_16": "74414e0c13f113de"
+   "bytes": 562252,
+   "sha256_16": "1bbabfa4fe808a5e"
   },
   "audit/fidelity/run/lines-eu-power-C-atom.on.png": {
-   "bytes": 1974715,
-   "sha256_16": "54a5b9b4bfe141a4"
+   "bytes": 592516,
+   "sha256_16": "7d6b2f78b986ebb8"
   },
   "audit/fidelity/run/lines-eu-power-C-eco.off.png": {
-   "bytes": 1974712,
-   "sha256_16": "3c3bea515f986509"
+   "bytes": 562378,
+   "sha256_16": "3b34c8b7273f395c"
   },
   "audit/fidelity/run/lines-eu-power-C-eco.on.png": {
-   "bytes": 1974518,
-   "sha256_16": "b69347f79e7fc50f"
+   "bytes": 592448,
+   "sha256_16": "c844cb4a73340aee"
   },
   "audit/fidelity/run/lines-eu-power-C-kohle.off.png": {
-   "bytes": 1973692,
-   "sha256_16": "0fd7b86edc27e017"
+   "bytes": 562186,
+   "sha256_16": "cfacc17215446352"
   },
   "audit/fidelity/run/lines-eu-power-C-kohle.on.png": {
-   "bytes": 1973904,
-   "sha256_16": "a5f3a3452c0879d9"
+   "bytes": 591367,
+   "sha256_16": "f3d77022e638264a"
   },
   "audit/fidelity/run/lines-eu-power-C-netz.off.png": {
-   "bytes": 1973491,
-   "sha256_16": "bf64b3155238d406"
+   "bytes": 562122,
+   "sha256_16": "1d4712ee71ca1c2c"
   },
   "audit/fidelity/run/lines-eu-power-C-netz.on.png": {
-   "bytes": 1973254,
-   "sha256_16": "0074f96109aef890"
+   "bytes": 592085,
+   "sha256_16": "64bece4e861fdd74"
   },
   "audit/fidelity/run/lines-eu-power-C-petro.off.png": {
-   "bytes": 1974706,
-   "sha256_16": "eb48b634501c949c"
+   "bytes": 562667,
+   "sha256_16": "4a522f2a404f36ff"
   },
   "audit/fidelity/run/lines-eu-power-C-petro.on.png": {
-   "bytes": 1975033,
-   "sha256_16": "9a61aeeec8ea3e30"
+   "bytes": 593251,
+   "sha256_16": "68896e3981282d90"
   },
   "audit/fidelity/run/lines-eu-power-C-recy.off.png": {
-   "bytes": 1974450,
-   "sha256_16": "644d93bea90e0cd3"
+   "bytes": 562516,
+   "sha256_16": "850a7bcd703078c1"
   },
   "audit/fidelity/run/lines-eu-power-C-recy.on.png": {
-   "bytes": 1974294,
-   "sha256_16": "a2dc11c49948766e"
+   "bytes": 593045,
+   "sha256_16": "51a69c6d76a2a1d4"
   },
   "audit/fidelity/run/lines-kr-power-A-atom.off.png": {
-   "bytes": 1842497,
-   "sha256_16": "7eed5ea85e9fcd9b"
+   "bytes": 339764,
+   "sha256_16": "ba159fce2529176f"
   },
   "audit/fidelity/run/lines-kr-power-A-atom.on.png": {
-   "bytes": 1842467,
-   "sha256_16": "2ad2221f3a7fd356"
+   "bytes": 348108,
+   "sha256_16": "a2c98bc7c6e194da"
   },
   "audit/fidelity/run/lines-kr-power-A-eco.off.png": {
-   "bytes": 1842510,
-   "sha256_16": "7ab7d74f79c5a7e6"
+   "bytes": 339253,
+   "sha256_16": "51027d02292c42e3"
   },
   "audit/fidelity/run/lines-kr-power-A-eco.on.png": {
-   "bytes": 1842542,
-   "sha256_16": "678a5168df86a912"
+   "bytes": 347815,
+   "sha256_16": "15760f457018975f"
   },
   "audit/fidelity/run/lines-kr-power-A-kohle.off.png": {
-   "bytes": 1842324,
-   "sha256_16": "38cfca41f4a092d2"
+   "bytes": 339058,
+   "sha256_16": "d78436938bb44e8a"
   },
   "audit/fidelity/run/lines-kr-power-A-kohle.on.png": {
-   "bytes": 1842418,
-   "sha256_16": "63d9e77672faca57"
+   "bytes": 347046,
+   "sha256_16": "c059c396ce676f29"
   },
   "audit/fidelity/run/lines-kr-power-A-netz.off.png": {
-   "bytes": 1841807,
-   "sha256_16": "42b3e01d288466f2"
+   "bytes": 339363,
+   "sha256_16": "b59fb077e5562f7f"
   },
   "audit/fidelity/run/lines-kr-power-A-netz.on.png": {
-   "bytes": 1842472,
-   "sha256_16": "933ac2d6720119b2"
+   "bytes": 347999,
+   "sha256_16": "a5ebcd83e662154a"
   },
   "audit/fidelity/run/lines-kr-power-A-petro.off.png": {
-   "bytes": 1842486,
-   "sha256_16": "e621c5fe86b17629"
+   "bytes": 339457,
+   "sha256_16": "ccc1f9e65ce99e70"
   },
   "audit/fidelity/run/lines-kr-power-A-petro.on.png": {
-   "bytes": 1844033,
-   "sha256_16": "316e9873996dad06"
+   "bytes": 349237,
+   "sha256_16": "073def80254947c9"
   },
   "audit/fidelity/run/lines-kr-power-A-recy.off.png": {
-   "bytes": 1842351,
-   "sha256_16": "0b21d8ba21ba9f21"
+   "bytes": 339210,
+   "sha256_16": "deda57d5a4781d06"
   },
   "audit/fidelity/run/lines-kr-power-A-recy.on.png": {
-   "bytes": 1842951,
-   "sha256_16": "84ce0cf0ef3f9f23"
+   "bytes": 348344,
+   "sha256_16": "0418b0e87083fbe8"
   },
   "audit/fidelity/run/lines-kr-power-B-atom.off.png": {
-   "bytes": 1846294,
-   "sha256_16": "9a38117114c474e2"
+   "bytes": 342493,
+   "sha256_16": "feed0b0b29acfd38"
   },
   "audit/fidelity/run/lines-kr-power-B-atom.on.png": {
-   "bytes": 1845718,
-   "sha256_16": "999ac3a890d830d0"
+   "bytes": 362734,
+   "sha256_16": "f48a4d2e3ede1f37"
   },
   "audit/fidelity/run/lines-kr-power-B-eco.off.png": {
-   "bytes": 1846375,
-   "sha256_16": "3053c31c8f6386db"
+   "bytes": 342156,
+   "sha256_16": "6397f38cf3f8ec9c"
   },
   "audit/fidelity/run/lines-kr-power-B-eco.on.png": {
-   "bytes": 1846540,
-   "sha256_16": "8ba396c3c5d9dfb6"
+   "bytes": 362895,
+   "sha256_16": "0a6823ea42bbe05e"
   },
   "audit/fidelity/run/lines-kr-power-B-kohle.off.png": {
-   "bytes": 1846248,
-   "sha256_16": "fdc84f5198fa26fa"
+   "bytes": 342565,
+   "sha256_16": "05a7df749d208681"
   },
   "audit/fidelity/run/lines-kr-power-B-kohle.on.png": {
-   "bytes": 1845461,
-   "sha256_16": "dd9a3abb7998a1b0"
+   "bytes": 361954,
+   "sha256_16": "e5c541a902040e52"
   },
   "audit/fidelity/run/lines-kr-power-B-netz.off.png": {
-   "bytes": 1845673,
-   "sha256_16": "f4ae966daa9a34f3"
+   "bytes": 342078,
+   "sha256_16": "ff7fcb78e3bddf83"
   },
   "audit/fidelity/run/lines-kr-power-B-netz.on.png": {
-   "bytes": 1845105,
-   "sha256_16": "e20df34c334e59b1"
+   "bytes": 363016,
+   "sha256_16": "2c80b2461c034e6f"
   },
   "audit/fidelity/run/lines-kr-power-B-petro.off.png": {
-   "bytes": 1846580,
-   "sha256_16": "99b6ba7c0c7d90aa"
+   "bytes": 342394,
+   "sha256_16": "9d44363048b360dc"
   },
   "audit/fidelity/run/lines-kr-power-B-petro.on.png": {
-   "bytes": 1846872,
-   "sha256_16": "685ad3abdedb26d9"
+   "bytes": 364207,
+   "sha256_16": "b332eb4af88cd7f0"
   },
   "audit/fidelity/run/lines-kr-power-B-recy.off.png": {
-   "bytes": 1846180,
-   "sha256_16": "e8e3a7bce1d42f68"
+   "bytes": 342498,
+   "sha256_16": "381856695bea3c4d"
   },
   "audit/fidelity/run/lines-kr-power-B-recy.on.png": {
-   "bytes": 1845851,
-   "sha256_16": "169f03c07b0805b1"
+   "bytes": 363077,
+   "sha256_16": "11697bbe7f9e6314"
   },
   "audit/fidelity/run/lines-kr-power-C-atom.off.png": {
-   "bytes": 1846672,
-   "sha256_16": "af3065978757edf0"
+   "bytes": 342331,
+   "sha256_16": "1aadd8de450ce79d"
   },
   "audit/fidelity/run/lines-kr-power-C-atom.on.png": {
-   "bytes": 1845603,
-   "sha256_16": "40febc3bdd17f448"
+   "bytes": 363119,
+   "sha256_16": "336c1d9c95735fc9"
   },
   "audit/fidelity/run/lines-kr-power-C-eco.off.png": {
-   "bytes": 1846159,
-   "sha256_16": "83a8e13666c75d42"
+   "bytes": 341799,
+   "sha256_16": "663379eb96d90f7f"
   },
   "audit/fidelity/run/lines-kr-power-C-eco.on.png": {
-   "bytes": 1846546,
-   "sha256_16": "9984e03d53ed4bac"
+   "bytes": 362808,
+   "sha256_16": "642ce71487de87f4"
   },
   "audit/fidelity/run/lines-kr-power-C-kohle.off.png": {
-   "bytes": 1846251,
-   "sha256_16": "8ed04a8a34ba1b4d"
+   "bytes": 342194,
+   "sha256_16": "8253c728a3894273"
   },
   "audit/fidelity/run/lines-kr-power-C-kohle.on.png": {
-   "bytes": 1845396,
-   "sha256_16": "61adcb63eb8bd7cb"
+   "bytes": 361843,
+   "sha256_16": "0c57f8cdec04b6bb"
   },
   "audit/fidelity/run/lines-kr-power-C-netz.off.png": {
-   "bytes": 1845529,
-   "sha256_16": "2861a60093994ae9"
+   "bytes": 342086,
+   "sha256_16": "550af668dc98947b"
   },
   "audit/fidelity/run/lines-kr-power-C-netz.on.png": {
-   "bytes": 1844920,
-   "sha256_16": "d592acecd913fef5"
+   "bytes": 363277,
+   "sha256_16": "e3d7785199ba09f5"
   },
   "audit/fidelity/run/lines-kr-power-C-petro.off.png": {
-   "bytes": 1846925,
-   "sha256_16": "f14bc464764f2ba5"
+   "bytes": 342486,
+   "sha256_16": "8f44319d44db2fbb"
   },
   "audit/fidelity/run/lines-kr-power-C-petro.on.png": {
-   "bytes": 1847118,
-   "sha256_16": "76687cc1b970271a"
+   "bytes": 364306,
+   "sha256_16": "9e89433764689457"
   },
   "audit/fidelity/run/lines-kr-power-C-recy.off.png": {
-   "bytes": 1846456,
-   "sha256_16": "b92befaca51bad1a"
+   "bytes": 342553,
+   "sha256_16": "4e7bbd8f6f2230f1"
   },
   "audit/fidelity/run/lines-kr-power-C-recy.on.png": {
-   "bytes": 1846144,
-   "sha256_16": "5458e11f7fdca9f2"
+   "bytes": 363339,
+   "sha256_16": "d4cf11ff443daba2"
   },
   "audit/fidelity/run/pieces-de-day.off.png": {
-   "bytes": 1986694,
-   "sha256_16": "12c89aced988185d"
+   "bytes": 458623,
+   "sha256_16": "eab173051c66ecca"
   },
   "audit/fidelity/run/pieces-de-day.on.png": {
-   "bytes": 1987477,
-   "sha256_16": "6dcdafa6f4deb600"
+   "bytes": 480851,
+   "sha256_16": "cf8951c1df6f735b"
   },
   "audit/fidelity/run/pieces-de-power.off.png": {
-   "bytes": 1962341,
-   "sha256_16": "bc5319f531da357e"
+   "bytes": 448376,
+   "sha256_16": "a6a89735fab0c932"
   },
   "audit/fidelity/run/pieces-de-power.on.png": {
-   "bytes": 1962633,
-   "sha256_16": "6e02a287cf58ab53"
+   "bytes": 455549,
+   "sha256_16": "23dd0e4e1d3806c2"
   },
   "audit/fidelity/run/report.json": {
-   "bytes": 372595,
-   "sha256_16": "9fca2cababd4bce6"
+   "bytes": 372685,
+   "sha256_16": "43968270a319ee71"
   },
   "audit/fidelity/run/screen-de-auction.shot.png": {
-   "bytes": 598945,
-   "sha256_16": "400016a8a35e6fdb"
+   "bytes": 385644,
+   "sha256_16": "9d8106e05588cca9"
   },
   "audit/fidelity/run/screen-de-build.shot.png": {
-   "bytes": 771033,
-   "sha256_16": "aff64b102abe8bf9"
+   "bytes": 439604,
+   "sha256_16": "a428f31f1e945560"
   },
   "audit/fidelity/run/screen-de-power.shot.png": {
-   "bytes": 920714,
-   "sha256_16": "ff9c28495cf1ee69"
+   "bytes": 468623,
+   "sha256_16": "1cd08c656a21a9e1"
   },
   "audit/fidelity/run/screen-de-resources.shot.png": {
-   "bytes": 87731,
-   "sha256_16": "1a657c56a553dab6"
+   "bytes": 87718,
+   "sha256_16": "d0320943137a802f"
   },
   "audit/fidelity/run/transition-de-power.frames0.png": {
-   "bytes": 767084,
-   "sha256_16": "d9db85c59bbce44d"
+   "bytes": 428993,
+   "sha256_16": "9510259cf82295b0"
   },
   "audit/fidelity/run/transition-de-power.frames1.png": {
-   "bytes": 776427,
-   "sha256_16": "93da0761ab5c5b7d"
+   "bytes": 435493,
+   "sha256_16": "c5e590663f4d0c99"
   },
   "audit/fidelity/run/transition-de-power.frames2.png": {
-   "bytes": 735096,
-   "sha256_16": "bcc70130d3a28dca"
+   "bytes": 414823,
+   "sha256_16": "0bbc72275d1d39ad"
   },
   "audit/fidelity/run/transition-de-power.frames3.png": {
-   "bytes": 709378,
-   "sha256_16": "515388cc99122ad3"
+   "bytes": 391327,
+   "sha256_16": "d4161bd159e1df46"
   },
   "audit/fidelity/run/transition-de-power.frames4.png": {
-   "bytes": 895759,
-   "sha256_16": "2ae4fc0e5d287beb"
+   "bytes": 490768,
+   "sha256_16": "81018a49760225e7"
   },
   "audit/fidelity/run/transition-de-power.frames5.png": {
-   "bytes": 884156,
-   "sha256_16": "ac34b90a2254a0b0"
+   "bytes": 441993,
+   "sha256_16": "701d1209a35e28ce"
   },
   "audit/fidelity/run/transition-de-power.frames6.png": {
-   "bytes": 923851,
-   "sha256_16": "63807e1b5fdb3a25"
+   "bytes": 464565,
+   "sha256_16": "49b1bc285eee87b9"
   },
   "audit/fidelity/run/transition-de-power.frames7.png": {
-   "bytes": 78814,
-   "sha256_16": "26bf7033daef935f"
+   "bytes": 77566,
+   "sha256_16": "98249d4ba210c93a"
   },
   "audit/fidelity-rules.js": {
    "bytes": 7730,
@@ -779,8 +779,8 @@
    "sha256_16": "cbfb8a3c4fcff189"
   },
   "bauhaus/r15/board15.js": {
-   "bytes": 126650,
-   "sha256_16": "a6b3f587459c542b"
+   "bytes": 127757,
+   "sha256_16": "559ba4e571d07bca"
   },
   "bauhaus/r15/diag15.js": {
    "bytes": 1780,
@@ -819,8 +819,8 @@
    "sha256_16": "9088ff37b5dde1dc"
   },
   "bauhaus/r15/gl15.js": {
-   "bytes": 63343,
-   "sha256_16": "14b25371a32d960f"
+   "bytes": 63570,
+   "sha256_16": "9a3feabb9cad93a2"
   },
   "bauhaus/r15/home.js": {
    "bytes": 33913,
@@ -1136,7 +1136,7 @@
   },
   "staging-info.json": {
    "bytes": 178,
-   "sha256_16": "b7ab3d1121fd9517"
+   "sha256_16": "3267a0f31724897e"
   },
   "studio/data-de.js": {
    "bytes": 16561,
@@ -1175,8 +1175,8 @@
    "sha256_16": "fbade9eee3f12e7c"
   },
   "version15.js": {
-   "bytes": 386,
-   "sha256_16": "998e0e26dff4e3d6"
+   "bytes": 380,
+   "sha256_16": "36fd71183eb6db45"
   }
  }
 }
