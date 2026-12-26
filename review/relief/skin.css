@@ -1,0 +1,203 @@
+/* The Relief Atelier's material, laid over the game's own screens. One light for everything: from the upper left, as in the ivory models,
+   so every edge is bright above and left, and every shadow falls to the lower right. Features are switched by <html data-r="…">. */
+:root { --i0: #FAF7EF; --i1: #F1ECE0; --i2: #E6DFD0; --i3: #D6CDBA; --i4: #BDB29C; --sh: 52, 38, 16;
+  --rise1: 0 1px 0 rgba(255,255,255,.9) inset, 1px 0 0 rgba(255,255,255,.55) inset, 0 -2px 0 rgba(var(--sh),.13) inset, 1px 2px 2px rgba(var(--sh),.22), 3px 5px 9px rgba(var(--sh),.16);
+  --rise2: 0 1px 0 rgba(255,255,255,.9) inset, 1px 0 0 rgba(255,255,255,.55) inset, 0 -3px 0 rgba(var(--sh),.15) inset, 1px 3px 3px rgba(var(--sh),.28), 6px 11px 18px rgba(var(--sh),.24);
+  --sink: 1px 2px 4px rgba(var(--sh),.34) inset, 3px 5px 10px rgba(var(--sh),.14) inset, 0 -1px 0 rgba(255,255,255,.85) inset, 0 1px 0 rgba(255,255,255,.7);
+  --enam: 0 1.5px 0 rgba(255,255,255,.42) inset, 1px 0 0 rgba(255,255,255,.2) inset, 0 -5px 0 rgba(0,0,0,.24) inset, 1px 2px 2px rgba(var(--sh),.34), 4px 8px 14px rgba(var(--sh),.28); }
+
+/* how strongly the material shows: the same edges, less or more of them */
+html[data-r~=soft] { --rise1: 0 1px 0 rgba(255,255,255,.8) inset, 0 -1px 0 rgba(var(--sh),.12) inset, 1px 1px 2px rgba(var(--sh),.16); --rise2: 0 1px 0 rgba(255,255,255,.8) inset, 0 -1px 0 rgba(var(--sh),.12) inset, 2px 4px 8px rgba(var(--sh),.20); --sink: 0 1px 2px rgba(var(--sh),.22) inset, 0 1px 0 rgba(255,255,255,.6); --enam: 0 1px 0 rgba(255,255,255,.28) inset, 0 -2px 0 rgba(0,0,0,.18) inset, 1px 2px 4px rgba(var(--sh),.22); }
+html[data-r~=strong] { --rise1: 0 2px 0 #fff inset, 1.5px 0 0 rgba(255,255,255,.7) inset, 0 -5px 0 rgba(var(--sh),.20) inset, 2px 3px 3px rgba(var(--sh),.32), 7px 11px 17px rgba(var(--sh),.28); --rise2: 0 2px 0 #fff inset, 1.5px 0 0 rgba(255,255,255,.7) inset, 0 -6px 0 rgba(var(--sh),.22) inset, 3px 5px 5px rgba(var(--sh),.36), 12px 20px 28px rgba(var(--sh),.36); --sink: 2px 4px 7px rgba(var(--sh),.5) inset, 5px 9px 16px rgba(var(--sh),.2) inset, 0 -2px 0 rgba(255,255,255,.95) inset, 0 1px 0 #fff; --enam: 0 2px 0 rgba(255,255,255,.5) inset, 0 -8px 0 rgba(0,0,0,.28) inset, 2px 3px 3px rgba(var(--sh),.4), 8px 14px 20px rgba(var(--sh),.34); }
+
+/* ---------- 1. material: the desk is one ivory slab, what can be touched stands on it, what holds something is milled into it ---------- */
+html[data-r~=mat] :is(.screen, .moment) { background: var(--i1); }
+html[data-r~=mat] .screen .desk { background: linear-gradient(158deg, #F7F3EA, #EDE7DA 62%, #E7E0D1); }
+html[data-r~=mat] .screen .rail > li { border-radius: 5px; background: linear-gradient(170deg, var(--i0), var(--i2)); box-shadow: var(--rise1); }
+html[data-r~=mat] .screen .rail > li.done { background: var(--i2); box-shadow: var(--sink); }
+html[data-r~=mat] .screen .rail > li.now { background: linear-gradient(168deg, #E23A28, #CE2A1A); box-shadow: var(--enam); }
+html[data-r~=mat] .screen .d-head .round { border-radius: 5px; background: linear-gradient(160deg, #2A2927, #121211); box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 0 -4px 0 rgba(0,0,0,.5) inset, 3px 6px 11px rgba(var(--sh),.32); }
+/* keys: they have travel, and pressing uses it up */
+html[data-r~=mat] .screen .btn, html[data-r~=mat] .screen .b-st, html[data-r~=mat] .screen :is(.pw20-best, .pw22-all), html[data-r~=mat] .screen .pg25 button, html[data-r~=mat] .screen .stage button.fuel9:not(.bo22), html[data-r~=mat] .screen .stage button.cam-ov { border: 0 !important; border-radius: 6px; background: linear-gradient(170deg, #FFFDF7, #EDE6D7) !important; box-shadow: 0 1.5px 0 #fff inset, 1px 0 0 rgba(255,255,255,.7) inset, 0 -5px 0 rgba(var(--sh),.17) inset, 0 0 0 1px rgba(var(--sh),.14), 1px 2px 2px rgba(var(--sh),.3), 4px 7px 12px rgba(var(--sh),.22) !important; transition: transform .12s cubic-bezier(.2,.8,.2,1), box-shadow .12s, filter .12s; }
+html[data-r~=mat] .screen .btn.go:not([disabled]) { background: linear-gradient(168deg, #E53E2B, #CB2817) !important; box-shadow: var(--enam) !important; }
+html[data-r~=mat] .screen .b-st.p5, html[data-r~=mat] .screen .stage button.fuel9[aria-expanded=true]:not(.bo22) { background: linear-gradient(168deg, #F8CD2A, #E7B300) !important; }
+html[data-r~=mat] .screen :is(.btn, .b-st, .pw20-best, .pw22-all, .fuel9, .pg25 button):not([disabled]):is(:active, .dn) { transform: translate(1px, 4px) !important; box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 -1px 0 rgba(0,0,0,.2) inset, 1px 1px 2px rgba(var(--sh),.4) !important; filter: brightness(.97); }
+html[data-r~=mat] .screen :is(.btn, .pw20-best, .pw22-all, .pg25 button)[disabled] { background: var(--i2) !important; box-shadow: var(--sink) !important; }
+/* cards: a glazed tile above, an ivory edge with the figures below */
+html[data-r~=mat] .screen :is(.po, .ws13-p, .ws13-r, .rs6-c, .op, .pl) { border-radius: 6px; }
+html[data-r~=mat] .screen .po { background: linear-gradient(176deg, #FFFDF8, #F1EBDE); box-shadow: var(--rise1); border: 0; overflow: hidden; }
+html[data-r~=mat] .screen .po .po-foot { background: none; }
+html[data-r~=mat] .screen .po-top { box-shadow: 0 1.5px 0 rgba(255,255,255,.34) inset, 0 -2px 0 rgba(0,0,0,.22) inset; }
+html[data-r~=mat] .screen.ph-auction :is(.dec, .mk-now) { overflow: visible !important; }
+html[data-r~=mat] .screen.ph-auction .mk { border-radius: 7px; background: none; transition: transform .28s cubic-bezier(.2,.9,.25,1); }
+html[data-r~=mat] .screen.ph-auction .mk.sel { box-shadow: none !important; transform: translateY(-6px); }
+html[data-r~=mat] .screen.ph-auction .mk.sel .po { box-shadow: var(--rise2), 0 0 0 4px #D7301F; }
+html[data-r~=mat] .screen.ph-auction .mk.sel::after { display: none; }
+html[data-r~=mat] .screen.ph-auction .mk-fut { border-radius: 8px; background: linear-gradient(170deg, #DAD2C1, #E3DBCB); box-shadow: var(--sink); }
+html[data-r~=mat] .screen .bid9 { border: 0 !important; border-radius: 8px; background: linear-gradient(170deg, #FFFDF7, #EFE8DA) !important; box-shadow: var(--rise1), 0 0 0 1px rgba(var(--sh),.10) !important; }
+html[data-r~=mat] .screen .bid9 .b6-pl { border-radius: 5px; box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 -3px 0 rgba(0,0,0,.2) inset, 2px 3px 6px rgba(var(--sh),.25); }
+html[data-r~=mat] .screen .bid9 .b14-v { border-radius: 6px; box-shadow: 2px 3px 7px rgba(0,0,0,.75) inset, 0 -1px 0 rgba(255,255,255,.2) inset, 0 1px 0 #fff !important; }
+/* the company's own place */
+html[data-r~=mat] .screen .you, html[data-r~=mat] .screen.ph-power .dec { border-radius: 9px; background: linear-gradient(168deg, #E2DACA, #D9D0BD); }
+html[data-r~=mat] .screen .mine-r { border-radius: 7px; background: #D3C9B5; box-shadow: var(--sink); }
+html[data-r~=mat] .screen .mat-cash, html[data-r~=mat] .screen .cash19 { border-radius: 7px; background: linear-gradient(166deg, #F8CB1E, #E9B500) !important; box-shadow: 0 1.5px 0 rgba(255,255,255,.55) inset, 0 -4px 0 rgba(120,80,0,.28) inset, 2px 4px 9px rgba(var(--sh),.26) !important; }
+html[data-r~=mat] .mark { border-radius: 5px; box-shadow: 0 1.5px 0 rgba(255,255,255,.35) inset, 0 -3px 0 rgba(0,0,0,.24) inset, 1px 3px 5px rgba(var(--sh),.3) !important; }
+/* wells for fuel */
+html[data-r~=mat] .screen :is(.po-sl, .ws13-sl, .pr-f) > :is(i, span i) { border-radius: 4px; }
+html[data-r~=mat] .screen :is(.po-sl i, .ws13-sl i:not(.cart)) { background: #DCD4C4; box-shadow: var(--sink); outline: 0; border-radius: 4px; }
+html[data-r~=mat] .screen .ws13-sl i.on { background: #E5DECF; }
+/* rivals along the top */
+html[data-r~=mat] .screen .stage .order { background: linear-gradient(170deg, #EFE9DC, #E2DACA); }
+html[data-r~=mat] .screen .stage .order .pl { background: linear-gradient(170deg, #FFFDF8, #EFE9DB); box-shadow: var(--rise1); overflow: hidden; }
+html[data-r~=mat] .screen .stage .order .act .pl { box-shadow: var(--rise2), 0 0 0 2.5px #161616 !important; }
+
+/* the fuel market over the map */
+html[data-r~=mat] .screen .mkt9 { border: 0; border-radius: 10px; background: linear-gradient(166deg, #FBF8F0, #EBE4D6); box-shadow: 0 2px 0 #fff inset, 0 -4px 0 rgba(var(--sh),.16) inset, 8px 16px 34px rgba(0,0,0,.5); }
+html[data-r~=mat] .screen .mk9-c > div { border-radius: 4px; background: #DAD1C0; box-shadow: var(--sink); } html[data-r~=mat] .screen .mk9-c.nx > div { background: #F1BE00; box-shadow: 0 0 0 2px #161616, 1px 2px 4px rgba(120,80,0,.45) inset; }
+html[data-r~=unit] .screen .mk9-c svg.fuel[data-f]:not([data-f=none]) { transform: scale(1.35); }
+html[data-r~=mat] .screen .map15b { border: 0; border-radius: 6px; background: linear-gradient(168deg, #302F2C, #141413); box-shadow: 0 1.5px 0 rgba(255,255,255,.3) inset, 0 -5px 0 rgba(0,0,0,.5) inset, 3px 6px 11px rgba(var(--sh),.3); }
+
+/* ---------- fuel desk ---------- */
+html[data-r~=mat] .screen.ph-resources .rf10-row > button { border: 0; border-radius: 8px; box-shadow: var(--rise1), 0 0 0 1px rgba(var(--sh),.12) !important; background: linear-gradient(170deg, #FFFDF7, #EFE8DA); }
+html[data-r~=mat] .screen.ph-resources .rf10.on { background: linear-gradient(168deg, #FBDD6B, #F2C531); }
+html[data-r~=mat] .screen .lv16-s { border-radius: 5px; border: 0; box-shadow: var(--sink); background: #CFC5B1; } html[data-r~=mat] .screen .lv16-s i { border-radius: 3px; box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 -2px 0 rgba(0,0,0,.4) inset, 1px 2px 3px rgba(0,0,0,.35); }
+html[data-r~=mat] .screen .ws13-pc { border-radius: 10px; background: linear-gradient(168deg, #DDD5C4, #D3CAB7); }
+html[data-r~=mat] .screen .ws13-p { border: 0; background: linear-gradient(174deg, #FFFDF8, #F0EADC); box-shadow: var(--rise1); overflow: hidden; }
+html[data-r~=mat] .screen .ws13-p.has { box-shadow: var(--rise1), 0 0 0 3px #F1BE00; }
+html[data-r~=mat] .screen .ws13-pa { box-shadow: 0 1.5px 0 rgba(255,255,255,.34) inset, -2px 0 0 rgba(0,0,0,.2) inset; }
+html[data-r~=mat] .screen .ws13-r { border: 0; background: linear-gradient(174deg, #FFFDF8, #EFE8DA); box-shadow: var(--rise1); position: relative; }
+html[data-r~=mat] .screen .ws13-r.has { box-shadow: var(--rise1), 0 0 0 3px #F1BE00; }
+html[data-r~=mat] .screen .ws13-sl :is(.nx, button.nx) { border: 0; border-radius: 5px; background: linear-gradient(170deg, #FFFEFA, #EFE8DA); box-shadow: 0 1px 0 #fff inset, 0 -3px 0 rgba(var(--sh),.18) inset, 0 0 0 1.5px #161616, 2px 4px 6px rgba(var(--sh),.25); outline: 0; }
+html[data-r~=mat] .screen .ws13-sl .cart { border-radius: 5px; }
+html[data-r~=mat] .screen .rs6-c { background: linear-gradient(174deg, #FDFAF3, #F1EBDE); box-shadow: var(--rise1), 0 -4px 0 var(--c, transparent) inset; overflow: hidden; }
+
+/* ---------- build ---------- */
+html[data-r~=mat] .screen .budget { border-radius: 7px; background: linear-gradient(168deg, #2B2A28, #131312); box-shadow: 0 1px 0 rgba(255,255,255,.28) inset, 0 -4px 0 rgba(0,0,0,.5) inset, 3px 6px 11px rgba(var(--sh),.3); overflow: hidden; }
+html[data-r~=mat] .screen .op { border: 0; background: linear-gradient(174deg, #FFFDF8, #EFE9DB); box-shadow: var(--rise1); }
+html[data-r~=mat] .screen .op.no { box-shadow: 0 0 0 1px rgba(var(--sh),.12) inset; background: #E9E3D5; }
+html[data-r~=mat] .screen .op:is(.on, [aria-pressed=true], .sel, .sel14) { background: linear-gradient(170deg, #2B2A28, #161615); box-shadow: 0 1px 0 rgba(255,255,255,.28) inset, 0 -3px 0 rgba(0,0,0,.45) inset, 0 0 0 2px #F1BE00, 3px 6px 11px rgba(var(--sh),.3); }
+html[data-r~=mat] .screen .op-i { border: 0 !important; border-radius: 4px; box-shadow: var(--sink) !important; } html[data-r~=mat] .screen .op:is(.on, [aria-pressed=true], .sel, .sel14) .op-i { box-shadow: 0 -3px 0 rgba(120,80,0,.35) inset, 1px 2px 4px rgba(0,0,0,.5) !important; }
+
+/* ---------- power ---------- */
+html[data-r~=mat] .screen.ph-power .pv-p { border-radius: 7px; background: linear-gradient(174deg, #F6F1E6, #E8E1D2); box-shadow: var(--rise1); overflow: hidden; }
+html[data-r~=mat] .screen.ph-power .pv-fb { border-radius: 4px; background: #D3CAB8; box-shadow: var(--sink); }
+html[data-r~=mat] .screen.ph-power .pay.pw16 { border: 0; border-radius: 8px; background: linear-gradient(174deg, #FFFDF8, #F0EADD); box-shadow: var(--rise1); }
+
+/* ---------- 2. models: every plant stands on its own coloured tile ---------- */
+/* the picture ends before the tile does: two soft layers of the tile's own colour hide its edge. Coal or oil keeps its black and blue halves */
+html[data-r~=model] .screen :is(.po-top, .ws13-pa)[data-pn] { --w: 112px; --h: 74px; --y: 100%; --dg: transparent; background-color: var(--tc) !important; background-image: linear-gradient(112deg, var(--dg) 40%, #000 40.6%), linear-gradient(90deg, var(--tc) calc(100% - var(--w) + 1px), transparent calc(100% - var(--w) * .72)), linear-gradient(180deg, var(--tc) var(--ty, 0px), transparent calc(var(--ty, 0px) + 12px)), var(--p) !important; background-blend-mode: lighten, normal, normal, normal !important; background-size: 100% 100%, 100% 100%, 100% 100%, var(--w) auto !important; background-position: 0 0, 0 0, 0 0, 100% var(--y) !important; background-repeat: no-repeat !important; }
+html[data-r~=model] .screen [data-pn]:not([data-ty=hybrid]) { background-image: none, linear-gradient(90deg, var(--tc) calc(100% - var(--w) + 1px), transparent calc(100% - var(--w) * .72)), linear-gradient(180deg, var(--tc) var(--ty, 0px), transparent calc(var(--ty, 0px) + 12px)), var(--p) !important; }
+html[data-r~=model] .screen :is(.po-top, .ws13-pa)[data-ty=hybrid] { --dg: #1E4D9F; }
+html[data-r~=model] .screen :is(.po-top, .ws13-pa)[data-pn] > svg.motif { visibility: hidden; }
+html[data-r~=model] .screen .po.md .po-top[data-pn] { --w: 118px; --ty: 13px; }
+html[data-r~=model] .screen .po.sm .po-top[data-pn] { --w: 104px; --y: 34%; }
+html[data-r~=model] .screen .po.xs .po-top[data-pn] { --w: 80px; --y: 34%; }
+html[data-r~=model] .screen.ph-auction .mk .po-t { max-width: 58px; } html[data-r~=model] .screen.ph-auction .mk [data-ty=eco] .po-t { max-width: none; width: max-content; overflow: visible; position: relative; z-index: 1; padding-right: 4px; background: var(--tc); }
+html[data-r~=model] .screen .ws13-p { grid-template-columns: 158px minmax(0, 1fr); }
+html[data-r~=model] .screen .ws13-pa[data-pn] { --w: 196px; --ty: calc(100% - 128px); }
+html[data-r~=model] .screen .ws13-pa b.num { font-size: 34px; }
+html[data-r~=model] .screen.ph-power .pv-t[data-pn] { --w: 72px; --y: 70%; }
+@keyframes stand { from { background-position-y: -12px; filter: brightness(1.12); } }
+html[data-r~=model] .screen.ph-auction .mk-now .po-top[data-pn] { animation: stand .5s cubic-bezier(.2,.9,.25,1) backwards; }
+
+/* ---------- 3. fuel as things ---------- */
+.u3 { display: block; background: center / 205% auto no-repeat; }
+html[data-r~=unit] svg.fuel[data-f]:not([data-f=none]) { background: var(--f) 38% 50% / 205% auto no-repeat; overflow: hidden; }
+html[data-r~=unit] svg.fuel[data-f]:not([data-f=none]) > * { visibility: hidden; }
+html[data-r~=unit] .screen .ws13-sl :is(i, button) svg.fuel { width: 40px !important; height: 40px !important; max-width: none; }
+
+/* auction: two levels, the present stands on a shelf, the future lies one step deeper */
+html[data-r~=shelf] .screen.ph-auction .dec > .mk-now { position: relative; }
+html[data-r~=shelf] .screen.ph-auction .dec > .mk-now::before { content: ''; position: absolute; z-index: 0; left: -8px; right: -8px; bottom: -7px; height: 22px; border-radius: 4px; background: linear-gradient(180deg, #FFFDF6 0 34%, #E4DCCB 35%, #C9BEA8); box-shadow: 0 1px 0 #fff inset, 3px 9px 14px rgba(var(--sh),.32); }
+html[data-r~=shelf] .screen.ph-auction .mk { z-index: 1; }
+html[data-r~=shelf] .screen.ph-auction .mk .po { box-shadow: 0 1px 0 #fff inset, 2px 2px 2px rgba(var(--sh),.3), 7px 4px 10px rgba(var(--sh),.24); }
+html[data-r~=shelf] .screen.ph-auction .mk.sel { transform: translateY(-9px) scale(1.02); }
+html[data-r~=shelf] .screen.ph-auction .mk-fut { background: linear-gradient(180deg, #B9AE98, #CDC3AF 40%, #D5CCBA) !important; box-shadow: 0 9px 14px -5px rgba(var(--sh),.5) inset, 3px 0 8px rgba(var(--sh),.22) inset, 0 -1px 0 rgba(255,255,255,.8) inset, 0 1px 0 #fff !important; }
+html[data-r~=shelf] .screen.ph-auction .mk-fut .po { box-shadow: 1px 1px 2px rgba(var(--sh),.4), 3px 3px 5px rgba(var(--sh),.22); filter: brightness(.95) saturate(.92); }
+html[data-r~=deck] .screen.ph-auction .mk-dk-s i { display: none; }
+html[data-r~=deck] .screen.ph-auction .mk-dk-s { background: var(--dk) 0 50% / 74px auto no-repeat; width: 62px; height: 52px; margin: -10px 0 0 -2px; }
+/* auction: fuel prices stay in view while you bid */
+.fp { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; width: 344px; height: 46px; }
+.screen.ph-auction .dec > .d-h:has(.fp) { position: relative; } .screen.ph-auction .dec > .d-h:has(.fp) h2 { max-width: 224px; font-size: 21px; line-height: 1.08; }
+.fp-c { display: grid; grid-template-columns: 26px 1fr; grid-template-rows: 21px 17px; align-items: center; column-gap: 3px; padding: 3px 6px 4px 4px; border-radius: 5px; background: #DDD5C5; box-shadow: var(--sink); }
+.fp-c .u3 { grid-row: 1 / 3; width: 28px; height: 30px; background-position: 38% 50%; } .fp-c b { font-size: 18px; line-height: 1; color: #161616; }
+.fp-c em { display: flex; align-items: end; gap: 1.5px; height: 15px; } .fp-c em i { flex: 1; height: calc(var(--h) * 100%); border-radius: 1px; background: linear-gradient(0deg, #6A5F4C calc(var(--n) * 100%), #C2B7A2 0); } .fp-c em i.next { background: #D7301F; }
+.rn { position: absolute; left: 8px; top: 46px; display: flex; align-items: baseline; gap: 0; padding: 3px 5px 2px; border-radius: 4px; background: linear-gradient(170deg, #FFFDF7, #EAE3D4); color: #161616; box-shadow: 0 1px 0 #fff inset, 0 -1.5px 0 rgba(var(--sh),.2) inset, 2px 3px 5px rgba(0,0,0,.35); }
+.po-top[data-ty=hybrid] > .rn { left: auto; right: 5px; top: auto; bottom: 6px; } .rn small { font: 600 12px/1 var(--f-t, Barlow); } .rn b { font-size: 15px; line-height: 1; position: static !important; }
+
+/* ---------- fuel desk: price ladder, price stairs, price over the rounds ---------- */
+html:is([data-r~=ladder], [data-r~=stairs], [data-r~=history], [data-r~=both]) .screen.ph-resources .ws13 .ws13-r { padding: 5px 10px 5px; gap: 2px; }
+html:is([data-r~=ladder], [data-r~=stairs], [data-r~=history], [data-r~=both]) .screen.ph-resources .ws13 .ws13-r .ws13-tray { display: none !important; }
+html:is([data-r~=ladder], [data-r~=stairs], [data-r~=history], [data-r~=both]) .screen.ph-resources .ws13-rf { display: block; min-height: 0; } html:is([data-r~=ladder], [data-r~=stairs], [data-r~=history], [data-r~=both]) .screen.ph-resources .ws13-rl { white-space: nowrap; font-size: 13px; }
+html:is([data-r~=ladder], [data-r~=stairs], [data-r~=history], [data-r~=both]) .screen.ph-resources .ws13-x { position: absolute; left: 40px; top: 25px; font-size: 12px; line-height: 1; white-space: nowrap; }
+html:is([data-r~=ladder], [data-r~=stairs], [data-r~=history], [data-r~=both]) .screen.ph-resources .ws13-r.off .ws13-rn { align-self: start; line-height: 1; margin-top: -3px; }
+.rlx { width: 100%; }
+.ld, .sr { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; align-items: end; } .ld small, .sr small { display: block; text-align: center; font: 600 12px/14px var(--f-n, monospace); color: #4a4439; } .ld .next small, .sr .next small { color: #161616; font-weight: 800; }
+.ld em { display: grid; gap: 1px; padding: 2px 1px; border-radius: 3px; background: #D9D0BE; box-shadow: 1px 1.5px 3px rgba(var(--sh),.36) inset, 0 1px 0 #fff; } .ld .next em { background: #F1BE00; box-shadow: 0 0 0 1.5px #161616, 1px 1px 2px rgba(120,80,0,.4) inset; }
+.ld em b { display: grid; place-items: center; height: 12px; } .ld em b .u3 { width: 17px; height: 17px; margin: -2px 0; background-position: 38% 50%; background-size: 215% auto; } .ld em b.off { opacity: .0; } .ld em b.new::after { content: ''; width: 7px; height: 7px; border-radius: 2px; border: 1.5px dashed #6A5F4C; } .ld em b.cart { background: #FFF3BF; border-radius: 2px; box-shadow: 0 0 0 1px #161616; }
+.ld[data-n="12"] { gap: 1px; } .ld[data-n="12"] em b { height: 38px; } .ld[data-n="12"] em b .u3 { width: 15px; height: 26px; background-size: 270% auto; background-position: 38% 50%; } .ld[data-n="12"] small, .sr[data-n="12"] small { font-size: 12px; letter-spacing: -.06em; }
+.sr em { display: flex; flex-direction: column; gap: 1px; align-items: center; padding: 0 2px calc(var(--h) * 24px + 2px); border-radius: 2px 2px 1px 1px; background: linear-gradient(0deg, #C8BDA7, transparent 0); position: relative; } .sr em::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--h) * 24px); border-radius: 2px 2px 0 0; background: linear-gradient(100deg, #E4DBC8, #C6BAA2 85%); box-shadow: 0 2px 0 #FFFDF6 inset, -1.5px 0 0 rgba(var(--sh),.3) inset, 1px 2px 3px rgba(var(--sh),.35); } .sr .next em::after { background: linear-gradient(100deg, #FBD23A, #DFAB00); }
+.sr em b { width: 100%; max-width: 13px; height: 7px; border-radius: 2px; box-shadow: 0 1px 0 rgba(255,255,255,.45) inset, 0 -1.5px 0 rgba(0,0,0,.3) inset, 1px 1px 2px rgba(var(--sh),.4); } .sr b[data-c=coal] { background: #2B2926; } .sr b[data-c=oil] { background: #1F55B0; } .sr b[data-c=garbage] { background: #E9B80C; } .sr b[data-c=uranium] { background: #D3301E; height: 13px; } .sr em b.off { visibility: hidden; } .sr em b.new { background: none; box-shadow: 0 0 0 1.2px #857A66 inset; } .sr em b.cart { outline: 1.5px solid #161616; }
+.sr[data-n="12"] { gap: 1px; }
+.tr { display: block; width: 100%; height: auto; overflow: visible; } .tr .g { fill: none; stroke: #CFC5B2; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 0 #fff); } .tr .l { fill: none; stroke: #6A5F4C; stroke-width: 2; } .tr .fc { fill: none; stroke: #6A5F4C; stroke-width: 1.6; stroke-dasharray: 2 3; } .tr circle { fill: #FFFDF6; stroke: #161616; stroke-width: 1.4; } .tr circle.now { fill: #D7301F; } .tr circle.f { fill: #EFE8DA; stroke-dasharray: 2 1.6; } .tr text { text-anchor: middle; font: 700 12px/1 var(--f-n, monospace); fill: #161616; } .tr text.rd { font-weight: 500; fill: #655D4F; } .tr text.nw { font-weight: 800; fill: #D7301F; }
+.sp { display: flex; align-items: end; gap: 1px; height: 24px; margin-left: auto; margin-right: 4px; padding: 3px 3px 2px; border-radius: 3px; background: #DDD5C5; box-shadow: var(--sink); } .sp i { width: 4px; height: calc(var(--h) * 100%); min-height: 2px; border-radius: 1px; background: #857A66; } .sp i.now { background: #D7301F; }
+.ws13-rh:has(.sp) { display: flex; align-items: center; gap: 6px; } .ws13-rh:has(.sp) .ws13-pr { order: 3; margin-left: 0; }
+
+/* ---------- build: what a city costs, laid against your money; the buildings; the board's frame ---------- */
+.screen .op:has(.cb) { position: relative; padding: 2px 14px 11px 12px !important; min-height: 48px; height: 48px; grid-template-rows: 19px 14px !important; align-content: start !important; } .screen .op:has(.cb) .op-n { line-height: 19px; } .screen .op:has(.cb) .op-d { line-height: 13px; } .cb { position: absolute; left: 53px; right: 74px; bottom: 4px; height: 6px; display: flex; border-radius: 3px; background: #D8CFBD; box-shadow: 1px 1px 2px rgba(var(--sh),.4) inset, 0 1px 0 #fff; } .cb i { height: 6px; background: linear-gradient(180deg, #8A9299, #59616A); border-radius: 3px 0 0 3px; box-shadow: 1px 2px 2px rgba(var(--sh),.3); } .cb i.c { background: linear-gradient(180deg, #F8CB1E, #D9A400); border-radius: 0 3px 3px 0; } .cb small { position: absolute; right: -66px; bottom: -3px; width: 62px; text-align: right; font: 600 12px/1 var(--f-t, Barlow); color: #4a4439; white-space: nowrap; } .cb small.no { color: #B3200F; } .op:is(.on, [aria-pressed=true], .sel, .sel14) .cb small { color: #E8E1D2; }
+html[data-r~=cost] .screen .op .op-c { align-self: start; margin-top: 1px; font-size: 21px; grid-row: 1; }
+html[data-r~=bldg] .screen .you .mat-mk { position: relative; } html[data-r~=bldg] .screen .you .mat-mk .mark { background: linear-gradient(170deg, #FFFDF7, #E9E2D3) !important; box-shadow: var(--rise1) !important; } html[data-r~=bldg] .screen .you .mat-mk .mark > * { visibility: hidden; } html[data-r~=bldg] .screen .you .mat-mk .mark::after { content: ''; position: absolute; inset: -9px 0 1px -2px; background: var(--bl) 0 100% / auto 100% no-repeat; }
+html[data-r~=slots] .st16 { height: 28px !important; margin-block: -2px !important; gap: 8px !important; } html[data-r~=slots] .st16 > span { height: 28px !important; min-width: 62px; border: 0 !important; border-radius: 6px; display: flex; align-items: center; justify-content: center; } html[data-r~=slots] .st16 > span[data-st=open] { background: linear-gradient(168deg, #2B2A28, #131312); box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 0 -4px 0 rgba(0,0,0,.5) inset, 3px 5px 9px rgba(var(--sh),.3); } html[data-r~=slots] .st16 > span[data-st=shut] { background: #D8CFBD !important; box-shadow: var(--sink); }
+html[data-r~=board] .screen .stage::after { content: ''; position: absolute; z-index: 1; pointer-events: none; inset: 94px 0 0 0; border: 8px solid #EDE6D8; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255,255,255,.9) inset, 5px 9px 18px 2px rgba(10,14,18,.75) inset, -1px -1px 3px rgba(10,14,18,.5) inset; }
+html[data-r~=board] .screen.ph-build .stage::before, html[data-r~=board] .screen.ph-power .stage::before { content: ''; position: absolute; z-index: 2; pointer-events: none; inset: 102px 8px 8px; box-shadow: 1px 1px 0 rgba(120,96,56,.5) inset, -1px -1px 0 #fff; }
+
+html[data-r~=board] .screen .stage button.fuel9:not(.bo22) { translate: 6px 8px; } html[data-r~=board] .screen .stage button.cam-ov { translate: -6px 8px; }
+
+/* ---------- power: heavy switches, light, a flight of stairs for the income ---------- */
+html[data-r~=light] .screen.ph-power .pv-p.on .pv-t[data-pn] { --p: var(--pl) !important; } html[data-r~=light] .screen.ph-power .pv-p.on { box-shadow: var(--rise2), 0 0 0 2.5px #F1BE00; }
+html[data-r~=lever] .screen.ph-power .pw.pv:not(.pv-row) .pv-sw { width: 40px; border: 0; border-radius: 7px; background: linear-gradient(90deg, #B7AC96, #D2C8B4 45%, #BDB29C); box-shadow: 2px 3px 6px rgba(var(--sh),.55) inset, 0 -1px 0 rgba(255,255,255,.8) inset, 0 1px 0 #fff; }
+html[data-r~=lever] .screen.ph-power .pw.pv:not(.pv-row) .pv-sw i { left: 3px; right: 3px; top: 3px; height: 26px; border-radius: 5px; background: repeating-linear-gradient(180deg, rgba(0,0,0,.22) 0 1px, rgba(255,255,255,.10) 1px 2px, transparent 2px 5px) center / 60% 13px no-repeat, linear-gradient(174deg, #45433F, #1B1A18); box-shadow: 0 1.5px 0 rgba(255,255,255,.38) inset, 0 -4px 0 rgba(0,0,0,.5) inset, 1px 5px 6px rgba(var(--sh),.5); transition: top .34s cubic-bezier(.6,0,.2,1), background .2s; }
+html[data-r~=lever] .screen.ph-power .pw.pv:not(.pv-row) .pv-p.on .pv-sw i { top: 21px; background: repeating-linear-gradient(180deg, rgba(120,70,0,.4) 0 1px, rgba(255,255,255,.3) 1px 2px, transparent 2px 5px) center / 60% 13px no-repeat, linear-gradient(174deg, #FBD23A, #E2AD00); box-shadow: 0 1.5px 0 rgba(255,255,255,.7) inset, 0 -3px 0 rgba(120,80,0,.45) inset, 1px 2px 3px rgba(var(--sh),.5); }
+html[data-r~=steps] .screen .pw16 :is(.pc, .pc0) { border-radius: 2px 2px 0 0; background: linear-gradient(96deg, #FBF7EC, #D9D0BD 85%); box-shadow: 0 2px 0 #fff inset, -1.5px 0 0 rgba(var(--sh),.28) inset, 2px 1px 3px rgba(var(--sh),.25); }
+html[data-r~=steps] .screen .pw16 :is(.pc.tgt, .pc.cur, .pc0) { background: linear-gradient(96deg, #FBD23A, #DDA800); } html[data-r~=steps] .screen .pw16 .pc:is(.tgt, .cur):not(:has(+ :is(.tgt, .cur))), html[data-r~=steps] .screen .pw16 .pc0:not(:has(+ :is(.tgt, .cur))) { background: linear-gradient(96deg, #EA4B38, #B92314); } html[data-r~=steps] .screen .pw16 .pc.pot:not(.cur, .tgt) { background: linear-gradient(96deg, #FFFDF6, #EFE8D9); }
+.pw15-i:has(.nxt) { display: flex !important; justify-content: space-between; align-items: center; } .nxt { display: flex; gap: 5px; align-items: baseline; padding: 3px 6px 2px; margin: -3px 0; border-radius: 4px; background: #E2DACA; box-shadow: var(--sink); } .nxt small { font: 600 12px/1 var(--f-t, Barlow); } .nxt b { display: inline !important; font-size: 15px !important; color: #161616 !important; } .nxt small { white-space: nowrap; }
+
+/* ---------- turn order ---------- */
+html[data-r~=mat] .m-round .mr-circle { background: radial-gradient(circle at 36% 26%, #35332F, #1A1918 46%, #0E0E0D 78%); box-shadow: 0 0 0 1.5px rgba(255,255,255,.28) inset, -7px -9px 0 rgba(0,0,0,.5) inset, 10px 14px 34px rgba(var(--sh),.42), 3px 4px 6px rgba(var(--sh),.4); }
+html[data-r~=mat] .m-round .mr14 { overflow: visible !important; width: 100% !important; clip-path: none !important; }
+html[data-r~=mat] .moment.m-round { background: linear-gradient(158deg, #F7F3EA, #ECE6D8 60%, #E4DCCC) !important; }
+html[data-r~=mat] .m-round .mr10-bar { border-radius: 8px; box-shadow: var(--enam); } html[data-r~=mat] .m-round .mr10-bar.me { box-shadow: var(--enam), 0 0 0 4px #161616; }
+html[data-r~=mat] .m-round .mr10-ph li { border-radius: 7px; background: linear-gradient(172deg, #FBF8F0, #E8E1D2); box-shadow: var(--rise1); } html[data-r~=mat] .m-round .mr10-ph li.now { box-shadow: var(--rise1), 0 0 0 3px #161616, 0 -8px 0 #F1BE00 inset; }
+html[data-r~=mat] .m-round .mr-go { border-radius: 8px; background: linear-gradient(168deg, #302F2C, #141413) !important; box-shadow: 0 1.5px 0 rgba(255,255,255,.32) inset, 0 -6px 0 rgba(0,0,0,.55) inset, 0 5px 0 #D9A600, 5px 14px 20px rgba(var(--sh),.32); transition: transform .12s, box-shadow .12s; } html[data-r~=mat] .m-round .mr-go:is(:active, .dn) { translate: 0 0 !important; transform: translateY(5px); box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 1px 2px 4px rgba(var(--sh),.5) !important; }
+html[data-r~=stand] .m-round .mr10-bar .mark { position: relative; background: none !important; box-shadow: none !important; overflow: visible; } html[data-r~=stand] .m-round .mr10-bar .mark > * { visibility: hidden; } html[data-r~=stand] .m-round .mr10-bar .mark::before { content: ''; position: absolute; inset: 3px 0 -2px; border-radius: 5px; background: linear-gradient(170deg, #FFFDF7, #E4DCCB); box-shadow: 0 1px 0 #fff inset, 0 -3px 0 rgba(var(--sh),.22) inset, 2px 4px 7px rgba(0,0,0,.35); } html[data-r~=stand] .m-round .mr10-bar .mark::after { content: ''; position: absolute; left: -2px; bottom: 1px; width: 49px; height: 59px; background: var(--bl) 0 100% / auto 59px no-repeat; }
+.wy { display: inline-flex; gap: 4px; align-items: center; margin-right: 14px; } .wy b { min-width: 28px; padding: 4px 4px 3px; border-radius: 4px; text-align: center; font-size: 15px !important; line-height: 1; color: #161616; background: linear-gradient(170deg, #FFFDF7, #E9E2D3); box-shadow: 0 1px 0 #fff inset, 0 -2px 0 rgba(0,0,0,.2) inset, 1px 2px 4px rgba(0,0,0,.35); opacity: .82; } .wy b.top { opacity: 1; box-shadow: 0 1px 0 #fff inset, 0 0 0 2.5px #161616, 1px 3px 5px rgba(0,0,0,.4); }
+html[data-r~=why] .m-round .mr10-bar { grid-template-columns: 54px 48px minmax(0, 1fr) auto auto !important; }
+.od { display: flex; gap: 3px; margin-top: 2px; height: 16px; align-items: center; } .od i { width: 14px; height: 14px; border-radius: 3px; background: var(--c); box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 -2px 0 rgba(0,0,0,.25) inset, 1px 1px 2px rgba(var(--sh),.35); } .od i.me { outline: 2px solid #161616; outline-offset: 1px; } .od small { font: 600 13px/1 var(--f-t, Barlow); color: #4a4439; }
+html[data-r~=tracks] .m-round .mr10-ph li { padding-bottom: 12px; gap: 5px; }
+
+/* ---------- the end ---------- */
+html[data-r~=endmat] .eg15-acts button { border: 0 !important; border-radius: 7px; background: linear-gradient(170deg, #FFFDF7, #EAE3D4); box-shadow: 0 1.5px 0 #fff inset, 0 -5px 0 rgba(var(--sh),.18) inset, 0 0 0 1px rgba(var(--sh),.16), 4px 7px 12px rgba(var(--sh),.24) !important; } html[data-r~=endmat] .eg15-acts button.go { background: linear-gradient(168deg, #302F2C, #141413); box-shadow: 0 1.5px 0 rgba(255,255,255,.32) inset, 0 -5px 0 rgba(0,0,0,.5) inset, 4px 7px 12px rgba(var(--sh),.34) !important; } html[data-r~=endmat] .eg15-acts button:active { transform: translateY(4px); box-shadow: 1px 1px 2px rgba(var(--sh),.4) !important; }
+.ep { position: absolute; inset: 0; pointer-events: none; } .ep > span { position: absolute; left: 540px; width: 190px; display: flex; justify-content: flex-end; gap: 5px; top: calc(var(--y0, 14px) + var(--i) * var(--st, 104px)); } .ep i { position: relative; width: 56px; height: 36px; border-radius: 5px; overflow: hidden; box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 2px 4px 8px rgba(var(--sh),.32); } .ep em { position: absolute; inset: 0; background: right 40% / 54px auto no-repeat; } .ep b { position: absolute; z-index: 1; left: 4px; top: 3px; font: 700 15px/1 var(--f-n, monospace); color: #fff; } .ep i[data-ty=garbage] b { color: #161616; }
+.eq { position: absolute; left: 30px; top: 250px; width: 312px; padding: 11px 14px 6px; box-sizing: border-box; border-radius: 8px; background: linear-gradient(170deg, #E8E1D2, #DAD1BF); box-shadow: 2px 3px 7px rgba(0,0,0,.45) inset, 0 -1px 0 rgba(255,255,255,.6) inset, 0 1px 0 rgba(255,255,255,.35); color: #161616; } .eq > small { display: block; font: 700 14px/1 var(--f-t, Barlow); margin-bottom: 2px; } .eq p { display: grid; grid-template-columns: 34px 160px 1fr 14px 1fr; align-items: center; margin: 0; height: 41px; font: 600 14px/1 var(--f-t, Barlow); } .eq p b { font: 700 16px/1 var(--f-n, monospace); text-align: right; } .eq p span { text-align: center; } .eq .u3 { width: 32px; height: 34px; background-position: 38% 50%; } .eq svg { overflow: visible; } .eq path { fill: none; stroke-linejoin: round; stroke-linecap: round; } .eq path.g { stroke: rgba(255,255,255,.75); stroke-width: 7; } .eq path.l { stroke-width: 3; } .eq .coal { stroke: #2B2926; } .eq .oil { stroke: #1F55B0; } .eq .garbage { stroke: #C99A00; } .eq .uranium { stroke: #D3301E; } .eq circle { fill: #FFFDF6; stroke-width: 2.4; }
+/* ---------- motion: things have weight. They arrive from above, meet the surface once and stay ---------- */
+@keyframes fall { 0% { transform: translateY(-30px); opacity: 0; } 25% { opacity: 1; } 72% { transform: translateY(0); } 84% { transform: translateY(-2.5px); } 100% { transform: none; } }
+html[data-r~=unit] .screen .ws13-sl .cart svg.fuel { animation: fall .44s cubic-bezier(.55,0,.75,.6) backwards; } html[data-r~=unit] .screen .ws13-sl .cart:nth-child(2) svg.fuel { animation-delay: .07s; } html[data-r~=unit] .screen .ws13-sl .cart:nth-child(3) svg.fuel { animation-delay: .14s; }
+@keyframes grow { from { width: 0; } } .cb i { animation: grow .5s cubic-bezier(.2,.8,.2,1) backwards; } .cb i.c { animation-delay: .22s; }
+@keyframes erect { from { clip-path: inset(100% 0 0 0); translate: 0 26px; } to { clip-path: inset(-20px -30px 0 0); translate: 0 0; } } html[data-r~=stand] .m-round .mr10-bar .mark::after { animation: erect .62s cubic-bezier(.2,.85,.25,1) backwards; animation-delay: calc(1.15s + var(--rb, 0) * .14s); }
+@keyframes pop { from { scale: 0; } } .od i, .wy b { animation: pop .3s cubic-bezier(.2,.9,.3,1.15) backwards; animation-delay: calc(1.7s + var(--i, 0) * .05s); }
+html[data-r~=light] .screen.ph-power .pv-t[data-pn] { transition: background-image .45s ease .12s; }
+html[data-r~=ladder] .ld .next em, html[data-r~=both] .ld .next em, html[data-r~=stairs] .sr .next em::after { transition: background .2s; }
+/* transitions, only on the desk that comes in: data-in=pre while it slides, go once it stands. The game deals the market cards itself, .75s later */
+@property --up { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes tset { from { transform: translateY(-26px); opacity: 0; } 65% { transform: translateY(2px); opacity: 1; } }
+@keyframes trise { from { box-shadow: 0 0 0 0 transparent; transform: translateY(5px) scale(.985); filter: brightness(.9) contrast(.9); } }
+@keyframes up { from { --up: 120px; } }
+html[data-r~=model] .screen [data-pn] { background-position: 0 0, 0 0, 0 0, 100% calc(var(--y) + var(--up)) !important; }
+html:is([data-r~=tset], [data-r~=trise], [data-r~=tlift]) [data-in=pre] :is(.mk, .mk-fut .po, .bid9) { opacity: 0 !important; } /* the game deals these after the slide */
+html[data-r~=tset] [data-in=pre] :is(.mk-fut, .bid9, .ws13-p, .ws13-r, .rs6-c, .op, .budget, .pv-p, .pay, .you, .rf10-row) { opacity: 0 !important; }
+html[data-r~=tset] [data-in=go] [data-go]:is(.mk-fut, .bid9, .ws13-p, .ws13-r, .rs6-c, .op, .budget, .pv-p, .pay, .you, .rf10-row) { animation: tset .46s cubic-bezier(.3,.7,.3,1) calc(var(--rk, 0) * .03s) backwards !important; }
+html[data-r~=trise] [data-in=pre] :is(.mk-fut, .bid9, .ws13-p, .ws13-r, .rs6-c, .op, .budget, .pv-p, .pay, .btn, .mine-r .po) { box-shadow: none !important; filter: brightness(.9) contrast(.9); }
+html[data-r~=trise] [data-in=go] [data-go]:is(.mk-fut, .bid9, .ws13-p, .ws13-r, .rs6-c, .op, .budget, .pv-p, .pay, .btn, .mine-r .po) { animation: trise .75s cubic-bezier(.3,.6,.2,1) calc(var(--rk, 0) * .03s) backwards !important; }
+html[data-r~=tlift] .screen [data-in=pre] [data-pn] { --up: 120px; }
+html[data-r~=tlift] .screen [data-in=go] [data-pn][data-go] { animation: up .75s cubic-bezier(.2,.8,.2,1) calc(.08s + var(--rk, 0) * .05s) backwards !important; } html[data-r~=tlift] .screen [data-in=go] .mk [data-pn][data-go] { animation-delay: calc(1s + var(--rk, 0) * .2s) !important; }
+@media (prefers-reduced-motion: reduce) { html[data-r] * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
