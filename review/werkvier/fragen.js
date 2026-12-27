@@ -1,6 +1,27 @@
-/* Round 4, from the round 3 answers of 27 December (DEC-244 to DEC-247). One line per answer: title | what it does | what speaks against it. * marks my recommendation. „deins“ is what you wrote in round 3. */
-export const KAPITEL = [['ober', 'Oberfläche'], ['karte', 'Karte'], ['stadt', 'Städte'], ['auktion', 'Auktion'], ['stoff', 'Brennstoff'], ['ende', 'Ende']];
+/* Round 4, from the round 3 answers of 27 December (DEC-244 to DEC-247). One line per answer: title | what it does | what speaks against it. * marks my recommendation. „deins“ is what you wrote in round 3; a question without it closes a gap (DEC-248). */
+export const KAPITEL = [['vor', 'Vor dem Spiel'], ['ober', 'Oberfläche'], ['karte', 'Karte'], ['stadt', 'Städte'], ['auktion', 'Auktion'], ['stoff', 'Brennstoff'], ['lauf', 'Zwischendurch'], ['ende', 'Ende']];
 const T = `
+#vor
+aufbau: Neues Spiel: Wie stellst du ein Spiel ein?
+*Alles auf einem Blatt | Sechs Zeilen rechts, links das Land. Jede Wahl ändert die Karte sofort. | Viel auf einen Blick beim ersten Mal.
+Schritt für Schritt | Eine Frage nach der anderen, wie heute. Der Tisch deckt sich dabei selbst. | Sechs Seiten bis zum Start.
+Drei fertige Tische | Kurz, Klassisch oder Groß antippen und los. Selbst einstellen geht daneben. | Eigene Wünsche brauchen einen Schritt mehr.
+land: Karte wählen: Wie wählst du unter 19 Ländern?
+Globus | Der Globus dreht sich zum Land, das du antippst. Rechts steht, was dort anders ist. | Die Form des Landes siehst du erst später.
+*Setzkasten | Alle 19 Länder liegen als kleine Modelle nebeneinander. Eins antippen, und die Kamera fährt hin. | Jedes Modell ist klein.
+Blättern | Ein Land füllt den Tisch, du wischst zum nächsten. | 19 Länder sind viele Wischer.
+gebiet: Regionen: Wie legst du das Spielgebiet fest?
+*Am Modell antippen | Regionen sinken weg oder kommen hoch. Oben steht, wie viele noch fehlen. | Du musst wissen, was du willst.
+Fertige Vorschläge | Drei passende Gebiete mit Städten und Leitungen zum Vergleich. | Zeigt nicht alle Möglichkeiten.
+Das Los entscheidet | Ein Licht springt über die Regionen, die letzte fällt weg. | Du bestimmst nicht selbst.
+firma: Deine Firma: Wie suchst du dir Farbe und Firma aus?
+Sechs Häuser | Jede Farbe steht als Haus auf einem Sockel. Deins kommt nach vorn und geht an. | Vorteile der Gründerzeit fehlen hier.
+*Haus mit Karteikarte | Unter jedem Haus stehen Name, Vorteil und Nachteil. Ohne Gründerzeit bleibt nur die Farbe. | Mehr zu lesen.
+Platz am Tisch | Du setzt dich an einen Platz, die anderen setzen sich dazu. | Sagt nichts über die Firma.
+rivalen: Mitspieler: Wie bestimmst du die anderen?
+*Sechs Plätze | Jeder Platz ist leer, Computer oder Mensch. So geht auch Spielen zu zweit am iPad. | Eine Stärke für alle Computer.
+Zwei Regler | Einer für die Anzahl, einer für die Stärke. Die Karte wächst mit. | Menschen am selben iPad fehlen.
+Ein Feld antippen | Anzahl und Stärke in einem Griff auf einer Tafel. | Fünfzehn Felder auf einmal.
 #ober
 konzept: Konzept: Wie ist der Bildschirm aufgebaut? > Alle Informationen von heute zusammenziehen und mehrere Konzepte zeigen.
 Karte und Pult | Links die Karte, rechts das Pult der Phase. Alles steht immer offen da, nichts verdeckt etwas. | Die 3D-Modelle bleiben klein.
@@ -56,12 +77,61 @@ Stein in Stein | Kein Metall, nur Mulden im hellen Stein. Dunkle Mulden werden n
 Dunkles Bett | Die Einheiten liegen auf Schiefer, die Zahlen auf hellem Stein. | Kohle hebt sich weniger ab.
 *Nachschub steht bereit | Rechts liegen schon die Einheiten für nächste Runde und fliegen dann an ihren Platz. | Die Bahn wird etwas schmaler.
 Eigener Block | Jeder Stoff hat seinen Block mit Namen, Preis und Nachschub. | Preise stehen drei Mal da.
+#lauf
+runde: Neue Runde: Wie beginnt eine Runde?
+*Podest | Die Häuser springen auf ihre neuen Stufen. Darunter Städte und größtes Werk. | Ein Tipp mehr pro Runde.
+Nebenbei | Nur die Leiste oben sortiert sich um, eine Zeile sagt, wer beginnt. | Leicht zu übersehen.
+Große Ziffer | Die Rundenzahl steht als Block aus dem Tisch auf, daneben Reihenfolge und Phasen. | Zeigt viel, was schon bekannt ist.
+gebot: Bieten: Womit gibst du dein Gebot ab?
+*Tasten | Minus 1, plus 1 und plus 5 wie heute, dazu dein Rest und das Geld der anderen. | Große Sprünge brauchen mehrere Tipps.
+Schieber | Du ziehst den Rahmen auf den Preis. Was schon geboten ist, liegt dunkel. | Auf den Euro genau zielen ist schwerer.
+Bis zu | Du nennst deine Grenze, das Spiel bietet für dich mit. | Du entscheidest nur einmal.
+abgeben: Viertes Kraftwerk: Wie gibst du eins ab?
+Aus der Reihe heben | Alle vier stehen da. Das angetippte hebt sich und fliegt weg. | Die Folgen stehen nur als Satz da.
+Im Vergleich | Eine Tabelle zeigt für jedes Werk, was dir ohne es bleibt. | Weniger Modell, mehr Zahlen.
+*Draufsetzen | Du ziehst das neue Werk auf das alte. Das alte weicht aus. | Ziehen ist weniger genau als Tippen.
+zusehen: Züge der Rivalen: Wie siehst du, was sie tun?
+*Kamera fährt mit | Jeder Bau wird kurz groß gezeigt, mit Name und Preis. Du kannst überspringen. | Dauert bei sechs Firmen.
+Protokoll | Rechts schreibt eine Liste mit, die Karte bleibt ruhig. | Der Blick wechselt hin und her.
+Alles auf einmal | Alle Züge landen zusammen, Schilder nennen Stadt und Preis. | Die Reihenfolge ist nicht zu sehen.
+stufe: Stufe 2: Wie erfährst du, dass sich die Regeln ändern?
+*Die Städte wachsen | Aus jeder Stadt fährt ein zweiter Platz heraus, als Welle über das Land. | Das kleinste Werk im Markt kommt nicht vor.
+Karte aus dem Stapel | Eine Karte dreht sich um, daneben stehen die drei Änderungen. | Die Karte des Landes verschwindet kurz.
+Ziffer über dem Land | Es wird dunkel, eine große 2 steht aus der Karte auf. | Verdeckt kurz die Mitte.
+regelblatt: Regeln der Karte: Wo stehen Sonderregeln und Promokarten?
+*Klammer an der Karte | Ein Schild links oben, antippen öffnet die Regel und zeigt die Stelle im Spiel. | Zu, solange du nicht tippst.
+Schild am Ort | Die Regel steht als Tafel dort, wo sie wirkt, und klappt um, wenn sie eintritt. | Nicht jede Regel hat einen Ort.
+Blatt vor dem Start | Alles steht vor Runde 1 auf einem Blatt, danach bleibt nur das Schild. | Vor dem Spiel ist viel zu lesen.
+pause: Pause: Wie sehen Menü und Einstellungen aus?
+*Schublade | Alles kommt von rechts, das Spiel bleibt dahinter zu sehen. | Am wenigsten besonders.
+Schaltpult | Echte Tasten auf Schiefer. Was gilt, ist gedrückt und leuchtet. | Braucht für jede neue Einstellung Platz.
+Unter dem Tisch | Das Brett dreht sich um, auf der Rückseite stehen die Einstellungen. | Du siehst das Spiel nicht mehr.
+hilfe: Hilfe: Wie lernst du das Spiel?
+*Lernspiel | Zwölf Schritte an einem echten Spiel. Ein Finger zeigt, wohin. | Dauert eine ganze Runde.
+Finger drauf | Halte irgendetwas gedrückt, und es erklärt sich. | Muss man einmal wissen.
+Regelheft | Ein Heft auf dem Tisch, die Modelle stehen auf den Seiten. | Lesen statt spielen.
+geben: Weitergeben: Wie wechselt das iPad zum Nächsten?
+*Farbige Wand | Der ganze Schirm wird zur Farbe des Nächsten, nichts ist zu verraten. | Ein Tipp mehr pro Zug.
+Tisch dreht sich | Die Karte dreht sich einmal, dann sitzt der Nächste davor. | Dein Geld bleibt offen liegen.
+Rahmen | Nur der Rand wechselt die Farbe, der Name steht kurz in der Mitte. | Beim Weitergeben leicht zu übersehen.
 #ende
+warnung: Kurz vor Schluss: Wie merkst du, dass dein Bau das Spiel beendet?
+*Rennbahn | Alle Firmen stehen auf ihrer Bahn, du ein Feld vor Rot. Dann fragt das Spiel nach. | Unterbricht den Bau.
+Gedrückt halten | Die Bautaste füllt sich erst rot. Loslassen bricht ab. | Der Stand der anderen fehlt.
+Es wird Abend | Fehlt jemandem eine Stadt, wird das Licht warm und die Schatten lang. | Eine Stimmung, keine Rückfrage.
 finale: Finale: Wie endet das Spiel? > Viel kreativer und vielleicht abstrakter.
 *Türme aus Licht | Jede Stadt schickt ihr Licht los. Daraus wachsen fünf Türme, deiner zuletzt. | Die Karte verschwindet.
 Schwebende Netze | Nur die Netze bleiben. Sie steigen auf fünf Ebenen, das beste ganz nach oben. | Am schwersten zu lesen.
 Farbflut | Deine Farbe nimmt Region um Region, dann steht deine Zahl aus der Karte auf. | Die anderen verschwinden fast.
 Sonnenaufgang | Alles wird dunkel, nur dein Netz leuchtet. Dahinter geht eine rote Sonne auf. | Die Punkte stehen nur klein unten.
+tabelle: Auswertung: Was siehst du nach dem Finale?
+Tabelle | Versorgt, Geld, Städte und Kraftwerke aller Firmen, daneben die Karte bei Nacht. | Am trockensten.
+Verlauf | Eine Linie pro Firma zeigt, wann sich das Spiel entschieden hat. | Geld und Kraftwerke fehlen.
+*Siegertreppe | Fünf Sockel, so hoch wie die versorgten Städte. Davor stehen die Kraftwerke. | Weniger Zahlen auf einen Blick.
+danach: Danach: Wie geht es weiter?
+Der Tisch wird leer | Städte und Leitungen gehen vom Brett, dein Ergebnis steht neben der Revanche. | Kein Rückblick.
+Deine Sammlung | Das Spiel wird klein und kommt zu deinen anderen ins Regal. | Zeigt die Statistik nur nach und nach.
+*Rückblick | Du ziehst durch alle Runden und siehst das Netz wachsen. Revanche steht darunter. | Statistik liegt eine Seite weiter.
 `;
 export const F = [], O = {}, PASST = ['passt', 'fast', 'nicht ganz'];
 let g; for (const z of T.trim().split('\n')) { if (z[0] === '#') { g = z.slice(1); continue; } if (z.includes('|')) { const [t, i, d] = z.split('|').map((s) => s.trim()), q = F.at(-1).id, k = 'ABCDE'[Object.keys(O[q]).length]; O[q][k] = { t: t.replace(/^\*/, ''), i, d, r: t[0] === '*' ? 1 : 0 }; continue; } const [a, deins] = z.split(' > '), [id, t, ...q] = a.split(': '); F.push({ id, g, t, q: q.join(': '), deins }); O[id] = {}; }
