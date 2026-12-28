@@ -75,9 +75,9 @@ void main(){ vec3 l=aP*aS.xyz+aC*vec3(aS.w); vL=vec3(aP.x,l.y,aP.z); mat3 R=mat3
 const NOISE = `float h3(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
 float n3(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }`;
 const FS_TOP = `#version 300 es
-precision highp float; in vec3 vW,vN,vL; flat in vec4 vCol,vM; uniform vec3 uSunC; out vec4 o; void main(){ if(vM.x>4.5) discard; o=vec4(vCol.rgb*vCol.a*3.+vCol.rgb*uSunC*.16,vW.y); }`;
+precision highp float; in vec3 vW,vN,vL; flat in vec4 vCol,vM; uniform vec3 uSunC; out vec4 o; void main(){ if(vM.x>4.5||vM.z>3.5) discard; o=vec4(vCol.rgb*vCol.a*3.+vCol.rgb*uSunC*.16,vW.y); }`;
 const FS_DEPTH = `#version 300 es
-precision highp float; flat in vec4 vM; void main(){ if(vM.x>4.5) discard; }`;
+precision highp float; flat in vec4 vM; void main(){ if(vM.x>4.5||vM.z>3.5) discard; }`;
 const FS = `#version 300 es
 precision highp float; precision highp sampler2D; in vec3 vW,vN,vL; flat in vec4 vCol,vM; out vec4 o;
 uniform sampler2D uSh,uSk,uTop,uSdf,uInk; uniform mat4 uSunVP,uSkyVP; uniform vec3 uSun,uSunC,uSky,uSkyC,uHor,uWinD,uWinC,uEye,uBg; uniform vec4 uBox,uTopB; uniform vec4 uP; /* live 1/still 0, shadow texel, sun size, frame */

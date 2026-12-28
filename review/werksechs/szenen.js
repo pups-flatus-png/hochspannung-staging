@@ -1,0 +1,10 @@
+import alt from '../werkfuenf/szenen.js';
+import kern from './kern.js';
+import brett from './brett.js';
+import ende from './ende.js';
+import lauf from './lauf.js';
+import stoff from './stoff.js';
+import auktion from './auktion.js';
+import karte from './karte.js';
+import start from './start.js';
+export default [...alt, kern, brett, start, karte, auktion, stoff, lauf, ende];

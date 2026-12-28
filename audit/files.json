@@ -1,5 +1,5 @@
 {
- "build": "1798450702a",
+ "build": "1798460826a",
  "note": "every runtime file of this staging build with the first 16 hex of its SHA-256 (the source bundle zip holds the same files)",
  "files": {
   ".nojekyll": {
@@ -468,7 +468,7 @@
   },
   "staging-info.json": {
    "bytes": 178,
-   "sha256_16": "8af34549140b58bf"
+   "sha256_16": "c2161e1fc61fe5cc"
   },
   "studio/data-de.js": {
    "bytes": 16561,
@@ -508,7 +508,7 @@
   },
   "version15.js": {
    "bytes": 385,
-   "sha256_16": "f42487556d931516"
+   "sha256_16": "762a0b4aab728235"
   }
  }
 }
