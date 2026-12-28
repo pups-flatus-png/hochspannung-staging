@@ -62,7 +62,7 @@ function prism(poly, smooth) { const o = [], n = poly.length, E = poly.map((p, i
     quad([p, 0, Z, 1, a], [p, 1, Z, -1, a], [q, 1, Z, -1, b], [q, 0, Z, 1, b]); quad([p, 1, Z, -1, up(a, 1)], [p, 1, IN[i], 0, up(a, 1)], [q, 1, IN[j], 0, up(b, 1)], [q, 1, Z, -1, up(b, 1)]); quad([p, 0, IN[i], 0, up(a, -1)], [p, 0, Z, 1, up(a, -1)], [q, 0, Z, 1, up(b, -1)], [q, 0, IN[j], 0, up(b, -1)]);
     v([0, 0], 1, Z, 0, [0, 1, 0]); v(q, 1, IN[j], 0, [0, 1, 0]); v(p, 1, IN[i], 0, [0, 1, 0]); v([0, 0], 0, Z, 0, [0, -1, 0]); v(p, 0, IN[i], 0, [0, -1, 0]); v(q, 0, IN[j], 0, [0, -1, 0]); }
   return new Float32Array(o); }
-function slabMesh(loops) { const o = [], v = (x, y, z, N) => o.push(x, y, z, 0, 0, 0, ...N);
+export function slabMesh(loops) { const o = [], v = (x, y, z, N) => o.push(x, y, z, 0, 0, 0, ...N);
   for (const q0 of loops) { const q = area(q0) < 0 ? [...q0].reverse() : q0, n = q.length; for (let i = 0; i < n; i++) { const p = q[i], r = q[(i + 1) % n], l = Math.hypot(r[0] - p[0], r[1] - p[1]) || 1, N = [(r[1] - p[1]) / l, 0, -(r[0] - p[0]) / l]; [[p, 0], [p, 1], [r, 1], [p, 0], [r, 1], [r, 0]].forEach(([a, y]) => v(a[0], y, a[1], N)); }
     for (const t of earcut(q)) { const T = t.map((i) => (Array.isArray(i) ? i : q[i])); T.forEach((a) => v(a[0], 1, a[1], [0, 1, 0])); } } return new Float32Array(o); }
 

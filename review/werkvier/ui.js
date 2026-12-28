@@ -2,7 +2,7 @@
    One real round (Germany, five companies, seed 65, round 6): you win plant 24 for €23, buy fuel for €12, build Mainz for €16, supply six cities. All figures come from the engine's states. */
 export default (W) => {
   const { ST, EZ, clamp, lerp } = W, { SNAP, PL, ME, RES, PAY } = ST, part = W.part, STOFF = { coal: 'Kohle', oil: 'Öl', garbage: 'Müll', uranium: 'Uran' }, ART = { coal: 'Kohle', oil: 'Öl', garbage: 'Müll', uranium: 'Uran', hybrid: 'Kohle/Öl', eco: 'Öko' }, FARBE = { 0: '#A5622F', 1: '#1C9A62', 2: '#1D55B0', 3: '#EFB700', 4: '#D62F1F' };
-  const eur = (v) => `<small>€</small>${v}`, C = (n) => PL[n].cities, img = (n, l, c = '') => `<img class="${c}" src="bild/${n}${l ? 'l' : ''}.webp" alt="">`, KAUF = 24, HAUS = '<svg class="hs" viewBox="0 0 14 14"><path d="M1 6.4 7 1l6 5.4V13H1z"/></svg>', mal = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+  const eur = (v) => `<small>€</small>${v}`, C = (n) => PL[n].cities, img = (n, l, c = '') => `<img class="${c}" src="../werkvier/bild/${n}${l ? 'l' : ''}.webp" alt="">`, KAUF = 24, HAUS = '<svg class="hs" viewBox="0 0 14 14"><path d="M1 6.4 7 1l6 5.4V13H1z"/></svg>', mal = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
   const price = (r, k = 0) => ST.price(SNAP.fuel, r, k), REF = (r) => ST.Q.resupply(SNAP.fuel, r);
   const over = document.querySelector('#over'), layer = document.createElement('div'); layer.className = 'ui'; over.append(layer); W.uiLayer = layer; const seen = new Map(); let used = new Set(), S = 1, ox = 0, oy = 0;
   /* the whole screen is 1180 by 820 and is scaled to fit; oben and unten are kept free for the film controls */
