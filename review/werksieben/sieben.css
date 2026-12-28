@@ -1,0 +1,11 @@
+/* Round 7. Sizes in the 1180 × 820 screen; nothing under 15 px. */
+.pause7 { background: #F4EFE3; border: 2px solid #1b1a17; padding: 22px 26px; display: grid; gap: 10px; align-content: start; }
+.pause7 h3 { font: 800 30px/1.1 var(--f); margin: 0 0 6px; }
+.pause7 button { font: 700 20px/1 var(--f); text-align: left; padding: 14px 16px; background: #fffaf0; border: 1.5px solid #1b1a17; color: #1b1a17; }
+.pause7 button:first-of-type { box-shadow: inset 6px 0 0 #D7261E; }
+.wort7 { background: #F4EFE3; border: 1.5px solid #1b1a17; padding: 14px 18px; }
+.wort7 h3 { font: 800 23px/1.15 var(--f); margin: 0 0 4px; } .wort7 p { font: 500 18px/1.35 var(--f); margin: 0; }
+.leer7 { text-align: center; } .leer7 h3 { font: 800 25px/1.15 var(--f); margin: 0 0 3px; } .leer7 p { font: 500 18px/1.35 var(--f); margin: 0; }
+.set7 { background: #F4EFE3; border: 2px solid #1b1a17; padding: 20px 26px; display: grid; align-content: start; }
+.set7 h3 { font: 800 28px/1.1 var(--f); margin: 0 0 10px; } .set7 div { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-top: 1px solid #b9b2a2; font: 600 19px/1.2 var(--f); }
+.set7 i { width: 58px; height: 30px; background: #cfc8b8; display: block; position: relative; } .set7 i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; background: #fffaf0; } .set7 i.an { background: #1b1a17; } .set7 i.an::after { left: 31px; background: #F0B429; }
