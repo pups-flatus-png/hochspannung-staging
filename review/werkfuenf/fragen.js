@@ -1,11 +1,15 @@
-/* Round 5, from the round 4 answers of 28 December (DEC-249 to DEC-253). One line per answer: title | what it does | what speaks against it. * marks my recommendation. „deins“ is what you wrote in round 4; a question without it closes a gap. */
+/* Round 5, from the round 4 answers of 28 December (DEC-249 to DEC-253). One line per answer: title | what it does | what speaks against it. * marks my recommendation. „deins“ is what you wrote in round 4; a leading ! means it was said after round 5 went live; a question without it closes a gap. */
 export const KAPITEL = [['brett', 'Brett'], ['vor', 'Start'], ['karte', 'Karte'], ['auktion', 'Auktion'], ['stoff', 'Brennstoff'], ['lauf', 'Dazwischen'], ['ende', 'Ende']];
 const T = `
 #brett
-brett: Anordnung: Wie liegt alles um die Karte? > Die Bühne ist das Spielbrett, alles liegt um die Karte.
-*Vier Seiten | Links der Markt, rechts die Auktion, oben die Rivalen, vorn dein Pult. Die Kamera fährt hin. | In der Gesamtansicht sind Zahlen klein.
+gefuege: Ein Stück: Wie werden Matten, Markt, Auktion und Karte ein Ganzes? > !Ein stimmiges, hochwertiges Arrangement, fließend in 3D und zum Anfassen.
+Einlegearbeit | Jedes Teil sinkt in sein Fach in einer Platte. Was dran ist, hebt sich dir entgegen. | Die Matten haben keine Verbindung zur Karte.
+*Am Netz | Jede Matte dockt neben ihren Städten an und versorgt sie über eine echte Leitung. | Fünf Leitungen über der Karte.
+Klappflügel | Ein geschlossener Kasten öffnet sich, das Land wächst heraus. Was dran ist, klappt zu dir. | Das Aufklappen dauert drei Sekunden.
+brett: Anordnung: Wie liegt alles um die Karte? > !Die Karte muss groß sein, sie ist das zentrale Element.
+*Karte in der Mitte | Die Karte ist das Größte auf dem Brett und bleibt in jeder Phase im Bild. Rivalen in den Ecken. | In der Gesamtansicht sind Zahlen klein.
 Rivalen links, Preise unten | Alle Brennstoffe liegen auf einer Preisleiste vor dir. Die Rivalen stehen links untereinander. | Die Leiste nimmt der Karte Höhe.
-Runder Tisch | Eine Drehscheibe bringt Auktion, Markt und Karte zu dir. | Drehen dauert länger als hinsehen.
+Runder Tisch | Eine Drehscheibe bringt Auktion, Markt und Karte zu dir. | Hier ist die Karte am kleinsten.
 blick: Überblick: Wie kommst du zu den anderen Teilen?
 Zwei Finger | Zusammenziehen zeigt das ganze Brett. Ein Teil antippen, und du bist dort. | Die Geste muss man kennen.
 Kleiner Plan | Ein Plan des Bretts liegt unten links. Antippen bringt dich hin. | Verdeckt immer eine Ecke.
@@ -27,7 +31,7 @@ pultort: Dein Pult: Was bleibt von dir immer zu sehen?
 Hervorziehen | Ein Griff vorn am Brett. Ziehen bringt dein Pult nach vorn. | Ein Griff mehr für jede Zahl.
 Klappt hoch | Dein Pult liegt flach und stellt sich beim Antippen schräg auf. | Du verlässt dafür die Karte.
 akte: Rivalen-Akte: Wie öffnest du einen Gegner? > Leiste, dann Akte: fast.
-Die Kamera geht hin | Antippen fährt an das Pult des Rivalen. Darunter steht der Rest. | Die Karte ist kurz weg.
+Die Kamera geht hin | Antippen fährt an das Pult des Rivalen. Darunter steht der Rest. | Die Karte rückt an den Rand.
 *Akte klappt auf | Am Pult des Rivalen klappt eine Akte hoch. Die Karte bleibt stehen. | Weniger Platz für Modelle.
 Pult kommt vor | Das Pult fliegt nach vorn neben deins, zum direkten Vergleich. | Viel Bewegung für einen Blick.
 rand: Rand: Woraus ist das Brett gebaut?
@@ -173,7 +177,7 @@ Würfel kippt | Ein roter Würfel rollt von Sechs auf Sieben. | Jede Seite brauc
 Zählwerk | Zwei Walzen drehen weiter, wie bei einem Stromzähler. | Kleiner als die Ziffer.
 blatt: Regelblatt: Wo bleibt das Regelblatt im Spiel? > Blatt vor dem Start, zusammen mit einer Klammer an der Karte.
 *Blatt wandert in die Klammer | Du liest es, dann fliegt es an den Rand der Karte und bleibt dort. | Klein lesbar erst nach dem Antippen.
-Tafel hinter der Karte | Die Regeln stehen auf einer Tafel am Kopf der Karte. | Verdeckt einen Teil der Rivalen.
+Tafel hinter der Karte | Die Regeln stehen auf einer Tafel am Kopf der Karte. | Nimmt der Karte oben etwas Höhe.
 Regel als Stein | In der Klammer steckt ein Stein mit Zeichen. Antippen öffnet den Text. | Zeichen muss man lernen.
 pause: Pause: Wie öffnest du Pause und Einstellungen? > Schublade mit mehr Premium-Gefühl.
 *Schublade im Brett | Vorn fährt eine Holzschublade heraus, die Schalter sind Schieber. | Die Karte rutscht aus dem Bild.

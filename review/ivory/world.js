@@ -27,8 +27,8 @@ export function createWorld(canvas, over, G) {
 
   /* ---------- placing things: groups carry everything drawn inside them ---------- */
   const turn = (F, v) => vec.add(vec.add([F[0][0] * v[0], F[0][1] * v[0], F[0][2] * v[0]], F[1], v[1]), F[2], v[2]), rot = ({ rx = 0, ry = 0 }) => { const a = Math.cos(ry), b = Math.sin(ry), c = Math.cos(rx), d = Math.sin(rx); return [[a, 0, -b], [b * d, c, a * d], [b * c, -d, a * c]]; };
-  const put = (m, p, s, c, o = {}) => { if (!xf) return raw(m, p, s, c, o); const f = o.frame || I3; raw(m, vec.add(xf.o, turn(xf.F, p)), s, c, { ...o, frame: f.map((v) => turn(xf.F, v)) }); }, at = (p) => (xf ? vec.add(xf.o, turn(xf.F, p)) : p);
-  const group = (o, fn) => { const was = xf, F = rot(o), p = [o.x || 0, o.y || 0, o.z || 0]; xf = was ? { F: F.map((v) => turn(was.F, v)), o: at(p) } : { F, o: p }; fn(); xf = was; };
+  const put = (m, p, s, c, o = {}) => { if (!xf) return raw(m, p, s, c, o); const f = o.frame || I3, k = xf.k; raw(m, at(p), k === 1 ? s : [s[0] * k, s[1] * k, s[2] * k], c, { ...o, frame: f.map((v) => turn(xf.F, v)) }); }, at = (p) => (xf ? vec.add(xf.o, turn(xf.F, xf.k === 1 ? p : [p[0] * xf.k, p[1] * xf.k, p[2] * xf.k])) : p);
+  const group = (o, fn) => { const was = xf, F = rot(o), p = [o.x || 0, o.y || 0, o.z || 0], k = (o.k || 1) * (was ? was.k : 1); xf = was ? { F: F.map((v) => turn(was.F, v)), o: at(p), k } : { F, o: p, k }; fn(); xf = was; };
   Object.assign(W, { put, group, at });
   const box = (x, y, z, w, h, d, c, o = {}) => put('box', [x, y, z], [w, h, d], c, { arris: Math.min(.02, h * .3), ...o }), stone = (x, y, z, w, h, d, c = STONE, o = {}) => put('box', [x, y, z], [w, h, d], c, { id: 0, fade: 1, arris: .028, ...o }), cyl = (x, y, z, r, h, c, o = {}) => put('circle', [x, y, z], [r, h, r], c, { arris: Math.min(.02, h * .3), ...o });
   /* flat lettering: lies on the ground, or stands on a front face with o.up */
