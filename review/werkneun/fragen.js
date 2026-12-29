@@ -1,5 +1,5 @@
 /* The questions of round 9. First what was marked in round 8, then how a country's rules are shown, then every special rule of the 19 maps, then moments of the whole board. * is the recommendation. */
-export const KAPITEL = [['brett', 'Aus Runde 8'], ['land', 'Landesregeln'], ['sued', 'Südost'], ['insel', 'Inseln'], ['europa', 'Europa'], ['markt', 'Märkte'], ['ganz', 'Ganzes Brett']];
+export const KAPITEL = [['brett', 'Notizen'], ['land', 'Länder'], ['sued', 'Südost'], ['insel', 'Inseln'], ['europa', 'Europa'], ['markt', 'Märkte'], ['ganz', 'Brett']];
 const T = `
 #brett
 rechts: Rechte Seite: Wie bekommt sie mehr Luft? > „Rechte Seite könnte etwas entzerrt werden, wirkt gedrängt.“
@@ -68,7 +68,7 @@ kartenwechsel: Neues Spiel: Wie kommt das nächste Land auf den Tisch?
 Die ganze Platte wird getauscht | Links hinaus, von rechts herein. | Fährt kurz über Matten und Markt.
 Das Brett klappt um | Wie eine Seite: vorn Deutschland, hinten Japan. | Wirft kurz einen großen Schatten.
 #sued
-mine: Uranmine: Wie sieht sie aus? Sie verkauft Uran und macht keinen Strom.
+mine: Uranmine: Wie sieht sie aus? Sie macht keinen Strom.
 *Tagebau | Eine Grube in Stufen, unten liegt das Uran. | Flacher als die anderen Werke.
 Förderturm | Stahlgerüst, ein Korb fährt auf und ab. | Feine Teile, klein schwer zu sehen.
 Ader im Fels | Zwei graue Blöcke, dazwischen eine rote Schicht. | Erinnert weniger an ein Bergwerk.
@@ -80,7 +80,7 @@ uranverkauf: Uran verkaufen: Wie entscheidest du am Ende der Runde?
 Es passiert von selbst | Der beste Preis leuchtet, das Uran fliegt hin, Geld kommt zurück. | Du kannst nicht auf einen besseren Preis warten.
 *Zwei Tasten | „Verkaufen“ oder „Halten“ mit der fertigen Rechnung. | Jede Runde eine Frage mehr.
 Ein Schieber | Er steht auf „Halten“, bis du ihn umlegst. | Leicht zu vergessen.
-flach20: Fester Preis: Wie zeigt Australien, dass kein Anschluss mehr als €20 kostet?
+flach20: Fester Preis: Wie zeigen wir höchstens €20 je Anschluss?
 *Ein Bogen durch die Luft | Das Kabel spannt sich über das Land zur neuen Stadt. | Verdeckt kurz andere Städte.
 Ein Kabel am Boden | Es legt sich Stück für Stück durch die Wüste. | Kreuzt vorhandene Leitungen.
 Münzen auf den Städten | Auf jeder dieser Städte liegt eine 20. | Nur sichtbar, wenn du baust.
@@ -96,7 +96,7 @@ nordleer: Kein Uran im Norden: Was steht an der leeren Stelle?
 Rauer Stein | Ein geriffelter Block ohne Zahlen. | Sagt nicht, warum.
 *Schild „Nur im Süden“ | Eine verschraubte Stahlplatte. | Etwas mehr Text auf dem Markt.
 Uran über die ganze Breite | Die Reihe läuft durch, die Naht endet darüber. | Sieht aus, als gäbe es Uran auf beiden Seiten.
-korrest: Nachschub in Korea: Wie zeigen wir, dass der Norden zuerst gefüllt wird?
+korrest: Nachschub in Korea: Wie wird zuerst der Norden gefüllt?
 *Stück für Stück | Erst fallen die Stücke im Norden, dann im Süden. | Dauert am längsten.
 Zwei Tabletts | Eines für jede Seite, nacheinander. | Verdeckt kurz die unterste Reihe.
 Licht zeigt die Seite | Die Preise leuchten auf, die Reihe ist gefüllt. | Man sieht nicht, wie viel dazukam.
@@ -104,7 +104,7 @@ reihum: Indien, Brennstoff: Wie siehst du, wer als Nächster ein Stück nimmt?
 Ein roter Reiter | Er fährt an den Matten entlang. | Klein am Rand.
 *Die Matte hebt sich | Wer dran ist, steht höher und leuchtet. | Bei schnellen Zügen viel Bewegung.
 Ein Zeiger in der Ecke | Er dreht sich von Firma zu Firma. | Weit weg von den Matten.
-preisdeckel: Indien, Preisdeckel: Wie zeigen wir, was zu teuer ist und gesperrt bleibt?
+preisdeckel: Preisdeckel in Indien: Wie zeigen wir, was gesperrt ist?
 *Steinblöcke | Sie liegen auf den teuren Feldern und rücken mit jeder Stufe weg. | Was darunter liegt, sieht man nicht.
 Kleiner und grau | Gesperrte Stücke schrumpfen, ihre Preise werden dunkel. | Leicht mit „fast leer“ zu verwechseln.
 Rote Schranke | Eine Grenze in jeder Reihe, oben steht der Höchstpreis. | Vier Schranken stehen nicht auf einer Linie.
@@ -113,7 +113,7 @@ blackout: Indien, Stromausfall: Wie kündigt er sich an, wenn alle zu viel bauen
 Der Kartenrahmen füllt sich | Er glüht immer weiter hoch und wird rot. | Keine genaue Zahl.
 Eine große Zahl | Sie zählt bis zehn, danach fliegen die Münzen weg. | Eher Anzeige als Gegenstand.
 #insel
-sprung: Freisprung: Wie springst du in Japan einmal kostenlos in eine andere Stadt?
+sprung: Freisprung: Wie springst du in Japan einmal kostenlos?
 Eine Marke | Sie liegt am Kartenrand, du schickst sie los, dann ist sie weg. | Braucht einen eigenen Platz.
 *Dein Haus springt | Im Bogen über die Karte, die Bahn verblasst. | Man sieht vorher nicht, dass es geht.
 Die Startstädte leuchten | Alle möglichen Ziele zeigen ihren Namen. | In der Mitte stehen vier dicht zusammen.
@@ -146,7 +146,7 @@ regionalwerk: Nordeuropa: Wie erkennst du Werke, die zu einer Region gehören?
 Eine Fahne | Sie trägt die Farbe der Region. | Verdeckt das Werk dahinter.
 *Ein farbiger Sockel | Das Werk steht auf der Farbe seiner Region. | Eine Farbe mehr in der Auktion.
 Farbige Kante | Die Karte dreht sich um, ihre Vorderkante trägt die Farbe. | Regionen und Firmen haben ähnliche Farben.
-grenzstadt: Grenzstädte: Wie öffnen sich Basel, Straßburg und die anderen in Stufe 2?
+grenzstadt: Grenzstädte: Wie öffnen sich Basel und Straßburg in Stufe 2?
 *Eine Schranke geht hoch | Rot und weiß, neben jeder Grenzstadt. | Bleibt danach stehen.
 Ein Deckel gleitet zur Seite | Darunter kommt der Bauplatz hervor. | Der Deckel liegt neben der Stadt.
 Der Platz steigt auf | Er lag dunkel im Boden und wird hell. | Vorher kaum zu sehen.
@@ -163,7 +163,7 @@ oekostapel: Iberien: Wo warten die drei Ökowerke bis Stufe 2?
 Hinter einer Stange | Als Modelle neben dem Stapel, die Stange hebt sich. | Drei Werke mehr im Blick.
 Grüne Karten unter dem Stapel | Nur ihr Rand schaut heraus. | Man sieht nicht, welche Werke es sind.
 *Offene Karten mit Schild | Nummern und „Ab Stufe 2“. | Keine Modelle.
-erstpass: Russland: Wie warnen wir dich, dass dein Passen ein Werk hinauswirft?
+erstpass: Russland: Wie warnen wir, dass Passen ein Werk hinauswirft?
 *Eine rote Linie | Sie verbindet das Werk mit der Taste „Passen“. | Rot ist auch die Farbe zum Bieten.
 Schild „Geht weg“ | Es liegt vor dem kleinsten Werk. | Verdeckt fast dessen Vorderkante.
 Das Werk zittert | Solange du noch nicht gepasst hast. | Unruhig bei langem Nachdenken.
@@ -175,7 +175,7 @@ leerplatz: China: Was steht dort, wo ein Werk verkauft wurde?
 *Eine leere Mulde | Am Ende der Runde wächst das neue Werk heraus. | Sagt nicht, dass etwas kommt.
 Eine verdeckte Karte | Sie wartet und dreht sich am Ende um. | Man möchte sie antippen.
 Die Lücke schließt sich | Neben dem Stapel steht, wie viele warten. | Alle Werke verrutschen.
-fuenfter: Benelux: Wie zeigt das Ökowerk auf Platz fünf, dass du es sofort kaufen kannst?
+fuenfter: Benelux: Wie zeigt Ökowerk fünf, dass es zu haben ist?
 Es steht höher | Ein grüner Sockel hebt es aus der hinteren Reihe. | Bleibt hinten.
 *Es kommt nach vorn | Fünf in der vorderen Reihe. | Alle vorn werden kleiner.
 Grüner Rahmen mit „Jetzt“ | Es bleibt, wo es ist. | Ein Zeichen mehr.
@@ -204,7 +204,7 @@ paris: Frankreich: Wie zeigt die Karte, dass Paris immer dabei ist?
 *Verschraubt | Die Mitte steht schon oben, vier Schrauben halten sie. | Klein auf der großen Karte.
 Stahlring um Paris | Die Stadt ist gefasst. | Könnte wie ein Bonus wirken.
 Warmes Licht | Paris leuchtet, während ihr die anderen wählt. | Licht heißt sonst Strom.
-uranaus: Deutschland und Italien: Wie zeigt der Markt, dass Uran nicht mehr nachkommt?
+uranaus: Deutschland, Italien: Wie zeigen wir das Ende des Urans?
 *Ein Deckel rückt nach | Mit jedem Kauf schließt er mehr von der Reihe. | Verdeckt die billigen Preise.
 Stopfen | Jeder leere Platz wird einzeln verschlossen. | Viele kleine Punkte.
 Tafel „Übrig“ | Sie zählt die letzten Stücke. | Eine Zahl mehr auf dem Markt.
@@ -222,5 +222,5 @@ Eine warme Fuge | Licht rund um das Stück, das jetzt zählt. | Auf hellem Grund
 Ein roter Rahmen wandert | Er gleitet von Stück zu Stück und passt sich an. | Sehr deutlich, fast streng.
 `;
 export const F = [], O = {}, PASST = ['passt', 'fast', 'nicht ganz'];
-let g; for (const z of T.trim().split('\n')) { if (!z) continue; if (z[0] === '#') { g = z.slice(1); continue; } if (z.includes(' | ')) { const [t, i, d] = z.split(' | ').map((s) => s.trim()), q = F.at(-1).id, k = 'ABCDE'[Object.keys(O[q]).length]; O[q][k] = { t: t.replace(/^\*/, ''), i, d: d.replace(/^Dagegen spricht:? ?/, ''), r: t[0] === '*' ? 1 : 0 }; continue; } const [a, deins] = z.split(' > '), [id, t, ...q] = a.split(': '); F.push({ id, g, t, q: q.join(': '), deins }); O[id] = {}; }
+let g; for (const z of T.trim().split('\n')) { if (!z) continue; if (z[0] === '#') { g = z.slice(1); continue; } if (z.includes(' | ')) { const [t, i, d] = z.split(' | ').map((s) => s.trim()), q = F.at(-1).id, k = 'ABCDE'[Object.keys(O[q]).length]; O[q][k] = { t: t.replace(/^\*/, ''), i, d: d.replace(/^Dagegen spricht:? ?/, ''), r: t[0] === '*' ? 1 : 0 }; continue; } const [a, deins] = z.split(' > '), [id, t, ...q] = a.split(': '); F.push({ id, g, t, q: `${t}: ${q.join(': ')}`, deins }); O[id] = {}; }
 export const rec = (q) => Object.keys(O[q]).find((k) => O[q][k].r);
