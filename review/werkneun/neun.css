@@ -1,0 +1,10 @@
+/* Round 9. Sizes in the 1180 × 820 screen; nothing under 15 px. */
+.satz9 { white-space: normal; line-height: 1.22; padding: 6px 12px; font-size: 18px; box-sizing: border-box; display: grid; place-content: center; text-align: center; }
+.schild9 { font-size: 16px; padding: 0 8px; box-sizing: border-box; display: grid; place-content: center; text-align: center; white-space: nowrap; }
+.tafel9 { box-sizing: border-box; padding: 12px 16px; background: #F6F2E8; color: #1B1A18; border: 2px solid #1B1A18; font: 600 17px/1.25 Futura, Jost, 'Century Gothic', sans-serif; display: grid; align-content: center; gap: 4px; }
+.tafel9 b { font-size: 22px; font-weight: 800; } .tafel9 .gross9 { font-size: 34px; line-height: 1.05; } .tafel9 small { font-size: .72em; }
+.tafel9 .z9 { display: grid; grid-template-columns: 1fr 82px 92px; align-items: baseline; } .tafel9 .z9 b, .tafel9 .z9 em { text-align: right; font-style: normal; } .tafel9 .z9 i { font-style: normal; } .tafel9 .z9 b { font-size: 18px; }
+.tafel9 .sum { border-top: 2px solid #1B1A18; padding-top: 5px; }
+.klar9 { box-sizing: border-box; color: #1B1A18; font: 600 16px/1.22 Futura, Jost, 'Century Gothic', sans-serif; display: grid; align-content: center; }
+.klein9 { color: #1B1A18; font: 700 15px/24px Futura, Jost, 'Century Gothic', sans-serif; text-align: center; white-space: nowrap; }
+.blatt9 { align-content: start; padding: 22px; font-size: 19px; line-height: 1.32; gap: 8px; } .blatt9 hr { width: 100%; border: 0; border-top: 2px solid #1B1A18; margin: 12px 0 6px; }
