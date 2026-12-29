@@ -2,4 +2,4 @@
 import { start } from '../werk/rahmen.js';
 import * as fragen from './fragen.js';
 import szenen from './szenen.js';
-start({ key: 'gm2-werk-atelier-9', titel: 'Werk-Atelier 9', szenen, fragen, brett: (W, best) => W.brett9film[best('rechts')], vorher: 'Runde 8', links: '<a href="../werkacht/index.html">Runde 8</a><a href="../index.html">Studio</a>' });
+start({ key: 'gm2-werk-atelier-9', titel: 'Werk-Atelier 9', szenen, fragen, brett: (W, best) => W.brett9film[best('rechts')], vorher: 'Runde 8', links: '<a href="../werkzehn/index.html">Runde 10</a><a href="../werkacht/index.html">Runde 8</a><a href="../index.html">Studio</a>' });
