@@ -1,0 +1,5 @@
+/* Round 8. Sizes in the 1180 × 820 screen; nothing under 15 px. */
+.mittig8 { text-align: center; }
+.dunkel8 { color: #FBF3E2; } .dunkel8 h3 { font: 800 34px/1.1 var(--f); margin: 0 0 12px; } .dunkel8 p { font: 500 22px/1.4 var(--f); margin: 0; }
+.ui .kopf { display: none; } /* the phases stand on the ledge now */
+.klar8 { background: none !important; color: #FBF3E2 !important; }

@@ -1,0 +1,74 @@
+/* Round 8, the board (DEC-271): a larger plate, air round the mats, what is in use grows without a jolt, a flap behind your mat that is worth lifting, all rivals open at one touch, whose turn it is. */
+export default (W) => {
+  const { ST, UI, V5, V7, S6, S7, S8, part, clamp, lerp, mix, INK, IVORY, METAL, MET, KK, WARM, TAU, group, box, cyl, rod, put, beam, num, word, turm, feder } = W, { auf, C, PAY } = UI, { hausF, SC } = V5, { weg, mix3, ROT, GELB, TIEF } = V7, { tasten, griff, druck1, fin3, finger6, grund6, REIHE0 } = S6, { taste7, HELL, GRAU, KF, zeichenG, PD } = S7, { fz, PL8, ST8, BR8, brett8, satz8, fuss8, sitz8, ich8, kann, reihe8, GANZ8, STADT, leiste8, renn8 } = S8, { ME, SNAP } = ST, me = KK(ME), P = SNAP.power, Q = {}, L = ST.PAY, name = ST.name, KEIL = mix(IVORY, INK, .55);
+
+  /* ================= 1 how large the board is ================= */
+  const GR8 = { w: 26.4, z0: -9.6, z1: 10.1, x: 10.0, xl: -10.0, km: 1.10, mz: .3, kA: 1.18, zA: -3.6, zS: -7.1, kM: .80, zM: 2.9, kl: 1.18, pult: 8.85, kp: 1.08, zL: -9.1, zR: -8.1 };
+  Q.brettgross = {
+    A: BR8(4.6, weg([[0, { ...ST8.karte }], [.6, ST8.alles, 1.8]]), () => { brett8({ ph: 0 }); satz8('Alles auf einen Blick'); }),
+    B: BR8(7.0, weg([[0, { box: [-7.2, 7.2, .5, -8.2, 8.2], pitch: 1.05, r: GANZ8 }], [1.4, { box: [-.6, 13.2, .8, -8.6, .6], pitch: 1.0, r: GANZ8 }, 1.2], [3.6, { box: [-13.2, -.6, .8, -8.4, 1.6], pitch: 1.0, r: GANZ8 }, 1.4], [5.6, { box: [-7.2, 7.2, .5, -8.2, 8.2], pitch: 1.05, r: GANZ8 }, 1.0]]), () => brett8({ ph: 0, plan: GR8, Z: reihe8(REIHE0, 2.22, 1.14, .5, -7.9, 1.18), signet: null })),
+    C: BR8(4.6, weg([[0, ST8.karte], [.6, ST8.alles, 1.8]]), () => { const pl = (x, z, w, d) => { box(x, -.52, z, w - .4, .16, d - .4, mix(INK, IVORY, .22), { arris: 0 }); box(x, -.38, z, w, .40, d, mix(IVORY, INK, .035), { arris: .06 }); }; pl(0, PL8.zL, 21, .98); pl(-8.05, -.2, 4.5, 13.4); pl(8.0, -.2, 5.2, 13.4); pl(0, .8, 10.8, 15.6); brett8({ ph: 0, platte: null, signet: null }); satz8('Vier Platten mit Fugen'); }) };
+
+  /* ================= 2 air round the mats ================= */
+  const RH8 = { box: [-10.5, 1.6, .9, -7.4, 6.4], pitch: 1.02, r: GANZ8 };
+  Q.luft = {
+    A: BR8(4.4, weg([[0, ST8.alles], [.6, RH8, 1.3]]), () => brett8({ ph: 0 })),
+    B: BR8(4.4, weg([[0, ST8.alles], [.6, RH8, 1.3]]), () => { const Z = reihe8(REIHE0, 2.22, 1.14, .70); box(PL8.xl, .02, -.36, 4.46, .012, 13.3, TIEF, { arris: 0 }); brett8({ ph: 0, Z, sitz: (id, z) => { const d = (id === ME ? 1.14 : 2.22) * PL8.kl; for (const q of [-1, 1]) box(PL8.xl + q * 2.17, .02, z, .14, .10, d + .20, METAL, { ...MET, arris: .01 }); } }); }),
+    C: BR8(6.4, RH8, (t) => { const s = t < 2.2 ? 0 : t < 4.2 ? 1 : 2, u = part(t, [0, 2.2, 4.2][s], .7), an = [0, 2, 4], g = (id) => (id === an[s] ? u : s && id === an[s - 1] ? 1 - u : 0), kS = (id) => (id === ME ? .86 : lerp(.78, 1.10, s === 0 && id === 0 ? 1 : g(id))); const Z = {}; let z = -6.6; for (const id of REIHE0) { const h = (id === ME ? 1.14 : 2.22) * kS(id); Z[id] = z + h / 2; z += h + .92; } brett8({ ph: 0, Z, kS }); fuss8(`${name(an[s])} ist dran`); }) };
+
+  /* ================= 3 how a piece grows when it is its turn ================= */
+  const PHT = (t) => (t < 2.4 ? 0 : t < 4.6 ? 1 : 2), AT = (cam, fn) => BR8(6.8, cam, (t) => { const ph = PHT(t), s = part(t, 2.2, .7) + part(t, 4.4, .7), a = [part(t, .5, .9) * (1 - part(t, 2.2, .9)), part(t, 2.4, .9) * (1 - part(t, 4.4, .9)), part(t, 4.6, .9)]; fn(t, ph, s, a); }); /* the ledge says the phase */
+  Q.atmen = {
+    /* it takes its room slowly, and the map steps aside by the same amount */
+    A: AT(ST8.alles, (t, ph, s, a) => { const r = Math.max(a[0], a[1]); brett8({ s, plan: { kA: lerp(.96, 1.10, a[0]), kM: lerp(.64, .72, a[1]), x: 7.95 - .30 * r, mx: -.50 * r, km: lerp(.94, 1.0, a[2]), mz: lerp(.16, .10, a[2]) }, auktion: { bank: { gebot: 24, wach: a[0] } } }); }),
+    /* the sizes stay. The part in use comes up by a finger's breadth and has a warm seam underneath */
+    B: AT(ST8.alles, (t, ph, s, a) => { const nur = { leiste: null, renn: null, sitze: null, pult: null, signet: null, platte: null, karte: null, hof: null, auktion: null, markt: null }, saum = (x, z, w, d, u) => u > .02 && box(x, .02, z, w, .10 * u, d, WARM, { em: 1.1 * u, arris: 0 }); brett8({ s, auktion: null, markt: null, hof: null }); saum(PL8.x, -3.0, 5.0, 5.2, a[0]); saum(PL8.x, PL8.zM, 5.15, 3.85, a[1]); group({ y: .30 * a[0] }, () => brett8({ ...nur, hof: {}, auktion: { bank: { gebot: 24, wach: a[0] } } })); group({ y: .30 * a[1] }, () => brett8({ ...nur, markt: {} })); if (a[2] > .02) for (const q of [-5.4, 5.4]) box(q, .02, -.02, .12, .08, 12.7, WARM, { em: 1.1 * a[2], arris: 0 }); }),
+    /* nothing on the board changes, only your eye goes closer */
+    C: AT(weg([[0, ST8.alles], [.5, mix3(ST8.alles, ST8.auktion, .62), 1.2], [2.3, mix3(ST8.alles, ST8.markt, .62), 1.2], [4.5, mix3(ST8.alles, ST8.karte, .75), 1.2]]), (t, ph, s) => brett8({ s })) };
+
+  /* ================= 4 to 6 the flap behind your mat ================= */
+  const KZ = { box: [-5.6, 5.6, 2.4, 3.6, 8.0], pitch: .76, r: [10, 10, 1160, 790] }, klappe = (u, fn, o = {}) => u > .01 && group({ z: PL8.pult - 1.0, y: .62, rx: 1.0 }, () => group({ z: 2.75 * (1 - u) }, () => { box(0, 0, -1.34, 9.8, .10, 2.6, o.c || IVORY, { arris: .03, em: o.em ?? .42, ...(o.m || {}) }); if (o.rahmen) for (const q of [-4.86, 4.86]) box(q, .10, -1.34, .10, .04, 2.6, METAL, { ...MET, arris: .006 }); if (o.rahmen) box(0, .10, -2.60, 9.8, .04, .10, METAL, { ...MET, arris: .006 }); box(0, .10, -2.48, 1.1, .05, .13, o.white ? GRAU : HELL, { arris: .01 }); group({ y: .102 }, () => fn(u)); }));
+  const RUN = [21, 24].reduce((a, n) => a + ST.run(n, SNAP.fuel), 0), LOHN = L[6], KANN = 9;
+  /* a dial: needle from left to right over a half circle. v 0…1 */
+  const uhr = (x, z, v, wert, wort, o = {}) => { const w = o.white, R = .86; cyl(x, 0, z + .1, 1.12, .012, w ? GRAU : mix(IVORY, INK, .12), { arris: 0, em: w ? .1 : .30 }); for (let i = 0; i <= 15; i++) { const a = Math.PI * (1 - i / 15), an = i / 15 <= v + .001; group({ x: x + Math.cos(a) * R, y: .021, z: z + .20 - Math.sin(a) * R, ry: a }, () => box(0, 0, 0, i % 5 ? .12 : .20, .006, .05, an ? o.c || me : w ? mix(INK, IVORY, .45) : KEIL, { arris: 0 })); } const a = Math.PI * (1 - v); beam([x, .05, z + .20], [x + Math.cos(a) * .62, .05, z + .20 - Math.sin(a) * .62], .06, .03, ROT); cyl(x, .02, z + .20, .10, .06, METAL, { ...MET, arris: .01 }); num(wert, x, .03, z + .62, .44, { e: o.e, white: w, glow: w ? .9 : 0 }); word(wort, x, .03, z + 1.02, .24, { white: w, glow: w ? .9 : 0 }); };
+  const instr = (u, w) => { const v = part(u, .55, .45, 'out'); uhr(-3.2, -1.44, .47 * v, 47, 'Geld', { e: 1, white: w }); uhr(0, -1.44, 6 / 15 * v, 6, 'Städte', { white: w }); uhr(3.2, -1.44, KANN / 15 * v, KANN, 'Strom', { white: w, c: GELB }); };
+  const rechnung = (u) => { const F = [['Geld', 47], ['Kosten', -RUN], ['Lohn', LOHN], ['Nachher', 47 - RUN + LOHN]]; F.forEach(([w, v], i) => { const x = -3.6 + i * 2.4; fz(x, 0, -1.22, 2.1, 1.9, i === 3 ? INK : mix(IVORY, INK, .12), i === 3 ? {} : { em: .30 }); if (u > .5) { num(v, x, .006, -1.38, .62, { e: v > 0, white: i === 3, glow: i === 3 ? .9 : 0 }); word(w, x, .006, -.60, .25, { white: i === 3 }); } }); }, alle5 = (u) => { ['Geld', 'Städte', 'Strom'].forEach((w, i) => word(w, -3.95, .004, -1.72 + i * .62, .25)); REIHE0.forEach((id, j) => { const x = -1.9 + j * 1.55, p = P.players[id], b = [id === ME ? 47 : p.money, p.cities.length, id === ME ? 6 : kann(id).summe]; if (id === ME) fz(x, .001, -1.22, 1.42, 2.3, mix(IVORY, me, .25), { em: .34 }); hausF(id, [x, .002, -2.14], .62, { floors: 2 }); b.forEach((v, i) => num(v, x, .006, -1.72 + i * .62, .36, { e: i === 0 })); }); };
+  const KL = (fn, o) => BR8(4.8, weg([[0, ST8.alles], [.4, KZ, 1.1]]), (t) => { brett8({ ph: 2 }); klappe(part(t, 1.4, .9, 'out'), fn, o); });
+  Q.klappinfo = { A: KL((u) => instr(u)), B: KL(rechnung), C: KL(alle5) };
+  Q.klappmat = { A: KL((u) => instr(u), { rahmen: 1 }), B: KL((u) => instr(u, 1), { c: INK, white: 1 }), C: KL((u) => instr(u), { c: mix(METAL, IVORY, .3), em: .22 }) };
+  Q.klappweg = {
+    A: griff(BR8(5.6, KZ, (t) => { const u = part(t, 1.0, 1.6), v = clamp(u + part(t, 2.6, .2) * 0); brett8({ ph: 2 }); klappe(Math.max(.06, v), instrA, { rahmen: 1 }); const p = [0, .4 + 1.9 * v, PL8.pult - 1.3 - 1.0 * v]; finger6(...auf(p), part(t, .6, .3) * (1 - part(t, 2.8, .3)), t > .95); }), { a: 1.0, b: 2.6, weg: [0, -200], text: 'Jetzt du: Klappe hochziehen' }),
+    /* the mat itself turns over: plants on one side, the figures on the other */
+    B: BR8(5.6, KZ, (t) => { const u = part(t, 1.0, 1.0, 'io') - part(t, 4.0, 1.0, 'io'); brett8({ ph: 2, pult: null }); box(0, .02, PL8.pult, 9.9, .02, 2.0, TIEF, { arris: 0 }); group({ y: .16 + 1.0 * Math.sin(Math.PI * u), z: PL8.pult, rx: Math.PI * u }, () => { if (u < .5) group({ y: -.10, k: PL8.kp }, () => S7.pult7({})); else group({ rx: Math.PI }, () => { box(0, -.10, 0, 9.8, .17, 1.9, IVORY, { arris: .03 }); group({ y: .075, z: 1.12, k: .92 }, () => rechnung(1)); }); }); fin3(t, .9, [3.4, .5, PL8.pult]); }),
+    /* it comes by itself for a moment when a new phase starts, and goes again */
+    C: BR8(6.0, KZ, (t) => { const u = part(t, 1.2, .8, 'out') * (1 - part(t, 4.2, .7)); brett8({ s: 1 + part(t, .5, .7) }); klappe(u, instrA, { rahmen: 1 }); fuss8(t < .9 ? 'Brennstoff' : t < 4.2 ? 'Bauen beginnt: das hast du' : 'Bauen'); }) };
+  function instrA(u) { instr(Math.max(u, .5) > .5 ? u : 0); }
+
+  /* ================= 7 and 8 six players: open all ================= */
+  const SEC = [ME, 0, 2, 4, 3, 5], streif = (id, o = {}) => { const { p, summe } = kann(id), v = o.an ?? 1; box(0, .02, 0, 3.94, .16, .84, IVORY, { arris: .025 }); box(0, .02, .43, 3.94, .13, .07, KF(id), { arris: .008 }); hausF(id, [-1.52, .18, -.04], 1.0, { floors: 3 }); num(p.money, -.72, .183, .02, .34, { e: 1 }); turm(id === 5 ? 0 : id, [.20, .18, .02], .55, { floors: 3, ...(id === 5 ? { c: KF(5) } : {}) }); num(p.cities.length, .54, .183, .02, .34); cyl(1.30, .18, .0, .26, .03, mix(IVORY, WARM, .75 * v), { arris: .005, em: .4 * v }); num(summe, 1.30, .213, .01, .30); };
+  /* open(id) 0…1 */
+  const saeule = (open, o = {}) => { let z = o.z0 ?? -6.62; const k = o.k || PL8.kl, g = o.g ?? .26; SEC.forEach((id) => { const u = id === ME ? 0 : open(id), h = (id === ME ? 1.14 : lerp(.90, 2.22, u)) * k; group({ x: PL8.xl, z: z + h / 2, k }, () => (id === ME ? ich8({ rang: 1 }) : u > .5 ? sitz8(id, { rang: SEC.indexOf(id) + 1 }) : streif(id))); z += h + g; }); return z; };
+  const kl8 = (x, z, d, on) => { taste7(x, .02, z, .82, .82, d, {}); for (const q of [-.13, .13]) box(x, 0.253 - .13 * d, z + q * (on ? .5 : 1), .42, .012, .08, INK, { arris: 0 }); };
+  const AO = (fn) => BR8(5.6, ST8.alles, (t) => { fn(t, part(t, 1.6, .9), part(t, 1.6, .5)); fin3(t, 1.4, [PL8.xl, .3, 6.3]); });
+  Q.alleauf = {
+    /* in the same column, a little smaller. The map stays where it is */
+    A: AO((t, u) => { brett8({ ph: 2, sitze: null }); saeule((id) => (id === 0 ? 1 : part(t, 1.6 + SEC.indexOf(id) * .10, .6)), { k: lerp(PL8.kl, .76, u), g: lerp(.40, .36, u) }); if (u < .5) kl8(PL8.xl, 6.3, druck1(t, 1.4), 0); }),
+    /* they come together in the middle, side by side, over the pale map */
+    B: AO((t, u) => { brett8({ ph: 2, sitze: null }); if (u < .05) saeule((id) => (id === 0 ? 1 : 0), { g: .40 }); else { group({ x: PL8.xl, z: -6.1, k: PL8.kl }, () => ich8({ rang: 1 })); box(0, .55, -.1, 10.3 * u, .10, 9.2, mix(IVORY, INK, .10), { arris: .03 }); [0, 2, 4, 3, 5].forEach((id, i) => { const v = part(t, 1.7 + i * .08, .8), a = [PL8.xl, .1, -4 + i * 1.6], b = [i % 2 ? 2.5 : -2.5, .66, -3.1 + Math.floor(i / 2) * 3.0]; group({ x: lerp(a[0], b[0], v), y: lerp(a[1], b[1], v) + Math.sin(Math.PI * v) * .8, z: lerp(a[2], b[2], v), k: lerp(.98, 1.16, v) }, () => sitz8(id, { rang: i + 2 })); }); } if (u < .3) kl8(PL8.xl, 6.3, druck1(t, 1.4), 0); }),
+    /* the right side makes room: three rivals left, two right, the map between them stays free */
+    C: AO((t, u) => { brett8({ ph: 2, sitze: null, plan: { x: PL8.x + 6.5 * part(t, 1.6, .7, 'in') }, platte: undefined, signet: null }); if (u < .4) saeule((id) => (id === 0 ? 1 : 0), { g: .40 }); else { group({ x: PL8.xl, z: -6.1, k: PL8.kl }, () => ich8({ rang: 1 })); [0, 2, 4].forEach((id, i) => group({ x: PL8.xl, z: -3.7 + i * 3.0, k: 1.08 }, () => sitz8(id, { rang: i + 2 }))); [3, 5].forEach((id, i) => { const v = part(t, 2.2 + i * .12, .7, 'out'); if (t > 2.2) group({ x: PL8.x + 6 * (1 - v), z: -3.7 + i * 3.0, k: 1.08 }, () => sitz8(id, { rang: i + 5 })); }); } if (u < .3) kl8(PL8.xl, 6.3, druck1(t, 1.4), 0); }) };
+  const AK8 = (fn) => BR8(5.0, RH8, (t) => { const auf1 = t > 1.6 ? part(t, 1.6, .8) : 0; brett8({ ph: 2, sitze: null }); fn(t, auf1); }), offen = (t, u, o) => saeule((id) => (id === 0 ? 1 : part(t, 1.6 + SEC.indexOf(id) * .08, .6)), { k: lerp(.98, .76, u), g: lerp(.40, .36, u), ...o });
+  Q.alleknopf = {
+    A: AK8((t, u) => { const z = offen(t, u); kl8(PL8.xl, z + .35, druck1(t, 1.4), u > .5); fin3(t, 1.4, [PL8.xl, .3, 6.1]); }),
+    B: AK8((t, u) => { offen(t, u, { z0: -6.62 }); const d = druck1(t, 1.4); taste7(-7.6, .22, PL8.zL, 2.0, .52, d, { wort: 'Alle öffnen', h: .22 }); fin3(t, 1.4, [-7.6, .5, PL8.zL]); }),
+    C: AK8((t, u) => { offen(t, u); const s = part(t, 1.1, 1.0), a = part(t, .7, .3) * (1 - part(t, 2.4, .3)), p = auf([PL8.xl, .3, -.6]); finger6(p[0], p[1] - 22 - 120 * s, a, 1); W.UI.teil('fz', [p[0] - 26, p[1] - 4 + 120 * s, 52, 52], '', { cls: 'fingr an', a, z: 60 }); }) };
+
+  /* ================= 9 whose turn it is ================= */
+  const DR = [ME, 0, 2, 4, 3], AZ = (fn) => BR8(6.4, ST8.alles, (t) => { const i = Math.min(4, Math.floor(t / 1.25)), id = DR[i], u = part(t, i * 1.25, .4, 'back'); fn(t, i, id, u); satz8(id === ME ? 'Du bist dran' : `${name(id)} ist dran`); });
+  Q.amzug = {
+    A: AZ((t, i, id, u) => { const Z = reihe8(REIHE0); brett8({ ph: 1, sitz: (x, z, r) => { if (x !== id) return; group({ x: PL8.xl + .28 * u, y: .22 * u, z, k: PL8.kl }, () => { box(0, -.18, 0, 3.9, .16, x === ME ? 1.2 : 2.2, WARM, { em: .9 * u, arris: 0 }); (x === ME ? ich8 : sitz8)(x === ME ? { rang: r } : x, { rang: r, lit: 1 }); }); return 0; } }); }),
+    B: AZ((t, i, id, u) => { brett8({ ph: 1 }); group({ x: 7.0, z: PL8.zL }, () => { box(0, .22, 0, 1.15, .06, .70, KF(id), { arris: .01 }); hausF(id, [0, .28 + .5 * (1 - u), .02], 1.35, { floors: 3, lit: 1 }); }); }),
+    C: AZ((t, i, id, u) => { const Z = reihe8(REIHE0), a = Z[DR[Math.max(0, i - 1)]], z = lerp(a, Z[id], clamp(u)); brett8({ ph: 1 }); const x = PL8.xl + 2.24; box(x, .02, -.36, .10, .05, 12.6, METAL, { ...MET, arris: .008 }); box(x, .06, z, .26, .14, 1.0, ROT, { arris: .015 }); beam([x - .1, .12, z], [x - .36, .12, z], .22, .08, ROT); }) };
+  W.brett8film = Q.brettgross;
+  return Q;
+};
