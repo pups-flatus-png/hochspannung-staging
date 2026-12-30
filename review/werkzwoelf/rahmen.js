@@ -1,5 +1,5 @@
 /* Round 12: the end of a round, the end of the game, and the way in. */
-import { createAuftakt } from '../../ivory16/auftakt.js';
+import { createAuftakt } from './auftakt12.js';
 export default (W) => {
   const { UI, V5, V7, S6, N9, N10, part, clamp, lerp, mix, STONE, INK, IVORY, PLOT, METAL, KK, WARM, TAU, group, box, cyl, beam, put, num, word, turm, lin } = W, { SC } = V5, { ROT, GELB, TIEF, landM } = V7, { ME, sitz9, PL9 } = N9, { Z10, stoff10, drei } = N10, { SM, an } = W.N11, { brett, F, V, Pu, satz, D, S, NAME, GR } = W.N12, Q = {};
   const LINKS = { box: [-10.5, .6, .8, -7.4, 5.6], pitch: 1.0, r: N9.R9 }, G = [4, 3, 0, 2];

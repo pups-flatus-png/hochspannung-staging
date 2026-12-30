@@ -1,6 +1,6 @@
 /* Round 12, the ground: the board exactly as the game draws it (same console, ledge, keys and stage: ivory16/pulte.js), held still so that a film can move single things.
    brett(st, o): s phase 0-3 · a, m auction or market on the stage 0…1 · h map raised for building · D what the game shows · S what the engine says · boden, meer, land the look of the board */
-import { createPulte, spalte, buehne } from '../../ivory16/pulte.js';
+import { createPulte, spalte, buehne } from './pulte12.js';
 export default (W) => {
   const { ST, V7, S7, S8, N9, N10, part, clamp, lerp, mix, STONE, INK, IVORY, METAL, MET, KK, PIG, group, box, beam, num, word, lin, WARM } = W, { ROT } = V7, { ME, PL9, lager9, sitz9, ich9, art9 } = N9, { lage, brett10, BR, drei, Z10, stoff10, HO } = N10, { SM, WEG, WX } = W.N11, { fz, wort } = S8;
   const g2 = document.createElement('canvas').getContext('2d'); g2.font = "800 100px Futura, Jost, 'Century Gothic', sans-serif"; W.breit ??= (s) => g2.measureText(s).width / 74;

@@ -83,6 +83,7 @@ precision highp float; precision highp sampler2D; in vec3 vW,vN,vL; flat in vec4
 uniform sampler2D uSh,uSk,uTop,uSdf,uInk; uniform mat4 uSunVP,uSkyVP; uniform vec3 uSun,uSunC,uSky,uSkyC,uHor,uWinD,uWinC,uEye,uBg; uniform vec4 uBox,uTopB; uniform vec4 uP; /* live 1/still 0, shadow texel, sun size, frame */
 uniform float uInkA,uGrain,uFar,uShR;
 ${NOISE}
+float slate(vec2 p){ vec2 w=p+.9*vec2(n3(vec3(p*.45,3.)),n3(vec3(p*.45,11.))); float a=n3(vec3(w.x*.38,w.y*1.05,1.))*7.,l=floor(a)+smoothstep(.86,1.,fract(a)); return l*.075+.12*n3(vec3(w.x*3.4,w.y*9.,5.))+.05*n3(vec3(p*24.,9.)); }
 float tap(sampler2D s,vec3 q){ return q.z-.0004>texture(s,q.xy).r?0.:1.; }
 vec3 toSh(mat4 m,vec3 p){ vec4 q=m*vec4(p,1.); return q.xyz*.5+.5; }
 float bil(sampler2D s,vec3 q){ if(max(abs(q.x-.5),abs(q.y-.5))>.495) return 1.; vec2 sz=vec2(textureSize(s,0)),f=fract(q.xy*sz-.5),b=(floor(q.xy*sz-.5)+.5)/sz,t=1./sz; return mix(mix(tap(s,vec3(b,q.z)),tap(s,vec3(b+vec2(t.x,0),q.z)),f.x),mix(tap(s,vec3(b+vec2(0,t.y),q.z)),tap(s,vec3(b+t,q.z)),f.x),f.y); }
@@ -93,7 +94,10 @@ float soft(vec3 q){ if(max(abs(q.x-.5),abs(q.y-.5))>.495) return 1.; float rot=h
 void main(){ vec3 N=normalize(vN),E=normalize(uEye-vW),A=vCol.rgb; float id=vM.x,rough=.62,spec=.035; vec3 em=vec3(0.);
   if(id>4.5){ vec3 c=A*vCol.a; o=vec4(mix(c,uBg,vM.y),1.); return; } /* the disc behind the country: paint, not light */
   float g=n3(vW*vec3(46.,46.,46.)),f=n3(vW*170.),fl=smoothstep(.80,.86,n3(vW*23.+7.));
-  if(id<.5){ /* stone composite: a cloudy body, fine grain, a few dark and light flecks, a rounded arris at every cut */
+  if(id<-.5){ /* honed slate: thin layers that end in soft edges, a long fine grain, a cool and a warm vein */
+    vec2 q=vW.xz; float e=.012; float s0=slate(q); N=normalize(N+(N.y>.5?vec3(slate(q-vec2(e,0.))-slate(q+vec2(e,0.)),0.,slate(q-vec2(0.,e))-slate(q+vec2(0.,e))):vec3(0.))*1.15*uGrain);
+    float cl=n3(vec3(q.x*.42+3.,2.,q.y*.9)),st=n3(vec3(q.x*5.+cl*4.,4.,q.y*46.)); A*=1.+uGrain*((s0-.5)*.34+(st-.5)*.20+(f-.5)*.16); A=mix(A,A*vec3(1.14,1.03,.88),smoothstep(.56,.84,cl)*.55*uGrain); A+=vec3(.05,.052,.05)*step(.965,h3(floor(vW*62.)))*uGrain*.5; rough=.50+.16*st; spec=.060; }
+  else if(id<.5){ /* stone composite: a cloudy body, fine grain, a few dark and light flecks, a rounded arris at every cut */
     float cl=n3(vW*vec3(2.1,5.,2.1))*.6+n3(vW*vec3(6.3,9.,6.3))*.4; A*=1.+uGrain*((cl-.5)*.16+(g-.5)*.10+(f-.5)*.10); A=mix(A,A*mix(.72,1.22,step(.5,h3(floor(vW*23.)))),fl*.34*uGrain);
     if(N.y>.5&&vM.y<.5){ vec2 uv=(vW.xz-uBox.xy)*uBox.zw; vec2 e=vec2(uBox.z,uBox.w)*.02; float d=texture(uSdf,uv).r*.25; vec2 gr=vec2(texture(uSdf,uv+vec2(e.x,0)).r-texture(uSdf,uv-vec2(e.x,0)).r,texture(uSdf,uv+vec2(0,e.y)).r-texture(uSdf,uv-vec2(0,e.y)).r);
       float b=1.-smoothstep(.0,.038,d); if(length(gr)>1e-3) N=normalize(N+vec3(-normalize(gr).x,0.,-normalize(gr).y)*b*.85); A*=1.+.10*b;
