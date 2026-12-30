@@ -11,7 +11,7 @@ export const createBuehne = (canvas, over, szenen) => {
   /* a card beside the scene, in HTML: W.tafel(html), gone when a scene does not ask for it */
   const kart = document.createElement('div'); let soll = ''; kart.className = 'tafel'; kart.hidden = true; over.append(kart); W.tafel = (h) => { soll = h; };
   W.live(true); W.scene((L) => { soll = ''; W.uiStart?.(); sc?.draw(t, L); W.uiEnd?.(); if (kart._h !== soll) { kart.innerHTML = kart._h = soll; kart.hidden = !soll; } });
-  const tick = (n) => { raf = 0; if (!run) return; t = Math.min(sc.len, t + Math.min(.05, (n - last) / 1000) * pace); last = n; if (t >= sc.len) run = false; paint(); if (run) raf = requestAnimationFrame(tick); };
+  const tick = (n) => { raf = 0; if (!run) return; t = Math.min(sc.len, t + Math.max(0, Math.min(.05, (n - last) / 1000)) * pace); /* the first frame can carry a time before play() */ last = n; if (t >= sc.len) run = false; paint(); if (run) raf = requestAnimationFrame(tick); };
   /* a scene with a hand can be taken over at any moment: tap a piece, drag to look round. The film bar takes it back */
   let griff = 0, spur = null; const ort = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * canvas.clientWidth / r.width, (e.clientY - r.top) * canvas.clientHeight / r.height]; };
   const halten = (n) => { griff = 0; if (!sc?.hand) return; const weiter = sc.hand.takt(Math.min(.05, Math.max(.001, (n - last) / 1000))); last = n; paint(); if (weiter || spur) griff = requestAnimationFrame(halten); }, greifen = () => { if (!griff) { last = performance.now(); griff = requestAnimationFrame(halten); } };
