@@ -2,7 +2,7 @@
    empty plates, pylons that end at a city's plinth and never touch a house. W.art2 holds what is chosen in this round. */
 export default (W) => {
   const { ST, EZ, part, land, beam, rod, wire, L3, lift, len, sub, nrm, PIG, MID, aktiv, GRENZE, LAND, put, box, cyl, clamp, lerp, mix, COL, CO, lin, STONE, INK, WHITE, IVORY, PLOT, METAL, MET, tag } = W;
-  const co = ST.co, GL = [.1, .1, .1], WARM = lin('#FFC27A'), RINNE = mix(STONE, INK, .58), KK = (id) => (id === 5 ? lin('#E0761B') : COL(co(id))), MARK = (id) => CO[co(id) || 'recy'].mark, wahl = (k, d = 'A') => W.art2?.[k] || d;
+  const co = ST.co, GL = [.1, .1, .1], WARM = lin('#FFC27A'), RINNE = mix(STONE, INK, .58), KK = (id) => ((co(id) || 'recy') === 'recy' ? lin('#E0761B') : COL(co(id))), MARK = (id) => CO[co(id) || 'recy'].mark, wahl = (k, d = 'A') => W.art2?.[k] || d;
   const PH = .055, EIN = .28, MEHR = .43;
 
   /* ---------- a square house. o: { floors, r | w,d half sizes, lit, ghost, form, fein, fh } → height of its roof ---------- */
