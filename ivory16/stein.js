@@ -14,7 +14,15 @@ export function createStein(W) {
   const rand = (x, z, w, d) => { for (const e of [-1, 1]) { box(x + e * (w / 2 + .045), .02, z, .07, .20, d + .16, MESS, SM({ arris: .012 })); box(x, .02, z + e * (d / 2 + .045), w, .20, .07, MESS, SM({ arris: .012 })); } };
   /* a free city: a brass ring that waits for a house. h 0…1 lifts it when you can pay for it, in your colour */
   const fassung = (q, kp, h, farbe) => { const y = (W.PH + .15 * h) * kp; cyl(q[0], q[1], q[2], .40 * kp, y - .012 * kp, h > .02 ? mix(INK, farbe, h) : mix(STONE, INK, .55), { arris: .008 }); cyl(q[0], q[1], q[2], .365 * kp, y + .014 * kp, MESS, SM({ arris: .010 * kp })); cyl(q[0], q[1], q[2], .295 * kp, y + .021 * kp, PLOT, { arris: 0 }); };
-  return { GRUND, MESS, LAND, RUHT, FILZ, LACK, SCHIEFER, stimmung, kasten, rand, fassung };
+  /* money always looks the same: white on a black plate (geldbild/B) */
+  const geld = (v, x, y, z, h) => { box(x, y, z, h * .74 * (String(v).length + 1) + .10, .016, h * 1.35, INK, { arris: 0 }); W.num(v, x, y + .02, z + .01, h, { e: 1, white: 1 }); };
+  /* a frame of light in brass: here you act (handelort/B). It stands still, so the picture can rest */
+  const licht5 = (x, z, w, d, e) => { if (e < .02) return; const c = W.lin('#F0A51E'), b = .12; for (const a of [-1, 1]) { box(x + a * w / 2, .02, z, b, .13, d + b, c, { arris: .01, em: .7 * e }); box(x, .02, z + a * d / 2, w + b, .13, b, c, { arris: .01, em: .7 * e }); } };
+  /* a place that waits for something: sunk into the stone */
+  const platz = (x, y, z, w, d, u = 1) => { box(x, y, z, w * u, .004, d * u, mix(W.IVORY, INK, .75), { arris: 0 }); box(x, y + .0015, z + .012, (w - .05) * u, .005, (d - .05) * u, mix(W.IVORY, INK, .30), { arris: 0 }); };
+  /* the tray on either side of your console: a brass frame, in it a stone. On the left it carries the sentence and dips when the words change (satzort, DEC-317) */
+  const tablett = (x, z, u = 0, w = 4.60) => { box(x, .004, z, w + .16, .018, 1.90, mix(GRUND, INK, .62), { arris: 0 }); rand(x, z, w + .04, 1.70); box(x, .02 - .05 * u, z, w, .12, 1.66, W.IVORY, { arris: .03 }); };
+  return { tablett, geld, licht5, platz, GRUND, MESS, LAND, RUHT, FILZ, LACK, SCHIEFER, stimmung, kasten, rand, fassung };
 }
 
 /* The card of a power plant: number, the fuel it burns as chips in the colour of that fuel, the cities it lights as houses. Everything keeps inside the card, however much it is.

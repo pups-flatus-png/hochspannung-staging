@@ -101,7 +101,9 @@ export function createAI(E) {
 
   /* ---- ported from the original game ---- */
   const rnd = (S, p, key) => hash(S.seed, S.round, p.id, key); // stands in for Math.random, deterministic
-  const human = (S, pid) => pid != null && !S.players[pid]?.ai;
+  /* whom the rivals watch most closely: the human; with S.fair (the ivory game) whoever leads instead, by cities, then by the largest plant */
+  const vorn = (S) => { const [a] = S.players.filter(x => x.cities.length).sort((x, y) => y.cities.length - x.cities.length || Math.max(0, ...y.plants) - Math.max(0, ...x.plants)); return a?.id; };
+  const human = (S, pid) => pid != null && (S.fair ? vorn(S) === pid : !S.players[pid]?.ai);
   function capGain(p, n) { if (E.PLANTS[n].mine) return 0; const c = E.PLANTS[n].cities, own = p.plants.filter(x => !E.PLANTS[x].mine); if (own.length < 3) return c; return Math.max(0, c - Math.min(...own.map(x => E.PLANTS[x].cities))); }
   /* the most a smart rival pays: face value plus a premium for capacity, need, the end coming, free fuel and contest */
   function smartCeiling(S, p, n) { const lv = L(p, S), sm = lv.smart, q = E.PLANTS[n]; const gain = capGain(p, n); if (gain <= 0) return -1;
@@ -150,7 +152,7 @@ export function createAI(E) {
   function auctionChoose(S, p) {
     const lv = L(p, S); const opts = Q.buyable(S).filter(n => Q.canOwn(S, p, n)).map(n => ({ n, min: Q.minBid(S, n), v: plantValue(S, p, n) })).filter(o => o.min <= p.money);
     const must = Q.mustBuyR1(S, p.id);
-    if (!must && hash(S.seed, S.round, p.id, 'pass') < lv.passChance) return { type: 'PASS', pid: p.id };
+    if (!must && !S.fair && hash(S.seed, S.round, p.id, 'pass') < lv.passChance) return { type: 'PASS', pid: p.id };
     const ok = opts.filter(o => o.v >= o.min && (must || p.money - o.min >= reserve(S, p) * .5)).sort((a, b) => (b.v - b.min) - (a.v - a.min));
     if (!ok.length) { if (must && opts.length) { const c = opts.sort((a, b) => a.min - b.min)[0]; return { type: 'OPEN', pid: p.id, plant: c.n, bid: c.min }; } return { type: 'PASS', pid: p.id }; }
     const sm = lv.smart, best = ok[0], sc = best.v - best.min + E.PLANTS[best.n].cities * 3;
@@ -186,6 +188,8 @@ export function createAI(E) {
       if (!multi) pool[q.type] -= Math.min(pool[q.type], q.need); else { let k = q.need; for (const r of fs) { const t = Math.min(pool[r], k); pool[r] -= t; k -= t; } }
       poweredPlan += q.cities; }
     if (fill) for (const q of want) for (const r of fuelOf(q)) tryAdd(r, 2 * q.need); /* stalled endgame: stores to the brim, the legal limit stops it */
+    /* with S.fair an Easy rival never passes without a reason, it errs like a person: now and then it buys fuel for two rounds and then lacks the money to build */
+    if (S.fair && p.ai === 'easy' && hash(S.seed, S.round, p.id, 'viel') < .4) for (const q of want) for (const r of fuelOf(q)) tryAdd(r, q.need);
     if (lv.stock) for (const r of RES) { const pr = Q.nextPrice({ ...S, resMarket: { ...S.resMarket, [r]: S.resMarket[r] - cart[r] } }, r); if (pr != null && pr <= 3) tryAdd(r, 2); }
     if (lv.deny) for (const r of RES) { const left = S.resMarket[r] - cart[r]; if (left <= 0) continue;
       const rivalNeed = S.players.filter(x => x.id !== p.id).reduce((a, x) => a + x.plants.map(n => E.PLANTS[n]).filter(q => q.type === r).reduce((s, q) => s + q.need, 0) - x.pool[r], 0);
