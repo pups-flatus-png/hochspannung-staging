@@ -1,5 +1,5 @@
 {
- "build": "1798600945a",
+ "build": "1798621884a",
  "note": "every runtime file of this staging build with the first 16 hex of its SHA-256 (the source bundle zip holds the same files)",
  "files": {
   ".nojekyll": {
@@ -475,24 +475,24 @@
    "sha256_16": "0eeabace33c8d168"
   },
   "ivory16/pulte.js": {
-   "bytes": 21748,
-   "sha256_16": "7d594b205c5be825"
+   "bytes": 21896,
+   "sha256_16": "176f95a42b5024fc"
   },
   "ivory16/spiel.css": {
    "bytes": 6985,
    "sha256_16": "919b5f9443292c2b"
   },
   "ivory16/spiel.js": {
-   "bytes": 65461,
-   "sha256_16": "60d24f71c60bf7e9"
+   "bytes": 67163,
+   "sha256_16": "cbd6d2021a816fcf"
   },
   "ivory16/texte.js": {
    "bytes": 20718,
    "sha256_16": "d16bbb308a58dcfc"
   },
   "ivory16/tisch.js": {
-   "bytes": 10570,
-   "sha256_16": "8aaf94b42ec23c5d"
+   "bytes": 10592,
+   "sha256_16": "0bacd5aa8ccd54e7"
   },
   "manifest15.webmanifest": {
    "bytes": 730,
@@ -547,8 +547,8 @@
    "sha256_16": "6193b4f0eef30d47"
   },
   "prototypes/review-studio/werkneun/kern.js": {
-   "bytes": 25238,
-   "sha256_16": "46152dd94cae3958"
+   "bytes": 25270,
+   "sha256_16": "c993e2396d99f3d1"
   },
   "prototypes/review-studio/werkneun/partien.js": {
    "bytes": 64537,
@@ -579,8 +579,8 @@
    "sha256_16": "1d113fb319fe8c0d"
   },
   "prototypes/review-studio/werkzehn/kern.js": {
-   "bytes": 10783,
-   "sha256_16": "4a2a4c66e1813df4"
+   "bytes": 10815,
+   "sha256_16": "b4f497527be1b925"
   },
   "prototypes/review-studio/werkzehn/lagen.js": {
    "bytes": 6520,
@@ -600,7 +600,7 @@
   },
   "staging-info.json": {
    "bytes": 178,
-   "sha256_16": "b9a69ca2ac8b0834"
+   "sha256_16": "7854482a450cfb38"
   },
   "studio/data-de.js": {
    "bytes": 16561,
@@ -639,8 +639,8 @@
    "sha256_16": "fbade9eee3f12e7c"
   },
   "version15.js": {
-   "bytes": 434,
-   "sha256_16": "7fdc4445d6efa5f2"
+   "bytes": 410,
+   "sha256_16": "0b5cb76597a1d002"
   }
  }
 }

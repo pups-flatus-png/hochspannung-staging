@@ -8,11 +8,11 @@ export const spalte = (plan, extra, zwei) => { const oben = -7.42, unten = 6.42,
 /* the stage: whoever is on comes to the middle and grows, the map sinks for that time; everything else keeps its place around it, so nobody has to look for the context.
    a: auction with the ledge of the bidders, m: market, 0…1 each */
 export const GF = 1.02; /* how much the map grows while building: up to the tracker, so that the line of phases stays readable */
-export const buehne = (p, hw, a, m, h = 0) => { const mix = (x, y, k) => x + (y - x) * k, xM = p.xM ?? p.x, li = p.xl + 2.32 * p.kl, re = (x, b) => Math.min(x, b) - .15, q = { ...p, xH: p.x, kH: p.kA, xT: p.x, xM, xE: p.x, dS: 1.16 };
+export const buehne = (p, hw, a, m, h = 0, pult = 0) => { const mix = (x, y, k) => x + (y - x) * k, xM = p.xM ?? p.x, li = p.xl + 2.32 * p.kl, re = (x, b) => Math.min(x, b) - .15, q = { ...p, xH: p.x, kH: p.kA, xT: p.x, xM, xE: p.x, dS: 1.16 };
   /* the map grows to the right from the mats; the column there makes itself narrow and stays whole */
   { const g = 2 * hw * GF + .15, l0 = Math.min(p.x - 2.6 * p.kA, xM - 4.15 * p.kM), R = 10.3; q.mx = Math.max(0, li + g / 2) * h; const f = Math.min(1, (R - Math.max(l0, li + g + .1)) / (R - l0)), k = mix(1, f, h); if (k < 1) { const X = (x) => R - (R - x) * k; Object.assign(q, { x: X(p.x), xH: X(p.x), xM: X(xM), xE: X(p.x), kA: p.kA * k, kH: p.kA * k, kM: p.kM * k, dS: 1.16 * k }); } }
   if (a > 0) { const r = re(p.x - 2.6 * p.kA, xM - 4.1 * p.kM), b = r - li - .2, k = Math.min(b / 5.2, 12.0 / (4.72 + 1.16 / p.kA)), o = .16 - (4.72 * k + 1.16 * k / p.kA + .30) / 2; q.x = mix(p.x, (li + r) / 2, a); q.kA = mix(p.kA, k, a); q.dS = 1.16 * q.kA / p.kA; q.zA = mix(p.zA, o + 1.74 * k, a); q.zS = mix(p.zS, o + 4.72 * k + .30 + .58 * k / p.kA, a); }
-  if (m > 0) { const r = re(p.x - 2.6 * p.kA, 99), b = r - li - .2, eck = p.zE - p.zM - 2.85 * p.kM, k = Math.min(b / 8.25, (12.0 - (eck > .6 ? 1.1 : 0)) / 5.9), x = (li + r) / 2; q.xM = mix(xM, x + .19 * k, m); q.xE = mix(p.x, x, m); q.kM = mix(p.kM, k, m); q.zM = mix(p.zM, .16 - (eck > .6 ? .5 : 0), m); q.zE = mix(p.zE, q.zM + 2.85 * k + .75, m); }
+  if (m > 0) { const r = re(p.x - 2.6 * p.kA, 99), b = r - li - .2, eck = p.zE - p.zM - 2.85 * p.kM, zwei = p.xM == null, k = Math.min(b / (zwei ? 8.9 : 8.25), (12.0 - (eck > .6 ? 1.1 : 0)) / 5.9), x = (li + r) / 2; q.xM = mix(xM, zwei ? x : x + .19 * k, m); q.xE = mix(p.x, x, m); q.kM = mix(p.kM, k, m); /* pult: it lands right behind your console */ q.zM = mix(p.zM, pult ? (pult > 1 ? 5.0 : 6.15) - 2.85 * k : .16 - (eck > .6 ? .5 : 0), m); q.zE = mix(p.zE, q.zM + 2.85 * k + .75, m); }
   return q; };
 
 export function createPulte({ tisch, D, E, S, ort, kl, wer }) {

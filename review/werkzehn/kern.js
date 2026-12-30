@@ -36,7 +36,7 @@ export default (W) => {
 
   /* ---------- the whole board; the same words as brett9 ---------- */
   const brett10 = (st, o = {}) => { const p = { ...st.plan, ...o.plan }, G = (x, z, k, fn) => group({ x, z, k }, fn); brett9(st, { ...o, plan: p, Z: o.Z || (o.sitze === null ? {} : Z10(st, o.ord || st.order)), karte: o.karte === null ? null : { hw: st.hw, ...o.karte }, leiste: o.leiste === null ? null : { rueck: () => rueck10(), ...o.leiste }, renn: null, auktion: null, platz: null, jeder: (id) => ({ stoff: stoff10, ...o.jeder?.(id) }) });
-    if (o.renn !== null) G(0, p.zR, 1, () => renn10(st, o.renn)); if (o.auktion !== null) G(p.x, p.zA, p.kA, () => auktion10(st, o.auktion)); if (o.platz === undefined) landS(st); else if (o.platz) G(p.x, p.zP, 1, () => o.platz(st)); };
+    if (o.renn !== null) G(0, p.zR, 1, () => renn10(st, o.renn)); if (o.auktion !== null) (o.hebA || ((f) => f()))(() => G(p.x, p.zA, p.kA, () => auktion10(st, o.auktion))); if (o.platz === undefined) landS(st); else if (o.platz) G(p.x, p.zP, 1, () => o.platz(st)); };
 
   /* ---------- the camera ---------- */
   const sicht = (st, z) => { if (typeof z === 'function') return z(st); if (typeof z !== 'string') return z; const p = st.plan, a = p.x - 2.75 * p.kA - .4, m = p.x - 4.1 * p.kM; return { ...S9[z], ...({ auktion: { box: [a, 10.5, 1.2, p.zA - 4.1 * p.kA, p.zA + 3.3 * p.kA] }, hof: { box: [a, 10.5, 1.0, p.zH - 1.2, p.zA + 2.6 * p.kA] }, markt: { box: [m - .2, 10.5, .5, p.zM - 2.95 * p.kM, p.zM + 2.95 * p.kM + .9] }, rechts: { box: [a - 1.6, 10.6, .8, -7.6, p.zM + 2.9 * p.kM], pitch: 1.0, r: R9 }, mitte: { box: [-st.hw - .3, 10.6, .8, -7.6, 4.6], pitch: 1.04, r: R9 }, links: { box: [-10.5, 1.0, .9, -7.6, 3.4], pitch: 1.0, r: R9 } })[z] }; };
