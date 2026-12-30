@@ -1,5 +1,5 @@
 {
- "build": "1798597178a",
+ "build": "1798599110a",
  "note": "every runtime file of this staging build with the first 16 hex of its SHA-256 (the source bundle zip holds the same files)",
  "files": {
   ".nojekyll": {
@@ -467,32 +467,32 @@
    "sha256_16": "1212c8feb1ebc4c1"
   },
   "ivory16/haupt.js": {
-   "bytes": 16113,
-   "sha256_16": "24bef42ee34bfc10"
+   "bytes": 17231,
+   "sha256_16": "fbfd6507a956f072"
   },
   "ivory16/momente.js": {
-   "bytes": 19476,
-   "sha256_16": "eef02204eaa8d04b"
+   "bytes": 19249,
+   "sha256_16": "0eeabace33c8d168"
   },
   "ivory16/pulte.js": {
-   "bytes": 19727,
-   "sha256_16": "bcb38e7a586a2874"
+   "bytes": 21706,
+   "sha256_16": "b1ae1fd7b1389900"
   },
   "ivory16/spiel.css": {
    "bytes": 6985,
    "sha256_16": "919b5f9443292c2b"
   },
   "ivory16/spiel.js": {
-   "bytes": 61601,
-   "sha256_16": "7a6a818ba1256b33"
+   "bytes": 65435,
+   "sha256_16": "9cb5aa6559eacb4c"
   },
   "ivory16/texte.js": {
-   "bytes": 20746,
-   "sha256_16": "6ade98f05d3477d9"
+   "bytes": 20718,
+   "sha256_16": "d16bbb308a58dcfc"
   },
   "ivory16/tisch.js": {
-   "bytes": 10373,
-   "sha256_16": "45b0b0d4849d8345"
+   "bytes": 10570,
+   "sha256_16": "8aaf94b42ec23c5d"
   },
   "manifest15.webmanifest": {
    "bytes": 730,
@@ -507,8 +507,8 @@
    "sha256_16": "6ca4837ef621674c"
   },
   "prototypes/review-studio/model.js": {
-   "bytes": 35046,
-   "sha256_16": "0535d74476d4e1e1"
+   "bytes": 35379,
+   "sha256_16": "363fec835fc5340f"
   },
   "prototypes/review-studio/parts.js": {
    "bytes": 17521,
@@ -547,8 +547,8 @@
    "sha256_16": "6193b4f0eef30d47"
   },
   "prototypes/review-studio/werkneun/kern.js": {
-   "bytes": 25222,
-   "sha256_16": "84828c6644470734"
+   "bytes": 25238,
+   "sha256_16": "46152dd94cae3958"
   },
   "prototypes/review-studio/werkneun/partien.js": {
    "bytes": 64537,
@@ -579,8 +579,8 @@
    "sha256_16": "1d113fb319fe8c0d"
   },
   "prototypes/review-studio/werkzehn/kern.js": {
-   "bytes": 10621,
-   "sha256_16": "ea1b5dac3a7c9e33"
+   "bytes": 10783,
+   "sha256_16": "4a2a4c66e1813df4"
   },
   "prototypes/review-studio/werkzehn/lagen.js": {
    "bytes": 6520,
@@ -600,7 +600,7 @@
   },
   "staging-info.json": {
    "bytes": 178,
-   "sha256_16": "6e6998efad9af216"
+   "sha256_16": "cce48ed6e3a779e5"
   },
   "studio/data-de.js": {
    "bytes": 16561,
@@ -639,8 +639,8 @@
    "sha256_16": "fbade9eee3f12e7c"
   },
   "version15.js": {
-   "bytes": 402,
-   "sha256_16": "1b18ab5b4cb80c3d"
+   "bytes": 471,
+   "sha256_16": "0b67a3a44c7928f2"
   }
  }
 }

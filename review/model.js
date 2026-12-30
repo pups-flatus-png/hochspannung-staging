@@ -108,7 +108,8 @@ void main(){ vec3 N=normalize(vN),E=normalize(uEye-vW),A=vCol.rgb; float id=vM.x
   else if(vM.z>.5&&N.y>(vM.z>1.5?.25:.9)){ vec2 iu=vM.z>1.5?(vec2(mod(vM.w,8.),floor(vM.w/8.))+clamp(vL.xz+.5,.004,.996))/8.:(vW.xz-uBox.xy)*uBox.zw; A=mix(A,vec3(.014,.013,.012),texture(uInk,iu).r*uInkA); } /* 1: printed where it lies; 2: printed on the piece itself, from its own cell, so it travels along */
   if(id>1.5&&(id<2.5||(id>3.5&&id<4.2))) em=vCol.rgb*vCol.a;
   vec3 off=vW+N*.018; vec2 tu=(vW.xz-uTopB.xy)*uTopB.zw; float ndl=max(dot(N,uSun),0.),sh=ndl<=0.?0.:uP.x>.5?soft(toSh(uSunVP,off)):bil(uSh,toSh(uSunVP,off));
-  vec3 bounce=vec3(0.); float occ=0.; for(int i=0;i<4;i++){ float r=.09*exp2(float(i)),lod=log2(r*uTopB.z*1024.)+.3; vec4 t=textureLod(uTop,tu+N.xz*r*1.1*uTopB.zw,lod); bounce+=t.rgb*(i<3?.34:.5); occ+=clamp((t.a-vW.y)/(r*1.5),0.,1.)*.30+(1.-abs(N.y))*clamp(1.-(vW.y-t.a)/r,0.,1.)*.07; }
+  vec3 bounce=vec3(0.); float occ=0.; for(int i=0;i<4;i++){ float r=.09*exp2(float(i)),lod=log2(r*uTopB.z*1536.)+.3; vec4 t=textureLod(uTop,tu+N.xz*r*1.1*uTopB.zw,lod); bounce+=t.rgb*(i<3?.34:.5); occ+=clamp((t.a-vW.y)/(r*1.5),0.,1.)*.30+(1.-abs(N.y))*clamp(1.-(vW.y-t.a)/r,0.,1.)*.07; }
+  { vec2 e=abs(tu-.5); float innen=1.-smoothstep(.46,.5,max(e.x,e.y)); occ*=innen; bounce*=innen; } /* beyond the picture from above there is nothing to say, never its last row drawn out into streaks */
   vec3 amb; if(uP.x>.5){ float ao=1.-min(occ,.86); vec3 H=mix(uHor,uSkyC,.55+.45*N.y); amb=(H*(.5+.5*N.y)*1.02+uWinC*max(dot(N,uWinD)*.75+.25,0.)*.40)*ao; }
   else { float nk=max(dot(N,uSky),0.),w=pow(max(dot(uSky,uWinD),0.),5.); amb=nk<=0.?vec3(0.):(mix(uHor,uSkyC,uSky.y)+uWinC*w*2.4)*nk*2.*bil(uSk,toSh(uSkyVP,off)); }
   vec3 col=A*(uSunC*ndl*sh+amb+bounce*(1.-.45*N.y));
@@ -133,7 +134,7 @@ export function createModel(canvas, land, scene, o = {}) {
   const PM = prog(VS, FS), PD = prog(VS, FS_DEPTH), PT = prog(VS, FS_TOP), PA = prog(QUAD, FS_ADD), PO = prog(QUAD, FS_OUT), empty = gl.createVertexArray();
   const tex = (w, h, i, f, t, min, mag = gl.LINEAR, data = null) => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, i, w, h, 0, f, t, data); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, min], [gl.TEXTURE_MAG_FILTER, mag], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return x; };
   const fbo = (c, d) => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); if (c) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, c, 0); else { gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); } if (d) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, d, 0); return f; };
-  const depth = (n) => { const t = tex(n, n, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.NEAREST, gl.NEAREST); return { t, f: fbo(null, t), n }; }, SUN = depth(2048), SKY = depth(1024), TOPN = 1024;
+  const depth = (n) => { const t = tex(n, n, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.NEAREST, gl.NEAREST); return { t, f: fbo(null, t), n }; }, SUN = depth(3072), SKY = depth(1536), TOPN = 1536;
   const topC = tex(TOPN, TOPN, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, gl.LINEAR_MIPMAP_LINEAR), topF = fbo(topC, tex(TOPN, TOPN, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.NEAREST, gl.NEAREST));
 
   /* meshes and their instance streams */
@@ -168,7 +169,7 @@ export function createModel(canvas, land, scene, o = {}) {
   const drawAll = () => { for (const k in M) { const m = M[k]; if (m.c) { gl.bindVertexArray(m.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, m.c); } } };
   const bind = (u, unit, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u, unit); };
   function draw(live) { gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.depthMask(true);
-    const R = Math.max(B[2] - B[0], B[3] - B[1]) / 2 + 1, sr = Math.min(R * 1.25, cam.dist * .42 + 2), dir = (a, h) => [Math.sin(a) * Math.cos(h), Math.sin(h), -Math.cos(a) * Math.cos(h)], S0 = dir(...L.sun), i = n + 1;
+    const R = L.reach || Math.max(B[2] - B[0], B[3] - B[1]) / 2 + 1, sr = Math.min(R * 1.25, cam.dist * .42 + 2) /* L.reach: how far from the middle things stand that cast shadows; the country alone needs less than a whole board */, dir = (a, h) => [Math.sin(a) * Math.cos(h), Math.sin(h), -Math.cos(a) * Math.cos(h)], S0 = dir(...L.sun), i = n + 1;
     if (live) { for (const k in M) M[k].c = 0; scene(put, L); put('box', [0, TABLE - .5, 0], [400, .5, 400], L.table, { id: 1 }); for (const k in M) { const m = M[k]; if (!m.c) continue; gl.bindBuffer(gl.ARRAY_BUFFER, m.i); gl.bufferData(gl.ARRAY_BUFFER, m.a.subarray(0, m.c * 24), gl.DYNAMIC_DRAW); }
       /* seen from straight above: colour and height of everything, blurred by its own mip levels, gives bounce light, glow on the stone and live occlusion */
       const q = { x0: (B[0] + B[2]) / 2 - R, z0: (B[1] + B[3]) / 2 - R }, vp = new Float32Array([1 / R, 0, 0, 0, 0, 0, -.1, 0, 0, 1 / R, 0, 0, -(q.x0 + R) / R, -(q.z0 + R) / R, 0, 1]); L._top = [q.x0, q.z0, 1 / (2 * R), 1 / (2 * R)]; pass(PT, vp, topF, TOPN, TOPN); gl.uniform3fv(PT.u.uSunC, L.sunC); gl.clearColor(0, 0, 0, TABLE); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); drawAll(); gl.bindTexture(gl.TEXTURE_2D, topC); gl.generateMipmap(gl.TEXTURE_2D); }
