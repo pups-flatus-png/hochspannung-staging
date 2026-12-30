@@ -1,0 +1,54 @@
+/* Round 6, the ground: the board after the answers of 28 December (DEC-256 to DEC-262). Rivals stand on the left in turn order, the auction on the right with its bidding keys below it
+   and the fuel market below those, the map is 11 % larger than in round 5, your mat stands on a small plinth in front.
+   Also here: one key for the whole game, and two ways of letting a finger into a film. */
+export default (W) => {
+  const { ST, UI, V4, V5, V7, part, clamp, lerp, mix, lin, INK, IVORY, METAL, MET, KK, STONE, PIG, WARM, group, box, cyl, rod, num, word, fuel, werk, turm, feld, spiel, licht, slab } = W, { SC } = V5, { markt5, regal5, pult5, uhr5, riv, TIEF, ROT, VOLL, weg } = V7, { ME, SNAP } = ST, { teil, auf } = UI, P = SNAP.power;
+  const KM = .80, KR = .84, DUNKEL = lin('#24282C'), FEIN = mix(IVORY, INK, .07);
+
+  /* ---------- one key for the whole game: steel collar, cast body, a dished top, the word engraved. u 0…1 is its travel ---------- */
+  const taste6 = (x, y, z, w, d, u = 0, c = IVORY, o = {}) => { const h = .22, t = y + .05 + (h - .13 * u); box(x, y, z, w + .10, .05, d + .10, METAL, { ...MET, arris: .016 }); box(x, y + .05, z, w + .03, .003, d + .03, INK, { arris: 0 }); box(x, t - h, z, w, h, d, c, { arris: .045, em: o.em || 0 }); box(x, t, z, w - .16, .004, d - .16, mix(c, c === IVORY ? INK : IVORY, .05), { arris: .002, em: o.em || 0 }); const weiss = o.white ?? (c !== IVORY);
+    if (o.wort) word(o.wort, x, t + .004, z + .01, o.h || Math.min(.30, d * .34), { white: weiss }); if (o.zahl != null) num(o.zahl, x, t + .004, z + .02, o.h || Math.min(.42, d * .46), { white: weiss, e: o.e }); if (o.plus || o.minus) { const q = Math.min(w, d) * .17, f = weiss ? IVORY : INK; box(x, t + .004, z, 2 * q, .004, q * .42, f, { arris: 0 }); if (o.plus) box(x, t + .004, z, q * .42, .005, 2 * q, f, { arris: 0 }); } return t; };
+
+  /* ---------- the pieces ---------- */
+  const lager = (p) => { const pool = { ...p.pool }; return p.plants.slice(0, 3).map((n) => { const L = []; for (const r of ST.takes(n)) while (pool[r] > 0 && L.length < 3) { L.push(r); pool[r]--; } return L; }); };
+  const muenz = (n, x, y, z, r = .15, h = .04) => { for (let j = 0; j < n; j++) cyl(x, y + j * (h + .005), z, r, h, METAL, { ...MET, arris: .006 }); };
+  /* a rival's mat: rank and building, three plants, each with its own fuel before it, money */
+  const sitz6 = (id, o = {}) => { const p = P.players[id], F = lager(p); box(0, .02, 0, 3.94, .13, 2.22, o.c || IVORY, { arris: .025 }); box(0, .02, 1.12, 3.94, .10, .07, KK(id), { arris: .008 }); turm(id, [-1.52, .15, -.22], 1.75, { floors: 3, lit: o.lit || 0 }); if (o.rang) num(o.rang, -1.52, .153, .72, .34); p.plants.slice(0, 3).forEach((n, j) => { const x = -.68 + j * .90; if (!o.ohneWerk?.(n)) werk(n, { x, y: .15, z: -.32, s: .72, lit: o.an?.(n) || 0 }); box(x, .151, .62, .80, .004, .52, TIEF, { arris: 0 }); if (!o.ohneStoff) F[j].forEach((r, q) => fuel(r, [x - .24 + q * .24, .155, .62], 1.5)); }); muenz(Math.min(9, Math.max(1, Math.round(p.money / 5))), 1.72, .15, -.28); };
+  /* your place in the same row: only rank and house, the rest stands in front */
+  const ich6 = (o = {}) => { box(0, .02, 0, 3.94, .13, 1.10, IVORY, { arris: .025 }); box(0, .02, .56, 3.94, .10, .07, KK(ME), { arris: .008 }); turm(ME, [-1.52, .15, -.04], 1.35, { floors: 3, lit: o.lit || 0 }); if (o.rang) num(o.rang, -.85, .153, .02, .34); word('Du', .25, .153, .02, .30); };
+  const X0 = -6.66, X1 = 6.66, REIHE0 = P.order || SNAP.power.order;
+  /* z of every company for an order: your place is lower than the others */
+  const reihe = (ord) => { let z = -5.52; const Z = {}; for (const id of ord) { const h = id === ME ? 1.20 : 2.32; Z[id] = z + h / 2; z += h + .02; } return Z; };
+  const pult6 = (o = {}) => { box(0, .02, 0, 10.2, .05, 2.12, mix(IVORY, INK, .45), { arris: 0 }); box(0, .06, 0, 10.3, .20, 2.2, FEIN, { arris: .03 }); group({ y: .25 }, () => pult5(o)); };
+  /* the bidding keys below the auction. st: { gebot, u: { id: travel }, fuehrt } */
+  const bank6 = (o = {}) => { const u = o.u || {}, g = o.gebot ?? 24; box(0, .02, 0, 4.86, .12, 1.30, IVORY, { arris: .025 }); taste6(-2.02, .14, 0, .60, .92, u.minus || 0, IVORY, { minus: 1 }); box(-1.10, .14, 0, 1.04, .05, .96, INK, { arris: .015 }); num(g, -1.10, .192, .03, .46, { white: 1 }); taste6(-.18, .14, 0, .60, .92, u.plus || 0, IVORY, { plus: 1 }); taste6(.72, .14, 0, .98, .92, u.passen || 0, IVORY, { wort: 'Passen', h: .18 }); taste6(1.82, .14, 0, 1.0, .92, u.bieten || 0, ROT, { wort: 'Bieten', h: .19, em: o.hell || 0 }); };
+  const karte6 = (o = {}) => { box(0, .02, -.155, 8.9, .012, 10.8, mix(V4.GUSS, INK, .10), { arris: 0 }); const M = feld({ ...V4.still(), y: .075, k: KM, ...o.feld }); if (o.nurLand !== 1) spiel(M, { S: P, ...o }); return M; };
+  const blatt6 = (o = {}) => { box(0, .02, 0, 2.2, .04, 1.5, IVORY, { arris: .008 }); word('Regeln', 0, .062, -.35, .24); for (let i = 0; i < 3; i++) box(-.2 * (i === 2), .061, .05 + i * .22, i === 2 ? 1.3 : 1.7, .002, .05, mix(IVORY, INK, .45), { arris: 0 }); };
+  const PL6 = { w: 17.8, z0: -5.85, z1: 7.85, regal: [X1, -4.02], bank: [X1, -1.98], markt: [X1, .74], uhr: [X1 - .35, 3.02], blatt: [X1, 4.42], pult: [0, 6.62] };
+  const setz = (q, fn, k = KR) => q && group({ x: q[0], z: q[1], y: q[2] || 0, k, ry: q[3] || 0 }, fn);
+  /* o: { karte, regal, bank, markt, sitz(id, z, rank), ord, Z, pult, ph, runde, blatt, plan, platte(fn) }; null leaves a piece out */
+  const brett6 = (o = {}) => { const p = { ...PL6, ...o.plan }, zm = (p.z0 + p.z1) / 2, d = p.z1 - p.z0; if (o.platte) o.platte(p, zm, d); else { box(0, -.52, zm, p.w - .5, .16, d - .5, mix(INK, IVORY, .22), { arris: 0 }); box(0, -.38, zm, p.w, .40, d, V7.ROT && mix(IVORY, INK, .035), { arris: .06 }); }
+    const M = o.karte === null ? null : karte6(o.karte), ord = o.ord || REIHE0, Z = o.Z || reihe(ord); if (o.regal !== null) setz(p.regal, () => regal5(o.regal)); if (o.bank !== null) setz(p.bank, () => bank6(o.bank)); if (o.markt !== null) setz(p.markt, () => markt5(o.markt)); if (o.uhr !== null) setz(p.uhr, () => uhr5(o.ph || 0, { runde: o.runde })); if (o.blatt !== null) setz(p.blatt, () => blatt6(o.blatt), 1);
+    if (o.sitze !== null) ord.forEach((id, i) => { if (o.sitz?.(id, Z[id], i + 1) === 0) return; group({ x: X0, z: Z[id] }, () => (id === ME ? ich6({ rang: i + 1 }) : sitz6(id, { rang: i + 1, ...o.jeder?.(id) }))); }); if (o.pult !== null) setz(p.pult, () => pult6(o.pult), 1); return M; };
+  const KB = [-4.17, 4.17, .5, -5.28, 4.94], ST6 = { alles: { box: [-8.9, 8.9, .5, -5.75, 7.75], pitch: 1.08, r: VOLL }, karte: { box: KB, pitch: .95, r: [20, 66, 1140, 640] }, auktion: { box: [-2.2, 8.9, .9, -5.6, .1], pitch: .90, r: VOLL }, markt: { box: [-2.2, 8.9, .4, -2.6, 3.0], pitch: .95, r: VOLL }, reihe: { box: [-8.9, 1.6, .9, -5.7, 5.2], pitch: 1.0, r: VOLL }, pult: { box: [-5.3, 5.3, 1, 5.3, 7.8], pitch: .80, r: [20, 90, 1140, 560] } };
+  const grund6 = (L, a = 'karte', b, k) => { licht(L, a, b, k); slab(0, 0, 160, 160, -.5, mix(V4.GUSS, INK, .16), { h: .2, arris: 0 }); };
+  const PHN = ['Auktion', 'Brennstoff', 'Bauen', 'Strom'], kopf6 = (ph, r = 6) => V7.kopf5(ph, r);
+  const BR = (len, cam, fn, o = {}) => SC(len, cam, (t, L) => { grund6(L); fn(t, L); if (o.ph !== null) kopf6(typeof o.ph === 'function' ? o.ph(t) : o.ph || 0, o.runde ? o.runde(t) : 6); });
+
+  /* ---------- the finger: in a film a drawn one, gone as soon as a real one has taken over ---------- */
+  const finger6 = (x, y, u, an) => { if (!W.hand6) V5.finger(x, y, u, an); }, tipp6 = (t, t0, x, y) => { if (!W.hand6) V5.tipp(t, t0, x, y); }, fin3 = (t, t0, p) => tipp6(t, t0, ...auf(p));
+  const hinweis = (t, len, s, H) => { const u = H ? (H.neu ? 1 : 0) : part(t, len - 1.3, .4); if (u > .01) teil('du', [380, 58, 420, 42], s, { cls: 'rname gr', a: u, z: 70 }); };
+  /* a movement of the film between a and b follows the finger: weg is the pull in pixels that takes it from a to b. Let go beyond the middle and it finishes by itself, before it springs back; a tap plays it */
+  const griff = (sc, { a, b, weg: Z = [0, -170], text = 'Jetzt du: ziehen', bis }) => { let H = null; const z0 = sc.draw, c0 = sc.cam, ll = Z[0] ** 2 + Z[1] ** 2, ende = bis ?? sc.len; sc.cam = (t) => c0(H ? H.t : t); sc.draw = (t, L) => { W.hand6 = !!H; z0(H ? H.t : t, L); hinweis(t, sc.len, text, H); W.hand6 = false; };
+    sc.hand = { los() { H = null; }, nimm() { if (!H) H = { t: a, k: 0, z: 0, neu: 1 }; if (H.t > b || H.art === 'lauf') { H.t = a; H.k = 0; } H.z = H.k; H.art = 'zug'; }, zieh(dx, dy) { H.neu = 0; H.z = clamp((dx * Z[0] + dy * Z[1]) / ll, 0, 1); }, lass() { if (H.art === 'zug') H.art = H.z > .55 ? 'lauf' : 'heim'; }, tipp() { H.neu = 0; H.art = 'lauf'; },
+      takt(dt) { if (!H) return false; if (H.art === 'lauf') { if (W.calm) H.t = ende; H.t = Math.min(ende, Math.max(H.t, a) + dt); H.k = clamp((H.t - a) / (b - a)); return H.t < ende; } if (H.art === 'heim') H.z = 0; H.k += (H.z - H.k) * (1 - Math.exp(-dt * (H.art === 'heim' ? 11 : 26))); H.t = a + (b - a) * H.k; return Math.abs(H.z - H.k) > .001; }, get stand() { return H && { t: H.t, k: H.k, art: H.art }; } };
+    return sc; };
+  /* keys that work. film(t) gives { s: state, u: { key: travel } }; keys(s) gives [[key, point, radius]]; druck(key, s) gives the next state. The same draw(t, L, s, u) shows both */
+  const tasten = (len, cam, film, keys, druck, draw, o = {}) => { let H = null; const sc = SC(len, (t) => (typeof cam === 'function' ? cam(H ? len : t) : cam), (t, L) => { const f = H ? { s: H.s, u: H.u } : film(t); W.hand6 = !!H; draw(H ? H.zeit : t, L, f.s, f.u, !!H); hinweis(t, len, o.text || 'Jetzt du: Tasten drücken', H); W.hand6 = false; });
+    const ziel = (x, y) => keys(H.s).map(([k, p, r = .6]) => { const q = W.R.project(p), e = W.R.project([p[0] + r, p[1], p[2]]); return [Math.hypot(q.x - x, q.y - y) / Math.max(24, Math.abs(e.x - q.x)), k]; }).filter((q) => q[0] < 1).sort((a, b) => a[0] - b[0])[0]?.[1];
+    sc.hand = { los() { H = null; }, nimm() { H ??= { s: o.anfang ? o.anfang() : film(o.ab || 0).s, u: {}, ab: {}, zeit: 0, neu: 1 }; }, zieh() {}, lass() {}, tipp(x, y) { const k = ziel(x, y); H.neu = 0; if (!k) return; H.ab[k] = H.zeit; H.s = druck(k, H.s, H.zeit); return k; }, takt(dt) { if (!H) return false; H.zeit += dt; let laut = false; for (const k in H.ab) { const s = H.zeit - H.ab[k]; H.u[k] = s < .07 ? s / .07 : Math.max(0, 1 - (s - .10) / .22); if (s < .4) laut = true; } return laut || !!o.lebt?.(H.s, H.zeit); }, get stand() { return H && { s: H.s }; } };
+    return sc; };
+  const druck1 = (t, a) => part(t, a - .05, .09, 'in') * (1 - part(t, a + .12, .24, 'out'));
+  Object.assign(W, { S6: { KM, KR, KB, DUNKEL, FEIN, taste6, sitz6, ich6, reihe, REIHE0, pult6, bank6, karte6, blatt6, PL6, setz, brett6, ST6, grund6, kopf6, BR, finger6, tipp6, fin3, griff, tasten, druck1, muenz, lager, X0, X1, PHN } });
+  return {};
+};

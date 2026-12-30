@@ -16,7 +16,7 @@ export default (W) => {
   /* ---------- where things lie on the board of this country ---------- */
   const EN = { k: .90, dx: .24 }, zeilen = (st) => (st.id === 'cn' ? 1 : 2), platz10 = (st, i, m, b) => { const p = platz9(st, i, m, b); return { ...p, x: p.x * EN.k + EN.dx, s: p.s * .90 }; };
   const AU = (st, x, y, z) => [st.plan.x + x * st.plan.kA, (STH + y) * st.plan.kA, st.plan.zA + z * st.plan.kA], WO = (st, i, m, b) => { const p = platz10(st, i, m, b); return AU(st, p.x, p.y, p.z); };
-  const MK = (st, x, y, z) => [st.plan.x + x * st.plan.kM, y * st.plan.kM, st.plan.zM + z * st.plan.kM], MW = (st, r, j, halb = 0) => { const i = RES.indexOf(r), L = halb === 1 ? st.X.north.prices[r] : st.preis[r], p = platzR(L, j, i, halb === 1 ? -3.40 : halb ? .28 : -3.38, halb === 1 ? -.28 : halb ? 3.40 : st.mx ?? 3.38); return MK(st, p.x, .126 + TH(i), p.z); };
+  const MK = (st, x, y, z) => [(st.plan.xM ?? st.plan.x) + x * st.plan.kM, y * st.plan.kM, st.plan.zM + z * st.plan.kM], MW = (st, r, j, halb = 0) => { const i = RES.indexOf(r), L = halb === 1 ? st.X.north.prices[r] : st.preis[r], p = platzR(L, j, i, halb === 1 ? -3.40 : halb ? .28 : -3.38, halb === 1 ? -.28 : halb ? 3.40 : st.mx ?? 3.38); return MK(st, p.x, .126 + TH(i), p.z); };
   const HO = (st, x, y, z) => [st.plan.x + x * st.plan.kA, y * st.plan.kA, st.plan.zH + z * st.plan.kA], PU = (i, m, y = .4, z = 0) => [N9.PX9(i, m) * PL9.kp, y, PL9.pult + z], erst = (st, r) => st.preis[r].length - st.res[r];
 
   /* ---------- the pieces, as you chose them ---------- */
