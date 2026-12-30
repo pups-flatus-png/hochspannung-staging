@@ -4,6 +4,7 @@
 .ui { position: absolute; left: 0; top: 0; width: 1180px; height: 820px; transform-origin: 0 0; } .u { position: absolute; }
 .satz { display: grid; place-content: center; text-align: center; padding: 6px 12px; background: var(--iv); color: var(--ink); box-shadow: 0 0 0 1px #8f8877, 0 3px 0 #a79f8c; font-size: 18px; line-height: 1.2; text-wrap: balance; }
 .rname { display: grid; place-content: center; text-align: center; white-space: nowrap; background: var(--ink); color: #fff; font-size: 16px; } .rname.hell { background: var(--iv); color: var(--ink); box-shadow: 0 0 0 1px #8f8877, 0 2px 0 #a79f8c; } .rname.hell.matt { background: #b9b3a4; color: #3a3731; } .exname { display: grid; place-content: center; text-align: center; white-space: nowrap; font-size: 16px; } .exname.an { font-weight: 800; }
+.regel { display: grid; place-content: center; text-align: center; font-size: 19px; line-height: 1.2; color: var(--ink); text-wrap: balance; }
 .zettel { padding: 14px 16px; background: var(--iv); border: 2px solid var(--ink); display: grid; align-content: center; gap: 4px; font-size: 16px; line-height: 1.25; } .zettel b { font-size: 21px; }
 .seit { display: grid; gap: 8px; margin-top: 6px; } .seit li { display: grid; grid-template-columns: 22px 78px 1fr; gap: 10px; align-items: center; min-height: 44px; } .seit i { width: 22px; height: 22px; } .zettel .seit b { font-size: 18px; }
 .fort { display: grid; place-content: center; text-align: center; font-size: 22px; font-weight: 700; line-height: 1.15; } .fort small { font-size: 16px; font-weight: 600; }

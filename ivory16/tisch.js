@@ -2,14 +2,14 @@
    The modules are the ones the round-10 board really draws with (found by leaving each of the 58 out in turn). */
 import { mk } from '../prototypes/review-studio/werk/bau.js'; import { ST } from '../prototypes/review-studio/werk/stand.js';
 import a1 from '../prototypes/review-studio/werkzwei/kit.js'; import a2 from '../prototypes/review-studio/werkzwei/werke.js'; import a3 from '../prototypes/review-studio/werkvier/ui.js'; import a4 from '../prototypes/review-studio/werkvier/konzepte.js'; import a5 from '../prototypes/review-studio/werkvier/vor.js'; import a6 from '../prototypes/review-studio/werkfuenf/brett.js'; import a7 from '../prototypes/review-studio/werkfuenf/vor.js'; import a8 from '../prototypes/review-studio/werksechs/kern.js'; import a9 from '../prototypes/review-studio/werksieben/kern.js'; import b1 from '../prototypes/review-studio/werkacht/kern.js'; import b2 from '../prototypes/review-studio/werkneun/kern.js'; import b3 from '../prototypes/review-studio/werkneun/brett.js'; import b4 from '../prototypes/review-studio/werkneun/regeln.js'; import b5 from '../prototypes/review-studio/werkzehn/kern.js'; import b6 from '../prototypes/review-studio/werkzehn/notizen.js';
-import { spalte } from './pulte.js'; import { createStein } from './stein.js'; import { WOERTER, zeilen, w as uebersetzt, LAND } from './texte.js';
+import { spalte } from './pulte.js'; import { createStein, karteWerk } from './stein.js'; import { WOERTER, zeilen, w as uebersetzt, LAND } from './texte.js';
 
 export function createTisch(canvas, over, farben) {
   ST.WORDS = WOERTER; ST.co = (i) => farben[i] || 'recy'; const W = mk(canvas, over), { R, clamp, lerp } = W;
   /* engraved words: German in the code, the chosen language on the board, never wider than the German word was planned */
   const g2 = document.createElement('canvas').getContext('2d'); g2.font = "800 100px Futura, Jost, 'Century Gothic', sans-serif"; const breit = (s) => g2.measureText(s).width / 74, roh = W.word; W.breit = (s) => breit(uebersetzt(s));
   W.word = (t, x, y, z, h, o) => { const n = uebersetzt(t); return roh(n, x, y, z, n === t ? h : h * Math.min(1, 1.3 * breit(t) / breit(n)), o); };
-  W.mitWahl = true; W.tafel = () => {}; for (const f of [a1, a2, a3, a4, a5, a6, a7, a8, a9, b1, b2, b3, b4, b5, b6]) f(W); Object.assign(W.N9.LN, LAND); W.zeilen = zeilen; W.ST12 = createStein(W);
+  W.mitWahl = true; W.tafel = () => {}; for (const f of [a1, a2, a3, a4, a5, a6, a7, a8, a9, b1, b2, b3, b4, b5, b6]) { f(W); if (f === a2) W.werk = karteWerk(W); } Object.assign(W.N9.LN, LAND); W.zeilen = zeilen; W.ST12 = createStein(W);
   R.look.reach = 11.2; const um = W.uiMass; W.uiMass = () => um(0, 0);
 
   /* ---------- the clock stands still when nothing moves; then the renderer refines the picture ---------- */

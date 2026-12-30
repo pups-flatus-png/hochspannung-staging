@@ -1,5 +1,5 @@
 {
- "build": "1798634415a",
+ "build": "1798656122a",
  "note": "every runtime file of this staging build with the first 16 hex of its SHA-256 (the source bundle zip holds the same files)",
  "files": {
   ".nojekyll": {
@@ -463,44 +463,44 @@
    "sha256_16": "7740f06983e29b96"
   },
   "ivory16/aufbau.js": {
-   "bytes": 13598,
-   "sha256_16": "c3f09a75d0162ca7"
+   "bytes": 14267,
+   "sha256_16": "cce64876b7fa97d1"
   },
   "ivory16/auftakt.js": {
-   "bytes": 8232,
-   "sha256_16": "8e1bd86456774cd7"
+   "bytes": 8253,
+   "sha256_16": "388c31ad0c0d0f81"
   },
   "ivory16/haupt.js": {
    "bytes": 12882,
    "sha256_16": "60765a459742596c"
   },
   "ivory16/momente.js": {
-   "bytes": 19249,
-   "sha256_16": "0eeabace33c8d168"
+   "bytes": 20285,
+   "sha256_16": "c5ef63eae16ad273"
   },
   "ivory16/pulte.js": {
-   "bytes": 32814,
-   "sha256_16": "7d3e6cd4e3daf48f"
+   "bytes": 37689,
+   "sha256_16": "3208a4cfc35fb296"
   },
   "ivory16/spiel.css": {
-   "bytes": 6441,
-   "sha256_16": "29f2a181feb91106"
+   "bytes": 6584,
+   "sha256_16": "cd242a97a85d3977"
   },
   "ivory16/spiel.js": {
-   "bytes": 68946,
-   "sha256_16": "d5d5dc82af7c8d0e"
+   "bytes": 72914,
+   "sha256_16": "fce3b692f60bd149"
   },
   "ivory16/stein.js": {
-   "bytes": 3039,
-   "sha256_16": "768bdb02f23da607"
+   "bytes": 4684,
+   "sha256_16": "f7722bfae6dc0413"
   },
   "ivory16/texte.js": {
-   "bytes": 21104,
-   "sha256_16": "3b1696beef36266a"
+   "bytes": 21308,
+   "sha256_16": "544bdcd25f90191e"
   },
   "ivory16/tisch.js": {
-   "bytes": 10935,
-   "sha256_16": "6d8533d3b80df55e"
+   "bytes": 10987,
+   "sha256_16": "f5d3d5ae9400ce2f"
   },
   "manifest15.webmanifest": {
    "bytes": 730,
@@ -608,7 +608,7 @@
   },
   "staging-info.json": {
    "bytes": 178,
-   "sha256_16": "ec67d50cde2db88b"
+   "sha256_16": "f428bb3eb734c86d"
   },
   "studio/data-de.js": {
    "bytes": 16561,
@@ -647,8 +647,8 @@
    "sha256_16": "fbade9eee3f12e7c"
   },
   "version15.js": {
-   "bytes": 387,
-   "sha256_16": "77aaa82ebb00584d"
+   "bytes": 467,
+   "sha256_16": "d69c71e40fa45475"
   }
  }
 }
