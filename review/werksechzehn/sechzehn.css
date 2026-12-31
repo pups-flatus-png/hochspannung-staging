@@ -1,0 +1,8 @@
+/* Round 16: the running game fills the stage, always laid out for 1180 × 820 and scaled as one picture */
+body:not(.probe) { grid-template-rows: 48px minmax(0, 1fr) 64px; }
+#stage { background: #2b3a34; } #spiel { position: absolute; left: 50%; top: 50%; width: 1180px; height: 820px; border: 0; transform-origin: 0 0; }
+#klein { position: absolute; left: 6px; top: 6px; width: 44px; display: none; } .full #klein { display: block; } .sheet [data-gross] { display: none; } #wait { color: #fff; } #wahl button { display: block; min-height: 63px; padding: 5px 12px; } #wahl small { display: block; }
+#side .txt { overflow: auto; } #side .fit { grid-template-columns: 1fr 1fr 1.2fr; } #side .fit .btn[aria-pressed="true"] { background: var(--blue); color: #fff; } #side textarea { height: 84px; }
+#nav [data-gross] { margin-left: auto; } #nav button { flex: 0 1 auto; padding: 0 11px; }
+@media (max-width: 1240px) { #nav h1 { display: none; } #nav button { padding: 0 8px; } } @media (max-width: 1100px) { #nav button { padding: 0 6px; font-size: 14px; } }
+#all { display: grid; grid-template: repeat(3, minmax(0, 1fr)) 60px / repeat(3, minmax(0, 1fr)); gap: 10px; padding: 12px; } #all .c { display: block; padding: 12px 16px; overflow: hidden; } #all .c b { font-size: 21px; } #all .c small { font-size: 15px; line-height: 1.3; }

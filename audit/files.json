@@ -1,5 +1,5 @@
 {
- "build": "1798669752a",
+ "build": "1798741556a",
  "note": "every runtime file of this staging build with the first 16 hex of its SHA-256 (the source bundle zip holds the same files)",
  "files": {
   ".nojekyll": {
@@ -471,8 +471,8 @@
    "sha256_16": "388c31ad0c0d0f81"
   },
   "ivory16/haupt.js": {
-   "bytes": 13152,
-   "sha256_16": "c0beab92315b1332"
+   "bytes": 13220,
+   "sha256_16": "2f62d0a870985056"
   },
   "ivory16/momente.js": {
    "bytes": 22113,
@@ -608,7 +608,7 @@
   },
   "staging-info.json": {
    "bytes": 178,
-   "sha256_16": "efa0a646527e2dbd"
+   "sha256_16": "f83df5da813d72cc"
   },
   "studio/data-de.js": {
    "bytes": 16561,
@@ -647,8 +647,8 @@
    "sha256_16": "fbade9eee3f12e7c"
   },
   "version15.js": {
-   "bytes": 421,
-   "sha256_16": "5ca2cea291601df2"
+   "bytes": 398,
+   "sha256_16": "4d70c6af58f18fe3"
   }
  }
 }
