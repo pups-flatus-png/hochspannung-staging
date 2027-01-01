@@ -21,7 +21,10 @@ export const PERSONAS = {
 const PKEYS = Object.keys(PERSONAS);
 /* distinct styles per table, shuffled by seed; the human (or anyone with p.persona === null) has none */
 export function personaOf(S, pid) { if (!S.players[pid]?.ai) return null; let k = 0; for (const x of S.players) { if (x.id === pid) break; if (x.ai) k++; }
-  if (_po.seed !== S.seed) _po = { seed: S.seed, order: PKEYS.slice().sort((a, b) => hash(S.seed, 'pa', a) - hash(S.seed, 'pa', b)) }; return _po.order[k % _po.order.length]; }
+  const key = S.seed + (S.fair ? S.map : ''), v = (q) => hash(S.seed, 'pa', q) - (S.fair && LANDSTIL[S.map]?.includes(q) ? 1 : 0); /* with S.fair the two styles that suit the country sit down first */
+  if (_po.seed !== key) _po = { seed: key, order: PKEYS.slice().sort((a, b) => v(a) - v(b)) }; return _po.order[k % _po.order.length]; }
+/* who feels at home where (DEC-319): savers where routes are long and dear, builders where cities lie close, blockers in narrow countries, green plants where fuel runs short or uranium ends */
+const LANDSTIL = { de: ['builder', 'eco'], fr: ['hoarder', 'blocker'], it: ['blocker', 'eco'], na: ['hoarder', 'builder'], eu: ['builder', 'blocker'], au: ['hoarder', 'blocker'], br: ['eco', 'hoarder'], bw: ['builder', 'blocker'], bx: ['builder', 'eco'], ce: ['builder', 'hoarder'], cn: ['hoarder', 'builder'], es: ['blocker', 'hoarder'], ind: ['hoarder', 'eco'], jp: ['blocker', 'builder'], kr: ['blocker', 'eco'], ne: ['eco', 'hoarder'], qc: ['hoarder', 'eco'], ru: ['hoarder', 'builder'], uk: ['blocker', 'eco'] };
 let _po = {}; // the last table's order: simulated games ask thousands of times
 
 /* tuned by head-to-head simulation (see GATE-3.md): disciplined bidding is the strongest single trait */
@@ -163,12 +166,12 @@ export function createAI(E) {
   }
   function auctionBid(S, p) {
     const au = S.auc; if (!Q.canOwn(S, p, au.plant)) return { type: 'DROP', pid: p.id }; const v = plantValue(S, p, au.plant); const must = S.round === 1 && !p.plants.length;
-    const lvB = L(p, S); const lead = Math.max(...S.players.filter(x => x.id !== p.id).map(x => x.cities.length)); const rivalHigh = au.high != null && au.high !== p.id && S.players[au.high]?.cities.length >= lead;
-    let cap = Math.min(v + (must ? 6 : 0) + (lvB.outbid && rivalHigh ? lvB.outbid : 0), p.money - (must ? 0 : Math.round(reserve(S, p) * .5)));
+    /* with S.fair only an Expert bids to make you pay more (hochtreiben/B) */ const lvB = L(p, S), treibt = !S.fair || p.ai === 'expert'; const lead = Math.max(...S.players.filter(x => x.id !== p.id).map(x => x.cities.length)); const rivalHigh = au.high != null && au.high !== p.id && S.players[au.high]?.cities.length >= lead;
+    let cap = Math.min(v + (must ? 6 : 0) + (lvB.outbid && rivalHigh && treibt ? lvB.outbid : 0), p.money - (must ? 0 : Math.round(reserve(S, p) * .5)));
     // round 1: a plant is worth little without a city to power — keep ~22 € for the first city and fuel
     if (S.round === 1) cap = Math.min(cap, au.plant + 4 + Math.round(4 * (L(p, S).valMul - .78) / .32), p.money - 22);
     /* the premium is for keeping a plant from the human: against other rivals it lost games in simulation (54% vs 48% wins without it) */
-    const sm = lvB.smart; if (sm && S.round > 1 && human(S, au.high)) { const lim = p.money - Math.round(reserve(S, p) * .5); cap = Math.min(Math.max(cap, smartCeiling(S, p, au.plant)), lim);
+    const sm = lvB.smart; if (sm && treibt && S.round > 1 && human(S, au.high)) { const lim = p.money - Math.round(reserve(S, p) * .5); cap = Math.min(Math.max(cap, smartCeiling(S, p, au.plant)), lim);
       { const hg = capGain(S.players[au.high], au.plant), og = capGain(p, au.plant); const nz = sm.lo + rnd(S, p, 'h' + au.plant) * (sm.hi - sm.lo);
         if (og > 0 && nz > .45) cap = Math.max(cap, Math.min(au.plant + Math.round((1.5 + Math.min(hg, 4) * 1.1 + Math.min(og, 4) * .8 + (E.PLANTS[au.plant].need === 0 ? 1.5 : 0)) * nz), lim)); } }
     let next = au.bid + 1; if (sm && cap - au.bid >= 4 && rnd(S, p, 'jump' + au.bid) < sm.jump) next = Math.min(cap, au.bid + 2 + Math.floor(rnd(S, p, 'ji' + au.bid) * 3));

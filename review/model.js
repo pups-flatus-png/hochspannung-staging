@@ -101,16 +101,18 @@ void main(){ vec3 N=normalize(vN),E=normalize(uEye-vW),A=vCol.rgb; float id=vM.x
     float cl=n3(vW*vec3(2.1,5.,2.1))*.6+n3(vW*vec3(6.3,9.,6.3))*.4; A*=1.+uGrain*((cl-.5)*.16+(g-.5)*.10+(f-.5)*.10); A=mix(A,A*mix(.72,1.22,step(.5,h3(floor(vW*23.)))),fl*.34*uGrain);
     if(N.y>.5&&vM.y<.5){ vec2 uv=(vW.xz-uBox.xy)*uBox.zw; vec2 e=vec2(uBox.z,uBox.w)*.02; float d=texture(uSdf,uv).r*.25; vec2 gr=vec2(texture(uSdf,uv+vec2(e.x,0)).r-texture(uSdf,uv-vec2(e.x,0)).r,texture(uSdf,uv+vec2(0,e.y)).r-texture(uSdf,uv-vec2(0,e.y)).r);
       float b=1.-smoothstep(.0,.038,d); if(length(gr)>1e-3) N=normalize(N+vec3(-normalize(gr).x,0.,-normalize(gr).y)*b*.85); A*=1.+.10*b;
-      float ink=texture(uInk,uv).r*uInkA; A=mix(A,vec3(.014,.013,.012)+step(dot(vCol.rgb,vec3(.33)),.16)*vec3(.5,.49,.46),ink*.82); }
+      float ink=texture(uInk,uv).r*min(uInkA,1.); A=mix(A,vec3(.014,.013,.012)+step(dot(vCol.rgb,vec3(.33)),.16)*vec3(.5,.49,.46),ink*.82); }
     N=normalize(N+(vec3(n3(vW*90.),n3(vW*90.+9.),n3(vW*90.+17.))-.5)*.10*uGrain); rough=.78; spec=.028; }
   else if(id<1.5){ A*=1.+uGrain*((n3(vW*vec3(.7,1.,.7))-.5)*.10+(f-.5)*.07); rough=.9; spec=.02; }
   else if(id<2.5){ A*=1.+uGrain*((g-.5)*.05+(f-.5)*.05); N=normalize(N+(vec3(n3(vW*60.),n3(vW*60.+9.),n3(vW*60.+17.))-.5)*.035*uGrain); rough=.42; spec=.045; }
   else if(id<3.5){ A=vec3(.018,.02,.024); rough=.16; spec=.06; em=vec3(1.,.60,.24)*vCol.a; }
   else if(id>4.2){ /* satin metal, turned or brushed: a dark body that lives from what it mirrors */ float br=n3(vW*vec3(18.,240.,240.)); rough=.30; spec=.55; vec3 r=reflect(-E,N); em=A*(mix(uHor*.35,uSkyC*1.5+uWinC*.6,smoothstep(-.25,.9,r.y))+uWinC*1.6*pow(max(dot(r,uWinD)*.5+.5,0.),6.))*(.88+.24*br); A*=.34; }
   else { rough=.36; spec=.05; A*=1.+uGrain*(f-.5)*.08; }
-  if(vM.z>3.5){ if(texture(uInk,(vec2(mod(vM.w,8.),floor(vM.w/8.))+vL.xz+.5)/8.).r<.5) discard; A=vM.z>4.5?vec3(.80,.78,.72):vec3(.014,.013,.012); } /* 4, 5: lettering alone, dark or white, without the plate it was printed on */
-  else if(vM.z>.5&&N.y>(vM.z>1.5?.25:.9)){ vec2 iu=vM.z>1.5?(vec2(mod(vM.w,8.),floor(vM.w/8.))+clamp(vL.xz+.5,.004,.996))/8.:(vW.xz-uBox.xy)*uBox.zw; A=mix(A,vec3(.014,.013,.012),texture(uInk,iu).r*uInkA); } /* 1: printed where it lies; 2: printed on the piece itself, from its own cell, so it travels along */
+  if(vM.z>3.5){ if(texture(uInk,(vec2(mod(vM.w,8.),floor(vM.w/8.))+vL.xz+.5)/8.).r<.5) discard; A=mix(vM.z>4.5?vec3(.80,.78,.72):vec3(.014,.013,.012),vM.z>4.5?vec3(.16,.18,.20):vec3(.30,.285,.25),vM.y); } /* 4, 5: lettering alone, dark or white, without the plate it was printed on */
+  else if(vM.z>.5&&N.y>(vM.z>1.5?.25:.9)){ vec2 iu=vM.z>1.5?(vec2(mod(vM.w,8.),floor(vM.w/8.))+clamp(vL.xz+.5,.004,.996))/8.:(vW.xz-uBox.xy)*uBox.zw; A=mix(A,vec3(.014,.013,.012),texture(uInk,iu).r*min(uInkA,1.)); } /* 1: printed where it lies; 2: printed on the piece itself, from its own cell, so it travels along */
   if(id>1.5&&(id<2.5||(id>3.5&&id<4.2))) em=vCol.rgb*vCol.a;
+  if(uInkA>1.5&&id>1.5&&id<2.5&&vM.z<.5&&vCol.a<.01){ /* L.ink 2: coloured parts are matt ceramic, pigmented through, with a soft bloom at the grazing edge */ float hi=max(vCol.r,max(vCol.g,vCol.b)),sat=(hi-min(vCol.r,min(vCol.g,vCol.b)))/max(hi,.001);
+    if(sat>.45){ float f1=n3(vW*60.),wk=n3(vW*2.4),gl=pow(1.-max(dot(N,E),0.),3.); A*=.88*(1.+(f1-.5)*.12+(wk-.5)*.14); A+=vec3(.045)*gl; rough=.48; spec=.080; N=normalize(N+(vec3(n3(vW*46.),n3(vW*46.+9.),n3(vW*46.+17.))-.5)*.06); } }
   vec3 off=vW+N*.018; vec2 tu=(vW.xz-uTopB.xy)*uTopB.zw; float ndl=max(dot(N,uSun),0.),sh=ndl<=0.?0.:uP.x>.5?soft(toSh(uSunVP,off)):bil(uSh,toSh(uSunVP,off));
   vec3 bounce=vec3(0.); float occ=0.; for(int i=0;i<4;i++){ float r=.09*exp2(float(i)),lod=log2(r*uTopB.z*1536.)+.3; vec4 t=textureLod(uTop,tu+N.xz*r*1.1*uTopB.zw,lod); bounce+=t.rgb*(i<3?.34:.5); occ+=clamp((t.a-vW.y)/(r*1.5),0.,1.)*.30+(1.-abs(N.y))*clamp(1.-(vW.y-t.a)/r,0.,1.)*.07; }
   { vec2 e=abs(tu-.5); float innen=1.-smoothstep(.46,.5,max(e.x,e.y)); occ*=innen; bounce*=innen; } /* beyond the picture from above there is nothing to say, never its last row drawn out into streaks */
