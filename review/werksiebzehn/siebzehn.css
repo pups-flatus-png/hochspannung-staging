@@ -1,0 +1,14 @@
+/* Round 17: the cards of round 15, and lettering that lies on the board (schrift.js) */
+.t15 { box-sizing: border-box; padding: 9px 14px; background: #EFE9DA; color: #1C1B1A; border: 2px solid #B98A3C; font: 600 17px/1.24 Futura, Jost, 'Century Gothic', sans-serif; display: grid; align-content: center; gap: 3px; }
+.t15 b { font-weight: 800; font-size: 19px; } .t15.mitte { text-align: center; justify-items: center; }
+.t15.blatt { padding: 24px 30px; font-size: 20px; line-height: 1.34; align-content: start; gap: 10px; border-color: #1C1B1A; } .t15.blatt b { font-size: 28px; }
+.t15 table { border-collapse: collapse; width: 100%; font-size: 22px; } .t15 td, .t15 th { padding: 7px 10px; text-align: right; border-top: 1px solid #1C1B1A33; } .t15 td:first-child, .t15 th:first-child { text-align: left; } .t15 .du { background: #BFE3CC; }
+@media (max-width: 1240px) { #nav h1, #nav a:first-of-type { display: none; } #nav button { padding-inline: 5px; font-size: 15px; } }
+@media (max-width: 1100px) { #nav button { padding-inline: 2px; } #nav a { padding: 0 6px; } }
+.t15.mini { font-size: 15px; padding: 2px 4px; border: 0; background: none; font-weight: 700; }
+.t15.ohne { border: 0; background: none; padding: 0; }
+.t15.an { background: #1C1B1A; color: #EFE9DA; } .t15.still { background: #CFC9BB; }
+.t15.eng { padding: 2px 4px; } .t15.eng b { font-size: 17px; }
+.t15.schild { background: #1C1B1A; color: #EFE9DA; border-radius: 0; } .t15.grav { color: #3a3630; letter-spacing: .04em; }
+.lettern { display: grid; place-items: center; white-space: pre; line-height: 1; pointer-events: none; }
+.t15.namen { background: #EFE9DAd9; }

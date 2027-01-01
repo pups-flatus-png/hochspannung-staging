@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="de"><head><script>/* STAGING: own save data on the shared origin; ?audit pages keep theirs apart (aud:) */(()=>{const P=/[?&]audit\b/.test(location.search)?'aud:':'stg:',s=Storage.prototype,g=s.getItem,t=s.setItem,r=s.removeItem;s.getItem=function(k){return g.call(this,P+k)};s.setItem=function(k,v){return t.call(this,P+k,v)};s.removeItem=function(k){return r.call(this,P+k)}})()</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Grid Master · Werk-Atelier 18, Conifer &amp; Burgundy</title><link rel="stylesheet" href="../werk/werk.css"><link rel="stylesheet" href="../werksiebzehn/siebzehn.css"><link rel="stylesheet" href="achtzehn.css"></head>
+<body>
+<nav id="nav" aria-label="Orte"></nav>
+<main id="stage"><canvas id="gl" role="img" aria-label="Das Spielbrett in der gewählten Lösung"></canvas><div id="over" aria-hidden="true"></div><h2 id="frage"></h2>
+<div id="film"><button id="heute" aria-pressed="false">Heute zeigen</button><button id="gross" aria-pressed="false">Groß</button></div>
+<p id="wait" role="status">Das Brett wird aufgebaut</p></main>
+<aside id="side"></aside>
+<div id="wahl" role="group" aria-label="Zwölf Lösungen"></div>
+<script type="module" src="achtzehn.js"></script>
+</body></html>

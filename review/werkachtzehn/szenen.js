@@ -1,0 +1,14 @@
+/* Round 18: one still picture of the game per place, drawn in the dress that is on. Uses the board of round 17 */
+import alle from '../werksiebzehn/szenen.js';
+import { KLEIDER } from './kleider.js';
+/* prototype only: linoleum as a material of its own, put into the shader of this page before it is compiled; the game's shader stays untouched. Velvet matt, a fine marbling, no shine */
+const roh = WebGL2RenderingContext.prototype.shaderSource; WebGL2RenderingContext.prototype.shaderSource = function (s, t) { return roh.call(this, s, t.replace('if(id<-.5){', `if(id<-1.5){ vec3 w=vW+.05*vec3(n3(vW*7.),0.,n3(vW*7.+5.)); float a1=n3(w*vec3(5.,9.,13.)),a2=n3(w*vec3(31.,40.,58.)),a3=n3(vW*vec3(120.,150.,210.)); A*=1.+uGrain*((a1-.5)*.16+(a2-.5)*.22+(a3-.5)*.16); A=mix(A,A*1.55+vec3(.004),smoothstep(.74,.90,a2)*.34*uGrain); N=normalize(N+(vec3(n3(vW*84.),n3(vW*84.+9.),n3(vW*84.+17.))-.5)*.10*uGrain); A*=1.+.55*pow(1.-max(dot(N,E),0.),3.); rough=.82; spec=.026; }
+  else if(id<-.5){`)); };
+export const ORTE = [['brett', 'Ganzes Brett'], ['karte', 'Karte'], ['auktion', 'Auktion'], ['markt', 'Markt'], ['strom', 'Strom'], ['konsole', 'Konsole'], ['ecke', 'Material']];
+const bild = (W) => { const { N10, N9, box } = W, { ME } = N9, { frueh } = W.N12, { brett, St, V } = W.N15, { BAU, frei, PR } = W.B17, R9 = N9.R9;
+  const VIEW = { brett: 'alles', karte: { box: [-4.2, 4.9, .9, -5.6, 1.2], pitch: .96, r: R9 }, auktion: 'alles', markt: 'alles', strom: 'alles', konsole: { box: [-5.4, 5.4, .9, 3.2, 8.5], pitch: .92, r: R9 }, ecke: { box: [4.6, 10.9, .6, 3.9, 9.0], pitch: .72, r: R9 } };
+  const male = (ort, st0, L) => { const strom = ort === 'strom', s = { auktion: 0, markt: 1, strom: 3 }[ort] ?? 2, st = strom || s < 2 ? st0 : frueh(st0, 4), t = St.F(St.KL.traeger);
+    brett(L, st, { face: s < 2 ? s : -1, s, nacht: strom ? 1 : 0, D: s === 2 ? BAU('Weiter') : s === 3 ? { modus: 'strom', taste: { fn: 1, w: 'Strom' } } : s ? { modus: 'stoff', taste: { fn: 1, w: 'Kaufen' } } : { modus: 'bieten', sel: 31, gebot: 34, bietet: () => 34, taste: { fn: 1, w: 'Bieten' } }, stadt: s === 2 ? (i, q) => (PR[i] ? frei(st, i, q) : undefined) : undefined, karte: strom ? { lit: () => 3 } : {},
+      unter: (s2, Z) => { if (!t) return; /* the mats stand on a carrier */ const p = s2.plan; s2.order.forEach((id) => box(p.xl, .002, Z[id], 3.94 * p.kl + .46, .045, (id === ME ? 1.10 : 2.22) * p.kl + .40, t, { arris: .012, ...St.stoff })); box(0, .002, 7.45, 10.3 * .95 + .30, .05, 2.08 * .95 + .26, t, { arris: .012, ...St.stoff }); } }); };
+  W.szene18 = (id, ort) => N10.BR('de', 1, typeof VIEW[ort] === 'string' ? VIEW[ort] : [[-1, VIEW[ort], .01]], (t, st, L) => { St.kleide(KLEIDER.find((q) => q.id === id)?.k); male(ort, st, L); }, { nah: +(typeof VIEW[ort] !== 'string'), ende: 0, ui: 1 }); return {}; };
+export default [...alle, bild];

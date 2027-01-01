@@ -1,0 +1,9 @@
+/* Round 18: twelve cards in two rows under the stage */
+body:not(.probe) { grid-template-rows: 48px minmax(0, 1fr) 148px; }
+#wahl { grid-template: repeat(2, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr)); } #wahl button { grid-template-columns: 92px minmax(0, 1fr); gap: 8px; padding: 0 6px 0 0; text-align: left; min-width: 0; align-items: center; }
+#wahl img { display: block; width: 92px; height: 64px; object-fit: cover; } #wahl b { display: block; font-size: 15px; line-height: 1.15; hyphens: manual; } #wahl small { display: block; font-size: 15px; line-height: 1.15; }
+#film { justify-content: flex-end; } #heute[aria-pressed="true"], #gross[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+.proben { display: flex; gap: 4px; margin: 0 0 12px; } .proben i { flex: 1; height: 26px; }
+#side h3 { margin-top: 0; } #side .fit { grid-template-columns: repeat(3, 1fr); } #side textarea { min-height: 52px; }
+@media (max-width: 1150px) { #wahl button { grid-template-columns: 62px minmax(0, 1fr); gap: 6px; } #wahl img { width: 62px; } }
+#nav button, #nav a, #nav h1, #side .of { font-size: 15px; } @media (max-height: 790px) { .proben i { height: 12px; } .proben { margin-bottom: 8px; } #side .txt p { margin-block: 0 8px; line-height: 1.32; } }
