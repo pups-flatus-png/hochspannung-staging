@@ -2,9 +2,9 @@
  "schema": 1,
  "name": "Grid Master Audit Mode",
  "channel": "staging",
- "build": "1798827688a",
- "builtAt": "2027-01-01T18:23:47.909Z",
- "sourceCommit": "c4d134d",
+ "build": "1798837006a",
+ "builtAt": "2027-01-01T20:59:03.155Z",
+ "sourceCommit": "5009900",
  "base": "https://pups-flatus-png.github.io/hochspannung-staging/",
  "entry": "https://pups-flatus-png.github.io/hochspannung-staging/audit/",
  "manifest": "https://pups-flatus-png.github.io/hochspannung-staging/audit/manifest.json",
@@ -73,7 +73,7 @@
  },
  "pages": {
   "audit": "https://pups-flatus-png.github.io/hochspannung-staging/audit/",
-  "game": "https://pups-flatus-png.github.io/hochspannung-staging/game15.html",
+  "game": "https://pups-flatus-png.github.io/hochspannung-staging/game15.html?alt",
   "gameWithProbe": "https://pups-flatus-png.github.io/hochspannung-staging/game15.html?audit&auto=1&nogate&reduced=1&map=de&players=4&level=expert&seed=4242&at=build&r=3",
   "reviewStudio": "https://pups-flatus-png.github.io/hochspannung-staging/review/"
  },
@@ -448,7 +448,7 @@
   "data/visual/summary.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/summary.json"
  },
  "downloads": {
-  "sourceAndTestHarness": "https://pups-flatus-png.github.io/hochspannung-staging/audit/bundle/gm2-audit-source-1798827688a.zip",
+  "sourceAndTestHarness": "https://pups-flatus-png.github.io/hochspannung-staging/audit/bundle/gm2-audit-source-1798837006a.zip",
   "fileHashes": "https://pups-flatus-png.github.io/hochspannung-staging/audit/files.json",
   "stagingInfo": "https://pups-flatus-png.github.io/hochspannung-staging/staging-info.json"
  },
