@@ -2,9 +2,9 @@
  "schema": 1,
  "name": "Grid Master Audit Mode",
  "channel": "staging",
- "build": "1798838397a",
- "builtAt": "2027-01-01T21:22:29.273Z",
- "sourceCommit": "45748ca",
+ "build": "1798838672a",
+ "builtAt": "2027-01-01T21:26:43.182Z",
+ "sourceCommit": "26e6915",
  "base": "https://pups-flatus-png.github.io/hochspannung-staging/",
  "entry": "https://pups-flatus-png.github.io/hochspannung-staging/audit/",
  "manifest": "https://pups-flatus-png.github.io/hochspannung-staging/audit/manifest.json",
@@ -448,7 +448,7 @@
   "data/visual/summary.json": "https://pups-flatus-png.github.io/hochspannung-staging/audit/data/visual/summary.json"
  },
  "downloads": {
-  "sourceAndTestHarness": "https://pups-flatus-png.github.io/hochspannung-staging/audit/bundle/gm2-audit-source-1798838397a.zip",
+  "sourceAndTestHarness": "https://pups-flatus-png.github.io/hochspannung-staging/audit/bundle/gm2-audit-source-1798838672a.zip",
   "fileHashes": "https://pups-flatus-png.github.io/hochspannung-staging/audit/files.json",
   "stagingInfo": "https://pups-flatus-png.github.io/hochspannung-staging/staging-info.json"
  },
