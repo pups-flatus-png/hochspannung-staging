@@ -4,7 +4,7 @@ import { createWorld } from '../ivory/world.js';
 import { ST } from './stand.js';
 
 export const mk = (canvas, over) => {
-  const G = { PL: ST.PL, DE: ST.DE, RES: ST.RES, ME: 0, CITY: ST.CITY, WORDS: ST.WORDS, co: ST.co, takes: ST.takes, SNAP: { auction: { market: ST.NUMS, deck: [], players: [{ plants: [] }] }, fuel: { players: [{ plants: [] }] }, power: { players: [{ plants: [] }] } } };
+  const G = { PL: ST.PL, DE: ST.DE, RES: ST.RES, ME: 0, CITY: ST.CITY, WORDS: ST.WORDS, SCHRIFT: ST.SCHRIFT, MARKE: ST.MARKE, co: ST.co, takes: ST.takes, SNAP: { auction: { market: ST.NUMS, deck: [], players: [{ plants: [] }] }, fuel: { players: [{ plants: [] }] }, power: { players: [{ plants: [] }] } } };
   const W = createWorld(canvas, over, G), { put, box, stone, cyl, num, tower, plant, fuel, clamp, lerp, mix, COL, STONE, INK, WHITE, IVORY, PLOT, METAL, MET, GRAPH, SLATE, lin, tag, LAND } = W, U = [0, 1, 0], RAD = Math.PI / 180;
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = (a) => Math.hypot(...a), nrm = (a) => { const l = len(a) || 1; return a.map((v) => v / l); }, L3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 

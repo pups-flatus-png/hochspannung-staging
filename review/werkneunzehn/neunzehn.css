@@ -1,0 +1,3 @@
+/* Round 19: the room of round 16 with two keys on the film */
+#film { right: auto; } #film #los { width: 52px; } #all { grid-template: repeat(2, minmax(0, 1fr)) 60px / repeat(2, minmax(0, 1fr)); }
+body:not(.on) #spiel { opacity: 0; } /* the start page of the game does not flash up */
