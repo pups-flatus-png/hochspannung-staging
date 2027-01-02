@@ -1,9 +1,10 @@
 /* The page: opening, setup beside the live board, game, sheets (menu, rules, statistics, end). */
 import { createTisch, createLage } from './tisch.js'; import { createSpiel, gespeichert } from './spiel.js'; import { createAuftakt } from './auftakt.js'; import { createAufbau } from './aufbau.js'; import { createEngine, PROMOS } from '../engine/engine.js';
-import { T, LANG, EN, setLang, KARTEN, kartenname, kartenregeln, FARBEN, NAME, HEX, STUFEN, REGION, promo, szene, SZENEN } from './texte.js';
+import { T, LANG, EN, setLang, KARTEN, kartenname, kartenregeln, FARBEN, NAME, HEX, STUFEN, REGION, LAND, promo, szene, SZENEN } from './texte.js';
 const $ = (s) => document.querySelector(s), blatt = $('#blatt'), lies = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, merke = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, zufall = (n) => Math.floor(Math.random() * n);
 document.title = 'Grid Master'; $('#quer').textContent = T('quer'); $('#laedt').textContent = T('laedt');
 const maps = {}, engine = async (id) => (maps[id] ??= await fetch(new URL(`../bauhaus/r15/maps/${id}.json`, import.meta.url)).then((r) => { if (!r.ok) throw new Error('map ' + r.status); return r.json(); }).then((m) => ({ M: { id, ...m }, E: createEngine({ id, ...m }) })));
+/* round the picture (status bar, home bar) the page has the colour of the ground you look at */ const rand = ([o, u], ms) => { const s = document.documentElement.style; s.transition = `--oben ${ms}ms linear, --unten ${ms}ms linear`; s.setProperty('--oben', o); s.setProperty('--unten', u); }, HELL = ['#F5EADA', '#F5EADA'], DUNKEL = ['#3B4E3B', '#071F20'];
 let tisch, auftakt, bau, spiel = null, farben = [...FARBEN];
 
 /* ---------- a sheet: plain HTML in the ivory of the board ---------- */
@@ -12,7 +13,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && !blatt.hidden) zu
 const taste = (a, text, o = {}) => `<button data-a="${a}"${o.v !== undefined ? ` data-v="${o.v}"` : ''} class="${o.cls || ''}"${o.an !== undefined ? ` aria-pressed="${!!o.an}"` : ''}${o.label ? ` aria-label="${o.label}"` : ''}>${text}</button>`;
 
 /* ---------- start page ---------- */
-const start = (film = false) => { spiel?.aus(); spiel = null; bau.aus(); tor = true; schliess(); const g = gespeichert(); tisch.sicht0(); auftakt.los({ neu: () => aufbau(), schnell, aufgabe: aufgaben, regeln: () => regeln('de', 4, []), statistik, menu: einstellungen, fort: () => fort(gespeichert()) }, film, g ? `${T('weiter')}<small>${kartenname(g.cfg.map)}, ${T('runde', g.S.round)}</small>` : null); };
+const start = (film = false) => { spiel?.aus(); spiel = null; bau.aus(); tor = true; rand(HELL, film ? 3200 : 500); schliess(); const g = gespeichert(); tisch.sicht0(); auftakt.los({ neu: () => aufbau(), schnell, aufgabe: aufgaben, regeln: () => regeln('de', 4, []), statistik, menu: einstellungen, fort: () => fort(gespeichert()) }, film, g ? [LAND[g.cfg.map], g.S.round] : null); };
 const fort = async (g) => { if (!g) return; const { E, M } = await engine(g.cfg.map); spielen(E, M, g.S, g.cfg, g, false); };
 const schnell = async () => { const c = lies('gm16-wahl', {}), id = KARTEN[zufall(KARTEN.length)]; neu({ map: id, n: 3 + zufall(3), level: c.level || 'normal', farbe: c.farbe || 'eco', promos: [], seed: zufall(1e9) }); };
 const reihe = (n, eigen) => { const r = FARBEN.filter((f) => f !== eigen); return [r[0], eigen, ...r.slice(1)].slice(0, n); };
@@ -23,7 +24,7 @@ const fehler = (e) => { console.error(e); zeig(`<section class="karte klein"><h1
 
 /* ---------- setup on the board itself: aufbau.js ---------- */
 const aufbau = () => { const c = { map: 'de', n: 4, level: 'normal', farbe: 'eco', promos: [], ...lies('gm16-wahl', {}) }; if (!KARTEN.includes(c.map)) c.map = 'de'; spiel?.aus(); spiel = null; schliess(); bau.los({ ...c, promos: [...c.promos], seed: zufall(1e9), regions: undefined }); oeffne(); };
-let tor = false; const oeffne = () => { if (tor) { auftakt.auf(); if (spiel?.D.zusammen) spiel.D.start += 900; } tor = false; };
+let tor = false; const oeffne = () => { rand(DUNKEL, tor ? 1200 : 0); if (tor) { auftakt.auf(); if (spiel?.D.zusammen) spiel.D.start += 900; } tor = false; };
 
 /* ---------- challenges ---------- */
 const tag = () => { const d = new Date(), n = d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate(); return { map: KARTEN[n * 7 % KARTEN.length], n: 3 + n % 3, level: 'hard', farbe: 'eco', promos: [], seed: n, szene: null, heute: 1 }; }, SZ = { green: { map: 'bx', n: 4, level: 'hard' }, late: { map: 'de', n: 4, level: 'hard' }, atomfrei: { map: 'fr', n: 4, level: 'expert' } };

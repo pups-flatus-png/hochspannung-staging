@@ -1,5 +1,5 @@
 {
- "build": "1798843342a",
+ "build": "1798899600a",
  "note": "every runtime file of this staging build with the first 16 hex of its SHA-256 (the source bundle zip holds the same files)",
  "files": {
   ".nojekyll": {
@@ -463,12 +463,12 @@
    "sha256_16": "7740f06983e29b96"
   },
   "ivory16/aufbau.js": {
-   "bytes": 27194,
-   "sha256_16": "e9d0954217c1da5a"
+   "bytes": 27206,
+   "sha256_16": "b401a2f4c4c789c5"
   },
   "ivory16/auftakt.js": {
-   "bytes": 15899,
-   "sha256_16": "34c0be58ba6d4d98"
+   "bytes": 17105,
+   "sha256_16": "3a9e83641ce1f4ee"
   },
   "ivory16/gravur.js": {
    "bytes": 3876,
@@ -479,24 +479,24 @@
    "sha256_16": "4241a0a9aa148696"
   },
   "ivory16/haupt.js": {
-   "bytes": 15155,
-   "sha256_16": "b5d0f43c47d1d740"
+   "bytes": 15527,
+   "sha256_16": "cdd2a15afdf3829e"
   },
   "ivory16/momente.js": {
    "bytes": 23727,
    "sha256_16": "7f736e566361bcd4"
   },
   "ivory16/pulte.js": {
-   "bytes": 49722,
-   "sha256_16": "e6656055401c495f"
+   "bytes": 49797,
+   "sha256_16": "96ddd2062f3a93f2"
   },
   "ivory16/regelbild.js": {
    "bytes": 7700,
    "sha256_16": "64dd4af7cac25888"
   },
   "ivory16/spiel.css": {
-   "bytes": 9240,
-   "sha256_16": "077eff17790fc1bc"
+   "bytes": 9311,
+   "sha256_16": "d49fe5040537e663"
   },
   "ivory16/spiel.js": {
    "bytes": 113084,
@@ -504,15 +504,15 @@
   },
   "ivory16/stein.js": {
    "bytes": 8543,
-   "sha256_16": "7156a0ca567b525f"
+   "sha256_16": "e87fcb7fc122556b"
   },
   "ivory16/texte.js": {
-   "bytes": 38221,
-   "sha256_16": "9bb02300eedd7997"
+   "bytes": 38248,
+   "sha256_16": "5a6ca7f66fb404ae"
   },
   "ivory16/tisch.js": {
-   "bytes": 15841,
-   "sha256_16": "6a9744ab9ba1f9ec"
+   "bytes": 16595,
+   "sha256_16": "cb6795b3107d991c"
   },
   "ivory16/wachsen.js": {
    "bytes": 1880,
@@ -624,7 +624,7 @@
   },
   "staging-info.json": {
    "bytes": 178,
-   "sha256_16": "a3fbc62ad585b8b9"
+   "sha256_16": "5badbc537b1bc29e"
   },
   "studio/data-de.js": {
    "bytes": 16561,
@@ -663,8 +663,8 @@
    "sha256_16": "fbade9eee3f12e7c"
   },
   "version15.js": {
-   "bytes": 547,
-   "sha256_16": "f6882cf90bf39cb8"
+   "bytes": 519,
+   "sha256_16": "2529677dd0338541"
   }
  }
 }
